@@ -28,7 +28,19 @@ diagnose(photo_bytes, "chilli", mock=True)  # made-up reply, no model needed
 
 ## Train our model (Google Colab)
 
-Open `train_colab.ipynb` in [Colab](https://colab.research.google.com), upload `train.py` and `diagnose.py` when asked, and run the cells. Unzip `crop_model.zip` into `ml/models/`.
+Open `train_colab.ipynb` in [Colab](https://colab.research.google.com), upload `train.py` and `diagnose.py` when asked, and run the cells. Unzip `crop_model.zip` into a new folder, `ml/candidates/<name>/`.
+
+## Choosing between models
+
+We will train more models and keep the best one.
+
+- To train on a computer, always pass `--output ml/candidates/<name>`. Without it, `train.py` **overwrites** the model in `ml/models/`.
+- Don't commit `ml/candidates/`. Only the chosen model goes into `ml/models/`.
+- Keep the problem names below: the database uses them. A new name also needs a database row.
+- A model must take a 224×224 photo with values 0 to 1 and return probabilities. Anything else needs a change in `diagnose.py`.
+- Compare on the same photos: right first time, right in the top 3, and how many answers at 75% or more are right. The tomato set has only 69 photos, so a gap of 2 or 3 means little.
+- `score_photos.py` only scores `ml/models/`. To score a candidate, copy its files into `ml/models/`, run it, then undo with `git restore ml/models`. Check the copy worked: with files missing, the old ready-made model answers instead.
+- After choosing, copy the winner into `ml/models/` and update the accuracy figures here, in `ARCHITECTURE.md` and in the slides. Choose by Wednesday 2 December.
 
 ## Test on real photos
 
