@@ -430,7 +430,9 @@ Structure and timings are from the organisers' email (received 28 Nov). The cont
 
 **Explaining the dose** (use the same words in the pitch)
 
-One line: "FAREI says how much to put in one litre. Our app multiplies it by the farmer's sprayer, and hides sprays that need a longer wait than the farmer has."
+One line: "FAREI says how much to put in one litre. Our app calculates the amount for the farmer's sprayer, and only recommends sprays that are legal and safe for their harvest date."
+
+"Safe for their harvest date" means FAREI's waiting time before harvest is respected. Don't say a spray is harmless. A spray the app doesn't offer is shown with the reason, e.g. "Needs 7 days before harvest".
 
 Example: tomato early blight, 16 L sprayer (FAREI p.436):
 - Azoxystrobine: 1 mL per litre × 16 L = **16 mL**. Keep people out for 24 hours; don't harvest for 3 days.
