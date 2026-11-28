@@ -19,13 +19,13 @@ The research plan (data sources, rules, evidence) is in `PLAN.md`; who builds wh
           |                                       |
    Spots on leaves                         Insects or holes
           |                                       |
-   Take a photo (or type)                  Type what you see
+   Take or upload a photo (or type)        Type what you see
    PHOTO AI suggests                       TEXT AI finds matches
           |                                       |
    At least 75% sure?                             |
      |          |                                 |
     yes         no: "NOT SURE" warning            |
-     |              [Take another photo] --> back to photo
+     |              [Try another photo] --> back to photo
      |              [Describe it instead] ------->|
      |              or compare the suggestions    |
      |               |                            |
@@ -82,7 +82,7 @@ WHO BUILDS WHAT (roles in TASKS.md)
 **Rules**
 - AI only suggests the problem. The farmer confirms. The database chooses products and amounts.
 - **No questions when there is nothing to calculate:** for a virus, a healthy plant or a problem with no FAREI treatment, go straight from confirm to the advice.
-- **75%:** below it, the screen says "Not sure. Take a closer photo or describe the symptoms" and still lists the suggestions. The farmer can take another photo, describe the problem, or compare the suggestions and pick one; "Not sure" leads to FAREI with no pesticide. On 69 tomato test photos, answers at 75% or more were right 24 of 30 times; below it, 12 of 39.
+- **75%:** below it, the screen says "Not sure. Add a closer photo or describe the symptoms" and still lists the suggestions. The farmer can take or upload another photo, describe the problem, or compare the suggestions and pick one; "Not sure" leads to FAREI with no pesticide. On 69 tomato test photos, answers at 75% or more were right 24 of 30 times; below it, 12 of 39.
 - **Days to harvest:** use the lower end of the range (3-6 counts as 3). Hide products whose pre-harvest wait is longer.
 - **Water (yes or not sure):** biological options first, and "Leave an unsprayed strip next to the water. Don't mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank." The 16 m trigger is **our cautious choice**, based on the widest river reserve ([Forestry Service](https://forestry.govmu.org/Pages/River-reserves.aspx), Forests and Reserves Act 1983; page read, Act not read). It is not a legal spraying distance, and the Code of Practice gives none.
 - **Crop age:** asked only for tomato late blight and chilli anthracnose, whose FAREI products depend on the week.

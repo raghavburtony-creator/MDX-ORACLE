@@ -3,7 +3,7 @@
 **Pitch: Friday 4 December. Stop adding features: Wednesday 2 December.**
 
 ## The app
-A farmer photographs a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. Officers see Ministry residue results on an Oracle APEX dashboard.
+A farmer takes or uploads a photo of a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. Officers see Ministry residue results on an Oracle APEX dashboard.
 
 ```
 Phone (TypeScript screens)
@@ -26,13 +26,13 @@ Oracle Autonomous AI Database: data, symptom search, legal filter, dose, APEX da
           |                                       |
    Spots on leaves                         Insects or holes
           |                                       |
-   Take a photo (or type)                  Type what you see
+   Take or upload a photo (or type)        Type what you see
    PHOTO AI suggests                       TEXT AI finds matches
           |                                       |
    At least 75% sure?                             |
      |          |                                 |
     yes         no: "NOT SURE" warning            |
-     |              [Take another photo] --> back to photo
+     |              [Try another photo] --> back to photo
      |              [Describe it instead] ------->|
      |              or compare the suggestions    |
      |               |                            |
@@ -91,7 +91,7 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 **Rules for everyone**
 - AI only names the problem. Treatments and doses come from the database, typed from the [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) with the page number. PDF page = printed page + 7.
 - Tomato end to end first. Chilli and cabbage show "Coming soon" until their data is checked. Don't hard-code tomato.
-- Never put in GitHub: passwords, `.env`, the organisers' slide image (`oracle x middlesex hackathon.jpg`), FAREI's PDF or photos.
+- Never put in GitHub: passwords, `.env`, a picture of the organisers' submission guidelines slide, FAREI's PDF or photos.
 
 ## Where we are
 | Part | State |
@@ -152,7 +152,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 **Done when:** all four requests work against the real database.
 
 ### 4. Screens (TypeScript, phone first) — name: ______
-- [ ] Screen 1: crop (tomato; others "Coming soon"); "Spots on leaves" (photo or type) or "Insects or holes" (type); photo hint: one leaf, plain background
+- [ ] Screen 1: crop (tomato; others "Coming soon"); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
 - [ ] Confirm: up to 3 problems with example photo and description; below 75% show "Not sure"; "This one", "None of these", "Not sure" (contact FAREI, no pesticide)
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
 - [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure; crop week only when needed
