@@ -79,5 +79,3 @@ Printed p.39 says **10 mL** of weedkiller per 20 L tank. FAREI's own numbers giv
 ## 6. For the build (whole field, later)
 - Functions: `calibrate_area(litres_used, test_area_m2)`; `calibrate_rows(litres_used, row_length_m, test_width_cm, plant_width_cm, row_cm)`; `tanks_for_field` returns field water, full tanks and last-tank litres.
 - `treatments` needs `application_method` (spray, drench, bait) and `partner_name`, `partner_dose_value`, `partner_dose_unit` for mixed pairs. The last two points matter for the per-tank prototype too.
-
-**Other documents:** ARCHITECTURE.md, PLAN.md and CLAUDE.md still call the photo AI optional and are not updated yet. Photo diagnosis is now core; see [ml/README.md](ml/README.md).

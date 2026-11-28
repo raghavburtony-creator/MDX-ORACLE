@@ -99,7 +99,9 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 |---|---|
 | Photo AI (`ml/`) | **Trained and working** on a laptop: 36 of 69 tomato test photos right first, 56 in top 3 |
 | App flow | Agreed version in `ARCHITECTURE.md` |
-| Database, backend, screens, server, dashboard, repo, slides | No files in the project folder yet. Tick off anything already done elsewhere |
+| GitHub repo | Created; private for now |
+| Database | `cropdb` created 28 Nov (Always Free); no tables yet |
+| Backend, screens, server, dashboard, slides | Not in the repo yet. Tick off anything already done elsewhere |
 
 ## Agree together first (today)
 1. **Problem names:** disease names in `ml/README.md`, pest names under Database design in `ARCHITECTURE.md`.
@@ -170,7 +172,8 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 - [ ] Check each account's home region and remaining credit
 - [ ] Always Free Autonomous AI Database and server (VM) in one account; add teammates
 - [ ] Connect them (steps under Components in `ARCHITECTURE.md`)
-- [ ] GitHub repo with `.gitignore`
+- [x] GitHub repo with `.gitignore`
+- [ ] Make the repo public before submitting
 - [ ] HTTPS link, app runs as a service; deploy a test page early
 - [ ] Type 3 months of Ministry residue reports into `residue_results` (links in `PLAN.md`)
 - [ ] APEX page: 2 charts and 1 table; a demo login for judges (optional chart of app reports, labelled demo data)

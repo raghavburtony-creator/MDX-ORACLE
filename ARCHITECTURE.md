@@ -275,7 +275,7 @@ Example photos must be our own or openly licensed with credit, never FAREI's.
 
 **Run the core app on Always Free resources**, so the demo keeps working even if credit runs out:
 - Autonomous AI Database, Always Free (APEX and Vector Search included; check 26ai is offered at creation)
-- Compute VM: Ampere A1 Always Free (up to 4 OCPUs, 24 GB) or the AMD micro VM if Ampere is out of capacity
+- Compute VM: Ampere A1 Always Free (up to 2 OCPUs, 12 GB) or the AMD micro VM if Ampere is out of capacity ([Oracle's limits](https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), checked 28 Nov)
 - Object Storage within the free allowance
 - In-database ONNX embedding model (free) instead of Cohere Embed
 The prototype needs no paid service.

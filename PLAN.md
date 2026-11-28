@@ -11,13 +11,13 @@ Our app lets Mauritian farmers photograph a crop problem and get FAREI's recomme
 
 | Part | Technology | Status |
 |---|---|---|
-| Database | **Oracle Autonomous AI Database** (23ai or 26ai), UK South London | Required |
+| Database | **Oracle Autonomous AI Database** (26ai), UK South London | Required |
 | Hosting | **OCI Compute VM**, Ubuntu | Required (app must be on OCI) |
 | Dashboard | **Oracle APEX** on the same database | Required (on your guideline slide) |
 | Smart matching | **AI Vector Search** | Our main Oracle feature |
 | Dose calculation | **PL/SQL** | Planned |
 | Photo diagnosis | Our own MobileNetV3 model, run with ONNX on the OCI VM | Trained 28 Nov |
-| Photo storage | **OCI Object Storage** | Planned |
+| Photo storage | **OCI Object Storage** | Only if time allows |
 | Backend | Python, FastAPI, `python-oracledb` | Expected |
 | Frontend | Mobile-friendly TypeScript | Expected |
 | HTTPS | Caddy | Planned |
@@ -25,7 +25,7 @@ Our app lets Mauritian farmers photograph a crop problem and get FAREI's recomme
 | Select AI | Plain-English questions for officers | Only if time allows |
 
 ```
-Farmer phone -> Web app on OCI VM -> Object Storage (photo)
+Farmer phone -> Web app on OCI VM -> Object Storage (photo, only if time allows)
                                   -> Photo AI on the VM (diagnosis)
                                   -> Autonomous AI Database (match, dose, save scan)
 Officer      -> APEX dashboard    -> Autonomous AI Database
@@ -84,11 +84,11 @@ Example rows (tomato):
 5. **Weather:** don't spray in wind, rain or heat; spray early morning or late afternoon (p.30, p.32-33). Sulphur: not above 28 °C (p.433).
 6. **Protective gear:** raincoat, gloves, boots, goggles, mask (p.29-30).
 7. **Mixing:** fill the sprayer half with water, add the product, then top up. Don't mix with fertilisers. Never prepare more than needed (p.29).
-8. **After spraying:** wash equipment away from rivers; rinse containers 3 times, spray the rinse water on wild vegetation, pierce containers, never reuse them. Store pesticides outside the home, locked (p.30-31).
+8. **After spraying:** wash equipment away from rivers; rinse containers 3 times, spray the rinse water on wild vegetation, pierce containers, never reuse them. Store pesticides outside the home, locked (p.30-31). **Rinse water differs:** the Ministry's Code of Practice (below) says to put it in the sprayer. The app follows the Ministry's code, which is newer.
 9. **Harvest and entry:** respect pre-harvest and re-entry times, put up warning signs, warn neighbours (p.33).
 
 ### Official Pesticides Code of Practice (Ministry rules, read in full)
-Issued by the **Pesticides Regulatory Office, Ministry of Agro Industry and Food Security** ([PDF](https://agriculture.govmu.org/Documents/Report/Pesticides%20Code%20of%20Practice%20(1).pdf), 25 pages, undated, written after the Use of Pesticides Act came into force in Sept 2018). It agrees with FAREI and adds these points:
+Issued by the **Pesticides Regulatory Office, Ministry of Agro Industry and Food Security** ([PDF](https://agriculture.govmu.org/Documents/Report/Pesticides%20Code%20of%20Practice%20(1).pdf), 25 pages, undated, written after the Use of Pesticides Act came into force in Sept 2018). It mostly agrees with FAREI (rinse water differs, see rule 8 above) and adds these points:
 
 | Rule (section) | What the app does |
 |---|---|
@@ -317,11 +317,11 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 ## Team meeting agenda
 
 **Decide first (they block work)**
-1. **Photo model:** A, B or both (table below).
+1. **Photo model:** decided 28 Nov, our own model (see [ml/README.md](ml/README.md)).
 2. **Track:** which announced track we enter, and whether the idea is framed to fit it.
 3. **Roles:** a name for each of the 5 roles below, plus a second person to check the pesticide data.
-4. **Backend language:** Python or JavaScript, whichever most of the team knows.
-5. **Crops:** which 3-5 crops and which problems for each (common in Mauritius, and covered by the FAREI guide).
+4. **Backend language:** Python expected (see ARCHITECTURE.md); confirm with whoever builds it.
+5. **Crops:** decided 28 Nov, tomato, chilli and cabbage.
 
 **Decide this week**
 6. **App language:** English, French, Kreol or a mix. Many farmers prefer Kreol or French, and the FAREI guide is in French.
@@ -353,7 +353,7 @@ Both options count as Oracle technology. Using Google, OpenAI or Anthropic direc
 
 ## Image datasets
 
-Used to **test** either option, so we can show judges a real accuracy figure (e.g. "correct on 41 of 50 real field photos"), and as training data if the team picks B.
+Used to train and **test** the photo model, so we can show judges a real accuracy figure. What we used, and the results, are in [ml/README.md](ml/README.md).
 
 | Dataset | What it is | Use | Licence |
 |---|---|---|---|
@@ -369,7 +369,7 @@ Used to **test** either option, so we can show judges a real accuracy figure (e.
 - Student projects combine detection with AI advice, e.g. [FarmTalk](https://guruvasanth-sureshkumar.github.io/CSCI5541F24-NLP-Nexus.io) (YOLOv8 + RAG) and a [Hugging Face demo](https://huggingface.co/spaces/Vidhi35/Smart-Pest-Disease-Detection-for-Crops/blob/main/app.py) where an LLM suggests remedies.
 - **Our difference:** doses from Mauritius's official FAREI guide, not invented by AI; a banned-product check under Mauritian law; a sprayer-tank calculation; a water warning; and an officer dashboard on Oracle.
 
-**Vector Search:** each row has a short symptom description (e.g. "brown rings on lower tomato leaves"). The vision model's description is matched against these, and the query only returns rows for the selected crop.
+**Vector Search:** each row has a short symptom description (e.g. "brown rings on lower tomato leaves"). The farmer's **typed** symptoms are matched against these, and the query only returns rows for the selected crop. (The photo model names the problem itself.)
 
 ## Guideline check
 Nothing is built yet, so "Planned" means covered by this design, not done.
@@ -389,14 +389,14 @@ Nothing is built yet, so "Planned" means covered by this design, not done.
 | Description, max 200 words | Draft below | Drafted |
 | 7 min pitch, 3 min questions | Timed rehearsal, shared Q&A | Planned |
 | Max 5 slides | Outline below | Planned |
-| GitHub repository link | Create repo | To do |
+| GitHub repository link | Created; private for now, make public before submitting | Make public later |
 | Deployed on OCI | Compute VM | Planned |
 | APEX workspace | Officer dashboard | Planned |
 | Uses Oracle technology | Table above | Planned |
 | Judges can view prototype | Public HTTPS link, APEX demo login, backup video | Planned |
 | Problem statement | Pesticides used on the wrong crop or above legal limits; health and water risks | Sources found (see Reported cases) |
 | Solution and approach | Photo, diagnosis, verified dose, warnings | Planned |
-| Innovation | Local verified data, arpent/perche, water warning, officer view | Planned |
+| Innovation | Local verified data, banned-product check, amount per tank, water warning, officer view | Planned |
 | Green economy | Less waste, lower cost, less pollution (expected, not yet proven) | Planned |
 | Adoption of Oracle technology | Shown on slide 3 and in the demo | Planned |
 | Clear, concise documentation | README: problem, architecture, setup, usage, data sources, limits | To do |
