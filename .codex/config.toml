@@ -27,3 +27,11 @@ args = ["--python", "3.13", "oracle.oci-api-mcp-server@2.2.0"]
 env_vars = ["OCI_CONFIG_PROFILE"]
 startup_timeout_sec = 120
 default_tools_approval_mode = "prompt"
+
+# Local code search. Keep the version in step with .mcp.json.
+[mcp_servers.jcodemunch]
+command = "uvx"
+args = ["jcodemunch-mcp@1.108.321"]
+env = { JCODEMUNCH_USE_AI_SUMMARIES = "false", JCODEMUNCH_SHARE_SAVINGS = "0" }
+startup_timeout_sec = 120
+default_tools_approval_mode = "prompt"

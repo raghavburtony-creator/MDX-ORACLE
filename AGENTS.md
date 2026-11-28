@@ -23,6 +23,13 @@ Several people and agents work here.
 - Run the tests before saying something works. If you could not run them, say so.
 - Add a dependency only when the standard library or an installed package cannot do the job.
 
+## Code search
+
+The `jcodemunch` MCP server searches the code. Each machine keeps its own index.
+
+- At the start of a session, run its `index_folder` action on the repo root with `use_ai_summaries: false`.
+- It indexes code and config, not the Markdown docs. Read those directly.
+
 ## Oracle Cloud
 
 The `oci-cloud` (Python SDK, prefer it) and `oci-api` (OCI CLI) MCP servers act with the user's real OCI permissions.

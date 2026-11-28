@@ -11,6 +11,12 @@
       "command": "uvx",
       "args": ["--python", "3.13", "oracle.oci-api-mcp-server@2.2.0"],
       "env": { "OCI_CONFIG_PROFILE": "${OCI_CONFIG_PROFILE:-DEFAULT}" }
+    },
+    "jcodemunch": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["jcodemunch-mcp@1.108.321"],
+      "env": { "JCODEMUNCH_USE_AI_SUMMARIES": "false", "JCODEMUNCH_SHARE_SAVINGS": "0" }
     }
   }
 }
