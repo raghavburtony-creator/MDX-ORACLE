@@ -136,8 +136,8 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 - [ ] Type the banned list (73) and phase-out list (links in `PLAN.md`); fix spelling mistakes and repeats
 - [ ] Add the pests (tomato first: whitefly, leaf miner, fruit caterpillar)
 - [ ] Write 1-2 plain sentences per problem (shown on screen and used by text search)
-- [ ] Tables: `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_results`, `scans`
-- [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs. For tomato late blight, type FAREI's "en cas d'attaque déclarée" rows (p.436), not the weekly prevention schedule
+- [ ] Tables: `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans`. Follow the typing rules under "Database design" in `ARCHITECTURE.md`
+- [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs, second chemical for two-chemical products. For tomato late blight, type FAREI's "en cas d'attaque déclarée" rows (p.436), not the weekly prevention schedule
 - [ ] Symptom search (Vector Search with the in-database model, see `ARCHITECTURE.md`)
 - [ ] PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`
 
@@ -162,6 +162,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
 - [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure
 - [ ] Screen 3: treatment cards, hidden products with reason, amount per tank, waiting times, safety steps (p.29-31), source page
+- [ ] Under every amount: "Spray until the leaves are evenly wet; stop before they drip" and "For a bigger field, refill and add the same amount each time"
 - [ ] "Check my product" page
 - [ ] On results: "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 - [ ] Emergency numbers (SAMU 114 or 999: confirm first)
@@ -175,7 +176,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 - [x] GitHub repo with `.gitignore`
 - [ ] Make the repo public before submitting
 - [ ] HTTPS link, app runs as a service; deploy a test page early
-- [ ] Type 3 months of Ministry residue reports into `residue_results` (links in `PLAN.md`)
+- [ ] Type 3 months of Ministry residue reports into `residue_samples` and `residue_detections` (links in `PLAN.md`)
 - [ ] APEX page: 2 charts and 1 table; a demo login for judges (optional chart of app reports, labelled demo data)
 - [ ] README: problem, architecture, setup, usage, data sources, limits
 

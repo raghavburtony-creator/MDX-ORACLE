@@ -428,6 +428,26 @@ Structure and timings are from the organisers' email (received 28 Nov). The cont
 
 **Demo (2:30), only what works:** tomato leaf photo, confirm, three taps, result with a hidden product (1:15); typed whitefly symptoms, acetamiprid hidden as phased out (0:45); APEX dashboard (0:30).
 
+**Explaining the dose** (use the same words in the pitch)
+
+One line: "FAREI says how much to put in one litre. Our app calculates the amount for the farmer's sprayer, and only recommends sprays that are legal and safe for their harvest date."
+
+"Safe for their harvest date" means FAREI's waiting time before harvest is respected. Don't say a spray is harmless. A spray the app doesn't offer is shown with the reason, e.g. "Needs 7 days before harvest".
+
+Example: tomato early blight, 16 L sprayer (FAREI p.436):
+- Azoxystrobine: 1 mL per litre × 16 L = **16 mL**. Keep people out for 24 hours; don't harvest for 3 days.
+- Harvest in 3-6 days: azoxystrobine is shown; difénoconazole is hidden (it needs 7 days). The natural options (1-day wait, p.434-435) are also shown.
+- Harvest in 1-2 days: both chemical sprays are hidden; only the natural options remain.
+
+| If a judge asks | Answer |
+|---|---|
+| What about the field size? | Every tank gets the same amount. The farmer sprays until the leaves are wet and refills until the field is done. Counting tanks in advance needs FAREI's water test (p.34-39): our next step |
+| What if they don't know how many tanks they need? | They mix one tank at a time; FAREI says never mix more than needed (p.29) |
+| One farmer covers more ground with the same tank? | The rule is wet leaves, not dripping (p.35). The water test is how we would measure it, as a next step |
+| Another sprayer size, or several people spraying? | Each mixes 1 mL per litre in their own sprayer: 20 L takes 20 mL |
+
+These numbers are for this product only. Every product has its own dose in the database.
+
 **Oracle technology and why not a simpler setup** (such as a small file database and our own code)
 
 | Oracle part | Job | What it adds |

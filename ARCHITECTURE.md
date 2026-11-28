@@ -15,7 +15,7 @@ Agreed 28 Nov 2026. Every other document follows this list.
 4. No spray for a virus or a healthy plant. If FAREI lists no treatment: "Contact FAREI".
 5. Three taps: tank size, days to harvest, water within 16 m.
 6. Safety checks: hide banned and phased-out products, and products needing a longer wait before harvest. Near water: natural products first, with a warning.
-7. Result: FAREI treatment, amount per tank, waiting times, safety steps, FAREI page number.
+7. Result: FAREI treatment, amount per tank, waiting times, safety steps, FAREI page number. With every amount: "Spray until the leaves are evenly wet; stop before they drip" (p.35) and "For a bigger field, refill and add the same amount each time" (mix only what you need, p.29).
 8. Check my product: type a product name and see whether it is banned, being phased out, restricted, recommended or unknown.
 9. Officer dashboard (Oracle APEX): the Ministry's pesticide test results.
 
@@ -145,7 +145,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 **Screens:** (1) crop, photo or typing, and confirm; (2) three taps; (3) result; plus Check my product.
 
-**Database:** `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_results`, `scans`. PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
+**Database:** `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
 
 **Order:** timeline and roles are in `TASKS.md`. Feature freeze Wednesday 2 Dec.
 
@@ -224,19 +224,30 @@ All tables carry `source` and `source_page` where data comes from a document. `p
 | Table | Key columns | Filled from |
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
-| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, fungus, bacteria, virus, physiological), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week | FAREI crop chapters |
+| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written by the team from FAREI p.451-473, embedded once |
-| `treatments` | treatment_id, problem_id, active_ingredient, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, week_from, week_to, interval_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (about 30-60 rows) |
+| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (about 30-60 rows) |
 | `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
-| `residue_results` | report_month, sample_source (farm, market, supermarket, import), locality, crop, pesticide, amount_mgkg, mrl_mgkg, flag (OK, ABOVE_MRL, NR) | PRO monthly reports, typed by hand |
-| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
+| `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, typed by hand: one row per sample, including samples with nothing found |
+| `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
+| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
+
+**Rules for typing the data**
+- **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them.
+- **Two chemicals in one product** (e.g. cymoxanil + mancozeb, p.436): fill `active_ingredient` and `active_ingredient_2`.
+- **`product_name`:** needed when different products share an ingredient but have different doses (Dipel 2.0 g, Biocure 1.0 g, p.429).
+- **Dose, re-entry hours and harvest wait** are required, except for baits, because FAREI gives none for slug and ant baits (p.169, p.369-370). Put the bait instruction in `instruction_text`. An empty waiting time never means zero.
+- **Intervals** such as "7-14 days" (p.434) go in `interval_min_days` and `interval_max_days`. For "Alterner" (alternate two products), say so in `notes`.
+- **Residue flags:** copy "above the limit" and "not recommended" from the report; don't work them out from the numbers.
+- **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
+- **`model_name`:** which photo model answered, because the model may be replaced.
 
 **PL/SQL package `advice_pkg`**
 - `match_symptoms(crop_id, text)` returns the top 3 problems using `VECTOR_DISTANCE` within the crop.
 - `allowed_treatments(problem_id, days_to_harvest, water_nearby)`:
-  - joins `treatments` with `substance_status`
-  - removes BANNED and PHASE_OUT rows, flags RESTRICTED
+  - checks `active_ingredient` and `active_ingredient_2` against `substance_status`
+  - removes rows where either is BANNED or PHASE_OUT, flags RESTRICTED
   - removes rows where `phi_days` > days to harvest
   - puts biological first if water is nearby or not sure
 - `dose_per_tank(treatment_id, tank_litres)` returns dose_value × tank_litres with its unit.
@@ -254,7 +265,7 @@ The 16 photo AI names are in `ml/README.md`. Acetamiprid and lufénuron stay in 
 ## Farmer screens
 1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.
 2. Three taps: tank size, days to harvest, water within 16 m.
-3. Result: treatment cards, hidden products with the reason, amount per tank, waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
+3. Result: treatment cards, hidden products with the reason, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
 
 Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.
@@ -317,7 +328,7 @@ About 1-2 hours. Do one practice move before 2 Dec.
 /README.md        problem, architecture, setup, data sources, limits
 /PLAN.md          research plan
 /db/              01_tables.sql, 02_advice_pkg.sql, 03_seed_*.sql, 04_embeddings.sql
-/data/            treatments.csv, problems.csv, symptoms.csv, substance_status.csv, residue_results.csv (with source pages)
+/data/            treatments.csv, problems.csv, symptoms.csv, substance_status.csv, residue_samples.csv, residue_detections.csv (with source pages)
 /backend/         app (API routes, database access, calls ml/diagnose.py), requirements file
 /frontend/        TypeScript screens, example photos (our own or openly licensed)
 /apex/            exported APEX app
