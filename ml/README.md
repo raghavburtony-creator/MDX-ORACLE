@@ -46,12 +46,12 @@ The database must use exactly these `problem_id`s. "Page" is the FAREI Guide Agr
 | problem_id | App shows | Page |
 |---|---|---|
 | tomato_early_blight | Treatments | 435-436 |
-| tomato_late_blight | Treatments, by crop week (ask crop age) | 435-436 |
+| tomato_late_blight | Treatments for a disease already there (no crop age question) | 436 |
 | tomato_bacterial_spot | Treatments | 434-435 |
 | tomato_spider_mites (ready-made model only) | Treatments | 431-433 |
 | tomato_mosaic_virus, tomato_yellow_leaf_curl_virus | Advice, no spray | 436-437 |
 | tomato_leaf_mold, tomato_septoria_leaf_spot, tomato_target_spot (last: ready-made only) | "No FAREI treatment listed. Contact FAREI." | not in tomato chapter |
-| chilli_anthracnose | Treatments, by crop week | 370-372 |
+| chilli_anthracnose | FAREI's advice (a visible attack is hard to control) and "Contact FAREI" | 371-372 |
 | chilli_cercospora_leaf_spot ("taches brunes") | Treatments | 371-372 |
 | chilli_leaf_curl_virus | Advice, no spray. FAREI doesn't name "leaf curl": team to confirm | 372 |
 | cabbage_alternaria_leaf_spot ("taches noires") | Treatments | 171-172 |

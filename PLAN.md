@@ -3,6 +3,8 @@
 ## Context
 Our app lets Mauritian farmers photograph a crop problem and get FAREI's recommended treatment with the exact amount to mix, while blocking banned and phased-out pesticides. This plan sets the technology, checks it against every hackathon guideline, and gathers the agriculture background and sources. Pitch: **4 December 2026**. Team of 5. Written 26 Nov 2026.
 
+> **What we build is fixed in [ARCHITECTURE.md, "What we are building"](ARCHITECTURE.md#what-we-are-building) (agreed 28 Nov).** Ideas below that aren't on that list are research or next steps, not features.
+>
 > **Updated 28 Nov 2026:** this is the research file. The official app flow and design are in [ARCHITECTURE.md](ARCHITECTURE.md); tasks are in [TASKS.md](TASKS.md). Where this file differs, ARCHITECTURE.md wins.
 
 ## Technology
@@ -61,7 +63,7 @@ Everything here comes from the **FAREI Guide Agricole 2019 PDF** unless marked o
 Insecticide (insects), acaricide (mites), fungicide (fungi), herbicide (weeds), nematicide (soil worms), rodenticide (rats), molluscicide (snails).
 
 ### What a crop chapter contains (tomato, p.425-437)
-- **Risk periods:** which pests and diseases appear at which month after planting. The app can ask the crop's age to narrow down the diagnosis.
+- **Risk periods:** which pests and diseases appear at which month after planting. (The app does not ask the crop's age; see ARCHITECTURE.md.)
 - **Biological products table:** pest, product, ingredient, dose per litre, re-entry hours, pre-harvest days.
 - **Chemical products table:** same columns. Diseases also have the spray interval.
 - **Problems with no spray cure:** viruses (ToMV, TYLCV: remove plants, control whitefly), bacterial wilt (crop rotation, clean water), blossom end rot (a water and calcium problem, not a disease) (p.436-437).
@@ -78,7 +80,7 @@ Example rows (tomato):
 1. **No preventive spraying against insects or mites.** Treat only when pests are present (p.32, p.428). Some diseases may be treated preventively in risk periods (e.g. late blight schedule, p.435).
 2. **Pesticides are a last resort** (p.32). Show non-chemical advice first.
 3. **Exact dose only:** too low doesn't work and builds resistance; too high burns the crop and leaves residues (p.29, p.34).
-4. **Don't repeat the same product or the same family** in consecutive treatments (p.33, p.428). The app records the last spray and suggests a different family.
+4. **Don't repeat the same product or the same family** in consecutive treatments (p.33, p.428). Next step, not in the prototype: record the last spray and suggest a different family.
 5. **Weather:** don't spray in wind, rain or heat; spray early morning or late afternoon (p.30, p.32-33). Sulphur: not above 28 °C (p.433).
 6. **Protective gear:** raincoat, gloves, boots, goggles, mask (p.29-30).
 7. **Mixing:** fill the sprayer half with water, add the product, then top up. Don't mix with fertilisers. Never prepare more than needed (p.29).
@@ -96,13 +98,13 @@ Issued by the **Pesticides Regulatory Office, Ministry of Agro Industry and Food
 | Professional users must by law be trained; contact FAREI for training (2.1-2.2) | Link to FAREI training on the safety screen |
 | **Keep an untreated buffer zone** next to waterways, ponds, wetlands and ditches (4.12, 4.15, 4.16). **No distance in metres is given.** | Water warning says "leave an unsprayed strip next to the water"; no invented distance |
 | Don't mix, fill or load near waterways, ditches, drains or boreholes (4.2, 4.16) | Part of the water warning |
-| Don't spray when the weather will carry spray away (4.8) | Weather reminder |
+| Don't spray when the weather will carry spray away (4.8) | Covered by FAREI's safety steps on the result; no separate weather reminder |
 | Rinse containers 3 times, each with 10-20% of the container volume, and pour the rinse water into the sprayer (4.3, 5.4) | After-spraying checklist |
 | Put rinsed containers in the Ministry's **pesticide cages** in each locality (5.4) | After-spraying checklist |
 | Mixing two products: add in this order: water-soluble bags, granules (WG), powders (WP), suspensions (SC), emulsions (EC), then adjuvants (4.4) | Shown only if two products are mixed |
-| Bees: tell beekeepers, take care when crops flower, spray in the evening (4.9, 4.12) | Bee reminder if the crop is flowering |
+| Bees: tell beekeepers, take care when crops flower, spray in the evening (4.9, 4.12) | Not in the prototype |
 | Extra care near homes, schools, hospitals and organic farms; warn neighbours and put up a notice (3.11, 4.11) | Reminder on every result |
-| **Keep a record of every treatment:** date and time, pesticide, notices given, how well it worked (6.2) | **Spray diary** in the app: saves each spray, which also powers the "don't repeat the same family" and harvest-wait checks |
+| **Keep a record of every treatment:** date and time, pesticide, notices given, how well it worked (6.2) | Next step, not in the prototype: a spray diary |
 | Keep emergency numbers displayed (3.7); see a doctor after exposure (3.5, 4.10) | Emergency numbers on the safety screen |
 | Laws listed: Food Act 1998, Environment Protection Act 2002, Dangerous Chemicals Control Act 2004, Occupational Health and Safety Act 2015, Use of Pesticides Act 2018 (1.7) | README and slide 1 |
 
@@ -225,8 +227,7 @@ The app doesn't invent advice. It finds **FAREI's official recommendation** for 
 **Extra checks from FAREI's rules** (see Agriculture basics)
 - Insects or mites: recommend only if the pest is actually present, never as prevention.
 - No spray cure (virus, bacterial wilt, blossom end rot): show the FAREI advice instead of a product.
-- Last spray: if the farmer used a product from the same family last time, suggest a different family.
-- Ask the crop's age, since FAREI's risk periods show which problems are likely at each stage.
+- Next step, not in the prototype: if the farmer used a product from the same family last time, suggest a different family.
 
 **Expert check:** no agriculture expert is available, so FAREI's guide is the expert source. A second teammate checks every data row against its PDF page.
 
@@ -258,12 +259,12 @@ The FAREI guide gives the dose **per litre of water**. Farmers mix in a sprayer 
 | Crop and problem | Photo diagnosis, confirmed by the farmer |
 | Dose per litre, spray interval, pre-harvest days, re-entry hours | `treatments` table, typed from the FAREI PDF with page number |
 | Sprayer tank size | Farmer picks (e.g. 16 L backpack sprayer) |
-| Field size | Farmer enters in arpents, perches or m² |
+| Field size (next step, not in the prototype) | Farmer enters in arpents, perches or m² |
 
 Calculations, in one PL/SQL function:
 1. **Amount per tank** = dose per litre × tank litres. Example: Azoxystrobine 250 SC for early blight on tomato, 1.0 mL/L × 16 L = **16 mL per tank** (FAREI p.436).
 2. **Area conversion** (FAREI table, p.viii): 1 arpent = 4,220.87 m², 1 perche = 42.2087 m², 1 hectare = 2.3693 arpents.
-3. **Water volume per area** comes from **calibrating the sprayer** (FAREI p.34-39), because it depends on the person and the sprayer. The app includes a calibration helper:
+3. **Water volume per area** comes from **calibrating the sprayer** (FAREI p.34-39), because it depends on the person and the sprayer. A calibration helper is a next step, not in the prototype:
    - Field crops (cabbage, onion, carrot): spray plain water on a 25 m² patch and enter the litres used. Example: 1.4 L on 25 m² = **560 L per hectare**.
    - Row crops (tomato, potato, beans): spray a measured row, then adjust by canopy width ÷ row spacing. FAREI's potato example: 500 L/ha × 30 cm ÷ 80 cm = **187 L per hectare** (187.5).
 4. **Number of tanks** = (litres per hectare × hectares) ÷ tank litres, following FAREI's worked example on p.38-39. If the farmer skips calibration, the app shows only the per-tank amount. **Never guess the water volume.**
@@ -311,7 +312,7 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 
 **Pitch point:** some of the most common insecticides are on the phase-out list, so a 2019-era recommendation can already be out of date. The app combines the dose guide with the newer lists.
 
-**Scope:** this is a prototype, so cover **3-4 crops**: tomato, chilli and cabbage, plus lettuce if time allows. These all appear in the Ministry's residue findings. That's about 4-5 problems and 15-20 rows per crop, all checked against the PDF. Start with tomato and add one crop at a time. See "Prototype scope" in ARCHITECTURE.md.
+**Scope:** this is a prototype, so cover **3 crops**: tomato, chilli and cabbage. These all appear in the Ministry's residue findings. That's about 4-5 problems and 15-20 rows per crop, all checked against the PDF. Start with tomato and add one crop at a time. See "Prototype scope" in ARCHITECTURE.md.
 
 ## Team meeting agenda
 
@@ -377,7 +378,9 @@ Nothing is built yet, so "Planned" means covered by this design, not done.
 |---|---|---|
 | Team of 3 to 5 | 5 members | Met |
 | Uses Autonomous AI Database | Core of the app | Planned |
-| Theme: sustainable island communities | Less pesticide misuse and runoff | Met by the idea |
+| Theme: SDGs for Small Island Developing States | Food security and sustainable agriculture; SDG 2, supported by SDG 12 | Proposed, team to confirm |
+| Slides emailed by 3 Dec 23:00 | See TASKS.md | To do |
+| Indicators, assumptions, validation | See 5 slides below | Drafted |
 | Team name | | **You fill in** |
 | University / institution | | **You fill in** |
 | Members with roles | Roles below | **Add names** |
@@ -413,11 +416,38 @@ Nothing is built yet, so "Planned" means covered by this design, not done.
 Remove any feature from this text that is not working at submission.
 
 ## 5 slides (7 minutes)
-1. Problem (1 min)
-2. Solution and live demo (3 min)
-3. Oracle technology and architecture (1 min)
-4. Innovation (1 min)
-5. Green economy impact and next steps (1 min)
+Structure and timings are from the organisers' email (received 28 Nov). The contents are our proposal.
+
+| Slide | Time | Must include | Our content |
+|---|---|---|---|
+| 1 Project overview | 0:45 | Title, track, institution, members and roles, SDGs, short description, opening statement | Opening: "In May-June 2026, 34 of 78 samples tested had a pesticide not recommended for that crop." Track: food security and sustainable agriculture. SDG 2, supported by SDG 12 |
+| 2 Problem | 1:00 | Problem, users and stakeholders, why it matters for SIDS, evidence | Users: vegetable farmers. Also: FAREI, Pesticides Regulatory Office, consumers. Residue findings (7 of 78 above the legal limit). SIDS: limited land, runoff reaches the sea (find a source or say it's our reasoning) |
+| 3 Solution and demo | 1:00 + 2:30 demo | Simple explanation, architecture, Oracle technology and why, prototype link, live demo | Diagram from ARCHITECTURE.md, Oracle table below |
+| 4 Innovation and impact | 1:15 | Difference from existing apps, impact, SDG contribution, indicators, assumptions, validation | See below |
+| 5 Next steps | 0:30 | Next steps, other SIDS, partners needed, take-home message | Data check with FAREI, farmer pilot, more crops, Kreol and French. Other islands: swap in their official guide and legal lists |
+
+**Demo (2:30), only what works:** tomato leaf photo, confirm, three taps, result with a hidden product (1:15); typed whitefly symptoms, acetamiprid hidden as phased out (0:45); APEX dashboard (0:30).
+
+**Oracle technology and why not a simpler setup** (such as a small file database and our own code)
+
+| Oracle part | Job | What it adds |
+|---|---|---|
+| Autonomous AI Database | All data and rules | Managed, one place for the web app and the dashboard |
+| AI Vector Search with in-database embedding model | Matches typed symptoms by meaning | No separate vector store or outside AI service |
+| PL/SQL | Legal filter and dose | Same rules for every app that uses the database |
+| APEX | Officer dashboard | Dashboard on the same data without writing a second app |
+| OCI Compute | Hosts app and photo AI | Public link, Always Free |
+
+**Indicators** (targets are proposals; report only measured results)
+- Photo AI: right answer in the top 3 for 56 of 69 tomato test photos (measured on a laptop).
+- Symptom search: right problem in the top 3 for at least 16 of 20 sentences (target).
+- Dose: every hand-worked test case matches FAREI (target).
+- Safety: banned and phased-out products never recommended in tests (target).
+- After a pilot: time to get an answer; share of residue samples with a non-recommended pesticide (long term).
+
+**Assumptions:** farmers have a phone with internet and can read English; the 2019 guide is still current apart from the legal lists; farmers follow the advice.
+
+**Validation:** automated tests; a second person checks the data against the PDF; then FAREI officers review the data and a small farmer pilot compares the app's advice with an officer's.
 
 ## Order of work
 | Date | Goal |

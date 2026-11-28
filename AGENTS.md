@@ -4,7 +4,9 @@ Instructions for every coding agent in this repo (Claude Code and Codex). Edit t
 
 ## Project
 
-Not decided yet. Fill in the purpose, stack, and build, test and lint commands when the first code lands.
+Crop and pesticide app for the Island Innovation Challenge 2026. What we build, and what we don't, is fixed in [ARCHITECTURE.md, "What we are building"](ARCHITECTURE.md#what-we-are-building). Treatments and doses come only from the FAREI Guide Agricole 2019 PDF, never from AI.
+
+Stack: Oracle Autonomous AI Database, APEX, Python backend, TypeScript screens, photo AI in `ml/`. Tests: `python -m pytest ml/tests`. Fill in build and lint commands when the first app code lands.
 
 ## Shared repo
 
