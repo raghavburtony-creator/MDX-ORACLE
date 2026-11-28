@@ -1,6 +1,10 @@
 # MDX-ORACLE
 
-The project is not defined yet. This repo is set up for Claude Code and Codex.
+A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
+
+What we are building: [ARCHITECTURE.md](ARCHITECTURE.md#what-we-are-building). Tasks: [TASKS.md](TASKS.md).
+
+This repo is set up for Claude Code and Codex.
 
 ## Setup
 

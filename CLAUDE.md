@@ -1,8 +1,7 @@
-<<<<<<< HEAD
 @AGENTS.md
 
 <!-- Add only Claude Code-specific notes below. Shared rules go in AGENTS.md. -->
-=======
+
 # Project: crop and pesticide app (Island Innovation Challenge 2026)
 
 Hackathon by Oracle × Middlesex University Mauritius. Team of 5, based in Mauritius. **In-person pitch: 4 December 2026.** We only need a **working prototype**, not a full app.
@@ -10,6 +9,8 @@ Hackathon by Oracle × Middlesex University Mauritius. Team of 5, based in Mauri
 **Idea:** a farmer photographs (or describes) a crop problem, and the app gives FAREI's recommended treatment, the exact amount per sprayer tank and the waiting times. It blocks banned and phased-out pesticides. Officers see a dashboard of the Ministry's residue test results.
 
 ## Read these first
+- [ARCHITECTURE.md](ARCHITECTURE.md#what-we-are-building): **what we are building**, agreed 28 Nov. Every other document follows it.
+- [ORGANISERS_INSTRUCTIONS.md](ORGANISERS_INSTRUCTIONS.md): the organisers' email (theme, slides, deadlines, event day).
 - [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow): **official app flow** and technical design. Wins over PLAN.md.
 - [TASKS.md](TASKS.md): roles, checklists and timeline.
 - [ml/README.md](ml/README.md): photo AI, problem names, test results, limits.
@@ -19,19 +20,28 @@ Hackathon by Oracle × Middlesex University Mauritius. Team of 5, based in Mauri
 ## Submission requirements (from the organisers' slide)
 Team name, institution, members and roles, track, title, description (max 200 words); 7 min pitch + 3 min questions; max 5 slides; GitHub repo link; app deployed on OCI; Oracle APEX workspace; uses Oracle technology; judges can view the prototype; problem, solution, innovation, green-economy impact; clear documentation. The slide itself is marked "Confidential – Oracle Internal": never put an image of it in the repo.
 
+## Organisers' email (received 28 Nov; newer than the slide)
+- Theme: **SDGs for Small Island Developing States (SIDS)**. Show the problem's relevance to SIDS and the SDG contribution.
+- **Slides due Thu 3 Dec, 23:00** Mauritius time, by email, one per team, max 5, PPT/PPTX/PDF, file named `TeamName_TeamLeaderFullName`. Late = penalty.
+- Fri 4 Dec: arrive **08:00**. 7 min presentation including a 2:30 live demo, plus 3 min questions.
+- Fixed slide structure and timings: see [PLAN.md](PLAN.md#5-slides-7-minutes).
+- Oracle use must be shown in the live demo and justified against a simpler alternative.
+- The slide requirements above (GitHub, OCI, APEX, description) aren't mentioned in the email; keep meeting them.
+
 ## Decisions made
 - Custom web app (VS Code + Claude Code + GitHub) on an OCI Compute VM, plus an **APEX** dashboard on the same database.
 - **Oracle Autonomous AI Database** (26ai) holds all data and logic: Vector Search for symptom matching, PL/SQL for the legal filter and dose.
 - **No Spatial/GPS:** the app asks "Is there a river, stream, pond or drain within 16 m?"
 - **Photo AI is core** (decided 28 Nov): our own MobileNetV3 model in `ml/models`, run with ONNX on the VM. Typed symptoms cover pests and act as backup. Below 75% confidence the app says "Not sure". The farmer always confirms.
-- Farmer answers three taps: tank size, days to harvest, water within 16 m. Crop week only for late blight and chilli anthracnose. No questions for virus, healthy or no FAREI treatment.
-- Amount shown per tank. Whole-field totals and spray diary are not in the prototype.
+- Farmer answers three taps: tank size, days to harvest, water within 16 m. **No crop age question** (decided 28 Nov): tomato late blight uses FAREI's "disease already there" products; chilli anthracnose gets FAREI's advice and "Contact FAREI". No questions for virus, healthy or no FAREI treatment.
+- Amount shown per tank. Not in the prototype: spray diary, whole-field amounts, bee and weather reminders, chemical-family check, French and Kreol.
 - TypeScript screens, Python backend (expected; confirm).
-- **Prototype crops:** tomato end to end first, then chilli and cabbage ("Coming soon" until checked); lettuce only if time allows.
+- **Prototype crops:** tomato, chilli and cabbage. Build tomato end to end first. A crop shows "Coming soon" only if its data isn't checked in time.
 - Run on **Always Free** resources. All 5 accounts: $300 credit each, 365 days, no card, so we can't be billed. Accounts can't be linked; keep everything scripted in GitHub to move accounts.
 
 ## Still to decide (team meeting)
-- Track, team name, app name, roles.
+- Team name, **team leader**, app name, roles.
+- Confirm track and SDGs (proposed: Food security and sustainable agriculture; SDG 2, supported by SDG 12).
 
 ## Key facts and rules
 - **Doses come only from the FAREI Guide Agricole 2019 PDF** (dose per litre, re-entry hours, pre-harvest days), never from AI. The FAREI **web** version has copy errors, so don't use it. Printed page + 7 = PDF page.
@@ -47,4 +57,3 @@ Team name, institution, members and roles, track, title, description (max 200 wo
 - The user doesn't want to ask the organisers questions; work from available information.
 - Keep ARCHITECTURE.md, TASKS.md and PLAN.md up to date when decisions change.
 - Never commit passwords, keys or `.env`.
->>>>>>> a1fed6ed78cb55fd0e4cd71f1278ac011061e0af

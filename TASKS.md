@@ -1,8 +1,10 @@
 # Team tasks (updated Saturday 28 November 2026)
 
-**Pitch: Friday 4 December. Stop adding features: Wednesday 2 December.**
+**Pitch: Friday 4 December. Stop adding features: Wednesday 2 December.** Rules and deadlines: [ORGANISERS_INSTRUCTIONS.md](ORGANISERS_INSTRUCTIONS.md).
 
 ## The app
+**The agreed list of what we build, and what we don't, is in [ARCHITECTURE.md](ARCHITECTURE.md#what-we-are-building).**
+
 A farmer takes or uploads a photo of a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. Officers see Ministry residue results on an Oracle APEX dashboard.
 
 ```
@@ -19,7 +21,7 @@ Oracle Autonomous AI Database: data, symptom search, legal filter, dose, APEX da
 
 ```
 1. CHOOSE CROP
-   [Tomato]    [Chilli: coming soon]    [Cabbage: coming soon]
+   [Tomato]    [Chilli]    [Cabbage]
                               |
 2. WHAT DO YOU SEE?           |
           +-------------------+-------------------+
@@ -58,7 +60,6 @@ Oracle Autonomous AI Database: data, symptom search, legal filter, dose, APEX da
    Days to harvest:    [0]  [1-2]  [3-6]  [7-13]  [14+]
    Water within 16 m
    (about 20 steps)?   [Yes]  [No]  [Not sure]
-   (crop week is asked only for late blight and chilli anthracnose)
           |
 5. DATABASE CHECKS
    - hides banned and phased-out products, and says why
@@ -90,7 +91,7 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 
 **Rules for everyone**
 - AI only names the problem. Treatments and doses come from the database, typed from the [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) with the page number. PDF page = printed page + 7.
-- Tomato end to end first. Chilli and cabbage show "Coming soon" until their data is checked. Don't hard-code tomato.
+- Tomato, chilli and cabbage are all in the prototype. Build tomato end to end first. A crop shows "Coming soon" only if its data isn't checked in time. Don't hard-code tomato.
 - Never put in GitHub: passwords, `.env`, a picture of the organisers' submission guidelines slide, FAREI's PDF or photos.
 
 ## Where we are
@@ -108,10 +109,12 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 |---|---|---|
 | `POST /api/diagnose` | photo, crop | up to 3 problems with confidence |
 | `POST /api/symptoms` | crop, text | up to 3 problems |
-| `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m (yes / no / not sure), crop week (only when needed) | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
+| `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m (yes / no / not sure) | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | Banned, Phasing out, Restricted, Recommended or Unknown |
 
 3. A name for each role below, and for the data checker.
+4. **Team name and team leader** (needed for the slide file name and email subject).
+5. **Track and SDGs** (proposed: Food security and sustainable agriculture; SDG 2 *Zero hunger*, supported by SDG 12 *Responsible consumption and production*).
 
 ## Roles
 
@@ -132,7 +135,7 @@ The detailed rules are in [ARCHITECTURE.md](ARCHITECTURE.md#final-user-flow). Re
 - [ ] Add the pests (tomato first: whitefly, leaf miner, fruit caterpillar)
 - [ ] Write 1-2 plain sentences per problem (shown on screen and used by text search)
 - [ ] Tables: `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_results`, `scans`
-- [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs, crop week from and to (late blight, chilli anthracnose)
+- [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs. For tomato late blight, type FAREI's "en cas d'attaque déclarée" rows (p.436), not the weekly prevention schedule
 - [ ] Symptom search (Vector Search with the in-database model, see `ARCHITECTURE.md`)
 - [ ] PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`
 
@@ -152,10 +155,10 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 **Done when:** all four requests work against the real database.
 
 ### 4. Screens (TypeScript, phone first) — name: ______
-- [ ] Screen 1: crop (tomato; others "Coming soon"); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
+- [ ] Screen 1: crop (tomato, chilli, cabbage; "Coming soon" only for a crop without checked data); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
 - [ ] Confirm: up to 3 problems with example photo and description; below 75% show "Not sure"; "This one", "None of these", "Not sure" (contact FAREI, no pesticide)
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
-- [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure; crop week only when needed
+- [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure
 - [ ] Screen 3: treatment cards, hidden products with reason, amount per tank, waiting times, safety steps (p.29-31), source page
 - [ ] "Check my product" page
 - [ ] On results: "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
@@ -176,10 +179,14 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 **Done when:** judges can open the app link and the dashboard.
 
 ## Everyone
+- [ ] Fill in the organisers' meal preference form (each member)
 - [ ] Submission details: team name, institution, members and roles, track, title, description (200 words max), GitHub link, app link, APEX workspace
 - [ ] Remove anything from the description that doesn't work (draft in `PLAN.md`, updated 28 Nov)
-- [ ] 7-minute pitch + 3 minutes of questions, 5 slides: problem; solution and live demo; Oracle technology; innovation; green economy and next steps
-- [ ] Backup video and rehearsal
+- [ ] 5 slides in the organisers' structure (`PLAN.md`, "5 slides"): overview; problem; solution and demo; innovation and impact; next steps
+- [ ] **Email slides by Thu 3 Dec midday** (deadline 23:00, late = penalty): PPT/PPTX/PDF named `TeamName_TeamLeaderFullName`, subject `Island Innovation Challenge 2026 – Team Name – Presentation Submission`, to the three addresses in the organisers' email. Team leader sends, once
+- [ ] Backup video of the working prototype
+- [ ] Rehearse: 7 minutes including the 2:30 demo, then 3 minutes of questions (technical and non-technical)
+- [ ] Friday 4 Dec: on campus by **08:00**
 
 ## Timeline
 | Day | Goal |
@@ -188,13 +195,13 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 | Sun 29 | Tomato data checked; tables loaded; backend and screens working with made-up answers |
 | Mon 30 | Tomato works end to end on the public link |
 | Tue 1 | Chilli and cabbage; APEX dashboard |
-| Wed 2 | Stop features; fix, README, slides |
-| Thu 3 | Backup video, rehearsal |
-| Fri 4 | Pitch |
+| Wed 2 | Stop features; fix, README, finish slides |
+| Thu 3 | **Email slides by midday** (deadline 23:00); backup video, rehearsal |
+| Fri 4 | Arrive 08:00; pitch |
 
 ## If we run late, drop in this order
 1. Photos for chilli and cabbage (use typed symptoms)
 2. Chilli and cabbage altogether
 3. Extra dashboard charts (keep at least one APEX page: it's required)
 
-**Not building:** whole-field totals, spray diary, French and Kreol.
+**Not building:** spray diary, whole-field amounts, bee and weather reminders, chemical-family check, French and Kreol.

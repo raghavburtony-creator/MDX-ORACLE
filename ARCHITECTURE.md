@@ -5,6 +5,31 @@ The research plan (data sources, rules, evidence) is in `PLAN.md`; who builds wh
 
 **Photo AI is core.** We trained our own model (see Photo AI). Typed symptoms cover pests and act as the backup.
 
+## What we are building
+Agreed 28 Nov 2026. Every other document follows this list.
+
+**Prototype for 4 December**
+1. Choose a crop: tomato, chilli or cabbage. A crop shows "Coming soon" only if its data isn't checked in time.
+2. Show the problem: photograph a diseased leaf, or type what you see (insects, holes).
+3. Confirm: pick one of up to 3 suggestions. Below 75% sure, the app warns "Not sure".
+4. No spray for a virus or a healthy plant. If FAREI lists no treatment: "Contact FAREI".
+5. Three taps: tank size, days to harvest, water within 16 m.
+6. Safety checks: hide banned and phased-out products, and products needing a longer wait before harvest. Near water: natural products first, with a warning.
+7. Result: FAREI treatment, amount per tank, waiting times, safety steps, FAREI page number.
+8. Check my product: type a product name and see whether it is banned, being phased out, restricted, recommended or unknown.
+9. Officer dashboard (Oracle APEX): the Ministry's pesticide test results.
+
+**Not building now (next steps)**
+- Spray diary (a record of each spraying)
+- Whole-field amounts (method in `CALCULATION.md`)
+- Bee and weather reminders
+- "Don't repeat the same chemical family" check
+- French and Kreol
+
+**No crop age question.** FAREI's weekly schedules for tomato late blight (p.435-436) and chilli anthracnose (p.371-372) are for prevention on healthy plants. Our farmer already sees the disease, so:
+- Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.
+- Chilli anthracnose: FAREI has no rows for a disease already there and says a visible attack is hard to control (p.372, note 2). Show its hygiene steps and "Contact FAREI".
+
 **Background (checked 26 Nov 2026):** in UK South (London), OCI Generative AI image models are dedicated-cluster only, which bills every hour ([models by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm)). This is one reason we run our own small model on our server.
 
 ## Final user flow
@@ -12,7 +37,7 @@ The research plan (data sources, rules, evidence) is in `PLAN.md`; who builds wh
 
 ```
 1. CHOOSE CROP
-   [Tomato]    [Chilli: coming soon]    [Cabbage: coming soon]
+   [Tomato]    [Chilli]    [Cabbage]
                               |
 2. WHAT DO YOU SEE?           |
           +-------------------+-------------------+
@@ -51,7 +76,6 @@ The research plan (data sources, rules, evidence) is in `PLAN.md`; who builds wh
    Days to harvest:    [0]  [1-2]  [3-6]  [7-13]  [14+]
    Water within 16 m
    (about 20 steps)?   [Yes]  [No]  [Not sure]
-   (crop week is asked only for late blight and chilli anthracnose)
           |
 5. DATABASE CHECKS
    - hides banned and phased-out products, and says why
@@ -85,7 +109,7 @@ WHO BUILDS WHAT (roles in TASKS.md)
 - **75%:** below it, the screen says "Not sure. Add a closer photo or describe the symptoms" and still lists the suggestions. The farmer can take or upload another photo, describe the problem, or compare the suggestions and pick one; "Not sure" leads to FAREI with no pesticide. On 69 tomato test photos, answers at 75% or more were right 24 of 30 times; below it, 12 of 39.
 - **Days to harvest:** use the lower end of the range (3-6 counts as 3). Hide products whose pre-harvest wait is longer.
 - **Water (yes or not sure):** biological options first, and "Leave an unsprayed strip next to the water. Don't mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank." The 16 m trigger is **our cautious choice**, based on the widest river reserve ([Forestry Service](https://forestry.govmu.org/Pages/River-reserves.aspx), Forests and Reserves Act 1983; page read, Act not read). It is not a legal spraying distance, and the Code of Practice gives none.
-- **Crop age:** asked only for tomato late blight and chilli anthracnose, whose FAREI products depend on the week.
+- **No crop age question:** see "What we are building".
 - **Legal filter:** banned and phased-out products are removed, and the screen says so ("Acetamiprid hidden: being phased out"). Restricted ones are flagged.
 
 **Results with no pesticide**
@@ -101,7 +125,7 @@ WHO BUILDS WHAT (roles in TASKS.md)
 
 **Also:** "Check my product" (type a name, see Banned, Phasing out, Restricted, Recommended or Unknown) and the officer dashboard.
 
-**Not in the prototype:** whole-field totals (next step, method in `CALCULATION.md`), spray diary, chemical-family rotation, French and Kreol.
+**Not in the prototype:** see "Not building now" at the top.
 
 **Fallbacks:** if text search isn't working by Tuesday 1 Dec, use a tap-the-problem list. If a crop's photo results are unreliable, offer typing only for it.
 
@@ -110,7 +134,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 | Part | Prototype version |
 |---|---|
-| Crops | **Tomato end to end first** (p.425-437), then chilli (p.364-373) and cabbage (p.165-173). Lettuce only if time allows. Screens, requests and tables work for any crop |
+| Crops | Tomato (p.425-437), chilli (p.364-373) and cabbage (p.165-173). Build tomato end to end first, then add the other two. Screens, requests and tables work for any crop |
 | Data | Tomato diseases and pests first, from the FAREI PDF, plus the banned list (73) and phase-out list |
 | Diagnosis | Photo AI for leaf diseases; text search for pests and as backup |
 | Questions | Tank size, days to harvest, water within 16 m |
@@ -166,7 +190,7 @@ TypeScript screens and a Python backend are expected; confirm with whoever build
 |---|---|---|
 | `POST /api/diagnose` | photo, crop | up to 3 problems with confidence |
 | `POST /api/symptoms` | crop, text | up to 3 problems |
-| `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m, crop week (only when needed) | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
+| `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
 ### Connecting the parts on Oracle Cloud (not yet tried)
@@ -210,7 +234,7 @@ All tables carry `source` and `source_page` where data comes from a document. `p
 
 **PL/SQL package `advice_pkg`**
 - `match_symptoms(crop_id, text)` returns the top 3 problems using `VECTOR_DISTANCE` within the crop.
-- `allowed_treatments(problem_id, days_to_harvest, water_nearby, crop_week)`:
+- `allowed_treatments(problem_id, days_to_harvest, water_nearby)`:
   - joins `treatments` with `substance_status`
   - removes BANNED and PHASE_OUT rows, flags RESTRICTED
   - removes rows where `phi_days` > days to harvest
@@ -229,7 +253,7 @@ The 16 photo AI names are in `ml/README.md`. Acetamiprid and lufénuron stay in 
 
 ## Farmer screens
 1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.
-2. Three taps: tank size, days to harvest, water within 16 m (crop week only when needed).
+2. Three taps: tank size, days to harvest, water within 16 m.
 3. Result: treatment cards, hidden products with the reason, amount per tank, waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
 
