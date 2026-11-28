@@ -1,0 +1,11 @@
+# Needed by diagnose.py
+numpy
+Pillow
+onnxruntime
+# Only for the ready-made tomato model (not needed once our own model covers tomato)
+torch
+transformers>=4.44
+# Only for tests and training
+pytest
+onnx
+torchvision

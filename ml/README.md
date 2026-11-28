@@ -1,0 +1,129 @@
+# Photo diagnosis
+
+The photo model only **names the problem**. The farmer confirms it, and the database chooses the treatment and amount from FAREI's guide.
+
+## For the backend (Python)
+
+```python
+from ml.diagnose import diagnose
+
+diagnose(photo_bytes, "tomato")             # or "chilli", "cabbage"
+# [{"problem_id": "tomato_early_blight", "confidence": 0.82}, ...]  up to 3, best first
+diagnose(photo_bytes, "chilli", mock=True)  # made-up reply, no model needed
+```
+
+- `[]` means there is no photo model for that crop: ask for typed symptoms.
+- `ValueError` means the file is not a readable photo, or the crop is unknown.
+- Install: `pip install -r ml/requirements.txt`
+
+**Screen rules**
+- Always let the farmer confirm, or say "none of these" and type symptoms.
+- Ask for one leaf, close up, on a plain background (for example a sheet of paper).
+- Don't treat `confidence` as proof. The ready-made model was often confident and wrong.
+
+## Which model answers
+
+1. `ml/models/crop_model.onnx` (ours), if it exists and knows the crop.
+2. Otherwise, for tomato only, [wellCh4n/tomato-leaf-disease-classification-vit](https://huggingface.co/wellCh4n/tomato-leaf-disease-classification-vit) (Apache-2.0, about 340 MB, downloaded on first use).
+
+## Train our model (Google Colab)
+
+Open `train_colab.ipynb` in [Colab](https://colab.research.google.com), upload `train.py` and `diagnose.py` when asked, and run the cells. Unzip `crop_model.zip` into `ml/models/`.
+
+## Test on real photos
+
+```
+python ml/get_test_photos.py
+python ml/score_photos.py ml/data/tomato_test
+```
+
+Tests for the code: `python -m pytest ml/tests`
+
+## Problem names
+
+The database must use exactly these `problem_id`s. "Page" is the FAREI Guide Agricole 2019 printed page.
+
+| problem_id | App shows | Page |
+|---|---|---|
+| tomato_early_blight | Treatments | 435-436 |
+| tomato_late_blight | Treatments, by crop week (ask crop age) | 435-436 |
+| tomato_bacterial_spot | Treatments | 434-435 |
+| tomato_spider_mites (ready-made model only) | Treatments | 431-433 |
+| tomato_mosaic_virus, tomato_yellow_leaf_curl_virus | Advice, no spray | 436-437 |
+| tomato_leaf_mold, tomato_septoria_leaf_spot, tomato_target_spot (last: ready-made only) | "No FAREI treatment listed. Contact FAREI." | not in tomato chapter |
+| chilli_anthracnose | Treatments, by crop week | 370-372 |
+| chilli_cercospora_leaf_spot ("taches brunes") | Treatments | 371-372 |
+| chilli_leaf_curl_virus | Advice, no spray. FAREI doesn't name "leaf curl": team to confirm | 372 |
+| cabbage_alternaria_leaf_spot ("taches noires") | Treatments | 171-172 |
+| cabbage_black_rot ("nervation noire") | Treatments | 171-172 |
+| cabbage_downy_mildew | Treatments | 171-172 |
+| tomato_healthy, chilli_healthy, cabbage_healthy | No spray | |
+
+Never show a different problem's treatment because the real one has none. Every treatment still goes through the banned and phase-out filter.
+
+## Photos used for training
+
+| Crop | Source | Licence | Note |
+|---|---|---|---|
+| Tomato | [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset), Singh et al. 2020 | CC BY 4.0 | About 675 training photos from the internet; no spider mites |
+| Chilli | [Mendeley wzc6r6w5w5](https://data.mendeley.com/datasets/wzc6r6w5w5), Biswas, Hossain, Hasan | CC BY 4.0 | Description also says non-commercial. About 1,500 photos |
+| Cabbage | [Mendeley sjmgzhwrxv](https://data.mendeley.com/datasets/sjmgzhwrxv), Ayawli et al. | CC BY 4.0 | Only 205 original photos; altered copies left out |
+
+## Test results
+
+### Ready-made tomato model (28 Nov 2026)
+PlantDoc test photos, which are not its training set:
+
+| Problem | Photos | Right first | In top 3 |
+|---|---|---|---|
+| Early blight | 9 | 7 | 9 |
+| Late blight | 10 | 8 | 10 |
+| Septoria leaf spot | 11 | 7 | 11 |
+| Yellow leaf curl virus | 6 | 3 | 4 |
+| Leaf mold | 6 | 1 | 3 |
+| Bacterial spot | 9 | 0 | 2 |
+| Healthy | 8 | 0 | 0 |
+| Mosaic virus | 10 | 0 | 0 |
+| **All** | **69** | **26** | **39** |
+
+- On 100 of its own validation photos it got all 100 right, so our code loads and uses it correctly.
+- On real photos, of 52 answers at 75% confidence or more only 23 were right.
+- All 8 healthy leaves were called a disease or virus.
+- Spider mites and target spot were not tested.
+
+### Our model (trained 28 Nov 2026, MobileNetV3-Large, 16 rounds)
+Tomato, same 69 PlantDoc test photos, run on a laptop:
+
+| Problem | Photos | Right first | In top 3 |
+|---|---|---|---|
+| Early blight | 9 | 6 | 8 |
+| Late blight | 10 | 6 | 10 |
+| Septoria leaf spot | 11 | 7 | 11 |
+| Yellow leaf curl virus | 6 | 5 | 5 |
+| Leaf mold | 6 | 3 | 5 |
+| Bacterial spot | 9 | 3 | 6 |
+| Healthy | 8 | 4 | 6 |
+| Mosaic virus | 10 | 2 | 5 |
+| **All** | **69** | **36** | **56** |
+
+Of 30 answers at 75% confidence or more, 24 were right.
+
+Chilli and cabbage, photos held back during the Colab run (share right first):
+
+| Problem | Photos | Right first |
+|---|---|---|
+| Chilli anthracnose | 69 | 99% |
+| Chilli Cercospora, healthy, leaf curl | 233 | 100% |
+| Cabbage downy mildew | 6 | 100% |
+| Cabbage healthy | 13 | 85% |
+| Cabbage Alternaria spot | 14 | 79% |
+| Cabbage black rot | 6 | 50% |
+
+The chilli scores are probably far better than real life (test photos come from the same collection) and have not been checked on outside photos.
+
+Our model covers all three crops, so the ready-made tomato model is no longer used and the server needs neither `torch` nor `transformers`.
+
+## Limits
+- Leaf diseases only: no insects, no fruit. Our model has no spider mites or target spot: use typed symptoms.
+- The model always picks from its list, even for a photo of something else.
+- Test sets are small and not from Mauritius. Chilli and cabbage test photos come from the same collections as their training photos, so their scores will look better than real life.
