@@ -10,7 +10,6 @@ Hackathon by Oracle × Middlesex University Mauritius. Team of 5, based in Mauri
 - [ml/README.md](ml/README.md): photo AI, problem names, test results, limits.
 - [CALCULATION.md](CALCULATION.md): amount per tank; whole-field method (next step).
 - [PLAN.md](PLAN.md): research. Agriculture basics, FAREI rules, the Code of Practice, legal lists, Mauritius evidence, what we can and can't claim, sources, slides.
-- `info.md` and `suggested architecture for now.png` are an earlier chat with Google AI Mode. They're unverified and partly superseded (e.g. no Spatial).
 
 ## Submission requirements (from the organisers' slide)
 Team name, institution, members and roles, track, title, description (max 200 words); 7 min pitch + 3 min questions; max 5 slides; GitHub repo link; app deployed on OCI; Oracle APEX workspace; uses Oracle technology; judges can view the prototype; problem, solution, innovation, green-economy impact; clear documentation. The slide itself is marked "Confidential – Oracle Internal": never put an image of it in the repo.

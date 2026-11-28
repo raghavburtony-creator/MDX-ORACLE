@@ -150,7 +150,7 @@ National results for Jan-Oct 2025, published Jan 2026 ([L'Express via allAfrica]
 | Pesticide not recommended for that crop | 16.18% |
 ACIM points out that 787 samples is small next to about 150,000 tonnes of vegetables a year, and that results come out months after the produce is sold.
 
-**Eco-Sud post** (Mauritian environmental NGO, [Facebook](https://www.facebook.com/ecosud.mu/posts/pesticides-%C3%A0-maurice-des-r%C3%A9sultats-officiels-qui-doivent-nous-alerter-que-retrou/1423066190002325/); text and images supplied by the user, saved in this folder as "facebook post pesticide 1.jpg" and "2.jpg"). Based on the PRO's May and June 2026 reports:
+**Eco-Sud post** (Mauritian environmental NGO, [Facebook](https://www.facebook.com/ecosud.mu/posts/pesticides-%C3%A0-maurice-des-r%C3%A9sultats-officiels-qui-doivent-nous-alerter-que-retrou/1423066190002325/); text and images supplied by the user; the images are not kept in this repo). Based on the PRO's May and June 2026 reports:
 | Month | Samples | Above the limit | Not recommended |
 |---|---|---|---|
 | May 2026 | 34 | 1 | 14 |
@@ -436,7 +436,6 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 
 **Event (files in this folder)**
 - info.txt, the event poster (oracle x middlesex hackathon.jpg), the Project submission guidelines slide (shared in chat, kept out of GitHub)
-- info.md and suggested architecture for now.png: a chat with Google AI Mode, so unverified
 
 **Pesticide doses and recommendations**
 - FAREI Guide Agricole 2019, web version (Read: 4 crop pages, dose tables, pest tables appear copied from groundnut): https://farei.mu/apmis/guide/index.html
