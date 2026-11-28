@@ -1,0 +1,29 @@
+approval_policy = "on-request"
+default_permissions = "project"
+
+# Do not add sandbox_mode: it makes Codex ignore the permission profile.
+[permissions.project]
+extends = ":workspace"
+
+[permissions.project.filesystem]
+glob_scan_max_depth = 4
+"~/.oci" = "deny"
+
+[permissions.project.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+
+# Oracle Cloud MCP servers. Keep versions in step with .mcp.json.
+[mcp_servers.oci-cloud]
+command = "uvx"
+args = ["--python", "3.13", "oracle.oci-cloud-mcp-server@2.3.1"]
+env_vars = ["OCI_CONFIG_PROFILE"]
+startup_timeout_sec = 120
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.oci-api]
+command = "uvx"
+args = ["--python", "3.13", "oracle.oci-api-mcp-server@2.2.0"]
+env_vars = ["OCI_CONFIG_PROFILE"]
+startup_timeout_sec = 120
+default_tools_approval_mode = "prompt"

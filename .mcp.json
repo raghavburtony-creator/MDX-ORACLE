@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "oci-cloud": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--python", "3.13", "oracle.oci-cloud-mcp-server@2.3.1"],
+      "env": { "OCI_CONFIG_PROFILE": "${OCI_CONFIG_PROFILE:-DEFAULT}" }
+    },
+    "oci-api": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--python", "3.13", "oracle.oci-api-mcp-server@2.2.0"],
+      "env": { "OCI_CONFIG_PROFILE": "${OCI_CONFIG_PROFILE:-DEFAULT}" }
+    }
+  }
+}

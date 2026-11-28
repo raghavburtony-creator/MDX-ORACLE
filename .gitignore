@@ -1,0 +1,10 @@
+# Secrets
+.env
+.env.*
+.oci/
+*.pem
+
+# Personal agent files
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.override.md

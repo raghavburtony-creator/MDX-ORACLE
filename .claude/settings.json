@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(~/.oci/**)"],
+    "ask": ["mcp__oci-cloud__invoke_oci_api", "mcp__oci-api__run_oci_command"]
+  }
+}
