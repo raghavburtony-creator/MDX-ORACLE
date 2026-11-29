@@ -19,7 +19,13 @@ sequenceDiagram
   S->>B: POST /api/symptoms (crop, text)
   B->>D: match_symptoms(crop_id, text)
   D->>D: VECTOR_EMBEDDING of the text, VECTOR_DISTANCE within the crop
-  D-->>B: top 3 problems
-  B-->>S: up to 3 problems
-  S-->>F: confirm screen with example photo and description
+  alt search works
+    D-->>B: up to 3 problems with match_rank, best_sentence and distance
+    B-->>S: up to 3 problems
+    S-->>F: confirm screen with example photo and description
+  else error -20007, search not set up
+    D-->>B: error
+    B-->>S: no matches
+    S-->>F: tap-the-problem list
+  end
 ```

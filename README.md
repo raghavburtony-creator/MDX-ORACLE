@@ -39,7 +39,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
 | [ml/](ml/README.md) | Photo AI: `diagnose()`, training, tests, the trained model |
-| `db/`, `data/` | To come: SQL scripts and FAREI data with page numbers |
+| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
 | `backend/`, `frontend/` | To come: FastAPI and the TypeScript screens |
 | `apex/`, `deploy/` | To come: the exported APEX app; server setup |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
@@ -56,7 +56,9 @@ python -m pytest ml/tests      # 36 pass, 3 skip without torch
 python ml/try_photo.py tomato  # opens a file picker; also chilli or cabbage
 ```
 
-The backend, screens and database steps are added here when that code lands.
+**Database:** `python -m pytest db/tests` checks the typed data and the loader. Setting up and loading the Oracle database: [db/README.md](db/README.md).
+
+The backend and screens steps are added here when that code lands.
 
 ## Setup for coding agents
 

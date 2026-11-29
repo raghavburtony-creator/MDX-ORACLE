@@ -17,15 +17,11 @@ sequenceDiagram
   participant D as advice_pkg
   F->>S: three taps (tank, days to harvest, water within 16 m)
   S->>B: POST /api/recommend (problem_id, tank litres, days, water)
-  B->>D: allowed_treatments(problem_id, days_to_harvest, water_nearby)
+  B->>D: allowed_treatments(problem_id, days_to_harvest, water_nearby, tank_litres)
   D->>D: hide banned and phased-out, flag restricted
   D->>D: hide products whose wait before harvest is longer
   D->>D: biological first if water is yes or not sure
-  D-->>B: allowed and hidden treatments with reasons
-  loop each allowed treatment
-    B->>D: dose_per_tank(treatment_id, tank_litres)
-    D-->>B: amount and unit
-  end
+  D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
   alt nothing left
     B-->>S: no safe option
     S-->>F: "No safe option in our data. Contact FAREI."

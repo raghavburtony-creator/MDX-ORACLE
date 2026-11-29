@@ -1,0 +1,85 @@
+import pytest
+
+import make_seed
+
+SMALL = {
+    "crops": [{"crop_id": "tomato", "name_en": "Tomato", "farei_page": "425"}],
+    "problems": [{"problem_id": "p1", "crop_id": "tomato", "name_en": "Farmer's pest"}],
+    "treatments": [{"problem_id": "p1", "active_ingredient": "X", "dose_value": "0.25"}],
+    "trade_names": [{"trade_name": "Brand", "active_ingredient": "X"}],
+    "substance_status": [{"active_ingredient": "X", "status": "BANNED", "list_date": ""}],
+    "symptoms": [{"problem_id": "p1", "description_en": "Holes in leaves.",
+                  "source_url": "https://example.org/page"}],
+}
+
+
+def test_text_is_quoted_and_apostrophes_are_doubled():
+    assert make_seed.literal("name_en", "Farmer's pest") == "'Farmer''s pest'"
+
+
+def test_empty_cell_is_null_not_zero():
+    assert make_seed.literal("phi_days", "") == "NULL"
+
+
+def test_number_is_not_quoted():
+    assert make_seed.literal("dose_value", "0.25") == "0.25"
+
+
+@pytest.mark.parametrize("bad", ["1-1.5", "0,25", "7 days", "nan"])
+def test_text_in_a_number_column_is_refused(bad):
+    with pytest.raises(ValueError):
+        make_seed.literal("dose_value", bad)
+
+
+def test_script_is_one_block_that_commits_only_at_the_end():
+    sql = make_seed.build_sql(SMALL)
+    body = [line for line in sql.splitlines() if not line.startswith("--")]
+    assert body[0] == "SET DEFINE OFF"
+    assert body[1] == "BEGIN"
+    assert body[-3:] == ["  COMMIT;", "END;", "/"]
+    assert sql.count("COMMIT") == 1
+    assert "" not in body
+
+
+def test_crops_and_problems_are_updated_never_deleted():
+    sql = make_seed.build_sql(SMALL)
+    assert "MERGE INTO crops" in sql
+    assert "MERGE INTO problems" in sql
+    for table in ("crops", "problems", "scans"):
+        assert f"DELETE FROM {table}" not in sql
+
+
+def test_only_tomato_treatments_are_replaced():
+    sql = make_seed.build_sql(SMALL)
+    delete = ("DELETE FROM treatments WHERE problem_id IN "
+              "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
+    assert delete in sql
+    assert sql.index(delete) < sql.index("INSERT INTO treatments")
+
+
+def test_shared_lists_are_replaced_completely():
+    sql = make_seed.build_sql(SMALL)
+    for table in ("trade_names", "substance_status"):
+        assert sql.index(f"DELETE FROM {table};") < sql.index(f"INSERT INTO {table}")
+
+
+def test_insert_names_its_columns():
+    sql = make_seed.build_sql(SMALL)
+    assert ("INSERT INTO treatments (problem_id, active_ingredient, dose_value) "
+            "VALUES ('p1', 'X', 0.25);") in sql
+
+
+def test_source_links_stay_in_the_csv_because_the_table_has_no_column_for_them():
+    sql = make_seed.build_sql(SMALL)
+    assert "source_url" not in sql
+    assert "example.org" not in sql
+    assert ("INSERT INTO symptoms (problem_id, description_en) "
+            "VALUES ('p1', 'Holes in leaves.');") in sql
+
+
+def test_tomato_symptoms_are_replaced_not_added_again():
+    sql = make_seed.build_sql(SMALL)
+    delete = ("DELETE FROM symptoms WHERE problem_id IN "
+              "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
+    assert delete in sql
+    assert sql.index(delete) < sql.index("INSERT INTO symptoms")

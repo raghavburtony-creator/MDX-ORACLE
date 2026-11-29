@@ -18,9 +18,9 @@ sequenceDiagram
   F->>S: types a product or ingredient name
   S->>B: GET /api/check-product?q=name
   B->>D: check_product(text)
-  D->>D: search trade names and ingredients
+  D->>D: search trade names, product names, ingredients and the legal lists
   D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
-  D-->>B: every match with its status
+  D-->>B: one row per match with its status, or one Unknown row if nothing matches
   B-->>S: matches
   S-->>F: status for each match
 ```

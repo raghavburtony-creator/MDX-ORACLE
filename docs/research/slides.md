@@ -70,7 +70,7 @@ These numbers are for this product only. Every product has its own dose in the d
 
 **Indicators** (targets are proposals; report only measured results)
 - Photo AI: right answer in the top 3 for 56 of 69 tomato test photos (measured on a laptop).
-- Symptom search: right problem in the top 3 for at least 16 of 20 sentences (target).
+- Symptom search: right problem in the top 3 for 18 of 20 test sentences, first for 11 (target 16 in the top 3; measured 29 Nov on tomato, with sentences written by the team's AI assistant after reading the stored descriptions, not by farmers).
 - Dose: every hand-worked test case matches FAREI (target).
 - Safety: banned and phased-out products never recommended in tests (target).
 - After a pilot: time to get an answer; share of residue samples with a non-recommended pesticide (long term).

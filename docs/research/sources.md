@@ -42,6 +42,10 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 - Four new pesticide regulations, Oct 2026 article (Read): https://mauritiusranking.com/four-new-pesticide-regulations-introduced-to-tighten-rules-in-mauritius/
 - Mauritius pesticide residues, 2020 news article (Found; possible problem-slide source): https://allafrica.com/stories/202003100938.html
 
+**Symptom descriptions and text model**
+- Tomato symptom sentences (29 Nov; read by the team's AI assistant, for some pages only as quotes from a page-reading tool; not yet checked by a person): university, government and Pacific island fact sheets (Wisconsin, Cornell, UC IPM, UConn, Florida IFAS, Pacific Pests, Pathogens & Weeds, EPPO), one link per sentence in [data/symptoms.csv](../../data/symptoms.csv)
+- Oracle's page linking the `all_MiniLM_L12_v2` model for the database (Read through a page-reading tool; it links a `.zip`, while our script downloads a `.onnx` file from another Oracle storage link): https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html
+
 **Image datasets**
 - PlantDoc (Found): https://github.com/pratikkayal/PlantDoc-Dataset and Roboflow copy https://universe.roboflow.com/hasintha-hewage/plantdoc-cbl3c
 - PlantVillage (Found): https://github.com/spMohanty/PlantVillage-Dataset and https://www.tensorflow.org/datasets/catalog/plant_village
@@ -78,7 +82,7 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 ### P8.1 Not yet done (team tasks)
 
 - Read the chapters of the chosen crops (e.g. cabbage p.165, onion p.321, chilli p.364, potato p.392) and type their tables.
-- Read the common diseases photo pages (p.462-473) for symptom descriptions.
+- Compare our symptom sentences with the common diseases photo pages (p.462-473). Those pages have only captions, so the sentences come from the fact sheets above.
 - Confirm the emergency numbers.
 - Find the 2022 National Audit Office pesticide report on nao.govmu.org.
 - Check the Mauritius pesticide-per-hectare figure and year on Our World in Data.

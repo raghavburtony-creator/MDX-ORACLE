@@ -101,3 +101,6 @@ flowchart LR
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Branches, PRs, reviews, who owns what |
 | [../NOTICE.md](../NOTICE.md) | Licences and credits of data and imported files |
 | [../ml/README.md](../ml/README.md) | The photo AI: how to call it, problem names, test results, limits |
+| [../db/README.md](../db/README.md) | The database scripts: run order and the call contract for the backend |
+| [../db/SETUP.md](../db/SETUP.md) | How the Oracle database `cropdb` was set up |
+| [../data/README.md](../data/README.md) | The data files, their sources and the checklist for the data checker |
