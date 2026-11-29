@@ -11,9 +11,9 @@
 ```mermaid
 flowchart LR
   D["FAREI dose per litre"] --> M["x tank litres"]
-  M --> A["Amount per tank, shown to 2 decimals"]
-  P["Partner product"] --> A2["Its own amount"]
-  B["Bait"] --> I["FAREI instruction, no calculation"]
+  M --> A["Amount per tank (build now)"]
+  A -.-> W["Whole field: next step, not in the prototype"]
+  X["Treatments that do not fit the formula"] --> R["Handled separately, A13.3"]
 ```
 
 ## A13 Spray calculation

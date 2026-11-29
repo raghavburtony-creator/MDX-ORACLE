@@ -5,14 +5,13 @@
 **At a glance**
 
 - **What it is:** Photo model options and image datasets (P6).
-- **In plain words:** Why we trained our own small model and which public photo datasets it learned from.
+- **In plain words:** Background only, superseded on 28 Nov when we trained our own model: the options compared before then, and the image datasets considered. What was actually used is in [ml/README.md](../../ml/README.md).
 - **Related files:** [ml/README.md](../../ml/README.md) · [photo-ai.md (A4)](../architecture/photo-ai.md) · [decisions: stack (D-09)](../decisions/stack.md)
 
 ```mermaid
 flowchart LR
-  O["Options compared"] --> C["Our MobileNetV3 model"]
-  D["PlantDoc + Mendeley datasets"] --> C
-  C --> M["ml/models/crop_model.onnx"]
+  O["Options compared: ready-made or OCI Vision"] --> S["Superseded: our own model, see ml/README.md"]
+  D["P6.1 image datasets considered"] --> T["Training and testing"]
 ```
 
 ## P6 Photo model options

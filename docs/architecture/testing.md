@@ -5,15 +5,14 @@
 **At a glance**
 
 - **What it is:** How we check that the app is right (A14).
-- **In plain words:** Automated tests for the photo AI, the database rules and the backend, then hand checks on a phone and against the FAREI PDF before submitting.
+- **In plain words:** The checks to run: dose, legal and rule cases, symptom matching, the photo AI tests, a full run on a phone, and hand checks against the FAREI PDF before submitting.
 - **Related files:** [calculation.md (A13.5)](calculation.md) · [ml/README.md](../../ml/README.md) · [risks.md (A18)](risks.md) · [CI workflow](../../.github/workflows/ci.yml)
 
 ```mermaid
 flowchart LR
-  U["pytest ml/tests db/tests + backend tests"] --> CI["CI ci-gate"]
-  R["Rule cases: early blight, whitefly, lindane"] --> CI
-  CI --> E["Phone run on mobile data"]
-  E --> H["A14.1 hand checks"]
+  U["Dose, legal and rule cases"] --> E["Phone run on mobile data"]
+  P["Photo AI tests and symptom matching"] --> E
+  E --> H["A14.1 checks before submitting"]
 ```
 
 ## A14 Verification

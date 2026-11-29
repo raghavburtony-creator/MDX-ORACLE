@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** How the parts connect on Oracle Cloud, and the accounts and budget (A11).
-- **In plain words:** Everything runs on Always Free: one VM with the backend behind HTTPS, one Autonomous AI Database with APEX, all scripted so it can move to the backup account.
+- **In plain words:** The plan, not yet tried: everything on Always Free, one VM with the backend behind HTTPS and one Autonomous AI Database with APEX, kept scripted so it can move to the backup account.
 - **Related files:** [security.md (A12)](security.md) · [uml/03 deployment](../uml/03-deployment.md) · [decisions: accounts](../decisions/accounts.md) · [risks.md (A18)](risks.md)
 
 ```mermaid

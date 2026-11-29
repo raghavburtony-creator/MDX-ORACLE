@@ -5,15 +5,14 @@
 **At a glance**
 
 - **What it is:** Security and privacy rules (A12).
-- **In plain words:** Secrets stay in `.env`, uploads are checked, SQL uses bind variables, and only the server can reach the database.
+- **In plain words:** Credentials live only in `.env`, no personal data is collected, and the database accepts only the server's and the team's addresses. For the prototype, [D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server) wins over the "limited rights" line below: the backend connects as `cropapp`.
 - **Related files:** [deployment.md (A11)](deployment.md) · [endpoints.md (A8)](endpoints.md) · [decisions: accounts (D-26)](../decisions/accounts.md)
 
 ```mermaid
 flowchart LR
-  U["Photo upload"] --> C{"Image and small enough?"}
-  C -->|no| X["4xx"]
-  C -->|yes| B["Backend"]
-  B -->|bind variables, .env credentials| DB["cropdb: VM IP only"]
+  E[".env: database and OCI credentials"] --> B["Backend on the VM"]
+  B -->|access list: VM and team IPs| DB["cropdb"]
+  A["APEX: its own workspace user"] --> DB
 ```
 
 ## A12 Security and privacy
