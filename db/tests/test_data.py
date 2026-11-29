@@ -3,6 +3,7 @@ only a person comparing each row with the PDF can do that."""
 import json
 import re
 import shutil
+import unicodedata
 from difflib import SequenceMatcher
 
 import pytest
@@ -19,8 +20,11 @@ NO_SPRAY = {
     "tomato_leaf_mold", "tomato_septoria_leaf_spot", "tomato_target_spot",
 }
 CHEMICAL_COLUMNS = ("active_ingredient", "active_ingredient_2", "partner_active_ingredient")
-# (typed name, listed name): why they are really two different chemicals. None so far.
-REVIEWED_EXCEPTIONS = {}
+# (typed name, listed name): why they are really two different chemicals.
+REVIEWED_EXCEPTIONS = {
+    ("Matrine", "Atrazine"): "Matrine is a biological mite product (FAREI p.431); "
+                             "atrazine is a weedkiller (general knowledge, not from FAREI).",
+}
 
 
 def tables():
@@ -103,8 +107,18 @@ def test_every_chemical_is_spelled_as_in_the_trade_name_table():
 
 
 def name_key(name):
-    """The same comparison as advice_pkg.norm_name: letters and digits only, lower case."""
-    return re.sub(r"[\W_]+", "", name.lower())
+    """The same comparison as advice_pkg.norm_name: lower case, no accents, a-z and 0-9 only."""
+    plain = unicodedata.normalize("NFKD", name.lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "", plain)
+
+
+def looks_like(name, listed):
+    """True if the two names would not match but are close, or one holds the listed one."""
+    key, other = name_key(name), name_key(listed)
+    if key == other:
+        return False
+    # Under 4 characters, a listed short form such as "DDT" would sit inside too many names.
+    return (len(other) >= 4 and other in key) or SequenceMatcher(None, key, other).ratio() >= 0.8
 
 
 def near_misses(data):
@@ -113,9 +127,7 @@ def near_misses(data):
     typed = {r[column] for r in data["treatments"] for column in CHEMICAL_COLUMNS if r[column]}
     return sorted(
         (name, other) for name in typed for other in listed
-        if name_key(name) != name_key(other)
-        and SequenceMatcher(None, name_key(name), name_key(other)).ratio() >= 0.85
-        and (name, other) not in REVIEWED_EXCEPTIONS
+        if looks_like(name, other) and (name, other) not in REVIEWED_EXCEPTIONS
     )
 
 
@@ -123,11 +135,18 @@ def test_no_chemical_is_a_near_miss_of_a_listed_name():
     assert near_misses(tables()) == []
 
 
-@pytest.mark.parametrize("column, right, wrong, problem_rows", [
-    ("active_ingredient", "Acetamiprid", "Acetamiprd", 3),
-    ("partner_active_ingredient", "Canola oil", "Acetamiprd", 4),
+def test_name_key_ignores_accents():
+    assert name_key("Lufénuron") == "lufenuron"
+
+
+@pytest.mark.parametrize("column, right, wrong, listed, problem_rows", [
+    ("active_ingredient", "Acetamiprid", "Acetamiprd", "Acetamiprid", 3),
+    ("partner_active_ingredient", "Canola oil", "Acetamiprd", "Acetamiprid", 4),
+    ("active_ingredient", "Acetamiprid", "Zinab", "Zineb", 3),  # one letter in a short name
+    ("active_ingredient", "Acetamiprid", "Chlorpyrifos ethyl", "Chlorpyrifos", 3),  # contains it
 ])
-def test_a_misspelled_listed_chemical_is_a_near_miss(tmp_path, column, right, wrong, problem_rows):
+def test_a_close_or_longer_name_is_a_near_miss(tmp_path, column, right, wrong, listed,
+                                               problem_rows):
     # A copy of the CSV files with one chemical typed wrongly in one column.
     for table in make_seed.TABLES:
         shutil.copy(make_seed.DATA / f"{table}.csv", tmp_path)
@@ -136,7 +155,7 @@ def test_a_misspelled_listed_chemical_is_a_near_miss(tmp_path, column, right, wr
     assert len(changed) == problem_rows
     for r in changed:
         r[column] = wrong
-    assert near_misses(data) == [(wrong, "Acetamiprid")]
+    assert near_misses(data) == [(wrong, listed)]
 
 
 def test_early_blight_facts_from_page_436():

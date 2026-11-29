@@ -142,6 +142,13 @@ BEGIN
   expect_product('Toxafene', 'Toxafene', 'BANNED', 1);
   SELECT COUNT(*) INTO found FROM TABLE(advice_pkg.check_product('ab'));
   report(found = 0, 'check product: under 3 characters gives nothing');
+  -- Accents are ignored. UNISTR keeps this file plain text: \00E9 is e with an acute accent.
+  SELECT CASE WHEN COUNT(*) = 1 AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 1
+              THEN 1 ELSE 0 END
+    INTO found
+    FROM TABLE(advice_pkg.check_product(TO_CHAR(UNISTR('luf\00E9nuron')))) c;
+  report(found = 1, 'check product: a name typed with an accent finds the listed one');
+  expect_product('karate zeon', 'Lambda-cyhalothrin', 'RECOMMENDED', 1);
 
   -- Rules the tomato data can't show, using test rows that are rolled back
   SAVEPOINT test_rows;
@@ -182,12 +189,18 @@ BEGIN
      MINUS
      SELECT matched_name, match_type, active_ingredient, status, list_name
        FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin'))));
-  SELECT CASE WHEN found = 0 AND COUNT(*) = 2
-               AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 2
+  SELECT CASE WHEN found = 0 AND COUNT(*) = 1
+               AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 1
               THEN 1 ELSE 0 END
     INTO found
     FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin')) c;
-  report(found = 1, 'check product: both spellings give the same rows, all being phased out');
+  report(found = 1, 'check product: both spellings give the same single row, being phased out');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test accent', TO_CHAR(UNISTR('Luf\00E9nuron')), 'chemical',
+          'BAIT', 'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test accent', 'PHASE_OUT', NULL, NULL,
+             'an accent in the name does not get a product past the legal list');
   INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
                           application_method, partner_name, partner_active_ingredient,
                           instruction_text, source_page)

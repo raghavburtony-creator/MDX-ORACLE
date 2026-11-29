@@ -36,7 +36,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
 
 **Rules for typing the data**
-- **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, spaces and punctuation, not spelling.
+- **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, accents, spaces and punctuation, not spelling.
 - **Two chemicals in one product** (e.g. cymoxanil + mancozeb, p.436): fill `active_ingredient` and `active_ingredient_2`.
 - **Partner product** (mixed in by the farmer): fill `partner_active_ingredient` only if FAREI names it. Empty does not mean safe.
 - **`product_name`:** needed when different products share an ingredient but have different doses (Dipel 2.0 g, Biocure 1.0 g, p.429).

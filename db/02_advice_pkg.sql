@@ -60,8 +60,8 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
   );
   TYPE symptom_list IS TABLE OF symptom_row;
 
-  -- The key for comparing chemical names: lower case, letters and digits only, so spaces,
-  -- hyphens, dots and brackets don't matter. A different spelling still doesn't match.
+  -- The key for comparing chemical names: lower case, no accents, a-z and 0-9 only, so
+  -- spaces, hyphens, dots and brackets don't matter. A different spelling still doesn't match.
   -- ASSUMPTION: public only so SQL can call it; not part of the call contract.
   FUNCTION norm_name(p_name VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
 
@@ -106,7 +106,8 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
 
   FUNCTION norm_name(p_name VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
   BEGIN
-    RETURN REGEXP_REPLACE(LOWER(p_name), '[^[:alnum:]]+', '');
+    -- CONVERT turns an accented letter into the plain one (checked on cropdb for French).
+    RETURN REGEXP_REPLACE(CONVERT(LOWER(p_name), 'US7ASCII'), '[^a-z0-9]+', '');
   END norm_name;
 
   FUNCTION allowed_treatments(
@@ -231,10 +232,10 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
   FUNCTION check_product(p_text VARCHAR2) RETURN product_list PIPELINED IS
     item     product_row;
     typed    VARCHAR2(200 CHAR) := TRIM(SUBSTR(p_text, 1, 200));
-    wanted   VARCHAR2(800);      -- lower case; punctuation and brackets become spaces
+    wanted   VARCHAR2(800);      -- lower case, no accents; punctuation becomes spaces
     any_row  BOOLEAN := FALSE;
   BEGIN
-    wanted := TRIM(REGEXP_REPLACE(LOWER(typed), '[^[:alnum:]]+', ' '));
+    wanted := TRIM(REGEXP_REPLACE(CONVERT(LOWER(typed), 'US7ASCII'), '[^a-z0-9]+', ' '));
     IF wanted IS NULL OR LENGTH(wanted) < 3 THEN
       RETURN;
     END IF;
@@ -266,9 +267,10 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
                MIN(kind) KEEP (DENSE_RANK FIRST ORDER BY pref) AS kind,
                MIN(TRIM(ingredient)) AS ingredient
           FROM candidates
-         WHERE ' ' || TRIM(REGEXP_REPLACE(LOWER(name), '[^[:alnum:]]+', ' ')) || ' '
+         WHERE ' ' || TRIM(REGEXP_REPLACE(CONVERT(LOWER(name), 'US7ASCII'),
+                                          '[^a-z0-9]+', ' ')) || ' '
                LIKE '% ' || wanted || ' %'
-         GROUP BY LOWER(TRIM(name)), LOWER(TRIM(ingredient))
+         GROUP BY advice_pkg.norm_name(name), advice_pkg.norm_name(ingredient)
       )
       SELECT m.name, m.kind, m.ingredient,
              (SELECT MIN(CASE s.status WHEN 'BANNED' THEN 1 WHEN 'PHASE_OUT' THEN 2 ELSE 3 END)
