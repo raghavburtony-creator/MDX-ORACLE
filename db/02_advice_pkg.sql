@@ -1,4 +1,4 @@
--- Safety rules, amount per tank and product check. Design: ARCHITECTURE.md, "Database design".
+-- Safety rules, amount per tank and product check. Design: docs/architecture/advice-rules.md (A7).
 -- Run as CROPAPP after 01_tables.sql (Database Actions > SQL > Run script, F5). Safe to run again.
 -- The last query lists compile errors: it should return no rows.
 -- match_symptoms also needs the text model: 00b_model_grants.sql, then 04_embeddings.sql.

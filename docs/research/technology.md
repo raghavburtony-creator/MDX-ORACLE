@@ -49,12 +49,12 @@ Officer      -> APEX dashboard    -> Autonomous AI Database
 
 ### P1.1 Guideline check
 
-Nothing is built yet, so "Planned" means covered by this design, not done.
+The photo AI is trained, and the database and its rules are built (#15). "Planned" means covered by this design, not done.
 
 | Guideline | How we meet it | Status |
 |---|---|---|
 | Team of 3 to 5 | 5 members | Met |
-| Uses Autonomous AI Database | Core of the app | Planned |
+| Uses Autonomous AI Database | Core of the app | Database and rules built (#15) |
 | Theme: SDGs for Small Island Developing States | Food security and sustainable agriculture; SDG 2, supported by SDG 12 | Proposed, team to confirm |
 | Slides emailed by 3 Dec 23:00 | See [plan.md](../architecture/plan.md) (A15) | To do |
 | Indicators, assumptions, validation | See 5 slides below | Drafted |

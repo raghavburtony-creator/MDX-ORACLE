@@ -147,7 +147,7 @@ def test_descriptions_say_what_is_seen_never_what_to_apply():
     data = tables()
     names = {r["trade_name"] for r in data["trade_names"]}
     names |= {r["active_ingredient"] for r in data["treatments"]}
-    banned = [re.escape(n) for n in names] + ["spray\w*", "dose", "mL", "g/L", "fungicide\w*", "insecticide\w*"]
+    banned = [re.escape(n) for n in names] + [r"spray\w*", "dose", "mL", "g/L", r"fungicide\w*", r"insecticide\w*"]
     pattern = re.compile(r"(?<![A-Za-z])(" + "|".join(banned) + r")(?![A-Za-z])", re.I)
     for r in data["symptoms"]:
         assert not pattern.search(r["description_en"]), r["description_en"]

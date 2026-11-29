@@ -9,7 +9,7 @@ Typed on 29 Nov 2026 by an AI coding agent. **Only the early blight and whitefly
 | `treatments.csv` | 91 | FAREI p.429-436 |
 | `symptoms.csv` | 33 | University, government and Pacific island fact sheets, one link per row (not FAREI) |
 | `trade_names.csv` | 89 | FAREI p.446-450 (products with a tomato chemical, plus "Match 240 EC") |
-| `substance_status.csv` | 74 banned and 25 phase-out chemicals, plus 10 other spellings (109 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies |
+| `substance_status.csv` | 73 printed banned entries (74 chemicals: two entries name two each, one is listed twice) and 25 phase-out chemicals, plus 10 other spellings (109 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies |
 
 FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf). PDF page = printed page + 7. The PDFs are not stored in this repo.
 

@@ -1,4 +1,4 @@
--- The app's 9 tables. Design: ARCHITECTURE.md, "Database design".
+-- The app's 9 tables. Design: docs/architecture/database.md (A6).
 -- Run signed in as CROPAPP, not ADMIN (Database Actions > SQL > Run script, F5).
 --
 -- WARNING: running it again deletes these tables AND all their rows.

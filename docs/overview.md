@@ -51,7 +51,7 @@ flowchart LR
 | [decisions/README.md](decisions/README.md) | index | Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc. |
 | [decisions/scope.md](decisions/scope.md) | D-01 to D-06 | Scope decisions D-01 to D-06: what we build and what we leave out. |
 | [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02 | Technology decisions D-07 to D-10, Q-01, Q-02. |
-| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, Q-03 to Q-13 | App rule decisions D-11 to D-18 and the flow answers Q-03 to Q-13. |
+| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, Q-03 to Q-13, Q-18 | App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13 and the symptom sources Q-18. |
 | [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26 | Account and budget decisions D-19, D-20, D-26. |
 | [decisions/process.md](decisions/process.md) | D-21 to D-25, Q-14 to Q-17 | How the team works: D-21 to D-25 and Q-14 to Q-17. |
 

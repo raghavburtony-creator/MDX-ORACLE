@@ -24,7 +24,7 @@ This section gathers what the other sections say about typed symptoms. It adds n
 |---|---|
 | Farmers type what they see for insects and holes, and as a backup for leaf spots | [user-flow.md](user-flow.md) (A3) |
 | Model: Oracle's in-database ONNX model `all_MiniLM_L12_v2`, loaded with `DBMS_VECTOR.LOAD_ONNX_MODEL` and called with `VECTOR_EMBEDDING` (English) | [overview.md](overview.md#a21-components) (A2.1) |
-| A few plain sentences per problem in our own words, from university, government and Pacific fact sheets (one link per row in [symptoms.csv](../../data/symptoms.csv); FAREI p.451-473 has only photo captions). Embedded into `symptoms.embedding` after every data load | [database.md](database.md) (A6) |
+| A few plain sentences per problem in our own words, from university, government and Pacific fact sheets (one link per row in [symptoms.csv](../../data/symptoms.csv); FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)). Embedded into `symptoms.embedding` after every data load | [database.md](database.md) (A6) |
 | `match_symptoms(crop_id, text)` returns up to 3 problems using cosine `VECTOR_DISTANCE`, only within the chosen crop | [advice-rules.md](advice-rules.md) (A7) |
 | Test: 20 farmer-style sentences give the right problem in the top 3 at least 16 times | [testing.md](testing.md) (A14) |
 | Fallback: if text search isn't working by Tuesday 1 Dec, use a tap-the-problem list | [user-flow.md](user-flow.md) (A3) |

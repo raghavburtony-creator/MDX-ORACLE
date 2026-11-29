@@ -5,6 +5,11 @@
 --
 -- Model: all-MiniLM-L12-v2, prepared by Oracle for the database (English, 384 numbers).
 -- https://blogs.oracle.com/machinelearning+selectai/use-our-prebuilt-onnx-model-now-available-for-embedding-generation-in-oracle-database-23ai
+--
+-- The download link below holds a token (/p/...). It is Oracle's own public link, not our
+-- credential. Seen 29 Nov in Oracle's public GitHub repositories:
+--   oracle-devrel/oracle-ai-developer-hub, apps/oracle-rag/seed.py (this file link)
+--   oracle/dotnet-db-samples, samples/ai-vector/hotel-search/Load-model.sql (same folder link)
 
 SET SERVEROUTPUT ON
 SET DEFINE OFF

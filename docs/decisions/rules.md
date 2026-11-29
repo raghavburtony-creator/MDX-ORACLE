@@ -1,16 +1,17 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13, Q-18 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
 
 **At a glance**
 
-- **What it is:** App rule decisions D-11 to D-18 and the flow answers Q-03 to Q-13.
-- **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, and the flow details.
+- **What it is:** App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13 and the symptom sources Q-18.
+- **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, the flow details, and where the symptom sentences come from.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, Q-03 to Q-13"] --> A3["A3 flow"]
+  D["D-11 to D-18, Q-03 to Q-13, Q-18"] --> A3["A3 flow"]
+  D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
   D --> A13["A13 dose"]
@@ -91,3 +92,7 @@ flowchart LR
 ### Q-13 How officers log in to APEX
 
 **Status:** Decided, 29 Nov 2026 (the user). The APEX dashboard is a public page with no login. The data are the Ministry's public residue reports and demo scans. Amends the "demo login" in [A10](../architecture/dashboard.md).
+
+### Q-18 Where the symptom sentences come from
+
+**Status:** Decided, 29 Nov 2026 (Bhantoo). The symptom sentences are written in our own words from the sources linked in `data/symptoms.csv`, because FAREI p.451-473 has only photo captions. Doses still come only from FAREI (D-11). Detail: [A5](../architecture/text-ai.md), [A6](../architecture/database.md#a6-database-design).
