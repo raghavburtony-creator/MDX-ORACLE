@@ -27,14 +27,17 @@ A PR into `main` is only for an agreed release.
 
 ## Who owns what
 
-[`.github/CODEOWNERS`](.github/CODEOWNERS) asks these people to review automatically. Without rulesets it can't block a merge ([D-25](docs/decisions/process.md#d-25-code-owners-request-reviews-they-dont-block-merges)). The app folders are open until the team split is decided ([Q-14](docs/decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides)).
+[`.github/CODEOWNERS`](.github/CODEOWNERS) asks these people to review automatically. Without rulesets it can't block a merge ([D-25](docs/decisions/process.md#d-25-code-owners-request-reviews-they-dont-block-merges)). Owners follow [Q-14](docs/decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides) (decided 29 Nov). Raghav reviews every PR.
 
 | Path | Lead | Backup |
 |---|---|---|
 | `db/`, `data/` | Bhantoo (`dhruv-bhantoo`) | `raghavburtony-creator` |
 | `ml/` | `raghavburtony-creator` | `dhruv-bhantoo` |
 | `docs/`, `.agents/`, `.claude/`, `.codex/`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.github/` | all five | none needed |
-| Everything else (`backend/`, `frontend/`, `apex/`, `deploy/`, new folders) | all five, until Q-14 | none needed |
+| `backend/` | Roni (`ronisahajoo`), Ismail (`urhomeboyismail`) | `raghavburtony-creator` |
+| `frontend/` | Shruti (`shruti-beegoo`) | `raghavburtony-creator` |
+| `deploy/`, `apex/` | `raghavburtony-creator` | `dhruv-bhantoo` |
+| Everything else (new folders) | all five | none needed |
 
 GitHub: `raghavburtony-creator`, Bhantoo is `dhruv-bhantoo`, Roni is `ronisahajoo`, Ismail is `urhomeboyismail`, Shruti is `shruti-beegoo`.
 

@@ -5,8 +5,8 @@
 ## A9 Farmer screens
 
 1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.
-2. Three taps: tank size, days to harvest, water within 16 m.
-3. Result: treatment cards, hidden products with the reason, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
+2. Three taps: tank size (16 L, 20 L, or "Other": 1 to 50 litres), days to harvest, water within 16 m.
+3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
 
 Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.

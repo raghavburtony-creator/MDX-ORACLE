@@ -113,6 +113,6 @@ Git may check out the symlinks in `.claude/skills/` as plain text files, so Clau
 
 ## Data sources and licence
 
-Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own licence is not chosen yet ([Q-15](docs/decisions/process.md#q-15-project-licence)).
+Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own code is under the MIT licence ([LICENSE](LICENSE), [Q-15](docs/decisions/process.md#q-15-project-licence)); data and imported files keep their own terms.
 
 Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.

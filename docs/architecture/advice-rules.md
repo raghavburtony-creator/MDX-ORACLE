@@ -20,7 +20,7 @@ Logic sits in the database so the backend stays thin, the APEX app can reuse it,
 
 | Rule | What the functions do | Decision |
 |---|---|---|
-| Restricted products | `allowed_treatments` keeps them, with a `restricted` flag; the screen shows a warning. The wording is open (Q-09) | [D-15](../decisions/rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
+| Restricted products | `allowed_treatments` keeps them, with a `restricted` flag; the screen shows the warning "Restricted: a permit is needed to buy or use this. Check with FAREI before use." ([Q-09](../decisions/rules.md#q-09-what-the-restricted-warning-says)) | [D-15](../decisions/rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | "14+" days to harvest | Counts as 14, so products with a longer wait before harvest are hidden | [D-14](../decisions/rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
-| One product shown | `allowed_treatments` returns every allowed product in order; the screen shows the first and puts the rest behind "More options". How the order is chosen is open (Q-04) | [D-16](../decisions/rules.md#d-16-show-one-product-the-rest-behind-more-options) |
+| One product shown | `allowed_treatments` returns every allowed product in order; the screen shows the first and puts the rest behind "More options". The order is `sort_order` from `allowed_treatments` ([Q-04](../decisions/rules.md#q-04-how-the-best-product-is-chosen)) | [D-16](../decisions/rules.md#d-16-show-one-product-the-rest-behind-more-options) |
 | Check my product | When a name matches more than one status, the legal status wins: Banned > Phasing out > Restricted > Recommended > Unknown | [D-17](../decisions/rules.md#d-17-check-my-product-the-legal-status-wins) |

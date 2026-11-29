@@ -4,13 +4,13 @@
 
 ## A17 Build steps
 
-Written 28 Nov 2026. Each step below becomes one GitHub issue through the `mx-ticket` skill, after its draft is approved. What we build is fixed in [overview.md](overview.md#a1-what-we-are-building) (A1); this section only splits it into work. Owners: database is Bhantoo (`@dhruv-bhantoo`); the other parts are open until [Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides) is decided.
+Written 28 Nov 2026. Each step below becomes one GitHub issue through the `mx-ticket` skill, after its draft is approved. What we build is fixed in [overview.md](overview.md#a1-what-we-are-building) (A1); this section only splits it into work. Owners ([Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides), decided 29 Nov): database Bhantoo; backend Roni and Ismail; screens Shruti; cloud, dashboard, tests, README and slides Raghav. Issues: #6 to #24.
 
-**Suggestions, not decisions** (Proposed in [Q-02](../decisions/stack.md#q-02-suggested-tools-for-the-build)): PL/SQL functions return JSON that the backend passes straight to the screens; plain TypeScript built with Vite and served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.
+**Tools** (decided in [Q-02](../decisions/stack.md#q-02-suggested-tools-for-the-build)): `advice_pkg` returns table rows that the backend turns into JSON; plain TypeScript built with Vite and served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.
 
 ### A17.1 Step 0: Team decisions
 
-Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) and [process.md](../decisions/process.md) (Q-14 to Q-17). **Done when:** each has an answer recorded as a decision.
+Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) and [process.md](../decisions/process.md) (Q-14 to Q-17). **Done when:** each has an answer recorded as a decision. Done 29 Nov 2026 except Q-16 (team name, leader, app name).
 
 ### A17.2 Database (Bhantoo)
 
@@ -23,7 +23,7 @@ Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) an
 
 5. **Skeleton and photo request.** FastAPI in `backend/`; `POST /api/diagnose` calls `diagnose()` from `ml/diagnose.py` (reuse it), `mock=True` first; refuse non-photos and files that are too large. Done when a photo returns up to 3 suggestions.
 6. **Database requests.** `/api/symptoms`, `/api/recommend`, `/api/check-product` with `python-oracledb` (thin); connection from `.env`; a committed `env.example`. Blocked by steps 2, 3 and 4. Done when all four requests work against `cropdb`.
-7. **Save scans** in `scans` with `model_name` and the demo flag (when: Q-08).
+7. **Save scans** in `scans` with `model_name` and the demo flag after the farmer's choice ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved)).
 
 ### A17.4 Screens
 

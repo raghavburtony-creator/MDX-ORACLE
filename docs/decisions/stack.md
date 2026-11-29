@@ -16,12 +16,12 @@
 
 ### D-10 TypeScript screens, Python backend
 
-**Status:** Proposed (expected; confirm with whoever builds them). Python with FastAPI and `python-oracledb`. Detail: [A2.1](../architecture/overview.md#a21-components).
+**Status:** Accepted, 29 Nov 2026 (the user). TypeScript screens (Shruti); Python with FastAPI and `python-oracledb` for the backend (Roni, Ismail). Detail: [A2.1](../architecture/overview.md#a21-components).
 
 ### Q-01 Skip Object Storage and Select AI in the prototype
 
-**Status:** Proposed, 28 Nov 2026. Both are "only if time allows" in [P1](../research/technology.md#p1-technology). Recommendation: skip them before 2 Dec.
+**Status:** Accepted, 29 Nov 2026 (the user). Skip Object Storage and Select AI in the prototype. Photos are not stored: `scans.photo_object_name` stays empty. Detail: [P1](../research/technology.md#p1-technology).
 
 ### Q-02 Suggested tools for the build
 
-**Status:** Proposed, 28 Nov 2026. PL/SQL functions return JSON that the backend passes straight to the screens; plain TypeScript built with Vite, no framework, served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy. Needs the yes of the people building each part.
+**Status:** Decided, 29 Nov 2026 (the user). Amended by the database work: `advice_pkg` returns table rows (pipelined functions), not JSON; the backend turns the rows into JSON for the screens (call contract in `db/README.md`). Plain TypeScript built with Vite, no framework, served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.

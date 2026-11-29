@@ -51,9 +51,9 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m (yes / no / not sure) | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | Banned, Phasing out, Restricted, Recommended or Unknown |
 
-3. A name for each role below, and for the data checker.
+3. A name for each role below, and for the data checker. **Done:** see [roles.md](roles.md) (Q-14).
 4. **Team name and team leader** (needed for the slide file name and email subject).
-5. **Track and SDGs** (proposed: Food security and sustainable agriculture; SDG 2 *Zero hunger*, supported by SDG 12 *Responsible consumption and production*).
+5. **Track and SDGs** (accepted, Q-17: Food security and sustainable agriculture; SDG 2 *Zero hunger*, supported by SDG 12 *Responsible consumption and production*).
 
 ### A15.5 Timeline
 | Day | Goal |
