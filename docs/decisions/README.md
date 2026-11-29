@@ -1,0 +1,70 @@
+# Decision log
+
+Decisions that settle what the specs say. Where an entry here states a decision, it **wins over every other doc** ([precedence](../README.md#precedence)). Recorded from 28 Nov 2026.
+
+## How to use this folder
+
+Load this index first (it is short), then only the topic files your task touches. The routing table in [docs/README.md](../README.md#what-to-load-for-a-task) names them per task.
+
+| File | Holds |
+|---|---|
+| [scope.md](scope.md) | what we build and don't, the crops, no crop age question, no GPS, three taps, not in the prototype |
+| [stack.md](stack.md) | the web app and APEX, the database holds the logic, our photo model, TypeScript and Python, proposed tool choices |
+| [rules.md](rules.md) | doses only from FAREI, AI suggests only, 75%, days to harvest, the legal filter, one product shown, Check my product, 16 m; the open questions about the flow |
+| [accounts.md](accounts.md) | Always Free, the main and backup accounts |
+| [process.md](process.md) | `dev` and PRs, approving issues and milestones, the docs structure, Claude Code and Codex, code owners; open questions about the team |
+
+## Rules for entries
+
+- **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
+- **Next free:** D-26 and Q-18 (28 Nov 2026).
+- **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
+- **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
+- **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
+
+## Index
+
+| ID | Entry | Status | File |
+|---|---|---|---|
+| D-01 | What we build, and what we don't | Accepted, 28 Nov 2026 (team) | [scope](scope.md#d-01-what-we-build-and-what-we-dont) |
+| D-02 | Prototype crops: tomato, chilli and cabbage | Accepted, 28 Nov 2026 | [scope](scope.md#d-02-prototype-crops-tomato-chilli-and-cabbage) |
+| D-03 | No crop age question | Accepted, 28 Nov 2026 | [scope](scope.md#d-03-no-crop-age-question) |
+| D-04 | No Spatial or GPS: the app asks about water | Accepted | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
+| D-05 | Three taps: tank size, days to harvest, water within 16 m | Accepted, 28 Nov 2026 | [scope](scope.md#d-05-three-taps-tank-size-days-to-harvest-water-within-16-m) |
+| D-06 | Not in the prototype | Accepted, 28 Nov 2026 | [scope](scope.md#d-06-not-in-the-prototype) |
+| D-07 | A custom web app on an OCI VM, plus an APEX dashboard | Accepted | [stack](stack.md#d-07-a-custom-web-app-on-an-oci-vm-plus-an-apex-dashboard) |
+| D-08 | The database holds all data and logic | Accepted | [stack](stack.md#d-08-the-database-holds-all-data-and-logic) |
+| D-09 | Photo AI is core: our own model | Accepted, 28 Nov 2026 | [stack](stack.md#d-09-photo-ai-is-core-our-own-model) |
+| D-10 | TypeScript screens, Python backend | Proposed (expected; confirm with whoever builds them) | [stack](stack.md#d-10-typescript-screens-python-backend) |
+| Q-01 | Skip Object Storage and Select AI in the prototype | Proposed, 28 Nov 2026 | [stack](stack.md#q-01-skip-object-storage-and-select-ai-in-the-prototype) |
+| Q-02 | Suggested tools for the build | Proposed, 28 Nov 2026 | [stack](stack.md#q-02-suggested-tools-for-the-build) |
+| D-11 | Doses come only from the FAREI PDF | Accepted | [rules](rules.md#d-11-doses-come-only-from-the-farei-pdf) |
+| D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
+| D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
+| D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
+| D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
+| D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
+| D-17 | Check my product: the legal status wins | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-17-check-my-product-the-legal-status-wins) |
+| D-18 | 16 m is our cautious trigger, not a legal distance | Accepted | [rules](rules.md#d-18-16-m-is-our-cautious-trigger-not-a-legal-distance) |
+| Q-03 | Which score the 75% rule uses | Open | [rules](rules.md#q-03-which-score-the-75-rule-uses) |
+| Q-04 | How the best product is chosen | Open (the user: "still planning on it") | [rules](rules.md#q-04-how-the-best-product-is-chosen) |
+| Q-05 | What "0 days to harvest" shows | Open | [rules](rules.md#q-05-what-0-days-to-harvest-shows) |
+| Q-06 | What "Other" tank size accepts | Open | [rules](rules.md#q-06-what-other-tank-size-accepts) |
+| Q-07 | What "None of these" does on the typing path | Open | [rules](rules.md#q-07-what-none-of-these-does-on-the-typing-path) |
+| Q-08 | When a scan is saved | Open | [rules](rules.md#q-08-when-a-scan-is-saved) |
+| Q-09 | What the "Restricted" warning says | Open | [rules](rules.md#q-09-what-the-restricted-warning-says) |
+| Q-10 | Show "you could use X if harvest is N days away"? | Open | [rules](rules.md#q-10-show-you-could-use-x-if-harvest-is-n-days-away) |
+| Q-11 | Spray intervals and "Alterner" | Open | [rules](rules.md#q-11-spray-intervals-and-alterner) |
+| Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Open | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
+| Q-13 | How officers log in to APEX | Open | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
+| D-19 | Run on Always Free resources | Accepted | [accounts](accounts.md#d-19-run-on-always-free-resources) |
+| D-20 | One main account in London, a backup, everything scripted | Accepted | [accounts](accounts.md#d-20-one-main-account-in-london-a-backup-everything-scripted) |
+| D-21 | `dev` is the development branch; the PR rule is written, not enforced | Decided, 28 Nov 2026 (the user) | [process](process.md#d-21-dev-is-the-development-branch-the-pr-rule-is-written-not-enforced) |
+| D-22 | Issues and milestones are drafted and approved before they are created | Decided, 28 Nov 2026 (the user) | [process](process.md#d-22-issues-and-milestones-are-drafted-and-approved-before-they-are-created) |
+| D-23 | Docs follow the SphereX structure | Decided, 28 Nov 2026 (the user) | [process](process.md#d-23-docs-follow-the-spherex-structure) |
+| D-24 | Claude Code and Codex share the rules and skills | Decided, 28 Nov 2026 | [process](process.md#d-24-claude-code-and-codex-share-the-rules-and-skills) |
+| D-25 | Code owners request reviews; they don't block merges | Decided, 28 Nov 2026 | [process](process.md#d-25-code-owners-request-reviews-they-dont-block-merges) |
+| Q-14 | Who builds backend, screens, deployment and slides | Open | [process](process.md#q-14-who-builds-backend-screens-deployment-and-slides) |
+| Q-15 | Project licence | Open | [process](process.md#q-15-project-licence) |
+| Q-16 | Team name, team leader and app name | Open | [process](process.md#q-16-team-name-team-leader-and-app-name) |
+| Q-17 | Track and SDGs | Proposed | [process](process.md#q-17-track-and-sdgs) |

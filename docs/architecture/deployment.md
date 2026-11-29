@@ -1,0 +1,49 @@
+# Deployment, accounts and budget
+
+> **Part of:** [Architecture spec](README.md) · **Sections:** A11–A11.1 · **Implements:** [D-07](../decisions/stack.md), [D-19, D-20](../decisions/accounts.md) · **Read with:** [security.md](security.md) (A12), [uml/03](../uml/03-deployment.md)
+
+## A11 Connecting the parts on Oracle Cloud (not yet tried)
+
+1. Create an Always Free Autonomous AI Database; run the `/db` scripts in Database Actions.
+2. Create an Always Free Ubuntu VM; open ports 80 and 443 in the network security rules and in the VM's firewall.
+3. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
+4. On the VM, put `DB_USER`, `DB_PASSWORD` and `DB_DSN` in `.env`; connect with `oracledb.connect(user=..., password=..., dsn=...)`.
+5. Copy the code and `ml/models`, run the backend as a service, put Caddy in front (needs a domain name).
+6. Build the dashboard in APEX, opened from the database page.
+
+### A11.1 Accounts and budget
+
+
+**Accounts can't be linked**, and credits can't be combined or moved: each resource is paid from the account it runs in. So we avoid needing credit at all:
+
+**What happens when credit runs out:** no card is on file, so nothing is charged. Paid resources stop (and may later be deleted); Always Free resources keep running. Never upgrade an account to Pay As You Go.
+
+**Run the core app on Always Free resources**, so the demo keeps working even if credit runs out:
+- Autonomous AI Database, Always Free (APEX and Vector Search included; check 26ai is offered at creation)
+- Compute VM: Ampere A1 Always Free (up to 2 OCPUs, 12 GB) or the AMD micro VM if Ampere is out of capacity ([Oracle's limits](https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), checked 28 Nov)
+- Object Storage within the free allowance
+- In-database ONNX embedding model (free) instead of Cohere Embed
+The prototype needs no paid service.
+
+Always Free limits: the database stops after 7 days without use (restart it in the console; open the app the day before the pitch). Ampere capacity in London is sometimes full, so retry or use the micro VM.
+
+**Working together:** the main account's owner adds the other 4 teammates as users in that account (Identity, then Users and groups), in a group with rights to the project compartment. Everyone works on the same database and VM; the other accounts are backups.
+
+**Moving to another account** (credit runs out, or the account has a problem). Code is in GitHub, so nothing is lost:
+1. New account: create Always Free database, VM and bucket (same names).
+2. Run `/db` scripts, then load `/data` CSVs.
+3. Import the APEX app from `/apex`.
+4. Export `scans` from the old database as CSV and load them (or skip if they're demo data).
+5. Run `/deploy` setup on the new VM and update `.env`.
+6. Point the domain name to the new VM's IP.
+About 1-2 hours. Do one practice move before 2 Dec.
+
+| Account | Region | Holds |
+|---|---|---|
+| **Main** (one London account) | London | Production database, VM, bucket, APEX. This is the demo |
+| **Backup** (a second London account) | London | Copy of the deployment, rebuilt from GitHub scripts, in case the main account has a problem on 4 Dec |
+| Others | Any | Each teammate's own Always Free database for testing SQL |
+
+**Day-one checks for every account:** home region (Profile, then Tenancy), credit left and end date (Billing & Cost Management). Turn on a budget alert in each account (e.g. at $100).
+
+**Don't create** a dedicated AI cluster: it bills every hour and is likely beyond one account's $300.

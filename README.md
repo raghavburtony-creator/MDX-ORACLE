@@ -2,20 +2,72 @@
 
 A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
 
-What we are building: [ARCHITECTURE.md](ARCHITECTURE.md#what-we-are-building). Tasks: [TASKS.md](TASKS.md).
+> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. The database, backend, screens, deployment and dashboard are being built. Development happens on [`dev`](../../tree/dev); `main` holds the release build.
 
-This repo is set up for Claude Code and Codex.
+## How it works
 
-## Setup
+1. **Choose a crop:** tomato, chilli or cabbage.
+2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
+3. **Confirm:** pick one of up to 3 suggestions. Below 75% sure, the app says "Not sure".
+4. **Three taps:** tank size, days to harvest, water within 16 m.
+5. **Safety checks in the database:** banned and phased-out products are hidden, with the reason; products needing a longer wait before harvest are hidden; near water, natural products come first.
+6. **Result:** FAREI's treatment, the amount per tank, the waiting times, safety steps and the FAREI page number.
 
-Start your agent from the repo root.
+Also: **Check my product** (banned, phasing out, restricted, recommended or unknown) and the **officer dashboard** in APEX. The full flow: [user-flow.md](docs/architecture/user-flow.md) (A3) and [the diagram](docs/uml/08-activity-farmer-flow.md).
 
-**Claude Code:** run `claude`. It reads `CLAUDE.md`, which imports `AGENTS.md`.
+**AI only names the problem.** Every product, dose and waiting time comes from rows typed from the FAREI Guide Agricole 2019 PDF, each with its page number.
+
+## Oracle technology
+
+| Oracle part | Job | What it adds |
+|---|---|---|
+| Autonomous AI Database | All data and rules | Managed, one place for the web app and the dashboard |
+| AI Vector Search with the in-database embedding model | Matches typed symptoms by meaning | No separate vector store or outside AI service |
+| PL/SQL | Legal filter and dose | Same rules for every app that uses the database |
+| APEX | Officer dashboard | Dashboard on the same data without writing a second app |
+| OCI Compute | Hosts the app and photo AI | Public link, Always Free |
+
+More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/research/slides.md) (P7.1).
+
+## Photo AI results
+
+Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. Details and limits: [ml/README.md](ml/README.md).
+
+## Repo map
+
+| Path | What |
+|---|---|
+| [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
+| [ml/](ml/README.md) | Photo AI: `diagnose()`, training, tests, the trained model |
+| `db/`, `data/` | To come: SQL scripts and FAREI data with page numbers |
+| `backend/`, `frontend/` | To come: FastAPI and the TypeScript screens |
+| `apex/`, `deploy/` | To come: the exported APEX app; server setup |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
+| [NOTICE.md](NOTICE.md) | Licences and credits of data and imported files |
+
+## Install and run
+
+**Photo AI** (Python 3.12):
+
+```sh
+pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0
+python -m pytest ml/tests      # 36 pass, 3 skip without torch
+python ml/try_photo.py tomato  # opens a file picker; also chilli or cabbage
+```
+
+The backend, screens and database steps are added here when that code lands.
+
+## Setup for coding agents
+
+Start your agent from the repo root. Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first change.
+
+**Claude Code:** run `claude`. It reads `CLAUDE.md`, which imports `AGENTS.md`. Skills (`/mx-ticket`, `/mx-implement`, …) and agents load from `.claude/`.
 
 **Codex:**
 
 1. Run `codex` and trust the project when asked. `.codex/config.toml` is ignored until you do.
-2. Check that the `review-changes` and `handoff` skills are listed (`/skills`).
+2. Check that the `mx-*` and `handoff` skills are listed (`/skills`).
 3. Create a dummy `.env` and ask Codex to read it. It should be denied. Delete the file afterwards.
 
 ## Oracle Cloud MCP servers
@@ -38,12 +90,10 @@ Each person sets up their own access:
 
 Oracle describes `oracle/mcp` as reference implementations not intended for production use. Versions are pinned in `.mcp.json` and `.codex/config.toml`; change both together.
 
-## Layout
-
 | Path | Used by |
 |---|---|
 | `AGENTS.md` | Both: shared instructions |
-| `CLAUDE.md`, `.claude/settings.json`, `.mcp.json` | Claude Code |
+| `CLAUDE.md`, `.claude/settings.json`, `.claude/agents/`, `.mcp.json` | Claude Code |
 | `.codex/config.toml` | Codex |
 | `.agents/skills/` | Codex; Claude Code through symlinks in `.claude/skills/` |
 
@@ -60,3 +110,9 @@ Treat it as a guard against accidents, not as a security boundary.
 ## Windows
 
 Git may check out the symlinks in `.claude/skills/` as plain text files, so Claude Code will not find the skills. Enable Developer Mode and set `git config --global core.symlinks true` before cloning. Codex is not affected.
+
+## Data sources and licence
+
+Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own licence is not chosen yet ([Q-15](docs/decisions/process.md#q-15-project-licence)).
+
+Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.

@@ -1,0 +1,26 @@
+# Advice rules in the database (`advice_pkg`)
+
+> **Part of:** [Architecture spec](README.md) · **Sections:** A7–A7.1 · **Implements:** [D-11, D-14 to D-17](../decisions/rules.md) · **Read with:** [database.md](database.md) (A6), [user-flow.md](user-flow.md) (A3), [calculation.md](calculation.md) (A13), [uml/07](../uml/07-sequence-recommend.md)
+
+## A7 PL/SQL package `advice_pkg`
+
+**PL/SQL package `advice_pkg`**
+- `match_symptoms(crop_id, text)` returns the top 3 problems using `VECTOR_DISTANCE` within the crop.
+- `allowed_treatments(problem_id, days_to_harvest, water_nearby)`:
+  - checks `active_ingredient` and `active_ingredient_2` against `substance_status`
+  - removes rows where either is BANNED or PHASE_OUT, flags RESTRICTED
+  - removes rows where `phi_days` > days to harvest
+  - puts biological first if water is nearby or not sure
+- `dose_per_tank(treatment_id, tank_litres)` returns dose_value × tank_litres with its unit.
+- `check_product(text)` searches trade names and ingredients and returns the status.
+
+Logic sits in the database so the backend stays thin, the APEX app can reuse it, and judges see Oracle doing the real work.
+
+### A7.1 Rules decided on 28 Nov
+
+| Rule | What the functions do | Decision |
+|---|---|---|
+| Restricted products | `allowed_treatments` keeps them, with a `restricted` flag; the screen shows a warning. The wording is open (Q-09) | [D-15](../decisions/rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
+| "14+" days to harvest | Counts as 14, so products with a longer wait before harvest are hidden | [D-14](../decisions/rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
+| One product shown | `allowed_treatments` returns every allowed product in order; the screen shows the first and puts the rest behind "More options". How the order is chosen is open (Q-04) | [D-16](../decisions/rules.md#d-16-show-one-product-the-rest-behind-more-options) |
+| Check my product | When a name matches more than one status, the legal status wins: Banned > Phasing out > Restricted > Recommended > Unknown | [D-17](../decisions/rules.md#d-17-check-my-product-the-legal-status-wins) |

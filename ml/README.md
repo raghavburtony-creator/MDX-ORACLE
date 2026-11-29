@@ -40,7 +40,7 @@ We will train more models and keep the best one.
 - A model must take a 224×224 photo with values 0 to 1 and return probabilities. Anything else needs a change in `diagnose.py`.
 - Compare on the same photos: right first time, right in the top 3, and how many answers at 75% or more are right. The tomato set has only 69 photos, so a gap of 2 or 3 means little.
 - `score_photos.py` only scores `ml/models/`. To score a candidate, copy its files into `ml/models/`, run it, then undo with `git restore ml/models`. Check the copy worked: with files missing, the old ready-made model answers instead.
-- After choosing, copy the winner into `ml/models/` and update the accuracy figures here, in `ARCHITECTURE.md` and in the slides. Choose by Wednesday 2 December.
+- After choosing, copy the winner into `ml/models/` and update the accuracy figures here, in [photo-ai.md](../docs/architecture/photo-ai.md) (A4) and in the slides ([slides.md](../docs/research/slides.md), P7.1). Choose by Wednesday 2 December.
 
 ## Test on real photos
 

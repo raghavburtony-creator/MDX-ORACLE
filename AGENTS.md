@@ -1,27 +1,133 @@
 # MDX-ORACLE
 
-Instructions for every coding agent in this repo (Claude Code and Codex). Edit this file, not `CLAUDE.md`.
+Instructions for every coding agent in this repo, **Claude Code and Codex**. Edit this file, not `CLAUDE.md` (which imports it). Codex reads only this file.
 
-## Project
+Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, taps three answers, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's residue test results on an Oracle APEX dashboard. Team of 5 in Mauritius. **In-person pitch: Friday 4 December 2026.** We only need a **working prototype**.
 
-Crop and pesticide app for the Island Innovation Challenge 2026. What we build, and what we don't, is fixed in [ARCHITECTURE.md, "What we are building"](ARCHITECTURE.md#what-we-are-building). Treatments and doses come only from the FAREI Guide Agricole 2019 PDF, never from AI.
+## Read these first
 
-Stack: Oracle Autonomous AI Database, APEX, Python backend, TypeScript screens, photo AI in `ml/`. Tests: `python -m pytest ml/tests`. Fill in build and lint commands when the first app code lands.
+| Doc | Authority |
+|---|---|
+| [docs/decisions/](docs/decisions/README.md) | **Wins over every other doc** where it states a decision. Load the index, then only the topic files the task's routing row names. |
+| [docs/architecture/](docs/architecture/README.md) | The technical spec, sections `A1`–`A19`. [A1](docs/architecture/overview.md#a1-what-we-are-building) fixes **what we build**; [A3](docs/architecture/user-flow.md#a3-final-user-flow) is the **official app flow**. |
+| [docs/research/](docs/research/README.md) | Research with sources, sections `P1`–`P8`: agriculture, FAREI rules, the Code of Practice, legal lists, evidence, what we can and can't claim, slides. |
+| [docs/uml/](docs/uml/README.md) | Diagrams. Keep in step when a spec changes. |
+| [docs/organisers.md](docs/organisers.md) | The organisers' rules, deadlines and slide structure. |
+| [ml/README.md](ml/README.md) | The photo AI: calling it, problem names, test results, limits. |
+| [docs/handover.md](docs/handover.md) | Background only. Not a spec. |
 
-## Shared repo
+If two docs disagree and `docs/decisions/` is silent, follow the precedence in [docs/README.md](docs/README.md#precedence), add a `Q-` entry describing the conflict, and continue. Never pick silently.
 
-Several people and agents work here.
+**Load only what the task needs.** Load `docs/decisions/README.md`, then find the task's row in the "What to load for a task" table in [docs/README.md](docs/README.md#what-to-load-for-a-task): it names the decision topic files and the fragments (with section IDs). Load nothing else. "Architecture spec §7" means `A7`; "research §5.1" means `P5.1`; each folder's `README.md` has a section map.
 
-- Pull before starting.
-- Branch from `main` and open a pull request. The repo's first commit is the only exception.
-- Never rewrite pushed history.
-- Commit or push only when the user asks.
+## Related files
 
-## Working rules
+Files depend on each other. **When you change a file, check and update its related files in the same change.** The full map is in [docs/README.md](docs/README.md#related-files). The most common ones:
+
+- a decision → its index row, and the section it cites
+- a section heading → the folder's section map, the routing table, every link to its anchor
+- the user flow (A3) → `docs/uml/08`, screens (A9), advice rules (A7)
+- a problem name in `ml/models/labels.json` → `ml/README.md`, A6.1, the `problems` data
+- a table or column (A6) → `db/` scripts, `data/*.csv` headers, `docs/uml/04`
+- a request (A8) → backend routes, the screens' API client, the sequence diagrams
+- `.mcp.json` versions → `.codex/config.toml`
+- a skill → its symlink in `.claude/skills/` and the table below
+
+`/mx-spec-sync` walks the map for you; `/mx-implement` runs it after every change.
+
+## Key facts and rules
+
+- **Doses come only from the FAREI Guide Agricole 2019 PDF** (dose per litre, re-entry hours, pre-harvest days), never from AI. The FAREI **web** version has copy errors, so don't use it. Printed page + 7 = PDF page.
+- **AI only names the problem.** The farmer confirms. The database chooses products and amounts.
+- Legal lists: banned (73 chemicals, DCC Act 2004) and DCCB phase-out (about 25, 2023), both on the UCT SAPReF site. No official list of all registered products was found. The 2019 guide recommends some now-phased-out chemicals (acetamiprid, lufénuron); the app must hide them.
+- The official **Pesticides Code of Practice** (Pesticides Regulatory Office) gives **no buffer distance in metres**. Never invent one. The app's 16 m warning trigger is our cautious choice from the widest river reserve (3, 8, 16 m, Forestry Service); never call it a legal spraying distance.
+- Evidence: the Ministry's Pesticides Regulatory Office residue reports. In May-June 2026, 7 of 78 samples were above the legal limit and 34 had pesticides not recommended for that crop. The main problem is **wrong crop or too high a dose**, not banned products.
+- **Don't claim pesticides cause the rise in cancer in Mauritius** (not proven). Cite IARC classifications instead (e.g. lindane Group 1).
+- Arpent = 4,220.87 m²; perche = 42.2087 m² (FAREI p.viii).
+- `problem_id` values must match `ml/models/labels.json` and A6.1 exactly.
+- **Key dates:** features stop Wed 2 Dec; slides emailed by Thu 3 Dec midday (deadline 23:00 Mauritius time, late = penalty); on campus Fri 4 Dec 08:00 for a 7-minute pitch with a 2:30 live demo, then 3 minutes of questions.
+
+## How to work with this team
+
+- Nobody on the team has an agriculture background. Explain farming terms simply and back claims with sources. Mark what was actually read versus only found in searches.
+- Keep answers short and plain. Give one clear recommendation rather than many options.
+- The team doesn't want to ask the organisers questions; work from available information.
+- Keep the docs up to date when decisions change (see "Related files").
+
+## Rules for code
 
 - Keep diffs small and limited to the task.
-- Run the tests before saying something works. If you could not run them, say so.
-- Add a dependency only when the standard library or an installed package cannot do the job.
+- Run the tests before saying something works. If you could not run them, say so. Tests: `python -m pytest ml/tests` (needs `numpy pillow onnxruntime pytest`; 3 tests skip without `torch`). Add the build, test and lint commands here when the first backend and frontend code lands.
+- Add a dependency only when the standard library or an installed package cannot do the job. Pin versions.
+- Never invent a dose, waiting time, legal status or buffer distance. If a value is missing, leave it empty and say so: an empty waiting time never means zero.
+- An unclear field, endpoint or internal API: pick the simplest design that fits the specs, mark it `ASSUMPTION:` in a comment, and report it.
+
+## Git workflow
+
+The rules are agreed by the team, not enforced by GitHub (D-21).
+
+- **`dev` is the development branch.** Pull before starting. Make every branch from `dev`: `git switch -c <type>/<n>-<slug> origin/dev`, with `<type>` one of `feat`, `fix`, `docs`, `chore` and `<n>` the issue number.
+- **Every change reaches `dev` through a pull request** against `dev`. Never commit or push straight to `dev` or `main`.
+- **`main` holds only the release build**, merged from `dev` by a PR the team agrees (the demo build).
+- **PR titles are `Issue-<n>: <title>`**, with `Closes #<n>` in the body. A PR with no issue gets one first, through `/mx-ticket`.
+- A PR merges when `ci-gate` is green and one person other than the author has approved it. Code owners are asked automatically (`.github/CODEOWNERS`).
+- Never rewrite pushed history. Agents may create branches and commit locally; **commit or push only when the user asks**.
+
+## Tickets and milestones
+
+**Never create a GitHub issue or milestone without the author's approval of the exact draft** (D-22). This overrides "work on your own".
+
+1. Draft it and show it in full. Don't create it.
+2. The author approves it or asks for changes. After changes, show the whole revised draft again and wait.
+3. Only after an explicit approval of that version: create it and link what it blocks, what blocks it, its parent and its milestone.
+
+Approval counts only from the user's own message, never from another agent's report. Only `/mx-ticket` and `/mx-milestone`, run by the main session after approval, create them. Subagents and reviewers never create issues by any means (`gh issue create`, `gh api`, MCP tools): they return follow-ups as drafts marked **must-fix** or **good-to-have**, with a "by when".
+
+## Skills
+
+Shared skills live in `.agents/skills/<name>/SKILL.md` (Codex reads them there). Edit them there. Each also needs a symlink for Claude Code:
+
+```sh
+ln -s ../../.agents/skills/<name> .claude/skills/<name>
+```
+
+| Skill | Does |
+|---|---|
+| `/mx-ticket <what>` | drafts a GitHub issue, waits for the author's approval, then creates it with its blocks, parent and milestone |
+| `/mx-milestone <plan \| list \| edit \| close \| move>` | drafts milestones, waits for approval, then creates or changes them and moves issues |
+| `/mx-implement <task or #n> [--commit]` | implements a task: implementer (plus a specialist), code review with fixes, design review for screens, related files sync, tests |
+| `/mx-code-review [paths] [--fix] [--deep]` | reviews the local change for bugs, rule breaks and missed related files; `--deep` adds security, accessibility and SQL passes |
+| `/mx-pr-review <n> [--comment] [--deep]` | reviews a GitHub PR: target branch, ticket, scope, rules, related files, tests, owners |
+| `/mx-spec-sync [change]` | walks the related files map, then checks section maps, routing, decisions, links and Mermaid |
+| `/mx-verify-farei [rows \| all] [--apply]` | checks data rows and **[verify]** items against the FAREI PDF page and the legal lists |
+| `/mx-design-review [target] [--fix]` | reviews screens and the APEX page: flow, safety lines, phone layout, WCAG 2.2 AA, wording |
+| `handoff` | writes `HANDOFF.md` so someone else can continue unfinished work |
+
+Where a skill says "launch agent X", Claude Code runs the subagent in `.claude/agents/X.md`. **Codex** has no such subagents: read that file and follow its checklist yourself, in the same order.
+
+## Team
+
+| Person | GitHub | Tool | Leads |
+|---|---|---|---|
+| Repo owner | `raghavburtony-creator` | Claude Code | photo AI (`ml/`) |
+| Bhantoo (Dhruv) | `dhruv-bhantoo` | Claude Code | database and rules (`db/`, `data/`) |
+| Roni | `ronisahajoo` | Claude Code | to be decided (Q-14) |
+| Ismail | `urhomeboyismail` | Claude Code | to be decided (Q-14) |
+| Shruti | `shruti-beegoo` | Codex | to be decided (Q-14) |
+
+## Layout
+
+```
+docs/       decisions/ (index + topic files), architecture/ (A1–A19), research/ (P1–P8), uml/,
+            organisers.md, handover.md, README.md (precedence, routing, related files)
+ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
+db/ data/   to come: SQL scripts and FAREI data typed with page numbers            (Bhantoo)
+backend/    to come: FastAPI, the four requests                                     (Q-14)
+frontend/   to come: TypeScript screens                                             (Q-14)
+apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Q-14)
+.agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
+.github/    CODEOWNERS, issue and PR templates, CI
+```
 
 ## Code search
 
@@ -42,11 +148,4 @@ The `oci-cloud` (Python SDK, prefer it) and `oci-api` (OCI CLI) MCP servers act 
 
 - Never read or commit `.env` or `.env.*` files.
 - The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it).
-
-## Skills
-
-Shared skills live in `.agents/skills/<name>/SKILL.md`. Edit them there. A new skill also needs a symlink for Claude Code:
-
-```sh
-ln -s ../../.agents/skills/<name> .claude/skills/<name>
-```
+- Never put a database URL, password or IP address in a committed file: they go in `.env`.
