@@ -23,8 +23,8 @@ flowchart LR
 **PL/SQL package `advice_pkg`**
 - `match_symptoms(crop_id, text)` returns up to 3 problems of the crop with `match_rank`, `best_sentence` and `distance`, using cosine `VECTOR_DISTANCE` to each problem's closest description. It needs `db/04_embeddings.sql`, run again after every data reload.
 - `allowed_treatments(problem_id, days_to_harvest, water_nearby, tank_litres optional)` returns every treatment of the problem: shown ones first, hidden ones with the reason, amounts only for shown ones. `water_nearby` is `yes`, `no` or `not_sure`:
-  - checks `active_ingredient` and `active_ingredient_2` against `substance_status`
-  - hides rows where either is BANNED or PHASE_OUT, flags RESTRICTED
+  - checks `active_ingredient`, `active_ingredient_2` and `partner_active_ingredient` against `substance_status`, comparing names without capitals, spaces or punctuation (what this misses: [db/README.md](../../db/README.md#how-names-are-matched))
+  - hides rows where any of them is BANNED or PHASE_OUT, flags RESTRICTED
   - hides rows where `phi_days` > days to harvest
   - puts biological first if water is nearby or not sure
 - `dose_per_tank(treatment_id, tank_litres)` returns dose_value × tank_litres; `dose_unit_per_tank(treatment_id)` returns its unit.

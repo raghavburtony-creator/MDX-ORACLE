@@ -19,15 +19,16 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 1 | `00_app_user.sql` | `ADMIN` | Once per database. Replace `<password>` in the worksheet first |
 | 2 | `01_tables.sql` | `CROPAPP` | To create the tables. **Running it again deletes all their rows** |
 | 3 | `check_tables.sql` | `CROPAPP` | After step 2. Every line should say PASS (13) |
+| 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (11) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
-| 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (39). Its test rows are rolled back |
+| 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (43). Its test rows are rolled back |
 | 8 | `00b_model_grants.sql` | `ADMIN` | Once per database. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 
-On our `cropdb` (29 November): 13 of 13, 11 of 11, 39 of 39, and 18 of 20 in step 10. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (29 November): 13 of 13, 11 of 11, 43 of 43, and 18 of 20 in step 10. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 `04_embeddings.sql` downloads the model from an Oracle Object Storage link written in the script. If that link stops working on a new database, Oracle's page [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) links the same model as a `.zip` (unzip it and change the script to match; not tried by us).
 
@@ -75,7 +76,7 @@ Always keep the `ORDER BY`.
 | `interval_min_days`, `interval_max_days` | "Repeat every N-M days" ([Q-11](../docs/decisions/rules.md#q-11-spray-intervals-and-alterner)) |
 | `reentry_hours`, `phi_days` | Hours before people go back in; days to wait before harvest |
 | `chemical_family`, `notes`, `source_page` | **Show `notes`** (e.g. two products used taking turns). `source_page` is the printed FAREI page |
-| `legal_status` | `BANNED`, `PHASE_OUT`, `RESTRICTED` or empty (worst of the two active ingredients; partner products are not checked) |
+| `legal_status` | `BANNED`, `PHASE_OUT`, `RESTRICTED` or empty: the worst of the two active ingredients and the partner's ingredient (see "How names are matched") |
 | `hide_reason` | Empty = show. Otherwise, first that applies: `BANNED`, `PHASE_OUT`, `HARVEST_WAIT` (`phi_days` greater than `days`) |
 | `restricted_flag` | `Y` or `N`. Being restricted never hides a row; show it with the warning ([Q-09](../docs/decisions/rules.md#q-09-what-the-restricted-warning-says)) |
 | `amount_per_tank`, `amount_unit` | Dose × litres; unit `g` or `mL`. Empty if hidden, bait or no tank size. Not rounded: show up to 2 decimals |
@@ -85,9 +86,17 @@ Always keep the `ORDER BY`.
 - Rows but all hidden: "No safe option in our data. Contact FAREI." With 0 days, see [Q-05](../docs/decisions/rules.md#q-05-what-0-days-to-harvest-shows).
 - Say **"being phased out"** for `PHASE_OUT`, never "banned".
 
+### How names are matched
+
+A treatment's chemical matches a legal list when the two names have the same letters and digits: capitals, spaces and punctuation are ignored (`advice_pkg.norm_name`; the backend doesn't need to call it). It does **not** catch:
+
+- another spelling or language (`python -m pytest db/tests` flags close ones in the typed data);
+- one part of a longer list name: "HCH" alone doesn't match "Hexachlorocyclohexane (HCH)" (the same for EDB, DBCP and TEPP). No loaded treatment uses these;
+- a partner product whose ingredient is empty (Complement Super: FAREI doesn't name it). Empty does not mean safe.
+
 ### `check_product`
 
-Takes a typed brand, product or chemical name (first 200 characters). The typed words must appear as whole words in a stored name; capitals and punctuation don't matter.
+Takes a typed brand, product or chemical name (first 200 characters). The typed words must appear as whole words in a stored name; capitals and punctuation don't matter. Partner product names and partner ingredients are not searched.
 
 | Column | Meaning |
 |---|---|

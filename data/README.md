@@ -35,6 +35,17 @@ Compare every row with the PDF page, then sign.
 ### Checked so far
 - **Dhruv, 29 Nov 2026:** the 4 early blight and 11 whitefly treatment rows (product, amount, re-entry hours, harvest wait; p.430, 432, 435, 436), compared by eye with the PDF. Acetamiprid confirmed on the phase-out list. Other rows on those pages are not covered.
 
+## Partner products
+
+`partner_active_ingredient` in `treatments.csv` is the chemical in the product mixed in, filled only when FAREI names it. The legal filter checks it. **Empty does not mean safe.**
+
+| Partner product | Rows | Ingredient | FAREI page |
+|---|---|---|---|
+| Codacide oil | 4 | Canola oil (printed as "Huile de canola") | p.430-432 |
+| Complement Super | 1 | **Unchecked:** the page only calls it "an adjuvant" (a helper product) | p.436 |
+
+Read on 29 Nov 2026 by an AI from the PDF's text; not yet checked by a person.
+
 ## Questions for the data checker
 1. **Cutworm, biological products:** typed as drench. FAREI's drench footnote (p.433) sits under the chemical table. Does it apply to the biological ones?
 2. **Mosaic virus advice:** FAREI's general virus text (p.436-437) blames whitefly. From general knowledge (not checked), tomato mosaic virus spreads mainly by touch, tools and seed. Keep FAREI's wording?

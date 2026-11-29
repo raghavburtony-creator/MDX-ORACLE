@@ -28,7 +28,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
 | `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
-| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (tomato: 91 rows) |
+| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (tomato: 91 rows) |
 | `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, typed by hand: one row per sample, including samples with nothing found |
@@ -36,8 +36,9 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
 
 **Rules for typing the data**
-- **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them.
+- **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, spaces and punctuation, not spelling.
 - **Two chemicals in one product** (e.g. cymoxanil + mancozeb, p.436): fill `active_ingredient` and `active_ingredient_2`.
+- **Partner product** (mixed in by the farmer): fill `partner_active_ingredient` only if FAREI names it. Empty does not mean safe.
 - **`product_name`:** needed when different products share an ingredient but have different doses (Dipel 2.0 g, Biocure 1.0 g, p.429).
 - **Dose, re-entry hours and harvest wait** are required, except for baits, because FAREI gives none for slug and ant baits (p.169, p.369-370). Put the bait instruction in `instruction_text`. An empty waiting time never means zero.
 - **Intervals** such as "7-14 days" (p.434) go in `interval_min_days` and `interval_max_days`. For "Alterner" (alternate two products), say so in `notes`.

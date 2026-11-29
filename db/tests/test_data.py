@@ -2,6 +2,10 @@
 only a person comparing each row with the PDF can do that."""
 import json
 import re
+import shutil
+from difflib import SequenceMatcher
+
+import pytest
 
 import make_seed
 
@@ -14,6 +18,9 @@ NO_SPRAY = {
     "tomato_healthy", "tomato_mosaic_virus", "tomato_yellow_leaf_curl_virus",
     "tomato_leaf_mold", "tomato_septoria_leaf_spot", "tomato_target_spot",
 }
+CHEMICAL_COLUMNS = ("active_ingredient", "active_ingredient_2", "partner_active_ingredient")
+# (typed name, listed name): why they are really two different chemicals. None so far.
+REVIEWED_EXCEPTIONS = {}
 
 
 def tables():
@@ -93,6 +100,43 @@ def test_every_chemical_is_spelled_as_in_the_trade_name_table():
         if r["product_type"] == "chemical":
             assert r["active_ingredient"] in known, r["active_ingredient"]
             assert not r["active_ingredient_2"] or r["active_ingredient_2"] in known
+
+
+def name_key(name):
+    """The same comparison as advice_pkg.norm_name: letters and digits only, lower case."""
+    return re.sub(r"[\W_]+", "", name.lower())
+
+
+def near_misses(data):
+    """Treatment chemicals that look like a listed name but would not match it."""
+    listed = {r["active_ingredient"] for r in data["substance_status"]}
+    typed = {r[column] for r in data["treatments"] for column in CHEMICAL_COLUMNS if r[column]}
+    return sorted(
+        (name, other) for name in typed for other in listed
+        if name_key(name) != name_key(other)
+        and SequenceMatcher(None, name_key(name), name_key(other)).ratio() >= 0.85
+        and (name, other) not in REVIEWED_EXCEPTIONS
+    )
+
+
+def test_no_chemical_is_a_near_miss_of_a_listed_name():
+    assert near_misses(tables()) == []
+
+
+@pytest.mark.parametrize("column, right, wrong, problem_rows", [
+    ("active_ingredient", "Acetamiprid", "Acetamiprd", 3),
+    ("partner_active_ingredient", "Canola oil", "Acetamiprd", 4),
+])
+def test_a_misspelled_listed_chemical_is_a_near_miss(tmp_path, column, right, wrong, problem_rows):
+    # A copy of the CSV files with one chemical typed wrongly in one column.
+    for table in make_seed.TABLES:
+        shutil.copy(make_seed.DATA / f"{table}.csv", tmp_path)
+    data = make_seed.load(tmp_path)
+    changed = [r for r in data["treatments"] if r[column] == right]
+    assert len(changed) == problem_rows
+    for r in changed:
+        r[column] = wrong
+    assert near_misses(data) == [(wrong, "Acetamiprid")]
 
 
 def test_early_blight_facts_from_page_436():

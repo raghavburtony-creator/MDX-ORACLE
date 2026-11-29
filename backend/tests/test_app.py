@@ -109,7 +109,8 @@ def test_recommend_mock_values_are_the_typed_farei_rows():
     for mock in mocks.EARLY_BLIGHT:  # shown first, so the order differs from the file
         row = typed[mock["active_ingredient"]]
         for column, text in row.items():
-            if column == "problem_id":
+            # Typed columns that allowed_treatments does not return (db/README.md).
+            if column in ("problem_id", "partner_active_ingredient"):
                 continue
             value = mock[column]
             if text == "":
