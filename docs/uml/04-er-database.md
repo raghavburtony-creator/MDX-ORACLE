@@ -45,6 +45,7 @@ erDiagram
     text product_name
     text active_ingredient
     text active_ingredient_2
+    text partner_active_ingredient
     text product_type
     number dose_value
     text dose_unit

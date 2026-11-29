@@ -110,12 +110,15 @@ BEGIN
 
   -- Legal filter over every problem
   SELECT COUNT(*) INTO found
-    FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a
-   WHERE a.hide_reason IS NULL
+    FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a,
+         treatments t
+   WHERE t.treatment_id = a.treatment_id AND a.hide_reason IS NULL
      AND EXISTS (SELECT 1 FROM substance_status s
                   WHERE s.status IN ('BANNED', 'PHASE_OUT')
-                    AND LOWER(s.active_ingredient) IN
-                        (LOWER(a.active_ingredient), LOWER(a.active_ingredient_2)));
+                    AND advice_pkg.norm_name(s.active_ingredient) IN
+                        (advice_pkg.norm_name(a.active_ingredient),
+                         advice_pkg.norm_name(a.active_ingredient_2),
+                         advice_pkg.norm_name(t.partner_active_ingredient)));
   report(found = 0, 'all problems: nothing banned or phased out is ever shown');
   SELECT COUNT(*) INTO found
     FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a
@@ -139,6 +142,13 @@ BEGIN
   expect_product('Toxafene', 'Toxafene', 'BANNED', 1);
   SELECT COUNT(*) INTO found FROM TABLE(advice_pkg.check_product('ab'));
   report(found = 0, 'check product: under 3 characters gives nothing');
+  -- Accents are ignored. UNISTR keeps this file plain text: \00E9 is e with an acute accent.
+  SELECT CASE WHEN COUNT(*) = 1 AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 1
+              THEN 1 ELSE 0 END
+    INTO found
+    FROM TABLE(advice_pkg.check_product(TO_CHAR(UNISTR('luf\00E9nuron')))) c;
+  report(found = 1, 'check product: a name typed with an accent finds the listed one');
+  expect_product('karate zeon', 'Lambda-cyhalothrin', 'RECOMMENDED', 1);
 
   -- Rules the tomato data can't show, using test rows that are rolled back
   SAVEPOINT test_rows;
@@ -157,6 +167,58 @@ BEGIN
           'Test instruction', 1);
   expect_row('tomato_cutworm', 0, 'Test bait', NULL, NULL, NULL,
              'bait: shown with no amount and no harvest rule');
+  -- Names spelled differently from the list. BAIT needs no dose, so none is made up.
+  INSERT INTO substance_status (active_ingredient, status)
+  VALUES ('Lambda-cyhalothrin', 'PHASE_OUT');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test spelling', 'Lambda cyhalothrin', 'chemical', 'BAIT',
+          'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test spelling', 'PHASE_OUT', NULL, NULL,
+             'a name without the list''s hyphen is still hidden');
+  -- Both typed forms give the same rows, and every row carries the list status
+  SELECT COUNT(*) INTO found FROM (
+    (SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin'))
+     MINUS
+     SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('Lambda Cyhalothrin')))
+    UNION ALL
+    (SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('Lambda Cyhalothrin'))
+     MINUS
+     SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin'))));
+  SELECT CASE WHEN found = 0 AND COUNT(*) = 1
+               AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 1
+              THEN 1 ELSE 0 END
+    INTO found
+    FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin')) c;
+  report(found = 1, 'check product: both spellings give the same single row, being phased out');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test accent', TO_CHAR(UNISTR('Luf\00E9nuron')), 'chemical',
+          'BAIT', 'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test accent', 'PHASE_OUT', NULL, NULL,
+             'an accent in the name does not get a product past the legal list');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, partner_name, partner_active_ingredient,
+                          instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test partner', 'Test ingredient', 'chemical', 'BAIT',
+          'Test partner product', 'acetamiprid', 'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test partner', 'PHASE_OUT', NULL, NULL,
+             'a phased-out partner ingredient hides the whole product');
+  INSERT INTO substance_status (active_ingredient, status)
+  VALUES ('Test restricted partner', 'RESTRICTED');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, partner_name, partner_active_ingredient,
+                          instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test restricted', 'Test ingredient', 'chemical', 'BAIT',
+          'Test partner product', 'test-restricted partner', 'Test instruction', 1);
+  SELECT COUNT(*) INTO found
+    FROM TABLE(advice_pkg.allowed_treatments('tomato_cutworm', 0, 'no', 16))
+   WHERE product_name = 'Test restricted' AND restricted_flag = 'Y' AND hide_reason IS NULL;
+  report(found = 1, 'a restricted partner ingredient flags the product');
   ROLLBACK TO test_rows;
 
   -- Bad input is refused
