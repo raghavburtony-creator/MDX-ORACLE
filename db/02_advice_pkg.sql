@@ -60,6 +60,11 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
   );
   TYPE symptom_list IS TABLE OF symptom_row;
 
+  -- The key for comparing chemical names: lower case, letters and digits only, so spaces,
+  -- hyphens, dots and brackets don't matter. A different spelling still doesn't match.
+  -- ASSUMPTION: public only so SQL can call it; not part of the call contract.
+  FUNCTION norm_name(p_name VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
+
   -- Every treatment of a problem, shown ones first (use ORDER BY sort_order).
   -- p_days_to_harvest: the lower end of the farmer's choice. p_water_nearby: yes, no, not_sure.
   FUNCTION allowed_treatments(
@@ -99,6 +104,11 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
     RETURN SUBSTR(p_dose_unit, 1, INSTR(p_dose_unit, '/') - 1);
   END tank_unit;
 
+  FUNCTION norm_name(p_name VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
+  BEGIN
+    RETURN REGEXP_REPLACE(LOWER(p_name), '[^[:alnum:]]+', '');
+  END norm_name;
+
   FUNCTION allowed_treatments(
     p_problem_id       VARCHAR2,
     p_days_to_harvest  NUMBER,
@@ -135,15 +145,15 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
                              (SELECT MIN(CASE s.status WHEN 'BANNED' THEN 1
                                                        WHEN 'PHASE_OUT' THEN 2 ELSE 3 END)
                                 FROM substance_status s
-                               WHERE LOWER(TRIM(s.active_ingredient)) IN
-                                     (LOWER(TRIM(t.active_ingredient)),
-                                      LOWER(TRIM(t.active_ingredient_2)))) AS legal_rank,
+                               WHERE advice_pkg.norm_name(s.active_ingredient) IN
+                                     (advice_pkg.norm_name(t.active_ingredient),
+                                      advice_pkg.norm_name(t.active_ingredient_2))) AS legal_rank,
                              (SELECT COUNT(*)
                                 FROM substance_status s
                                WHERE s.status = 'RESTRICTED'
-                                 AND LOWER(TRIM(s.active_ingredient)) IN
-                                     (LOWER(TRIM(t.active_ingredient)),
-                                      LOWER(TRIM(t.active_ingredient_2)))) AS restricted_count
+                                 AND advice_pkg.norm_name(s.active_ingredient) IN
+                                     (advice_pkg.norm_name(t.active_ingredient),
+                                      advice_pkg.norm_name(t.active_ingredient_2))) AS restricted_count
                         FROM treatments t
                        WHERE t.problem_id = p_problem_id) c) h
        ORDER BY CASE WHEN h.hide_reason IS NULL THEN 0 ELSE 1 END,
@@ -259,16 +269,18 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
       SELECT m.name, m.kind, m.ingredient,
              (SELECT MIN(CASE s.status WHEN 'BANNED' THEN 1 WHEN 'PHASE_OUT' THEN 2 ELSE 3 END)
                 FROM substance_status s
-               WHERE LOWER(TRIM(s.active_ingredient)) = LOWER(m.ingredient)) AS legal_rank,
+               WHERE advice_pkg.norm_name(s.active_ingredient)
+                     = advice_pkg.norm_name(m.ingredient)) AS legal_rank,
              (SELECT MIN(s.list_name) KEEP (DENSE_RANK FIRST ORDER BY
                        CASE s.status WHEN 'BANNED' THEN 1 WHEN 'PHASE_OUT' THEN 2 ELSE 3 END)
                 FROM substance_status s
-               WHERE LOWER(TRIM(s.active_ingredient)) = LOWER(m.ingredient)) AS list_name,
+               WHERE advice_pkg.norm_name(s.active_ingredient)
+                     = advice_pkg.norm_name(m.ingredient)) AS list_name,
              (SELECT COUNT(*)
                 FROM treatments t
-               WHERE LOWER(m.ingredient) IN
-                     (LOWER(TRIM(t.active_ingredient)),
-                      LOWER(TRIM(t.active_ingredient_2)))) AS treatment_count
+               WHERE advice_pkg.norm_name(m.ingredient) IN
+                     (advice_pkg.norm_name(t.active_ingredient),
+                      advice_pkg.norm_name(t.active_ingredient_2))) AS treatment_count
         FROM matches m
        ORDER BY legal_rank NULLS LAST, m.name, m.ingredient
     ) LOOP

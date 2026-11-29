@@ -114,8 +114,9 @@ BEGIN
    WHERE a.hide_reason IS NULL
      AND EXISTS (SELECT 1 FROM substance_status s
                   WHERE s.status IN ('BANNED', 'PHASE_OUT')
-                    AND LOWER(s.active_ingredient) IN
-                        (LOWER(a.active_ingredient), LOWER(a.active_ingredient_2)));
+                    AND advice_pkg.norm_name(s.active_ingredient) IN
+                        (advice_pkg.norm_name(a.active_ingredient),
+                         advice_pkg.norm_name(a.active_ingredient_2)));
   report(found = 0, 'all problems: nothing banned or phased out is ever shown');
   SELECT COUNT(*) INTO found
     FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a
@@ -157,6 +158,34 @@ BEGIN
           'Test instruction', 1);
   expect_row('tomato_cutworm', 0, 'Test bait', NULL, NULL, NULL,
              'bait: shown with no amount and no harvest rule');
+  -- Names spelled differently from the list. BAIT needs no dose, so none is made up.
+  INSERT INTO substance_status (active_ingredient, status)
+  VALUES ('Lambda-cyhalothrin', 'PHASE_OUT');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test spelling', 'Lambda cyhalothrin', 'chemical', 'BAIT',
+          'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test spelling', 'PHASE_OUT', NULL, NULL,
+             'a name without the list''s hyphen is still hidden');
+  -- Both typed forms give the same rows, and every row carries the list status
+  SELECT COUNT(*) INTO found FROM (
+    (SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin'))
+     MINUS
+     SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('Lambda Cyhalothrin')))
+    UNION ALL
+    (SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('Lambda Cyhalothrin'))
+     MINUS
+     SELECT matched_name, match_type, active_ingredient, status, list_name
+       FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin'))));
+  SELECT CASE WHEN found = 0 AND COUNT(*) = 2
+               AND COUNT(CASE WHEN c.status = 'PHASE_OUT' THEN 1 END) = 2
+              THEN 1 ELSE 0 END
+    INTO found
+    FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin')) c;
+  report(found = 1, 'check product: both spellings give the same rows, all being phased out');
   ROLLBACK TO test_rows;
 
   -- Bad input is refused
