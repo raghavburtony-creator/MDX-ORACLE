@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** How we check that the app is right (A14).
-- **In plain words:** The checks to run: dose, legal and rule cases, symptom matching, the photo AI tests, a full run on a phone, and hand checks against the FAREI PDF before submitting.
+- **In plain words:** The checks to run: dose, legal and rule cases, symptom matching, the backend and photo AI tests, a full run on a phone, and hand checks against the FAREI PDF before submitting.
 - **Related files:** [calculation.md (A13.5)](calculation.md) · [ml/README.md](../../ml/README.md) · [risks.md (A18)](risks.md) · [CI workflow](../../.github/workflows/ci.yml)
 
 ```mermaid
@@ -22,6 +22,7 @@ flowchart LR
 - **Rule tests:** tomato early blight with 3-6 days shows azoxystrobine and hides difénoconazole; whitefly with 7-13 days hides acetamiprid for being phased out; water nearby puts biological first; a virus gives no product.
 - **Symptom matching:** 20 farmer-style sentences give the right problem in the top 3 at least 16 times.
 - **Database:** `python -m pytest db/tests` (the typed data and the loader), and in Database Actions `db/check_tables.sql`, `check_seed.sql`, `check_advice.sql` and `check_symptoms.sql` ([run order](../../db/README.md#run-order)). On 29 Nov: 13 of 13, 11 of 11, 46 of 46 and 18 of 20.
+- **Backend:** `python -m pytest backend/tests` (CI runs it with no database). With `DB_DSN` set, it also runs the read-only [live smoke test](../../db/README.md#live-smoke-test) against `cropdb`.
 - **Photo AI:** `python -m pytest ml/tests` and `python ml/score_photos.py ml/data/tomato_test`.
 - **End to end:** on a phone using mobile data, complete a scan and see the dashboard.
 - **Cost:** check the OCI cost dashboard daily.
