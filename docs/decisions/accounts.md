@@ -1,0 +1,11 @@
+# Decisions: accounts and budget
+
+> **Part of:** [Decision log](README.md) · **Entries:** D-19, D-20 · **Details in:** [deployment.md](../architecture/deployment.md) (A11.1)
+
+### D-19 Run on Always Free resources
+
+**Status:** Accepted. All 5 accounts have $300 credit each for 365 days and no card, so we can't be billed. The core app runs on Always Free resources, so the demo keeps working when credit runs out. Never upgrade an account to Pay As You Go. Never create a dedicated AI cluster. Detail: [A11.1](../architecture/deployment.md#a111-accounts-and-budget).
+
+### D-20 One main account in London, a backup, everything scripted
+
+**Status:** Accepted. Accounts can't be linked, so the main account's owner adds the other 4 as users. A second London account is the backup. Keep everything scripted in GitHub so the app can move accounts in 1-2 hours. Detail: [A11.1](../architecture/deployment.md#a111-accounts-and-budget).

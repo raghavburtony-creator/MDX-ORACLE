@@ -1,0 +1,24 @@
+# Code owners for raghavburtony-creator/MDX-ORACLE. Map and rules: CONTRIBUTING.md ("Who owns what"); decision: D-25.
+#
+# There are no rulesets (D-21), so this file only ASKS these people to review; it can't block a merge.
+# By agreement, a PR still needs one approval from someone other than its author.
+# The LAST matching line wins, so the order of the blocks matters.
+# Narrow the app folders once the team split is decided (Q-14).
+
+# 1. Default: everything not listed below (backend/, frontend/, apex/, deploy/, new folders).
+*                     @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+
+# 2. Areas with a lead.
+/db/                  @dhruv-bhantoo @raghavburtony-creator
+/data/                @dhruv-bhantoo @raghavburtony-creator
+/ml/                  @raghavburtony-creator @dhruv-bhantoo
+
+# 3. Shared: docs and agent setup. Keep this block LAST.
+/docs/                @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/.agents/             @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/.claude/             @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/.codex/              @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/AGENTS.md            @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/CLAUDE.md            @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/CONTRIBUTING.md      @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
+/.github/             @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo

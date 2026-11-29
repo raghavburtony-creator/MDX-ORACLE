@@ -1,0 +1,92 @@
+name: ci
+
+# One required-by-agreement check, `ci-gate`, which always reports, even when no checks were needed.
+# There are no rulesets (D-21): the team merges only when ci-gate is green.
+# Add backend and frontend jobs when that code lands (related files map: dependencies -> this file).
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ml: ${{ steps.filter.outputs.ml }}
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -u
+          # Fail safe: if the changed files can't be listed, run every check.
+          if [ -z "$BASE" ] || ! files=$(git diff --name-only "$BASE" HEAD); then
+            echo "Could not diff against '$BASE'; running all checks."
+            { echo "ml=true"; echo "docs=true"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Changed files:"; echo "$files"
+          has() { if grep -qE "$1" <<< "$files"; then echo true; else echo false; fi; }
+          {
+            echo "ml=$(has '^(ml/|\.github/workflows/)')"
+            echo "docs=$(has '(\.md$|^\.github/workflows/)')"
+          } >> "$GITHUB_OUTPUT"
+
+  ml:
+    name: ml tests
+    needs: changes
+    if: needs.changes.outputs.ml == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      # Only what diagnose.py and the tests need. torch is left out: the 3 tests that need it skip themselves.
+      - run: pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0
+      - run: python -m pytest ml/tests -q
+
+  docs:
+    name: docs links
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # Local links and #anchors only; web links are not checked here.
+      - uses: lycheeverse/lychee-action@82202e5e9c2f4ef1a55a3d02563e1cb6041e5332 # v2.4.1
+        with:
+          args: --offline --include-fragments --no-progress './**/*.md'
+          fail: true
+
+  gate:
+    name: ci-gate
+    needs: [changes, ml, docs]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          jq -e '.changes.result == "success"' <<< "$NEEDS" > /dev/null || { echo "changes job did not succeed"; exit 1; }
+          jq -e '[.[].result] | all(. == "success" or . == "skipped")' <<< "$NEEDS" > /dev/null || { echo "a required job failed or was cancelled"; exit 1; }
+          echo "ci-gate passed"

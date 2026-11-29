@@ -1,0 +1,17 @@
+# UML diagrams
+
+Mermaid diagrams of the app. They **illustrate** the specs; the specs win if they differ. When a spec section changes, update its diagram in the same change (see the [related files map](../README.md#related-files)).
+
+| Diagram | Shows | From |
+|---|---|---|
+| [01-use-case.md](01-use-case.md) | what farmers and officers do | A1, A3, A10 |
+| [02-components.md](02-components.md) | the parts and how they connect | A2, A2.1 |
+| [03-deployment.md](03-deployment.md) | what runs where on Oracle Cloud | A11, A11.1, A12 |
+| [04-er-database.md](04-er-database.md) | the tables and their key columns | A6 |
+| [05-sequence-photo.md](05-sequence-photo.md) | photo diagnosis | A3, A4, A8 |
+| [06-sequence-symptoms.md](06-sequence-symptoms.md) | symptom search | A5, A7, A8 |
+| [07-sequence-recommend.md](07-sequence-recommend.md) | three taps to result | A3, A7, A8, A13 |
+| [08-activity-farmer-flow.md](08-activity-farmer-flow.md) | the whole farmer flow | A3 |
+| [09-sequence-check-product.md](09-sequence-check-product.md) | Check my product | A7, A8 |
+
+**Mermaid rules:** no `;` inside a sequence message, note or `alt` label; quote labels that contain `(`, `)`, `:` or `%`.

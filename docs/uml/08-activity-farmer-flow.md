@@ -1,0 +1,26 @@
+# 08 Activity: the farmer flow
+
+> **Illustrates:** [A3](../architecture/user-flow.md#a3-final-user-flow). The spec wins if they differ; its text diagram is the source.
+
+```mermaid
+flowchart TD
+  A[Choose crop: tomato, chilli, cabbage] --> B{What do you see?}
+  B -->|Spots on leaves| C[Take or upload a photo, or type]
+  B -->|Insects or holes| D[Type what you see]
+  C --> E{"At least 75% sure?"}
+  E -->|yes| G
+  E -->|no| N["Not sure warning"]
+  N -->|Try another photo| C
+  N -->|Describe it instead| D
+  N -->|compare the suggestions| G
+  D --> G[Confirm: up to 3 problems]
+  G -->|None of these| D
+  G -->|Not sure| X[Contact FAREI, no pesticide]
+  G -->|This one| H{Is there a spray for it?}
+  H -->|virus or healthy| V[Advice only, no spray]
+  H -->|no FAREI treatment| X2[Contact FAREI]
+  H -->|yes| T[Three taps: tank, days to harvest, water within 16 m]
+  T --> K[Database checks: legal filter, harvest wait, water]
+  K -->|nothing left| X3["No safe option in our data. Contact FAREI."]
+  K -->|something left| R[Result: treatment, amount per tank, waiting times, safety, FAREI page]
+```

@@ -1,0 +1,108 @@
+# What we build and how it fits together
+
+> **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06](../decisions/scope.md), [D-07, D-08](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [plan.md](plan.md) (A15)
+
+## A1 What we are building
+
+Agreed 28 Nov 2026. Every other document follows this list.
+
+**Prototype for 4 December**
+1. Choose a crop: tomato, chilli or cabbage. A crop shows "Coming soon" only if its data isn't checked in time.
+2. Show the problem: photograph a diseased leaf, or type what you see (insects, holes).
+3. Confirm: pick one of up to 3 suggestions. Below 75% sure, the app warns "Not sure".
+4. No spray for a virus or a healthy plant. If FAREI lists no treatment: "Contact FAREI".
+5. Three taps: tank size, days to harvest, water within 16 m.
+6. Safety checks: hide banned and phased-out products, and products needing a longer wait before harvest. Near water: natural products first, with a warning.
+7. Result: FAREI treatment, amount per tank, waiting times, safety steps, FAREI page number. With every amount: "Spray until the leaves are evenly wet; stop before they drip" (p.35) and "For a bigger field, refill and add the same amount each time" (mix only what you need, p.29).
+8. Check my product: type a product name and see whether it is banned, being phased out, restricted, recommended or unknown.
+9. Officer dashboard (Oracle APEX): the Ministry's pesticide test results.
+
+**Not building now (next steps)**
+- Spray diary (a record of each spraying)
+- Whole-field amounts (method in [calculation.md](calculation.md), A13)
+- Bee and weather reminders
+- "Don't repeat the same chemical family" check
+- French and Kreol
+
+**No crop age question.** FAREI's weekly schedules for tomato late blight (p.435-436) and chilli anthracnose (p.371-372) are for prevention on healthy plants. Our farmer already sees the disease, so:
+- Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.
+- Chilli anthracnose: FAREI has no rows for a disease already there and says a visible attack is hard to control (p.372, note 2). Show its hygiene steps and "Contact FAREI".
+
+**Background (checked 26 Nov 2026):** in UK South (London), OCI Generative AI image models are dedicated-cluster only, which bills every hour ([models by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm)). This is one reason we run our own small model on our server.
+
+### A1.1 Prototype scope (what we actually build by 4 Dec)
+
+We only need a **working prototype** that judges can open and that meets the guidelines.
+
+| Part | Prototype version |
+|---|---|
+| Crops | Tomato (p.425-437), chilli (p.364-373) and cabbage (p.165-173). Build tomato end to end first, then add the other two. Screens, requests and tables work for any crop |
+| Data | Tomato diseases and pests first, from the FAREI PDF, plus the banned list (73) and phase-out list |
+| Diagnosis | Photo AI for leaf diseases; text search for pests and as backup |
+| Questions | Tank size, days to harvest, water within 16 m |
+| Result | As in Final user flow |
+| Check my product | One small page |
+| Officer dashboard | One APEX page: 2 charts and a table from 3 months of PRO residue reports. Optional chart of problems reported through the app, labelled demo data |
+| Deployment | One Always Free database and one VM, HTTPS link, GitHub repo, README |
+
+**Screens:** (1) crop, photo or typing, and confirm; (2) three taps; (3) result; plus Check my product.
+
+**Database:** `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
+
+**Order:** timeline and roles are in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16). Feature freeze Wednesday 2 Dec.
+
+## A2 Overview
+
+```
+                          OCI
+ ┌──────────────┐  HTTPS  ┌──────────────────────────────┐
+ │ Farmer phone │────────▶│ Compute VM (Ubuntu)          │
+ │ (TypeScript  │         │  Caddy (HTTPS)               │
+ │  screens)    │         │  Python backend              │
+ └──────────────┘         │  Photo AI (ONNX, our model)  │
+                          └──────────────┬───────────────┘
+                                         │ SQL (python-oracledb)
+                          ┌──────────────▼───────────────┐
+ ┌──────────────┐  HTTPS  │ Autonomous AI Database       │
+ │ Officer      │────────▶│  tables, text AI + Vector    │
+ │ (browser)    │  APEX   │  Search, PL/SQL legal filter │
+ └──────────────┘         │  and dose, APEX dashboard    │
+                          └──────────────────────────────┘
+```
+
+**Rule built into the design:** AI only helps identify the problem. Every product, dose and waiting time comes from database rows typed from FAREI's PDF, each with its page number.
+
+### A2.1 Components
+
+| Part | Technology | Job |
+|---|---|---|
+| Farmer web app | TypeScript, mobile first, served by the backend | The screens |
+| Backend API | Python + FastAPI + `python-oracledb` (thin mode) | Receives requests, runs the photo AI, calls the database |
+| Database | Autonomous AI Database 26ai (Serverless, Always Free) | All data and logic: tables, Vector Search, PL/SQL |
+| Text AI | Oracle's in-database ONNX model `all_MiniLM_L12_v2`, loaded with `DBMS_VECTOR.LOAD_ONNX_MODEL` and called with `VECTOR_EMBEDDING` (English) | Matches typed symptoms to descriptions |
+| Photo AI | `ml/diagnose.py` with `onnxruntime` | Suggests leaf problems from a photo |
+| Photo storage | OCI Object Storage, private bucket (only if time allows) | Keeps uploaded photos |
+| Hosting | One Compute VM (Ubuntu, Always Free), Caddy for HTTPS | Public link for judges |
+| Officer dashboard | Oracle APEX in the same database | Residue results |
+| Code | GitHub repo | Required for submission |
+
+TypeScript screens and a Python backend are expected; confirm with whoever builds them.
+
+### A2.2 Repository layout (as planned on 28 Nov)
+
+
+```
+/README.md        problem, architecture, setup, data sources, limits
+/docs/research/   research plan (was PLAN.md)
+/db/              01_tables.sql, 02_advice_pkg.sql, 03_seed_*.sql, 04_embeddings.sql
+/data/            treatments.csv, problems.csv, symptoms.csv, substance_status.csv, residue_samples.csv, residue_detections.csv (with source pages)
+/backend/         app (API routes, database access, calls ml/diagnose.py), requirements file
+/frontend/        TypeScript screens, example photos (our own or openly licensed)
+/apex/            exported APEX app
+/deploy/          Caddyfile, service file, setup script
+/tests/           dose and legal-check test cases worked by hand from the PDF
+/ml/              diagnose.py, train.py, Colab notebook, tests, models/ (committed, about 17 MB)
+/docs/architecture/plan.md, roles.md   roles and timeline (was TASKS.md)
+/docs/architecture/calculation.md   spray amounts (was CALCULATION.md)
+/AGENTS.md        key facts and rules (CLAUDE.md imports it)
+```

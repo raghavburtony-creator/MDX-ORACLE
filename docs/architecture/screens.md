@@ -1,0 +1,14 @@
+# Farmer screens
+
+> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05](../decisions/scope.md), [D-13, D-16](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [endpoints.md](endpoints.md) (A8)
+
+## A9 Farmer screens
+
+1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.
+2. Three taps: tank size, days to harvest, water within 16 m.
+3. Result: treatment cards, hidden products with the reason, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
+4. Check my product.
+
+Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.
+
+Example photos must be our own or openly licensed with credit, never FAREI's.
