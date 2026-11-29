@@ -1,6 +1,8 @@
 fastapi==0.165.0
 uvicorn==0.55.0
 python-multipart==0.0.34
+# cropdb, thin mode (no Oracle Client, no wallet)
+oracledb==26.2.0
 # Needed by ml/diagnose.py
 numpy==2.5.5
 pillow==13.0.0

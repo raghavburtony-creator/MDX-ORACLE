@@ -17,7 +17,7 @@ sequenceDiagram
   participant D as advice_pkg
   F->>S: types a product or ingredient name
   S->>B: GET /api/check-product?q=name
-  B->>D: check_product(text)
+  B->>D: check_product(:typed), bind variables, one pooled connection
   D->>D: search trade names, product names, ingredients and the legal lists
   D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
   D-->>B: one row per match with its status, or one Unknown row if nothing matches

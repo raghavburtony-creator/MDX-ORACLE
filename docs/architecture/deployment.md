@@ -21,7 +21,7 @@ flowchart LR
 1. Create an Always Free Autonomous AI Database; run the `/db` scripts in Database Actions.
 2. Create an Always Free Ubuntu VM; open ports 80 and 443 in the network security rules and in the VM's firewall.
 3. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
-4. On the VM, put `DB_USER`, `DB_PASSWORD` and `DB_DSN` in `.env`; connect with `oracledb.connect(user=..., password=..., dsn=...)`.
+4. On the VM, copy [env.example](../../env.example) to `.env` at the repo root and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). At startup the backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`); without these settings it answers with mock replies ([A8](endpoints.md)).
 5. Copy the code and `ml/models`, run the backend as a service, put Caddy in front (needs a domain name).
 6. Build the dashboard in APEX, opened from the database page.
 

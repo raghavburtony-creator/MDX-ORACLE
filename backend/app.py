@@ -3,14 +3,16 @@
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, Form, HTTPException, Query, UploadFile
+import oracledb
+from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import mocks
+from backend import db, mocks
 from ml.diagnose import CROPS, diagnose, load_photo
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -18,9 +20,43 @@ FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 Crop = Literal[CROPS]
 
+
+@asynccontextmanager
+async def lifespan(app):
+    """One connection pool for the app's life; none (mock replies) without DB_* settings."""
+    db.load_env_file()
+    config = db.settings()
+    app.state.pool = db.create_pool(config) if config else None
+    try:
+        yield
+    finally:
+        if app.state.pool is not None:
+            app.state.pool.close()
+            app.state.pool = None
+
+
 # ASSUMPTION: A8 names no fields. Request fields and the reply keys (suggestions, matches,
-# treatments, advice, mock) were chosen here; docs/architecture/endpoints.md lists them.
-app = FastAPI(title="MDX-ORACLE")
+# treatments, advice, mock, fallback) were chosen here; docs/architecture/endpoints.md lists them.
+app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
+
+# advice_pkg errors that mean the request itself was wrong (db/README.md "Errors").
+BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
+               20003: "Water nearby must be yes, no or not_sure.",
+               20004: "Tank size must be more than 0 litres.",
+               20006: "No data for this crop yet."}  # only tomato is loaded in cropdb
+
+
+def pool_of(request: Request):
+    """The connection pool, or None when the app runs on mock replies."""
+    return getattr(request.app.state, "pool", None)
+
+
+def refuse(error, codes):
+    """Turn an advice_pkg input error into 422; anything else stays a server error."""
+    code = db.error_code(error)
+    if code in codes:
+        raise HTTPException(422, BAD_REQUEST[code]) from error
+    raise error
 
 
 class SymptomsRequest(BaseModel):
@@ -50,13 +86,33 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
 
 
 @app.post("/api/symptoms")
-def symptoms(request: SymptomsRequest):
-    matches = mocks.SYMPTOM_MATCHES if request.crop == "tomato" else []
-    return {"matches": matches, "mock": True}
+def symptoms(request: SymptomsRequest, http: Request):
+    pool = pool_of(http)
+    if pool is None:
+        matches = mocks.SYMPTOM_MATCHES if request.crop == "tomato" else []
+        return {"matches": matches, "mock": True}
+    try:
+        matches = db.match_symptoms(pool, request.crop, request.text)
+    except oracledb.DatabaseError as error:
+        if db.error_code(error) == 20007:  # symptom search not set up: show the tap list
+            return {"matches": [], "fallback": "tap_list", "mock": False}
+        refuse(error, {20006})
+    return {"matches": matches, "mock": False}
 
 
 @app.post("/api/recommend")
-def recommend(request: RecommendRequest):
+def recommend(request: RecommendRequest, http: Request):
+    pool = pool_of(http)
+    if pool is not None:
+        try:
+            # Rows are passed on as they are: amounts are not rounded and an empty waiting
+            # time stays null (D-11). No rows: the screen shows the no-pesticide advice.
+            treatments, advice = db.allowed_treatments(
+                pool, request.problem_id, request.days_to_harvest, request.water_nearby,
+                request.tank_litres)
+        except oracledb.DatabaseError as error:
+            refuse(error, {20001, 20002, 20003, 20004})
+        return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
         return {"treatments": [], "advice": None, "mock": True}
     # Another tank or waiting time would get wrong amounts and unsafe products, so refuse it.
@@ -68,8 +124,11 @@ def recommend(request: RecommendRequest):
 
 
 @app.get("/api/check-product")
-def check_product(q: str = Query(min_length=1, max_length=200)):
-    return {"matches": mocks.check_product(q), "mock": True}
+def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
+    pool = pool_of(http)
+    if pool is None:
+        return {"matches": mocks.check_product(q), "mock": True}
+    return {"matches": db.check_product(pool, q), "mock": False}
 
 
 # Last, so the API routes win over the files.

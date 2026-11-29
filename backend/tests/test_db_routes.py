@@ -1,0 +1,206 @@
+"""/api/symptoms, /api/check-product and the connection module, with the database faked (#8).
+
+The live check against cropdb is #34 (backend/tests/test_live_db.py).
+"""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend import db
+from backend.app import app
+from backend.tests.fake_db import PRODUCT_COLUMNS, SYMPTOM_COLUMNS, csv_rows, oracle_error
+
+WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato plants"
+
+
+def legal_row(ingredient):
+    row = next(r for r in csv_rows("substance_status") if r["active_ingredient"] == ingredient)
+    return (row["active_ingredient"], "ingredient", row["active_ingredient"], row["status"],
+            row["list_name"])
+
+
+def symptom_row(rank, problem_id, distance):
+    """A match_symptoms row from data/: the problem and its first stored description."""
+    problem = next(r for r in csv_rows("problems") if r["problem_id"] == problem_id)
+    sentence = next(r["description_en"] for r in csv_rows("symptoms")
+                    if r["problem_id"] == problem_id)
+    return (rank, problem_id, problem["name_en"], problem["kind"], sentence, distance)
+
+
+# --- check-product -------------------------------------------------------------------------
+
+def test_check_product_lindane_is_banned(live, pool):
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [legal_row("Lindane")])
+    reply = live.get("/api/check-product", params={"q": "lindane"}).json()
+    assert reply["mock"] is False
+    assert reply["matches"] == [dict(zip(PRODUCT_COLUMNS, legal_row("Lindane")))]
+    assert reply["matches"][0]["status"] == "BANNED"
+
+
+@pytest.mark.parametrize("typed", ["paraquat", "zzz"])
+def test_check_product_unknown_name_gives_one_unknown_row(live, pool, typed):
+    # No restricted list is loaded yet, so paraquat is UNKNOWN until #18 (db/README.md).
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [(typed, None, None, "UNKNOWN", None)])
+    matches = live.get("/api/check-product", params={"q": typed}).json()["matches"]
+    assert matches == [{"matched_name": typed, "match_type": None, "active_ingredient": None,
+                        "status": "UNKNOWN", "list_name": None}]
+
+
+def test_check_product_keeps_every_row_in_the_database_order(live, pool):
+    rows = [legal_row("Lindane"), legal_row("Acetamiprid"),
+            ("Azoxystrobin", "ingredient", "Azoxystrobin", "RECOMMENDED", None)]
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, rows)
+    matches = live.get("/api/check-product", params={"q": "x y z"}).json()["matches"]
+    assert [m["status"] for m in matches] == ["BANNED", "PHASE_OUT", "RECOMMENDED"]
+
+
+def test_check_product_short_text_gives_no_rows(live, pool):
+    reply = live.get("/api/check-product", params={"q": "ab"}).json()
+    assert reply == {"matches": [], "mock": False}
+
+
+def test_check_product_still_validates_before_the_database(live, pool):
+    assert live.get("/api/check-product").status_code == 422
+    assert live.get("/api/check-product", params={"q": "x" * 201}).status_code == 422
+    assert pool.calls == []
+
+
+# --- symptoms ------------------------------------------------------------------------------
+
+def test_symptoms_whitefly_first_and_rows_become_json(live, pool):
+    rows = [symptom_row(1, "tomato_whitefly", 0.31), symptom_row(2, "tomato_aphid", 0.42),
+            symptom_row(3, "tomato_early_blight", 0.6)]
+    pool.answers[db.MATCH_SYMPTOMS] = (SYMPTOM_COLUMNS, rows)
+    reply = live.post("/api/symptoms", json={"crop": "tomato", "text": WHITEFLY_TEXT}).json()
+    assert reply["mock"] is False and "fallback" not in reply
+    assert reply["matches"][0]["problem_id"] == "tomato_whitefly"
+    assert reply["matches"] == [dict(zip(SYMPTOM_COLUMNS, row)) for row in rows]
+    assert pool.calls == [(db.MATCH_SYMPTOMS, {"crop_id": "tomato", "typed": WHITEFLY_TEXT})]
+
+
+def test_symptoms_no_rows_is_an_empty_list(live, pool):
+    reply = live.post("/api/symptoms", json={"crop": "tomato", "text": "?!"}).json()
+    assert reply == {"matches": [], "mock": False}
+
+
+def test_symptoms_search_not_set_up_falls_back_to_the_tap_list(live, pool):
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20007)
+    response = live.post("/api/symptoms", json={"crop": "tomato", "text": WHITEFLY_TEXT})
+    assert response.status_code == 200
+    assert response.json() == {"matches": [], "fallback": "tap_list", "mock": False}
+
+
+def test_symptoms_unknown_crop_is_422(live, pool):
+    # chilli and cabbage are valid answers, but only tomato is loaded in cropdb yet.
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20006)
+    response = live.post("/api/symptoms", json={"crop": "chilli", "text": "white flies"})
+    assert response.status_code == 422
+
+
+def test_another_database_error_is_a_server_error_and_frees_the_connection(live, pool):
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(12541)  # e.g. cannot reach the database
+    response = live.post("/api/symptoms", json={"crop": "tomato", "text": WHITEFLY_TEXT})
+    assert response.status_code == 500
+    assert pool.acquired == pool.released == 1
+
+
+# --- bind variables ------------------------------------------------------------------------
+
+ATTACK = "x')) UNION SELECT password FROM dba_users --"
+
+
+def test_typed_text_only_goes_in_the_binds(live, pool):
+    live.post("/api/symptoms", json={"crop": "tomato", "text": ATTACK})
+    live.get("/api/check-product", params={"q": ATTACK})
+    assert [sql for sql, _ in pool.calls] == [db.MATCH_SYMPTOMS, db.CHECK_PRODUCT]
+    for sql, binds in pool.calls:
+        assert ATTACK not in sql and ATTACK in binds.values()
+    assert pool.acquired == pool.released == 2
+
+
+def test_queries_are_the_call_contract():
+    assert db.MATCH_SYMPTOMS == ("SELECT * FROM TABLE(advice_pkg.match_symptoms(:crop_id, "
+                                 ":typed)) ORDER BY match_rank")
+    assert db.CHECK_PRODUCT == "SELECT * FROM TABLE(advice_pkg.check_product(:typed))"
+    assert db.ALLOWED_TREATMENTS == ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
+                                     ":problem_id, :days, :water, :litres)) ORDER BY sort_order")
+    for sql in (db.MATCH_SYMPTOMS, db.CHECK_PRODUCT, db.ALLOWED_TREATMENTS, db.PROBLEM_ADVICE):
+        assert "{" not in sql and "%" not in sql
+
+
+# --- settings, .env and the pool's life ----------------------------------------------------
+
+def test_no_settings_means_mock_mode():
+    assert db.settings({}) is None
+    assert db.settings({"DB_USER": " ", "OTHER": "x"}) is None
+
+
+def test_half_the_settings_refuses_to_start():
+    with pytest.raises(RuntimeError, match="DB_PASSWORD, DB_DSN"):
+        db.settings({"DB_USER": "cropapp"})
+
+
+def test_all_settings_are_returned():
+    values = {"DB_USER": "u", "DB_PASSWORD": "p", "DB_DSN": "d"}
+    assert db.settings(values) == values
+
+
+def test_env_file_fills_only_missing_values(tmp_path):
+    env_file = tmp_path / "example.env"
+    env_file.write_text("# a comment\nDB_USER=cropapp\nexport DB_DSN='(description=x)'\n"
+                        "DB_PASSWORD=\"from file\"\nnot a setting\n", encoding="utf-8")
+    environ = {"DB_PASSWORD": "already set"}
+    db.load_env_file(env_file, environ)
+    assert environ == {"DB_USER": "cropapp", "DB_DSN": "(description=x)",
+                       "DB_PASSWORD": "already set"}
+    db.load_env_file(tmp_path / "missing.env", environ)  # no file: nothing happens
+
+
+def test_env_file_saved_with_a_bom_still_gives_the_first_setting(tmp_path):
+    env_file = tmp_path / "notepad.env"
+    env_file.write_text("DB_USER=cropapp\n", encoding="utf-8-sig")
+    environ = {}
+    db.load_env_file(env_file, environ)
+    assert environ == {"DB_USER": "cropapp"}
+
+
+def test_error_code_reads_the_ora_number():
+    assert db.error_code(oracle_error(20007)) == 20007
+    assert db.error_code(RuntimeError()) is None
+
+
+@pytest.fixture
+def startup(monkeypatch):
+    """Run the real lifespan without reading .env and without a real database."""
+    made = []
+    monkeypatch.setattr(db, "load_env_file", lambda: None)
+    monkeypatch.setattr(db, "create_pool", lambda config: made.append(config) or FakeStartPool())
+    for name in db.SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    yield made
+    app.state.pool = None
+
+
+class FakeStartPool:
+    closed = False
+
+    def close(self, force=False):
+        self.closed = True
+
+
+def test_lifespan_makes_one_pool_and_closes_it(startup, monkeypatch):
+    for name in db.SETTINGS:
+        monkeypatch.setenv(name, "value")
+    with TestClient(app):
+        made_pool = app.state.pool
+        assert isinstance(made_pool, FakeStartPool)
+    assert startup == [dict.fromkeys(db.SETTINGS, "value")]
+    assert made_pool.closed and app.state.pool is None
+
+
+def test_lifespan_without_settings_keeps_the_mocks(startup):
+    with TestClient(app) as client:
+        assert app.state.pool is None
+        reply = client.get("/api/check-product", params={"q": "lindane"}).json()
+        assert reply["mock"] is True
+    assert startup == []

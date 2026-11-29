@@ -40,7 +40,7 @@ On our `cropdb` (29 November): 13 of 13, 11 of 11, 39 of 39, and 18 of 20 in ste
 
 ## Call contract for the backend
 
-The backend connects as `cropapp` ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)). The functions return table rows, not JSON ([Q-02](../docs/decisions/stack.md#q-02-suggested-tools-for-the-build)). Read from the code in `02_advice_pkg.sql`; not yet called from Python.
+The backend connects as `cropapp` ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)). The functions return table rows, not JSON ([Q-02](../docs/decisions/stack.md#q-02-suggested-tools-for-the-build)). Read from the code in `02_advice_pkg.sql`; called from `backend/db.py` with exactly these queries (only the signatures and columns are relied on).
 
 ```sql
 SELECT * FROM TABLE(advice_pkg.allowed_treatments(:problem_id, :days, :water, :litres)) ORDER BY sort_order;

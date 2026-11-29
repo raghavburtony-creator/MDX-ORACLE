@@ -1,4 +1,4 @@
-"""Made-up replies until the database is connected (#8, #9).
+"""Made-up replies when no database is set (no DB_USER, DB_PASSWORD, DB_DSN in .env).
 
 The fields are the advice_pkg columns in db/README.md. Treatment, symptom and legal values are
 copied from data/*.csv (checked by backend/tests); never type a new dose or waiting time here.

@@ -17,7 +17,7 @@ sequenceDiagram
   participant D as advice_pkg
   F->>S: types what they see
   S->>B: POST /api/symptoms (crop, text)
-  B->>D: match_symptoms(crop_id, text)
+  B->>D: match_symptoms(:crop_id, :typed), bind variables, one pooled connection
   D->>D: VECTOR_EMBEDDING of the text, VECTOR_DISTANCE within the crop
   alt search works
     D-->>B: up to 3 problems with match_rank, best_sentence and distance
@@ -25,7 +25,10 @@ sequenceDiagram
     S-->>F: confirm screen with example photo and description
   else error -20007, search not set up
     D-->>B: error
-    B-->>S: no matches
+    B-->>S: no matches, fallback tap_list (200)
     S-->>F: tap-the-problem list
+  else error -20006, crop not loaded
+    D-->>B: error
+    B-->>S: 422
   end
 ```
