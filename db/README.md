@@ -27,6 +27,8 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 8 | `00b_model_grants.sql` | `ADMIN` | Once per database. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
+| 11 | `06_seed_residue.sql` | `CROPAPP` | After step 2. Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
+| 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS; the list at the end is information. It fails until the three report months are typed |
 
 On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, and 18 of 20 in step 10. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
@@ -35,7 +37,7 @@ On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, and 18 of 20 in ste
 ## Changing the tomato data
 
 1. Edit the CSV file in [data/](../data/README.md).
-2. `python db/make_seed.py` (writes `03_seed_tomato.sql`; never edit that file by hand).
+2. `python db/make_seed.py` (writes `03_seed_tomato.sql` and `06_seed_residue.sql`; never edit those files by hand).
 3. `python -m pytest db/tests`
 4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` first.
 
@@ -163,4 +165,8 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data, the restricted list, residue results and the APEX dashboard.
+Chilli and cabbage data, the restricted list, typing the residue results (the format and scripts are ready) and the APEX dashboard.
+
+## Changing the residue results
+
+Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first.
