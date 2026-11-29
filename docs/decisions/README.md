@@ -23,14 +23,14 @@ Load this index first (it is short), then only the topic files your task touches
 |---|---|
 | [scope.md](scope.md) | what we build and don't, the crops, no crop age question, no GPS, three taps, not in the prototype |
 | [stack.md](stack.md) | the web app and APEX, the database holds the logic, our photo model, TypeScript and Python, proposed tool choices |
-| [rules.md](rules.md) | doses only from FAREI, AI suggests only, 75%, days to harvest, the legal filter, one product shown, Check my product, 16 m; the flow questions Q-03 to Q-13 and the symptom sources Q-18 (decided 29 Nov) |
+| [rules.md](rules.md) | doses only from FAREI, AI suggests only, 75%, days to harvest, the legal filter, one product shown, Check my product, 16 m; the flow questions Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20 (decided 29 Nov) |
 | [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user and access list |
 | [process.md](process.md) | `dev` and PRs, approving issues and milestones, the docs structure, Claude Code and Codex, code owners; owners (Q-14), licence (Q-15), team name (Q-16, open), track (Q-17) |
 
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-27 and Q-19 (29 Nov 2026).
+- **Next free:** D-27 and Q-21 (29 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -71,6 +71,8 @@ Load this index first (it is short), then only the topic files your task touches
 | Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
 | Q-13 | How officers log in to APEX | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
 | Q-18 | Where the symptom sentences come from | Decided, 29 Nov 2026 (Bhantoo) | [rules](rules.md#q-18-where-the-symptom-sentences-come-from) |
+| Q-19 | Typed symptoms for a crop with no data yet | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet) |
+| Q-20 | Where the no-pesticide advice text comes from | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-20-where-the-no-pesticide-advice-text-comes-from) |
 | D-19 | Run on Always Free resources | Accepted | [accounts](accounts.md#d-19-run-on-always-free-resources) |
 | D-20 | One main account in London, a backup, everything scripted | Accepted | [accounts](accounts.md#d-20-one-main-account-in-london-a-backup-everything-scripted) |
 | D-26 | The backend connects as `cropapp`; database access is limited to the server | Decided, 29 Nov 2026 (the user) | [accounts](accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server) |

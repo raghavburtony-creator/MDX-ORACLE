@@ -42,8 +42,7 @@ app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
 # advice_pkg errors that mean the request itself was wrong (db/README.md "Errors").
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
                20003: "Water nearby must be yes, no or not_sure.",
-               20004: "Tank size must be more than 0 litres.",
-               20006: "No data for this crop yet."}  # only tomato is loaded in cropdb
+               20004: "Tank size must be more than 0 litres."}
 
 
 def pool_of(request: Request):
@@ -94,9 +93,11 @@ def symptoms(request: SymptomsRequest, http: Request):
     try:
         matches = db.match_symptoms(pool, request.crop, request.text)
     except oracledb.DatabaseError as error:
-        if db.error_code(error) == 20007:  # symptom search not set up: show the tap list
+        # Q-19: search not set up (-20007) or crop not loaded yet (-20006, only tomato is):
+        # both send the farmer to the tap-the-problem list, never an error screen.
+        if db.error_code(error) in (20006, 20007):
             return {"matches": [], "fallback": "tap_list", "mock": False}
-        refuse(error, {20006})
+        raise
     return {"matches": matches, "mock": False}
 
 

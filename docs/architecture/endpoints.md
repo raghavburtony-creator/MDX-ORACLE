@@ -36,7 +36,7 @@ flowchart LR
 | Request | Request body | Reply |
 |---|---|---|
 | `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an empty list means ask for typed symptoms |
-| `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20007 also `"fallback": "tap_list"` |
+| `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20006 or -20007 also `"fallback": "tap_list"` ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 
@@ -46,8 +46,8 @@ flowchart LR
 
 | Request | Query | Database error |
 |---|---|---|
-| `POST /api/symptoms` | `match_symptoms(:crop_id, :typed)` | -20006 (crop not loaded; only tomato is) → **422**; -20007 (search not set up) → **200** `{"matches": [], "fallback": "tap_list", "mock": false}`: show the tap-the-problem list |
-| `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
+| `POST /api/symptoms` | `match_symptoms(:crop_id, :typed)` | -20006 (crop not loaded; only tomato is) or -20007 (search not set up) → **200** `{"matches": [], "fallback": "tap_list", "mock": false}`: show the tap-the-problem list ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
+| `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
 
 Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.

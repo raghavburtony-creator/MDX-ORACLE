@@ -90,11 +90,12 @@ def test_symptoms_search_not_set_up_falls_back_to_the_tap_list(live, pool):
     assert response.json() == {"matches": [], "fallback": "tap_list", "mock": False}
 
 
-def test_symptoms_unknown_crop_is_422(live, pool):
-    # chilli and cabbage are valid answers, but only tomato is loaded in cropdb yet.
+def test_symptoms_crop_not_loaded_falls_back_to_the_tap_list(live, pool):
+    # Q-19: chilli and cabbage are valid answers, but only tomato is loaded in cropdb yet.
     pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20006)
     response = live.post("/api/symptoms", json={"crop": "chilli", "text": "white flies"})
-    assert response.status_code == 422
+    assert response.status_code == 200
+    assert response.json() == {"matches": [], "fallback": "tap_list", "mock": False}
 
 
 def test_another_database_error_is_a_server_error_and_frees_the_connection(live, pool):

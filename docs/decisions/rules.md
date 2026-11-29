@@ -1,16 +1,16 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13, Q-18 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
 
 **At a glance**
 
-- **What it is:** App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13 and the symptom sources Q-18.
+- **What it is:** App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20.
 - **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, the flow details, and where the symptom sentences come from.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, Q-03 to Q-13, Q-18"] --> A3["A3 flow"]
+  D["D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20"] --> A3["A3 flow"]
   D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
@@ -96,3 +96,11 @@ flowchart LR
 ### Q-18 Where the symptom sentences come from
 
 **Status:** Decided, 29 Nov 2026 (Bhantoo). The symptom sentences are written in our own words from the sources linked in `data/symptoms.csv`, because FAREI p.451-473 has only photo captions. Doses still come only from FAREI (D-11). Detail: [A5](../architecture/text-ai.md), [A6](../architecture/database.md#a6-database-design).
+
+### Q-19 Typed symptoms for a crop with no data yet
+
+**Status:** Decided, 29 Nov 2026 (the user). When the database has no symptom data for the chosen crop (`advice_pkg` error -20006; only tomato is loaded so far), `/api/symptoms` answers 200 with no matches and `"fallback": "tap_list"`, the same as when the search isn't set up (-20007). The farmer sees the tap-the-problem list, never an error. This replaces the 422 in issue #8's test case 6, so the screens need one fallback path, not two. Detail: [A8](../architecture/endpoints.md).
+
+### Q-20 Where the no-pesticide advice text comes from
+
+**Status:** Decided, 29 Nov 2026 (the user). `allowed_treatments` returns no advice text, so the backend reads the reply's `advice` from `problems.non_chem_advice`: FAREI text typed in `data/problems.csv`, with its page. It is never written by AI (D-11). For a virus, healthy leaf or a problem with no FAREI pesticide, the result screen shows this text instead of products. Detail: [A8](../architecture/endpoints.md).
