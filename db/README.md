@@ -28,9 +28,9 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 2. Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
-| 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS; the list at the end is information. It fails until the three report months are typed |
+| 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
 
-On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, and 18 of 20 in step 10. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 `04_embeddings.sql` downloads the model from an Oracle Object Storage link written in the script. If that link stops working on a new database, Oracle's page [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) links the same model as a `.zip` (unzip it and change the script to match; not tried by us).
 
@@ -165,7 +165,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data, the restricted list, typing the residue results (the format and scripts are ready) and the APEX dashboard.
+Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Changing the residue results
 

@@ -2,6 +2,7 @@
 -- Needs advice_pkg (02_advice_pkg.sql) for the list at the end.
 -- Every PASS/FAIL line should say PASS. Nothing is changed. The list at the end is for information.
 -- PASS means the data loaded as typed. Whether it is right is checked against the reports.
+-- Months print as 'Oct 2025': Database Actions shows output holding '2025-10:' as an error.
 
 SET SERVEROUTPUT ON
 
@@ -34,18 +35,42 @@ DECLARE
      WHERE s.report_month = p_month;
     report(v_samples = p_samples AND v_clean = p_clean AND v_above = p_above
              AND v_not_recommended = p_not_recommended,
-           TO_CHAR(p_month, 'YYYY-MM') || ': samples ' || v_samples || '/' || p_samples
-           || ', nothing found ' || v_clean || '/' || p_clean
-           || ', above limit ' || v_above || '/' || p_above
-           || ', not recommended ' || v_not_recommended || '/' || p_not_recommended
-           || ' (loaded/expected)');
+           TO_CHAR(p_month, 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH') || ': samples ' || v_samples || ' of ' || p_samples
+           || ', nothing found ' || v_clean || ' of ' || p_clean
+           || ', above limit ' || v_above || ' of ' || p_above
+           || ', not recommended ' || v_not_recommended || ' of ' || p_not_recommended);
+  END;
+  -- A result read from a report, which the report marks as above the legal limit.
+  PROCEDURE excess(p_month DATE, p_crop VARCHAR2, p_locality VARCHAR2, p_pesticide VARCHAR2,
+                   p_amount NUMBER, p_limit NUMBER) IS
+    v_rows NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO v_rows
+      FROM residue_samples s
+      JOIN residue_detections d ON d.sample_id = s.sample_id
+     WHERE s.report_month = p_month AND s.crop = p_crop
+       AND NVL(s.locality, '-') = NVL(p_locality, '-')
+       AND d.pesticide = p_pesticide AND d.amount_mgkg = p_amount AND d.mrl_mgkg = p_limit
+       AND d.above_limit = 'Y';
+    report(v_rows = 1, TO_CHAR(p_month, 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH') || ': ' || p_pesticide || ' on ' || p_crop
+           || ' above the limit (found ' || v_rows || ', expected 1)');
   END;
 BEGIN
   SELECT COUNT(DISTINCT report_month) INTO found FROM residue_samples;
-  report(found = 3, 'report months loaded: ' || found || ', expected 3');
+  report(found = 3, 'months loaded: ' || found || ', expected 3');
   SELECT COUNT(*) INTO found FROM residue_detections
    WHERE above_limit IS NULL OR not_recommended IS NULL;
   report(found = 0, 'detections with a flag missing: ' || found || ', expected 0');
+  SELECT COUNT(*) INTO found FROM residue_detections;
+  report(found = 133, 'detections loaded: ' || found || ', expected 133');
+  -- month, samples, nothing found, above the limit, not recommended
+  count_month(DATE '2025-10-01', 29, 21, 1, 4);
+  count_month(DATE '2026-05-01', 34, 16, 1, 14);
+  count_month(DATE '2026-06-01', 44, 15, 6, 20);
+  excess(DATE '2026-06-01', 'Chilli', 'Triolet', 'Chlorothalonil', 3.175, 0.01);
+  excess(DATE '2026-05-01', 'Chinese white cabbage (Brede Tom Pouce)', 'Gros Cailloux',
+         'Cyromazine', 0.210, 0.01);
+  excess(DATE '2025-10-01', 'Lemon', NULL, 'Difenoconazole', 0.640, 0.6);
 END;
 /
 

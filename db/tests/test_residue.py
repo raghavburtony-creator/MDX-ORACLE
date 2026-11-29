@@ -128,3 +128,45 @@ def test_check_script_expects_the_typed_counts():
 def test_residue_seed_script_matches_the_csv_files():
     assert (make_seed.RESIDUE_OUTPUT.read_text(encoding="utf-8")
             == make_seed.build_residue_sql(tables()))
+
+
+# Printed on the first page of each report: samples by where they were collected.
+REPORT_SAMPLES = {
+    "2025-10": {"farm": 11, "wholesale": 10, "supermarket": 7, "import": 1},
+    "2026-05": {"farm": 22, "supermarket": 10, "import": 2},
+    "2026-06": {"farm": 25, "auction": 12, "supermarket": 7},
+}
+# Printed there too: samples above the legal limit, samples with a pesticide not recommended.
+REPORT_FLAGS = {"2025-10": (1, 4), "2026-05": (1, 14), "2026-06": (6, 20)}
+
+
+def test_each_month_has_the_samples_printed_on_its_report():
+    typed = {}
+    for r in tables()["residue_samples"]:
+        typed.setdefault(r["report_month"], Counter())[r["sample_source"]] += 1
+    assert typed == REPORT_SAMPLES
+
+
+def test_each_month_has_the_flag_totals_printed_on_its_report():
+    assert {month: counts[2:] for month, counts in month_counts(tables()).items()} == REPORT_FLAGS
+
+
+def test_facts_read_from_the_reports():
+    data = tables()
+    samples = {r["sample_id"]: r for r in data["residue_samples"]}
+    rows = {(samples[r["sample_id"]]["report_month"], samples[r["sample_id"]]["crop"],
+             samples[r["sample_id"]]["locality"], r["pesticide"],
+             r["amount_mgkg"], r["mrl_mgkg"], r["above_limit"], r["not_recommended"])
+            for r in data["residue_detections"]}
+    assert ("2026-06", "Chilli", "Triolet", "Chlorothalonil", "3.175", "0.01", "Y", "N") in rows
+    assert ("2026-05", "Chinese white cabbage (Brede Tom Pouce)", "Gros Cailloux", "Cyromazine",
+            "0.210", "0.01", "Y", "N") in rows
+    assert ("2025-10", "Lemon", "", "Difenoconazole", "0.640", "0.6", "Y", "N") in rows
+    # Over its limit by the numbers, but the report does not mark it, so we don't either.
+    assert ("2026-06", "Zucchini", "Belle Rive", "Metalaxyl", "0.012", "0.01", "N", "N") in rows
+
+
+def test_check_script_expects_the_number_of_detections():
+    check = (ROOT / "db" / "check_residue.sql").read_text(encoding="utf-8")
+    count = len(tables()["residue_detections"])
+    assert f"report(found = {count}, 'detections loaded: " in check
