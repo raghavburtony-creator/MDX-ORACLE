@@ -18,6 +18,8 @@ Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (
 
 If two docs disagree and `docs/decisions/` is silent, follow the precedence in [docs/README.md](docs/README.md#precedence), add a `Q-` entry describing the conflict, and continue. Never pick silently.
 
+**Find a page:** [docs/overview.md](docs/overview.md) lists every page with one line; each page opens with an *At a glance* block.
+
 **Load only what the task needs.** Load `docs/decisions/README.md`, then find the task's row in the "What to load for a task" table in [docs/README.md](docs/README.md#what-to-load-for-a-task): it names the decision topic files and the fragments (with section IDs). Load nothing else. "Architecture spec §7" means `A7`; "research §5.1" means `P5.1`; each folder's `README.md` has a section map.
 
 ## Related files

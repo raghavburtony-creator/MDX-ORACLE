@@ -2,8 +2,23 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P2–P2.7 · **Read with:** [../architecture/glossary.md](../architecture/glossary.md) (A19, key terms), [code-of-practice.md](code-of-practice.md) (P3)
 
-## P2 Agriculture basics for the team
+**At a glance**
 
+- **What it is:** Farming basics for the team, from the FAREI guide (P2).
+- **In plain words:** Pesticide types, what a crop chapter contains, the FAREI rules the app must follow, and the safety screen.
+- **Related files:** [glossary.md (A19)](../architecture/glossary.md) · [code-of-practice.md (P3)](code-of-practice.md) · [database.md (A6)](../architecture/database.md) · [screens.md (A9)](../architecture/screens.md)
+
+```mermaid
+flowchart LR
+  F["FAREI crop chapter"] --> P["Problems"]
+  F --> T["Treatments: dose, waits"]
+  F --> S["Safety steps p.29-31"]
+  P --> DB["database tables"]
+  T --> DB
+  S --> UI["Result screen"]
+```
+
+## P2 Agriculture basics for the team
 
 Everything here comes from the **FAREI Guide Agricole 2019 PDF** unless marked otherwise. Page numbers are the printed ones; in the PDF file, add 7 (e.g. printed p.27 is PDF page 34).
 

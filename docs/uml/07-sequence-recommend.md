@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A3](../architecture/user-flow.md#a3-final-user-flow), [A7](../architecture/advice-rules.md), [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov), [A8](../architecture/endpoints.md) (`POST /api/recommend`), [A13](../architecture/calculation.md). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Sequence: getting the recommendation.
+- **In plain words:** The three tap answers go to `advice_pkg`, which returns shown and hidden treatments with amounts.
+- **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [calculation.md (A13)](../architecture/calculation.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 sequenceDiagram
   actor F as Farmer

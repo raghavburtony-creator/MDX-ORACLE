@@ -2,6 +2,20 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A5 · **Implements:** [D-08](../decisions/stack.md#d-08-the-database-holds-all-data-and-logic) · **Read with:** [database.md](database.md) (A6, `symptoms`), [advice-rules.md](advice-rules.md) (A7, `match_symptoms`), [uml/06](../uml/06-sequence-symptoms.md)
 
+**At a glance**
+
+- **What it is:** How typed symptoms are matched to a problem (A5).
+- **In plain words:** The farmer types what they see; the database turns the text into numbers with Oracle's built-in model and finds the three closest problem descriptions for that crop.
+- **Related files:** [database.md (A6)](database.md) · [advice-rules.md (A7)](advice-rules.md) · [uml/06 symptoms](../uml/06-sequence-symptoms.md) · [testing.md (A14)](testing.md)
+
+```mermaid
+flowchart LR
+  T["Typed text"] --> E["VECTOR_EMBEDDING all_MiniLM_L12_v2"]
+  E --> V["VECTOR_DISTANCE vs symptoms of the crop"]
+  V --> R["match_symptoms: top 3"]
+  R --> F["Farmer confirms or None of these"]
+```
+
 ## A5 Symptom search
 
 This section gathers what the other sections say about typed symptoms. It adds no new rule.

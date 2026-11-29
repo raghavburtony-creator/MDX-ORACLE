@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A6](../architecture/database.md#a6-database-design). The spec wins if they differ. Columns are the key ones listed there.
 
+**At a glance**
+
+- **What it is:** Entity-relationship diagram of the nine tables.
+- **In plain words:** How crops, problems, symptoms, treatments, legal lists, residue results and scans link together.
+- **Related files:** [database.md (A6)](../architecture/database.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 erDiagram
   crops ||--o{ problems : has

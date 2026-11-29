@@ -2,6 +2,19 @@
 
 > Background only, not a spec. For what we build, read [architecture/](architecture/README.md); for decisions, [decisions/](decisions/README.md).
 
+**At a glance**
+
+- **What it is:** Background: the competition, the team, how the idea and the docs came about. Not a spec.
+- **In plain words:** Read it once for context. Anything that matters for the build has moved into the decisions and the architecture fragments.
+- **Related files:** [organisers.md](organisers.md) · [plan.md (A15)](architecture/plan.md) · [roles.md (A16)](architecture/roles.md) · [Decision log](decisions/README.md)
+
+```mermaid
+flowchart LR
+  I["Idea: residue reports show wrong-crop and high-dose use"] --> R["Research P1-P8"]
+  R --> S["Specs A1-A19"]
+  S --> B["Build issues #6-#24"]
+```
+
 ## The competition
 
 The **Island Innovation Challenge 2026**, run by Oracle and Middlesex University Mauritius. Theme: the Sustainable Development Goals for Small Island Developing States. In-person pitch on **Friday 4 December 2026**; slides due Thursday 3 December, 23:00. Full rules: [organisers.md](organisers.md).

@@ -1,5 +1,12 @@
 # UML diagrams
 
+**At a glance**
+
+- **What it is:** Index of the UML diagrams and the spec sections they illustrate.
+- **In plain words:** Nine diagrams: use case, components, deployment, tables, four sequences and the farmer flow. Update a diagram in the same PR as its spec.
+- **Related files:** [docs/overview.md](../overview.md) · [Architecture](../architecture/README.md)
+- **Diagram:** this page is the diagram (below).
+
 Mermaid diagrams of the app. They **illustrate** the specs; the specs win if they differ. When a spec section changes, update its diagram in the same change (see the [related files map](../README.md#related-files)).
 
 | Diagram | Shows | From |

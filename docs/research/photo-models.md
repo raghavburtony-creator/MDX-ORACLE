@@ -2,8 +2,20 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P6–P6.1 · **Implements:** [D-09](../decisions/stack.md) · **Read with:** [../../ml/README.md](../../ml/README.md), [../architecture/photo-ai.md](../architecture/photo-ai.md) (A4)
 
-## P6 Photo model options
+**At a glance**
 
+- **What it is:** Photo model options and image datasets (P6).
+- **In plain words:** Why we trained our own small model and which public photo datasets it learned from.
+- **Related files:** [ml/README.md](../../ml/README.md) · [photo-ai.md (A4)](../architecture/photo-ai.md) · [decisions: stack (D-09)](../decisions/stack.md)
+
+```mermaid
+flowchart LR
+  O["Options compared"] --> C["Our MobileNetV3 model"]
+  D["PlantDoc + Mendeley datasets"] --> C
+  C --> M["ml/models/crop_model.onnx"]
+```
+
+## P6 Photo model options
 
 *Superseded 28 Nov: we trained our own model (see [ml/README.md](../../ml/README.md)). Kept as background.*
 
@@ -21,7 +33,6 @@ Both options count as Oracle technology. Using Google, OpenAI or Anthropic direc
 **Check before the meeting:** which vision models OCI Generative AI offers in UK South London, and whether OCI Vision custom training is available there.
 
 ### P6.1 Image datasets
-
 
 Used to train and **test** the photo model, so we can show judges a real accuracy figure. What we used, and the results, are in [ml/README.md](../../ml/README.md).
 

@@ -2,6 +2,22 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A17–A17.6 · **Implements:** [D-22](../decisions/process.md#d-22-issues-and-milestones-are-drafted-and-approved-before-they-are-created), [Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides) · **Read with:** [plan.md](plan.md) (A15), [roles.md](roles.md) (A16), [../README.md](../README.md#what-to-load-for-a-task) (routing table)
 
+**At a glance**
+
+- **What it is:** The build split into steps, one GitHub issue each (A17).
+- **In plain words:** Each step became an issue (#6 to #24) with parts for Claude to implement, a branch from `dev` and one PR.
+- **Related files:** [plan.md (A15)](plan.md) · [roles.md (A16)](roles.md) · [Issue template](../../.github/ISSUE_TEMPLATE/task.md) · [decisions: process](../decisions/process.md)
+
+```mermaid
+flowchart LR
+  S["Build step"] --> I["Issue, approved draft"]
+  I --> B["Branch from dev"]
+  B --> P["Parts via /mx-implement"]
+  P --> PR["PR to dev"]
+  PR --> RV["Review"]
+  RV --> M["Merge"]
+```
+
 ## A17 Build steps
 
 Written 28 Nov 2026. Each step below becomes one GitHub issue through the `mx-ticket` skill, after its draft is approved. What we build is fixed in [overview.md](overview.md#a1-what-we-are-building) (A1); this section only splits it into work. Owners ([Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides), decided 29 Nov): database Bhantoo; backend Roni and Ismail; screens Shruti; cloud, dashboard, tests, README and slides Raghav. Issues: #6 to #24.

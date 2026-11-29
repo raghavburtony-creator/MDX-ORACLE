@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A7](../architecture/advice-rules.md) (`check_product`), [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov), [A8](../architecture/endpoints.md) (`GET /api/check-product`). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Sequence: Check my product.
+- **In plain words:** A typed name is checked against brand names, ingredients and the legal lists; the worst status wins.
+- **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [decisions: rules (D-17)](../decisions/rules.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 sequenceDiagram
   actor F as Farmer

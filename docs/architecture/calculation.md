@@ -2,8 +2,21 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A13–A13.6 · **Implements:** [D-11](../decisions/rules.md), [D-06](../decisions/scope.md) · **Read with:** [advice-rules.md](advice-rules.md) (A7, `dose_per_tank`), [testing.md](testing.md) (A14)
 
-## A13 Spray calculation
+**At a glance**
 
+- **What it is:** How the amount per sprayer tank is worked out (A13).
+- **In plain words:** FAREI gives a dose per litre; the app multiplies it by the tank size. Partner products get their own amount and baits get an instruction, not a number.
+- **Related files:** [advice-rules.md (A7)](advice-rules.md) · [testing.md (A14)](testing.md) · [recommendations.md (P5.1)](../research/recommendations.md) · [slides.md (P7.1)](../research/slides.md)
+
+```mermaid
+flowchart LR
+  D["FAREI dose per litre"] --> M["x tank litres"]
+  M --> A["Amount per tank, shown to 2 decimals"]
+  P["Partner product"] --> A2["Its own amount"]
+  B["Bait"] --> I["FAREI instruction, no calculation"]
+```
+
+## A13 Spray calculation
 
 How the app works out amounts. Updated 28 Nov 2026. Source: [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) (printed page + 7 = PDF page).
 

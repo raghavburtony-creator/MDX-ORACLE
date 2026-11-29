@@ -2,8 +2,20 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P8–P8.2 · **Read with:** [evidence.md](evidence.md) (P4), [../../NOTICE.md](../../NOTICE.md)
 
-## P8 Sources
+**At a glance**
 
+- **What it is:** Every source we rely on, what is still to do, and what stays out of GitHub (P8).
+- **In plain words:** Each claim in the docs and slides traces back to a source here; copyrighted material is never committed.
+- **Related files:** [evidence.md (P4)](evidence.md) · [NOTICE.md](../../NOTICE.md) · [risks.md (A18.1)](../architecture/risks.md)
+
+```mermaid
+flowchart LR
+  C["A claim"] --> S["Source in P8"]
+  S --> N["Terms in NOTICE.md"]
+  S -.->|not checked| V["[verify] in A18.1"]
+```
+
+## P8 Sources
 
 Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents; "Found" means it appeared in searches but we haven't checked it in detail.
 

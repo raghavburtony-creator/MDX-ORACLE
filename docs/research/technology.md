@@ -2,8 +2,20 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P1–P1.1 · **Read with:** [../architecture/overview.md](../architecture/overview.md) (A2), [../organisers.md](../organisers.md)
 
-## P1 Technology
+**At a glance**
 
+- **What it is:** Which Oracle and other technologies we use, and the organisers' guideline check (P1).
+- **In plain words:** Oracle Autonomous AI Database with Vector Search and APEX, an OCI VM, our own photo model; extras only if time allows.
+- **Related files:** [overview.md (A2)](../architecture/overview.md) · [organisers.md](../organisers.md) · [decisions: stack](../decisions/stack.md)
+
+```mermaid
+flowchart LR
+  O["Oracle services"] --> U["Used: ADB 26ai, Vector Search, APEX, VM"]
+  O --> S["Skipped: Object Storage, Select AI (Q-01)"]
+  U --> G["P1.1 guideline check"]
+```
+
+## P1 Technology
 
 | Part | Technology | Status |
 |---|---|---|

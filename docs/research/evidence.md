@@ -2,6 +2,19 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P4–P4.2 · **Read with:** [slides.md](slides.md) (P7), [sources.md](sources.md) (P8)
 
+**At a glance**
+
+- **What it is:** Evidence for the problem: Ministry residue reports and what we can and can't claim (P4).
+- **In plain words:** The reports show the main problem is pesticides used on the wrong crop or at too high a dose; health claims must stay within what sources show.
+- **Related files:** [slides.md (P7)](slides.md) · [sources.md (P8)](sources.md) · [dashboard.md (A10)](../architecture/dashboard.md)
+
+```mermaid
+flowchart LR
+  R["PRO residue reports"] --> F["7 of 78 above limit, 34 not recommended"]
+  F --> S["Problem slide"]
+  R --> D["APEX dashboard data"]
+```
+
 ## P4 Evidence for the problem slide
 
 - **2026:** 16.18% of samples contained non-recommended pesticides in local crops ([allAfrica, French](https://fr.allafrica.com/stories/202601190341.html)); a consumer association calls for stricter controls ([allAfrica, French](https://fr.allafrica.com/stories/202601270433.html)).
@@ -11,7 +24,6 @@
 Quote the newest figures and say exactly what each measures (detected vs above the limit).
 
 ### P4.1 Reported cases in Mauritius (strongest evidence for the pitch)
-
 
 **Official testing:** the Ministry's Pesticides Regulatory Office (PRO) tests produce every week and publishes monthly reports from 2016 to 2026 ([report index](https://agriculture.govmu.org/Pages/Reports/Report%20of%20Pesticide%20Residue/Pesticide-Residue-Report.aspx)). Each report lists **crop, village, pesticide found, amount, legal limit**, and marks pesticides "NR" (not recommended for that crop).
 

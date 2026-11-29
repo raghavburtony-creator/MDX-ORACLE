@@ -2,6 +2,19 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05](../decisions/scope.md), [D-13, D-16](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [endpoints.md](endpoints.md) (A8)
 
+**At a glance**
+
+- **What it is:** The farmer screens (A9).
+- **In plain words:** Four screens, phone first: crop and problem, three taps, the result with all safety lines, and Check my product.
+- **Related files:** [user-flow.md (A3)](user-flow.md) · [endpoints.md (A8)](endpoints.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [agriculture.md (P2.6 safety)](../research/agriculture.md) · [decisions: rules](../decisions/rules.md)
+
+```mermaid
+flowchart LR
+  S1["1 Crop and problem"] --> S2["2 Three taps"]
+  S2 --> S3["3 Result: product, amount, waits, safety, source"]
+  S4["4 Check my product"]
+```
+
 ## A9 Farmer screens
 
 1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.

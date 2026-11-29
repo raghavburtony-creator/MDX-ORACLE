@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A11](../architecture/deployment.md), [A11.1](../architecture/deployment.md#a111-accounts-and-budget), [A12](../architecture/security.md). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Deployment diagram on OCI.
+- **In plain words:** Where each part runs: the VM, the Autonomous AI Database and APEX, all Always Free.
+- **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 flowchart LR
   subgraph main["Main account, London (Always Free)"]

@@ -1,5 +1,20 @@
 # Research: technology, agriculture, law and evidence
 
+**At a glance**
+
+- **What it is:** Index of the research: technology, agriculture, the law, evidence, slides and sources (P1 to P8).
+- **In plain words:** Background the specs rely on, with sources; marks what was actually read versus only found.
+- **Related files:** [docs/overview.md](../overview.md) · [Architecture](../architecture/README.md) · [sources.md (P8)](sources.md)
+
+```mermaid
+flowchart LR
+  P1["P1 technology"] --> A["Specs A1-A19"]
+  P2["P2 agriculture, P3 code of practice"] --> A
+  P5["P5 doses and legal lists"] --> A
+  P4["P4 evidence"] --> S["P7 slides"]
+  P8["P8 sources"] -.-> A
+```
+
 Our app lets Mauritian farmers photograph a crop problem and get FAREI's recommended treatment with the exact amount to mix, while blocking banned and phased-out pesticides. This research sets the technology, checks it against every hackathon guideline, and gathers the agriculture background and sources. Pitch: **4 December 2026**. Team of 5. Written 26 Nov 2026 (was `PLAN.md`).
 
 > **What we build is fixed in [overview.md, "What we are building"](../architecture/overview.md#a1-what-we-are-building) (A1, agreed 28 Nov).** Ideas below that aren't on that list are research or next steps, not features.

@@ -26,12 +26,17 @@ Show the whole draft in your reply, in this shape, and end your turn. **Do not r
 ```
 Draft 1. <title, short and specific>
 
-Why: the problem or need, and who it affects.
-Scope: what to do, as a short list, naming files or folders.
+Summary: the problem or need, who it affects, the outcome.
+Structure: the files and folders it creates or changes.
+Scope: what to do, as a short list.
 Out of scope: what this ticket does not cover.
-Done when: checkable acceptance criteria, including tests.
-Read first: the routing row and sections (A…/P…), decisions (D-/Q-).
-Related files: from the map in docs/README.md, what must change with it.
+Documentation: Read first (routing row, A…/P… sections, D-/Q-) and the docs to update in the same PR.
+Constraints and tools: language, pinned libraries, services, limits, skills or agents to use.
+Acceptance criteria: checkable statements.
+Test cases: concrete input → expected result, and where the test lives.
+Hard rules: the AGENTS.md rules that must not break here, plus area rules.
+How to work this ticket: branch, the Parts (one /mx-implement prompt each), PR, review.
+Definition of done: the standard list in the issue template.
 
 Kind: feature | fix | docs | chore      Priority: must-fix | good-to-have (by when)
 Blocks: #… (or none)                    Blocked by: #… (or none)
@@ -56,9 +61,9 @@ Several approved drafts: create them in dependency order (a blocker before what 
 
 **If a step fails after the issue exists:** don't create it again. Report the new number, fix the cause, and resume from the failed step. Before any retry of step 1, check `gh issue list -R $REPO --search "<title> in:title"` so a retry never makes a duplicate.
 
-1. Write the body to a scratchpad file using the template in `.github/ISSUE_TEMPLATE/task.md` (Why, Scope, Out of scope, Done when, Read first, Related files), then a line "Kind · Priority (by when)", a line "Blocks / Blocked by / Parent" and a line "Size", so they show in the text. Create it:
+1. Write the body to a scratchpad file using the template in `.github/ISSUE_TEMPLATE/task.md` (Summary, Structure, Scope, Out of scope, Documentation, Constraints and tools, Acceptance criteria, Test cases, Hard rules, How to work this ticket, Definition of done), then a line "Kind · Priority (by when)", a line "Blocks / Blocked by / Parent" and a line "Size", so they show in the text. Create it:
    `gh issue create -R $REPO --title "<title>" --body-file <file> [--assignee <login>] [--milestone "<full title>"] [--label <label>]`
-   Labels: only ones that exist (`gh label list -R $REPO`). Kind maps to fix → `bug`, feature → `enhancement`, docs → `documentation`, chore → none. `good first issue` and `help wanted` mark difficulty.
+   Labels: only ones that exist (`gh label list -R $REPO`). Every issue gets a kind, one `area:*`, one `priority:*` and one `size:*` label. Kind maps to fix → `bug`, feature → `enhancement`, docs → `documentation`, chore → none. `good first issue` and `help wanted` mark difficulty.
 2. Get the new issue's id (not its number): `gh api repos/$REPO/issues/<new> --jq .id`. Get the id of every linked issue the same way.
 3. Link:
    - blocked by #B: `gh api -X POST repos/$REPO/issues/<new>/dependencies/blocked_by -F issue_id=<id of B>`

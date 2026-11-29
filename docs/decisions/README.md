@@ -1,5 +1,18 @@
 # Decision log
 
+**At a glance**
+
+- **What it is:** Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc.
+- **In plain words:** Each entry states a rule briefly and points to the spec section with the detail. Questions move from Open to Decided or Accepted.
+- **Related files:** [scope](scope.md) · [stack](stack.md) · [rules](rules.md) · [accounts](accounts.md) · [process](process.md) · [docs/README.md](../README.md)
+
+```mermaid
+flowchart LR
+  Q["Q- Open"] --> P["Proposed"]
+  P --> D["Decided or Accepted"]
+  D --> S["Spec section updated in the same PR"]
+```
+
 Decisions that settle what the specs say. Where an entry here states a decision, it **wins over every other doc** ([precedence](../README.md#precedence)). Recorded from 28 Nov 2026.
 
 ## How to use this folder

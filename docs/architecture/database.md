@@ -2,8 +2,24 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A6–A6.1 · **Implements:** [D-08](../decisions/stack.md), [D-11](../decisions/rules.md) · **Read with:** [advice-rules.md](advice-rules.md) (A7), [uml/04](../uml/04-er-database.md)
 
-## A6 Database design
+**At a glance**
 
+- **What it is:** The nine tables and the rules for typing FAREI data (A6).
+- **In plain words:** Everything the app recommends comes from these tables, typed from the FAREI PDF with page numbers; legal lists, residue results and saved scans live here too.
+- **Related files:** [uml/04 ER](../uml/04-er-database.md) · [advice-rules.md (A7)](advice-rules.md) · [recommendations.md (P5)](../research/recommendations.md) · [labels.json](../../ml/models/labels.json) · [decisions: rules (D-11)](../decisions/rules.md)
+
+```mermaid
+flowchart LR
+  CR["crops"] --> PR["problems"]
+  PR --> SY["symptoms + embedding"]
+  PR --> TR["treatments"]
+  TR -.-> TN["trade_names"]
+  TR -.-> SS["substance_status"]
+  RS["residue_samples"] --> RD["residue_detections"]
+  SC["scans"] -.-> PR
+```
+
+## A6 Database design
 
 All tables carry `source` and `source_page` where data comes from a document. `problems.problem_id` is **text** and must match the photo AI's names.
 

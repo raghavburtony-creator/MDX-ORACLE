@@ -2,6 +2,20 @@
 
 > **Part of:** [Decision log](README.md) · **Entries:** D-07 to D-10, Q-01, Q-02 · **Details in:** [overview.md](../architecture/overview.md) (A2), [photo-ai.md](../architecture/photo-ai.md) (A4), [research/technology.md](../research/technology.md) (P1)
 
+**At a glance**
+
+- **What it is:** Technology decisions D-07 to D-10, Q-01, Q-02.
+- **In plain words:** A web app on an OCI VM plus APEX; the database holds all data and logic; our own photo model; TypeScript screens and a Python backend.
+- **Related files:** [overview.md (A2)](../architecture/overview.md) · [photo-ai.md (A4)](../architecture/photo-ai.md) · [technology.md (P1)](../research/technology.md) · [index](README.md)
+
+```mermaid
+flowchart LR
+  D["D-07 to D-10, Q-01, Q-02"] --> A2["A2 components"]
+  D --> A4["A4 photo AI"]
+  D --> A5["A5 text AI"]
+  D --> A8["A8 requests"]
+```
+
 ### D-07 A custom web app on an OCI VM, plus an APEX dashboard
 
 **Status:** Accepted. Custom web app (VS Code, Claude Code or Codex, GitHub) on an OCI Compute VM, plus an Oracle APEX dashboard on the same database. Detail: [A2](../architecture/overview.md#a2-overview).

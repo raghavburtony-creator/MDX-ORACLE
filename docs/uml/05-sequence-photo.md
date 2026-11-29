@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md), [A8](../architecture/endpoints.md) (`POST /api/diagnose`). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Sequence: a photo diagnosis.
+- **In plain words:** The photo goes from the phone to the backend and the model, and up to three problems come back.
+- **Related files:** [photo-ai.md (A4)](../architecture/photo-ai.md) · [endpoints.md (A8)](../architecture/endpoints.md) · [ml/README.md](../../ml/README.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 sequenceDiagram
   actor F as Farmer
