@@ -110,13 +110,15 @@ BEGIN
 
   -- Legal filter over every problem
   SELECT COUNT(*) INTO found
-    FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a
-   WHERE a.hide_reason IS NULL
+    FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a,
+         treatments t
+   WHERE t.treatment_id = a.treatment_id AND a.hide_reason IS NULL
      AND EXISTS (SELECT 1 FROM substance_status s
                   WHERE s.status IN ('BANNED', 'PHASE_OUT')
                     AND advice_pkg.norm_name(s.active_ingredient) IN
                         (advice_pkg.norm_name(a.active_ingredient),
-                         advice_pkg.norm_name(a.active_ingredient_2)));
+                         advice_pkg.norm_name(a.active_ingredient_2),
+                         advice_pkg.norm_name(t.partner_active_ingredient)));
   report(found = 0, 'all problems: nothing banned or phased out is ever shown');
   SELECT COUNT(*) INTO found
     FROM problems p, TABLE(advice_pkg.allowed_treatments(p.problem_id, 365, 'no')) a
@@ -186,6 +188,24 @@ BEGIN
     INTO found
     FROM TABLE(advice_pkg.check_product('lambda-cyhalothrin')) c;
   report(found = 1, 'check product: both spellings give the same rows, all being phased out');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, partner_name, partner_active_ingredient,
+                          instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test partner', 'Test ingredient', 'chemical', 'BAIT',
+          'Test partner product', 'acetamiprid', 'Test instruction', 1);
+  expect_row('tomato_cutworm', 0, 'Test partner', 'PHASE_OUT', NULL, NULL,
+             'a phased-out partner ingredient hides the whole product');
+  INSERT INTO substance_status (active_ingredient, status)
+  VALUES ('Test restricted partner', 'RESTRICTED');
+  INSERT INTO treatments (problem_id, product_name, active_ingredient, product_type,
+                          application_method, partner_name, partner_active_ingredient,
+                          instruction_text, source_page)
+  VALUES ('tomato_cutworm', 'Test restricted', 'Test ingredient', 'chemical', 'BAIT',
+          'Test partner product', 'test-restricted partner', 'Test instruction', 1);
+  SELECT COUNT(*) INTO found
+    FROM TABLE(advice_pkg.allowed_treatments('tomato_cutworm', 0, 'no', 16))
+   WHERE product_name = 'Test restricted' AND restricted_flag = 'Y' AND hide_reason IS NULL;
+  report(found = 1, 'a restricted partner ingredient flags the product');
   ROLLBACK TO test_rows;
 
   -- Bad input is refused

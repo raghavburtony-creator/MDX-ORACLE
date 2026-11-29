@@ -75,6 +75,7 @@ CREATE TABLE treatments (
   partner_dose_unit    VARCHAR2(10 CHAR)
                        CONSTRAINT treatments_partner_unit_ck
                        CHECK (partner_dose_unit IN ('g/L', 'mL/L')),
+  partner_active_ingredient VARCHAR2(200 CHAR),  -- only if FAREI names it; empty is not "safe"
   instruction_text     VARCHAR2(1000 CHAR),
   interval_min_days    NUMBER(3),
   interval_max_days    NUMBER(3),

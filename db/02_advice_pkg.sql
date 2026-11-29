@@ -147,13 +147,17 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
                                 FROM substance_status s
                                WHERE advice_pkg.norm_name(s.active_ingredient) IN
                                      (advice_pkg.norm_name(t.active_ingredient),
-                                      advice_pkg.norm_name(t.active_ingredient_2))) AS legal_rank,
+                                      advice_pkg.norm_name(t.active_ingredient_2),
+                                      advice_pkg.norm_name(t.partner_active_ingredient)))
+                               AS legal_rank,
                              (SELECT COUNT(*)
                                 FROM substance_status s
                                WHERE s.status = 'RESTRICTED'
                                  AND advice_pkg.norm_name(s.active_ingredient) IN
                                      (advice_pkg.norm_name(t.active_ingredient),
-                                      advice_pkg.norm_name(t.active_ingredient_2))) AS restricted_count
+                                      advice_pkg.norm_name(t.active_ingredient_2),
+                                      advice_pkg.norm_name(t.partner_active_ingredient)))
+                               AS restricted_count
                         FROM treatments t
                        WHERE t.problem_id = p_problem_id) c) h
        ORDER BY CASE WHEN h.hide_reason IS NULL THEN 0 ELSE 1 END,
