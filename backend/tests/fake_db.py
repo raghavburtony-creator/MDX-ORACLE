@@ -43,6 +43,12 @@ def oracle_error(code):
     return oracledb.DatabaseError(detail)
 
 
+def driver_error(full_code):
+    """A DatabaseError shaped like a python-oracledb driver error, e.g. DPY-4005 (pool timeout)."""
+    detail = SimpleNamespace(code=0, full_code=full_code, message=f"{full_code}: raised by the fake")
+    return oracledb.DatabaseError(detail)
+
+
 def _value(column, text):
     if text == "":
         return None  # an empty FAREI value stays empty, never 0
@@ -159,6 +165,7 @@ class FakePool:
         self.calls = []
         self.acquired = self.released = 0
         self.closed = False
+        self.acquire_error = None  # set to an exception: no connection can be borrowed
         self.answers = {
             db.ALLOWED_TREATMENTS: lambda problem_id, days, water, litres: (
                 TREATMENT_COLUMNS, allowed_treatments(problem_id, days, water, litres)),
@@ -169,6 +176,8 @@ class FakePool:
         }
 
     def acquire(self):
+        if self.acquire_error:
+            raise self.acquire_error
         self.acquired += 1
         return FakeConnection(self)
 

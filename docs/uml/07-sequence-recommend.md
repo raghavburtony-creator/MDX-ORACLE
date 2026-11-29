@@ -24,7 +24,9 @@ sequenceDiagram
   D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
   B->>D: problems.non_chem_advice for the problem
   D-->>B: advice text or empty
-  alt error -20001 to -20004
+  alt database not reachable (pool timeout, connection failed or lost)
+    B-->>S: 503 "Database not reachable. Please try again."
+  else error -20001 to -20004
     B-->>S: 422
   else no rows (virus, healthy, leaf mould, Septoria, target spot)
     B-->>S: no treatments, advice
