@@ -1,4 +1,5 @@
-"""The connection to cropdb and the three advice_pkg queries (db/README.md call contract).
+"""The connection to cropdb: the three advice_pkg queries (db/README.md call contract) and the
+health check.
 
 python-oracledb in thin mode (no Oracle Client, no wallet): one pool made at startup, one
 connection borrowed per request. Settings come from DB_USER, DB_PASSWORD and DB_DSN (see
@@ -24,6 +25,7 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
+PING = "SELECT 1 FROM dual"
 
 
 def load_env_file(path=ENV_FILE, environ=os.environ):
@@ -87,6 +89,22 @@ def query(pool, sql, binds):
     with pool.acquire() as connection, connection.cursor() as cursor:
         cursor.execute(sql, binds)
         return _rows(cursor)
+
+
+def status(pool):
+    """Whether the database answers: "ok", "down", or "mock" when there is no pool.
+
+    The only limits are the pool's own timeouts (create_pool).
+    """
+    if pool is None:
+        return "mock"
+    try:
+        query(pool, PING, {})
+    # ASSUMPTION: any failure means "down", not only oracledb errors, so the health check never
+    # answers 500. The error is dropped: its text can hold the DSN or user (A12).
+    except Exception:
+        return "down"
+    return "ok"
 
 
 def match_symptoms(pool, crop_id, typed):

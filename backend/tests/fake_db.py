@@ -1,8 +1,8 @@
 """A fake connection pool for the database routes: no cropdb is needed.
 
-The fake answers the three advice_pkg queries from data/*.csv, the FAREI rows the database is
-loaded from, so no dose, waiting time or legal status is typed here. It also records every
-query and its binds, so tests can check that typed text only ever goes in the binds.
+The fake answers the health check, and the three advice_pkg queries from data/*.csv, the FAREI
+rows the database is loaded from, so no dose, waiting time or legal status is typed here. It also
+records every query and its binds, so tests can check that typed text only ever goes in the binds.
 """
 
 import csv
@@ -159,6 +159,7 @@ class FakePool:
         self.calls = []
         self.acquired = self.released = 0
         self.closed = False
+        self.acquire_error = None  # set to an exception: no connection can be borrowed
         self.answers = {
             db.ALLOWED_TREATMENTS: lambda problem_id, days, water, litres: (
                 TREATMENT_COLUMNS, allowed_treatments(problem_id, days, water, litres)),
@@ -166,9 +167,12 @@ class FakePool:
                                                    problem_advice(problem_id)),
             db.CHECK_PRODUCT: (PRODUCT_COLUMNS, []),
             db.MATCH_SYMPTOMS: (SYMPTOM_COLUMNS, []),
+            db.PING: (("1",), [(1,)]),
         }
 
     def acquire(self):
+        if self.acquire_error:
+            raise self.acquire_error
         self.acquired += 1
         return FakeConnection(self)
 

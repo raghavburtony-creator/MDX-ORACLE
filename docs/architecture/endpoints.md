@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies.
+- **What it is:** The four requests between the screens and the backend, and the health check (A8).
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. One more URL says whether the app and the database answer.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -18,6 +18,8 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
+  T["Check before the demo"] --> H["GET /api/health"]
+  H --> DB["SELECT 1 FROM dual"]
 ```
 
 ## A8 Requests between screens and backend (proposal)
@@ -51,6 +53,8 @@ flowchart LR
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
 
 Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.
+
+**Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
 
 **Mock replies** (no `DB_` settings in `.env`, e.g. in CI or on a laptop without database access): the app still runs. Replies carry `"mock": true` and fixed values from `data/`. Setting only some of the three `DB_` values stops the app at startup.
 

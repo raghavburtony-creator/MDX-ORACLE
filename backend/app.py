@@ -1,4 +1,4 @@
-"""The web API: the four requests of docs/architecture/endpoints.md (A8).
+"""The web API: the four requests and the health check of docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
@@ -131,6 +131,12 @@ def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     if pool is None:
         return {"matches": mocks.check_product(q), "mock": True}
     return {"matches": db.check_product(pool, q), "mock": False}
+
+
+@app.get("/api/health")
+def health(http: Request):
+    # Always 200: "database" says whether cropdb answers, with no error text.
+    return {"app": "ok", "database": db.status(pool_of(http))}
 
 
 # Last, so the API routes win over the files.
