@@ -2,7 +2,7 @@
 
 A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
 
-> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. The database, backend, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
+> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. A first backend is in place; the database connection, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
 ## How it works
 
@@ -40,7 +40,8 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
 | [ml/](ml/README.md) | Photo AI: `diagnose()`, training, tests, the trained model |
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
-| `backend/`, `frontend/` | To come: FastAPI and the TypeScript screens |
+| `backend/` | The FastAPI app: photo diagnosis works; the other three requests return made-up replies |
+| `frontend/` | To come: the TypeScript screens |
 | `apex/`, `deploy/` | To come: the exported APEX app; server setup |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
@@ -58,7 +59,15 @@ python ml/try_photo.py tomato  # opens a file picker; also chilli or cabbage
 
 **Database:** `python -m pytest db/tests` checks the typed data and the loader. Setting up and loading the Oracle database: [db/README.md](db/README.md).
 
-The backend and screens steps are added here when that code lands.
+**Backend** (Python 3.12), from the repo root:
+
+```sh
+pip install -r backend/requirements.txt
+python -m pytest backend/tests
+uvicorn backend.app:app --reload   # then open http://127.0.0.1:8000/docs
+```
+
+The screens steps are added here when that code lands.
 
 ## Setup for coding agents
 

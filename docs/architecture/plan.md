@@ -53,7 +53,8 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | App flow | Agreed version in [user-flow.md](user-flow.md) (A3) |
 | GitHub repo | Created; private for now |
 | Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (39 of 39 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |
-| Backend, screens, server, dashboard, slides | Not in the repo yet. Tick off anything already done elsewhere |
+| Backend (`backend/`) | Photo diagnosis works; the other three requests return made-up replies until #8 and #9 (29 Nov) |
+| Screens, server, dashboard, slides | Not in the repo yet. Tick off anything already done elsewhere |
 
 ### A15.4 Agree together first (today)
 1. **Problem names:** disease names in [ml/README.md](../../ml/README.md), pest names in [database.md](database.md) (A6.1).
