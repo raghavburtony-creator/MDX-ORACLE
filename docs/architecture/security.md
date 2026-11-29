@@ -20,9 +20,9 @@ flowchart LR
 
 ## A12 Security and privacy
 
-- Database and OCI credentials only in a `.env` file on the VM and on teammates' laptops. `.env` is in `.gitignore`.
+- Database and OCI credentials only in a `.env` file on the VM and on teammates' laptops. `.env` is in `.gitignore`. The committed `env.example` lists the names (`DB_USER`, `DB_PASSWORD`, `DB_DSN`), never values.
 - For the prototype the backend connects as the app user `cropapp`, which owns the tables. A user with only EXECUTE on `advice_pkg` and INSERT on `scans` is good-to-have ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server), issue #20). APEX uses its own workspace user.
-- SQL uses bind variables only, never string formatting.
+- SQL uses bind variables only, never string formatting. The backend's queries are fixed strings in `backend/db.py`; typed text only goes in the binds (checked by `backend/tests`).
 - An uploaded photo must open as an image (the file name and content type aren't trusted) and be **10 MB** (10 × 1024 × 1024 bytes) or smaller. Too large returns 413; not an image returns 415. In both cases nothing is processed.
 - The Object Storage bucket is private. The backend reads and writes photos with an instance principal (no keys on the VM).
 - No personal data collected.

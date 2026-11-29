@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** The four requests between the screens and the backend (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` and turns the database rows into JSON.
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -36,15 +36,24 @@ flowchart LR
 | Request | Request body | Reply |
 |---|---|---|
 | `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an empty list means ask for typed symptoms |
-| `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}` |
+| `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20006 or -20007 also `"fallback": "tap_list"` ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
-**Mock replies** (until #8 and #9): symptoms, recommend and check-product don't read the database yet. Their replies carry `"mock": true` and fixed values from `data/`:
+**Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. Rows are passed on unchanged: amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
+
+| Request | Query | Database error |
+|---|---|---|
+| `POST /api/symptoms` | `match_symptoms(:crop_id, :typed)` | -20006 (crop not loaded; only tomato is) or -20007 (search not set up) → **200** `{"matches": [], "fallback": "tap_list", "mock": false}`: show the tap-the-problem list ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
+| `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
+| `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
+
+Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.
+
+**Mock replies** (no `DB_` settings in `.env`, e.g. in CI or on a laptop without database access): the app still runs. Replies carry `"mock": true` and fixed values from `data/`. Setting only some of the three `DB_` values stops the app at startup.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
-

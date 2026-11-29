@@ -85,8 +85,9 @@ def test_symptoms_mock():
         assert match["name_en"] == problems[match["problem_id"]]["name_en"]
         assert match["kind"] == problems[match["problem_id"]]["kind"]
         assert (match["problem_id"], match["best_sentence"]) in sentences
-    body["crop"] = "chilli"  # no chilli data yet
-    assert client.post("/api/symptoms", json=body).json()["matches"] == []
+    body["crop"] = "chilli"  # no chilli data yet: Q-19 sends the farmer to the tap list
+    assert client.post("/api/symptoms", json=body).json() == {
+        "matches": [], "fallback": "tap_list", "mock": True}
 
 
 GOOD = {"problem_id": "tomato_early_blight", "tank_litres": 16, "days_to_harvest": 3,

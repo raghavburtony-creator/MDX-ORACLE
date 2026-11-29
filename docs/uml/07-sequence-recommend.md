@@ -17,12 +17,19 @@ sequenceDiagram
   participant D as advice_pkg
   F->>S: three taps (tank, days to harvest, water within 16 m)
   S->>B: POST /api/recommend (problem_id, tank litres, days, water)
-  B->>D: allowed_treatments(problem_id, days_to_harvest, water_nearby, tank_litres)
+  B->>D: allowed_treatments(:problem_id, :days, :water, :litres), bind variables, one pooled connection
   D->>D: hide banned and phased-out, flag restricted
   D->>D: hide products whose wait before harvest is longer
   D->>D: biological first if water is yes or not sure
   D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
-  alt nothing left
+  B->>D: problems.non_chem_advice for the problem
+  D-->>B: advice text or empty
+  alt error -20001 to -20004
+    B-->>S: 422
+  else no rows (virus, healthy, leaf mould, Septoria, target spot)
+    B-->>S: no treatments, advice
+    S-->>F: no-pesticide advice
+  else nothing left
     B-->>S: no safe option
     S-->>F: "No safe option in our data. Contact FAREI."
   else
