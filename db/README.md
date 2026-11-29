@@ -41,6 +41,10 @@ On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10
 3. `python -m pytest db/tests`
 4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` first.
 
+## Changing the residue results
+
+Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first.
+
 ## Call contract for the backend
 
 The backend connects as `cropapp` ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)). The functions return table rows, not JSON ([Q-02](../docs/decisions/stack.md#q-02-suggested-tools-for-the-build)). Read from the code in `02_advice_pkg.sql`; called from `backend/db.py` with exactly these queries (only the signatures and columns are relied on).
@@ -166,7 +170,3 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 ## Not done yet
 
 Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
-
-## Changing the residue results
-
-Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first.
