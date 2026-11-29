@@ -45,6 +45,16 @@ def test_a_text_file_is_refused_even_when_named_like_a_photo():
     assert upload(b"not a photo", name="leaf.jpg").status_code == 415
 
 
+@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP", "GIF", "BMP", "MPO"])
+def test_photo_formats_are_accepted(image_format):
+    assert upload(photo(image_format)).status_code == 200
+
+
+@pytest.mark.parametrize("image_format", ["EPS", "TIFF", "PPM"])
+def test_other_image_formats_are_refused(image_format):
+    assert upload(photo(image_format), name="leaf.jpg").status_code == 415
+
+
 def test_a_cut_off_photo_is_refused():
     assert upload(photo("PNG")[:40]).status_code == 415
 
@@ -110,9 +120,17 @@ def test_recommend_mock_values_are_the_typed_farei_rows():
     assert mocks.EARLY_BLIGHT_ADVICE == problem["non_chem_advice"]
 
 
-def test_recommend_mock_gives_no_treatment_for_another_problem():
+def test_recommend_mock_gives_no_treatment_for_a_virus():
     reply = client.post("/api/recommend", json=GOOD | {"problem_id": "tomato_mosaic_virus"}).json()
     assert reply == {"treatments": [], "advice": None, "mock": True}
+
+
+@pytest.mark.parametrize("change", [{"days_to_harvest": 0}, {"days_to_harvest": 1},
+                                    {"days_to_harvest": 7}, {"tank_litres": 20},
+                                    {"problem_id": "tomato_whitefly"}])
+def test_recommend_mock_never_answers_a_case_it_does_not_describe(change):
+    response = client.post("/api/recommend", json=GOOD | change)
+    assert response.status_code == 501 and "treatments" not in response.json()
 
 
 @pytest.mark.parametrize("change", [{"days_to_harvest": -1}, {"days_to_harvest": 2},

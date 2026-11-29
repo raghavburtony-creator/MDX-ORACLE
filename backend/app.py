@@ -57,12 +57,14 @@ def symptoms(request: SymptomsRequest):
 
 @app.post("/api/recommend")
 def recommend(request: RecommendRequest):
-    known = request.problem_id == "tomato_early_blight"
-    return {
-        "treatments": mocks.EARLY_BLIGHT if known else [],
-        "advice": mocks.EARLY_BLIGHT_ADVICE if known else None,
-        "mock": True,
-    }
+    if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
+        return {"treatments": [], "advice": None, "mock": True}
+    # Another tank or waiting time would get wrong amounts and unsafe products, so refuse it.
+    case = (request.problem_id, request.tank_litres, request.days_to_harvest)
+    if case != mocks.CASE:
+        raise HTTPException(501, "No made-up reply for this case until the database is connected: "
+                                 "use tomato_early_blight, 16 litres, 3 days.")
+    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True}
 
 
 @app.get("/api/check-product")

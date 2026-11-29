@@ -29,7 +29,7 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
-**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)).
+**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
@@ -45,6 +45,6 @@ flowchart LR
 **Mock replies** (until #8 and #9): symptoms, recommend and check-product don't read the database yet. Their replies carry `"mock": true` and fixed values from `data/`:
 
 - symptoms: two tomato matches whatever is typed; none for other crops
-- recommend: the early blight rows for a 16 L tank, 3 days to harvest and no water, **whatever tank, days or water are sent**; no rows for any other problem
+- recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
 

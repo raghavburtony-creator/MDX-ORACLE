@@ -4,7 +4,8 @@ The fields are the advice_pkg columns in db/README.md. Treatment, symptom and le
 copied from data/*.csv (checked by backend/tests); never type a new dose or waiting time here.
 """
 
-# One fixed case: tomato early blight, 16 L tank, 3 days to harvest, no water nearby.
+# One fixed case: problem, tank litres, days to harvest. Water doesn't change its rows.
+CASE = ("tomato_early_blight", 16, 3)
 _EMPTY = dict.fromkeys(
     (
         "product_name", "active_ingredient_2", "formulation", "organic_certified",
