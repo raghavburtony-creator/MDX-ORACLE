@@ -127,7 +127,8 @@ ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17
 db/ data/   SQL scripts, loader and tests; FAREI data and legal lists (db/README.md) (Bhantoo)
 backend/    FastAPI, the four requests (mock replies without DB settings)            (Roni, Ismail)
 frontend/   to come: TypeScript screens                                             (Shruti)
-apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Raghav)
+deploy/     server setup: setup.sh, the systemd service, the Caddyfile               (Raghav)
+apex/       to come: the exported APEX app                                           (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
 .github/    CODEOWNERS, issue and PR templates, CI
 ```

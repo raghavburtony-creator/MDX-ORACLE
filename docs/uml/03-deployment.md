@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   subgraph main["Main account, London (Always Free)"]
-    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + ml/models"]
+    vm["Compute VM, Ubuntu: Ampere A1 or AMD micro<br/>Caddy (HTTPS) in front of the cropapp service<br/>(backend + ml/models, local port 8000)"]
     db["Autonomous AI Database, cropdb<br/>access list: VM IP + team IPs"]
     bucket["Object Storage, private<br/>(only if time allows)"]
   end
@@ -20,6 +20,7 @@ flowchart LR
     copy["Same setup, rebuilt from GitHub scripts"]
   end
   gh[(GitHub repo)]
+  phone([Phone]) -->|"HTTPS, vm-ip.sslip.io"| vm
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
   gh -->|deploy/ scripts, db/ scripts, data/ CSVs, apex/ export| main

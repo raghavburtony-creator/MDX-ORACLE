@@ -48,7 +48,7 @@ jobs:
             echo "ml=$(has '^(ml/|\.github/workflows/)')"
             echo "docs=$(has '(\.md$|^\.github/workflows/)')"
             echo "db=$(has '^(db/|data/|ml/models/labels\.json|\.github/workflows/)')"
-            echo "backend=$(has '^(backend/|ml/|data/|\.github/workflows/)')"
+            echo "backend=$(has '^(backend/|ml/|data/|deploy/|\.github/workflows/)')"
           } >> "$GITHUB_OUTPUT"
 
   ml:

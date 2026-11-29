@@ -25,5 +25,6 @@ flowchart LR
 - SQL uses bind variables only, never string formatting. The backend's queries are fixed strings in `backend/db.py`; typed text only goes in the binds (checked by `backend/tests`).
 - An uploaded photo must open as an image (the file name and content type aren't trusted) and be **10 MB** (10 × 1024 × 1024 bytes) or smaller. Too large returns 413; not an image returns 415. In both cases nothing is processed.
 - The Object Storage bucket is private. The backend reads and writes photos with an instance principal (no keys on the VM).
+- On the server, only TCP 80 and 443 are open to everyone, and 22 (SSH) only to the team's IPs. The backend runs as the unprivileged user `cropapp` and listens only on the VM itself; Caddy serves HTTPS and refuses request bodies over 11 MB. Only root and that user can read `.env` ([deploy/](../../deploy/)).
 - No personal data collected.
 - The database access list allows only the server's IP, plus teammates' IPs only while they need it ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).

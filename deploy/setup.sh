@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Sets up or updates the app on an Ubuntu 24.04 VM (A11). Safe to run again; it never
+# overwrites /opt/cropapp/.env. Run on the VM from a copy of the repo (README "Deploy"):
+#   sudo bash deploy/setup.sh <vm-public-ip>
+set -euo pipefail
+
+ip=${1:-}
+if [[ ! $ip =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+  echo "Usage: sudo bash deploy/setup.sh <vm-public-ip>" >&2
+  exit 1
+fi
+if [[ $EUID -ne 0 ]]; then
+  echo "Run with sudo." >&2
+  exit 1
+fi
+
+domain=$ip.sslip.io
+src=$(cd "$(dirname "$0")/.." && pwd)
+app=/opt/cropapp
+caddy_version=2.11.9
+caddy_repo=https://dl.cloudsmith.io/public/caddy/stable
+
+# Check the copy is complete before changing anything.
+if [[ $src == "$app" ]]; then
+  echo "Run this from a copy of the repo, not from $app." >&2
+  exit 1
+fi
+for file in backend/app.py backend/requirements.txt ml/diagnose.py ml/models/crop_model.onnx \
+    ml/models/labels.json env.example deploy/cropapp.service deploy/Caddyfile; do
+  [[ -f $src/$file ]] || { echo "Missing in the copy: $file" >&2; exit 1; }
+done
+
+export DEBIAN_FRONTEND=noninteractive
+# A new VM may still be running its own updates: wait for the apt lock. A package upgrade keeps
+# the Caddyfile on disk instead of stopping to ask.
+apt_get() { apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold -y "$@"; }
+
+apt_get update
+apt_get install ca-certificates curl gnupg iptables-persistent python3-venv
+
+# Oracle's Ubuntu images reject everything but SSH. The VCN security list needs 80 and 443 too.
+for port in 80 443; do
+  iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null ||
+    iptables -I INPUT -p tcp --dport "$port" -j ACCEPT
+done
+netfilter-persistent save
+
+curl -fsSL "$caddy_repo/gpg.key" |
+  gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+chmod 644 /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -fsSL "$caddy_repo/debian.deb.txt" -o /etc/apt/sources.list.d/caddy-stable.list
+chmod 644 /etc/apt/sources.list.d/caddy-stable.list
+apt_get update
+apt_get install "caddy=$caddy_version"
+
+# The code belongs to root; the service user can only read it.
+umask 022
+id cropapp &>/dev/null || useradd --system --home-dir "$app" --shell /usr/sbin/nologin cropapp
+rm -rf "$app/backend" "$app/ml"
+install -d "$app" "$app/ml" "$app/frontend"
+cp -r "$src/backend" "$app/"
+cp -r "$src/ml/diagnose.py" "$src/ml/models" "$app/ml/"
+
+# The built screens, or a test page until there are some.
+if [[ -d $src/frontend/dist ]]; then
+  rm -rf "$app/frontend/dist"
+  cp -r "$src/frontend/dist" "$app/frontend/"
+elif [[ ! -f $app/frontend/dist/index.html ]]; then
+  install -d "$app/frontend/dist"
+  cat >"$app/frontend/dist/index.html" <<'HTML'
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDX-ORACLE test page</title>
+<h1>MDX-ORACLE</h1>
+<p>The server works. The app's screens are not deployed yet.</p>
+</html>
+HTML
+fi
+# A copy made with a strict umask would be unreadable to the service user.
+chmod -R a+rX "$app/backend" "$app/ml" "$app/frontend"
+
+[[ -x $app/.venv/bin/pip ]] || python3 -m venv "$app/.venv"
+"$app/.venv/bin/pip" install --quiet -r "$app/backend/requirements.txt"
+
+# Empty settings mean mock replies. Fill them in on the VM (A11); readable by the app only.
+[[ -f $app/.env ]] || cp "$src/env.example" "$app/.env"
+chown root:cropapp "$app/.env"
+chmod 640 "$app/.env"
+
+install -m 644 "$src/deploy/cropapp.service" /etc/systemd/system/cropapp.service
+systemctl daemon-reload
+systemctl enable cropapp
+systemctl restart cropapp
+
+new_caddyfile=$(mktemp)
+sed "s/__DOMAIN__/$domain/" "$src/deploy/Caddyfile" >"$new_caddyfile"
+caddy validate --config "$new_caddyfile" --adapter caddyfile
+install -m 644 "$new_caddyfile" /etc/caddy/Caddyfile
+rm "$new_caddyfile"
+systemctl enable caddy
+systemctl reload-or-restart caddy
+
+for _ in $(seq 30); do
+  curl -fsS -o /dev/null http://127.0.0.1:8000/ 2>/dev/null && break
+  sleep 1
+done
+if ! curl -fsS -o /dev/null http://127.0.0.1:8000/; then
+  journalctl -u cropapp -n 30 --no-pager >&2
+  exit 1
+fi
+echo "The app is running. From another machine, check: curl -I https://$domain"
