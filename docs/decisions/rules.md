@@ -36,44 +36,44 @@
 
 ### Q-03 Which score the 75% rule uses
 
-**Status:** Open. Fact: the tested figure (24 of 30 right at 75% or more) uses the raw score returned by `diagnose()`, not rescaled within the crop (`ml/score_photos.py`, line 52). Keeping the raw score is the tested choice.
+**Status:** Decided, 29 Nov 2026 (the user). The 75% rule uses the raw score returned by `diagnose()`, not rescaled within the crop: the tested choice (24 of 30 right at 75% or more, `ml/score_photos.py`).
 
 ### Q-04 How the best product is chosen
 
-**Status:** Open (the user: "still planning on it"). Until decided, `allowed_treatments` returns every allowed product in order and the screen shows the first.
+**Status:** Decided, 29 Nov 2026 (the user). The order is the one `allowed_treatments` returns (`sort_order`, set in `db/02_advice_pkg.sql`); the screen shows the first row that isn't hidden and puts the rest behind "More options" (D-16).
 
 ### Q-05 What "0 days to harvest" shows
 
-**Status:** Open. Nearly every product will be hidden.
+**Status:** Decided, 29 Nov 2026 (the user). The same rules apply with 0 days. If every product is hidden, the screen says: "Harvest first. Nothing in our data is safe to spray this close to harvest. Contact FAREI."
 
 ### Q-06 What "Other" tank size accepts
 
-**Status:** Open. A number in litres, and in what range.
+**Status:** Decided, 29 Nov 2026 (the user). "Other" accepts a whole number of litres from 1 to 50; anything else asks again.
 
 ### Q-07 What "None of these" does on the typing path
 
-**Status:** Open. On the photo path it leads to typing; on the typing path it could loop.
+**Status:** Decided, 29 Nov 2026 (the user). On the typing path, "None of these" opens the tap-the-problem list for the chosen crop. Its "Not sure" leads to "Contact FAREI", with no pesticide. No loop.
 
 ### Q-08 When a scan is saved
 
-**Status:** Open. Before or after the farmer confirms, and whether "Not sure" and "None of these" are saved too.
+**Status:** Decided, 29 Nov 2026 (the user). One scan is saved after the farmer's choice: "This one", "None of these" or "Not sure". `chosen_problem_id` is empty for the last two. `demo_flag` is `Y`; no photo is stored (Q-01).
 
 ### Q-09 What the "Restricted" warning says
 
-**Status:** Open. [P5.1](../research/recommendations.md#p51-dosage-data-and-calculation) proposes "Permit needed".
+**Status:** Decided, 29 Nov 2026 (the user). The warning reads: "Restricted: a permit is needed to buy or use this. Check with FAREI before use." ([P5.1](../research/recommendations.md#p51-dosage-data-and-calculation) proposed "Permit needed").
 
 ### Q-10 Show "you could use X if harvest is N days away"?
 
-**Status:** Open. For products hidden because of their wait before harvest.
+**Status:** Decided, 29 Nov 2026 (the user). No extra suggestion. A product hidden for its wait shows the reason with the number of days: "Hidden: needs N days before harvest".
 
 ### Q-11 Spray intervals and "Alterner"
 
-**Status:** Open. Whether to show the interval (e.g. every 7-14 days) and how FAREI's "Alterner" (alternate two products) appears.
+**Status:** Decided, 29 Nov 2026 (the user). Show the interval when FAREI gives one ("Repeat every 7-14 days"). "Alterner" shows through the row's `notes`, e.g. Fungus Leaf Control and PF Control 83 taking turns (p.435).
 
 ### Q-12 Photos that aren't leaves, and pests chosen under "Spots on leaves"
 
-**Status:** Open. The model always picks from its list, even for a photo of something else ([ml/README.md](../../ml/README.md)).
+**Status:** Decided, 29 Nov 2026 (the user). No extra photo checker in the prototype. The photo hint, the 75% warning and "None of these" cover photos that aren't leaves. Pests go through "Insects or holes" (typing).
 
 ### Q-13 How officers log in to APEX
 
-**Status:** Open. A10 asks for a demo login for judges.
+**Status:** Decided, 29 Nov 2026 (the user). The APEX dashboard is a public page with no login. The data are the Ministry's public residue reports and demo scans. Amends the "demo login" in [A10](../architecture/dashboard.md).

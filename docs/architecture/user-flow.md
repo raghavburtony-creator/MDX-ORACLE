@@ -81,7 +81,12 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 - **Days to harvest:** use the lower end of the range (3-6 counts as 3). Hide products whose pre-harvest wait is longer.
 - **Water (yes or not sure):** biological options first, and "Leave an unsprayed strip next to the water. Don't mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank." The 16 m trigger is **our cautious choice**, based on the widest river reserve ([Forestry Service](https://forestry.govmu.org/Pages/River-reserves.aspx), Forests and Reserves Act 1983; page read, Act not read). It is not a legal spraying distance, and the Code of Practice gives none.
 - **No crop age question:** see "What we are building".
-- **Legal filter:** banned and phased-out products are removed, and the screen says so ("Acetamiprid hidden: being phased out"). Restricted ones are flagged.
+- **Legal filter:** banned and phased-out products are removed, and the screen says so ("Acetamiprid hidden: being phased out"). Restricted ones carry "Restricted: a permit is needed to buy or use this. Check with FAREI before use." (Q-09)
+- **Harvest wait:** a hidden product says how long it needs: "Hidden: needs N days before harvest" (Q-10). With 0 days and nothing left: "Harvest first. Nothing in our data is safe to spray this close to harvest. Contact FAREI." (Q-05)
+- **"Other" tank:** a whole number of litres from 1 to 50; anything else asks again (Q-06).
+- **"None of these" after typing:** opens the tap-the-problem list for the crop; its "Not sure" leads to FAREI with no pesticide (Q-07).
+- **Intervals and taking turns:** show "Repeat every N-M days" when FAREI gives it, and the row's notes for products used in turn ("Alterner", Q-11).
+- **Saved scans:** one row after the farmer's choice, demo data, no photo kept (Q-08).
 
 **Results with no pesticide**
 

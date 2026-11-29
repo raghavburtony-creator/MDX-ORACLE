@@ -14,7 +14,10 @@ flowchart TD
   N -->|Describe it instead| D
   N -->|compare the suggestions| G
   D --> G[Confirm: up to 3 problems]
-  G -->|None of these| D
+  G -->|None of these, after a photo| D
+  G -->|None of these, after typing| L[Tap-the-problem list]
+  L -->|picks a problem| H
+  L -->|Not sure| X
   G -->|Not sure| X[Contact FAREI, no pesticide]
   G -->|This one| H{Is there a spray for it?}
   H -->|virus or healthy| V[Advice only, no spray]

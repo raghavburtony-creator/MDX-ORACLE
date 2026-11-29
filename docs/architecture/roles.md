@@ -6,7 +6,7 @@
 
 ### A16.1 Roles
 
-#### 1. Photo AI, data checking and slides — name: ______
+#### 1. Photo AI, data checking and slides — name: Raghav (`@raghavburtony-creator`)
 - [x] Train the model in Colab; record the accuracy table
 - [ ] Test on fresh photos, especially chilli; one example photo per problem with credit (not FAREI's)
 - [x] Model in `ml/models/`
@@ -16,7 +16,7 @@
 
 **Done when:** a photo sent from the app returns suggestions, and checked data is signed off.
 
-#### 2. Database and rules — name: ______
+#### 2. Database and rules — name: Bhantoo (`@dhruv-bhantoo`)
 - [ ] Type data files with page numbers: problems, treatments, trade names (p.446-450)
   - Tomato p.425-437, cabbage p.165-173, chilli p.364-373
 - [ ] Type the banned list (73) and phase-out list (links in [recommendations.md](../research/recommendations.md), P5.1); fix spelling mistakes and repeats
@@ -33,7 +33,7 @@
 
 If text search isn't working by Tuesday, switch to a tap-the-problem list.
 
-#### 3. Backend (Python, FastAPI) — name: ______
+#### 3. Backend (Python, FastAPI) — name: Roni (`@ronisahajoo`) and Ismail (`@urhomeboyismail`)
 - [ ] Build the four requests above; start with made-up answers and `diagnose(..., mock=True)`
 - [ ] Connect to the database with `python-oracledb`; keep credentials in `.env`
 - [ ] Accept a photo upload; refuse files that aren't photos or are too large
@@ -42,7 +42,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 
 **Done when:** all four requests work against the real database.
 
-#### 4. Screens (TypeScript, phone first) — name: ______
+#### 4. Screens (TypeScript, phone first) — name: Shruti (`@shruti-beegoo`)
 - [ ] Screen 1: crop (tomato, chilli, cabbage; "Coming soon" only for a crop without checked data); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
 - [ ] Confirm: up to 3 problems with example photo and description; below 75% show "Not sure"; "This one", "None of these", "Not sure" (contact FAREI, no pesticide)
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
@@ -55,7 +55,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 
 **Done when:** the whole flow works on a real phone. Start with made-up answers.
 
-#### 5. Cloud, deployment and dashboard — name: ______
+#### 5. Cloud, deployment and dashboard — name: Raghav (`@raghavburtony-creator`)
 - [ ] Check each account's home region and remaining credit
 - [ ] Always Free Autonomous AI Database and server (VM) in one account; add teammates
 - [ ] Connect them (steps in [deployment.md](deployment.md), A11)

@@ -2,7 +2,7 @@
 
 A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
 
-> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. The database, backend, screens, deployment and dashboard are being built. Development happens on [`dev`](../../tree/dev); `main` holds the release build.
+> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. The database, backend, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
 ## How it works
 
@@ -113,6 +113,6 @@ Git may check out the symlinks in `.claude/skills/` as plain text files, so Clau
 
 ## Data sources and licence
 
-Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own licence is not chosen yet ([Q-15](docs/decisions/process.md#q-15-project-licence)).
+Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own code is under the MIT licence ([LICENSE](LICENSE), [Q-15](docs/decisions/process.md#q-15-project-licence)); data and imported files keep their own terms.
 
 Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.

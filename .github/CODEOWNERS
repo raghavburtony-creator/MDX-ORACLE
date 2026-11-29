@@ -3,15 +3,19 @@
 # There are no rulesets (D-21), so this file only ASKS these people to review; it can't block a merge.
 # By agreement, a PR still needs one approval from someone other than its author.
 # The LAST matching line wins, so the order of the blocks matters.
-# Narrow the app folders once the team split is decided (Q-14).
+# App folders follow Q-14 (decided 29 Nov 2026).
 
-# 1. Default: everything not listed below (backend/, frontend/, apex/, deploy/, new folders).
+# 1. Default: everything not listed below (new folders).
 *                     @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo
 
 # 2. Areas with a lead.
 /db/                  @dhruv-bhantoo @raghavburtony-creator
 /data/                @dhruv-bhantoo @raghavburtony-creator
 /ml/                  @raghavburtony-creator @dhruv-bhantoo
+/backend/             @ronisahajoo @urhomeboyismail @raghavburtony-creator
+/frontend/            @shruti-beegoo @raghavburtony-creator
+/deploy/              @raghavburtony-creator @dhruv-bhantoo
+/apex/                @raghavburtony-creator @dhruv-bhantoo
 
 # 3. Shared: docs and agent setup. Keep this block LAST.
 /docs/                @raghavburtony-creator @dhruv-bhantoo @ronisahajoo @urhomeboyismail @shruti-beegoo

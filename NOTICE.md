@@ -1,6 +1,6 @@
 # Notice: what is licensed under what
 
-The project's own licence is **not chosen yet** ([Q-15](docs/decisions/process.md#q-15-project-licence)). Until it is, no licence is granted for the project's own code and docs. This file says which terms apply to the parts that come from others.
+The project's own code and docs are under the **MIT licence** ([LICENSE](LICENSE), [Q-15](docs/decisions/process.md#q-15-project-licence)). This file says which terms apply to the parts that come from others; those parts keep their own terms.
 
 | Part | Terms |
 |---|---|

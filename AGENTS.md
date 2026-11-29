@@ -109,11 +109,11 @@ Where a skill says "launch agent X", Claude Code runs the subagent in `.claude/a
 
 | Person | GitHub | Tool | Leads |
 |---|---|---|---|
-| Repo owner | `raghavburtony-creator` | Claude Code | photo AI (`ml/`) |
+| Repo owner | `raghavburtony-creator` | Claude Code | photo AI (`ml/`), cloud (`deploy/`), APEX (`apex/`), tests, README, slides, PR reviews |
 | Bhantoo (Dhruv) | `dhruv-bhantoo` | Claude Code | database and rules (`db/`, `data/`) |
-| Roni | `ronisahajoo` | Claude Code | to be decided (Q-14) |
-| Ismail | `urhomeboyismail` | Claude Code | to be decided (Q-14) |
-| Shruti | `shruti-beegoo` | Codex | to be decided (Q-14) |
+| Roni | `ronisahajoo` | Claude Code | backend (`backend/`) |
+| Ismail | `urhomeboyismail` | Claude Code | backend (`backend/`) |
+| Shruti | `shruti-beegoo` | Codex | screens (`frontend/`) |
 
 ## Layout
 
@@ -122,9 +122,9 @@ docs/       decisions/ (index + topic files), architecture/ (A1–A19), research
             organisers.md, handover.md, README.md (precedence, routing, related files)
 ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
 db/ data/   to come: SQL scripts and FAREI data typed with page numbers            (Bhantoo)
-backend/    to come: FastAPI, the four requests                                     (Q-14)
-frontend/   to come: TypeScript screens                                             (Q-14)
-apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Q-14)
+backend/    to come: FastAPI, the four requests                                     (Roni, Ismail)
+frontend/   to come: TypeScript screens                                             (Shruti)
+apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
 .github/    CODEOWNERS, issue and PR templates, CI
 ```

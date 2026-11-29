@@ -24,11 +24,11 @@
 
 ### Q-14 Who builds backend, screens, deployment and slides
 
-**Status:** Open. Database is Bhantoo (`@dhruv-bhantoo`). The user (`@raghavburtony-creator`), Roni (`@ronisahajoo`), Ismail (`@urhomeboyismail`) and Shruti (`@shruti-beegoo`) share the rest; not decided yet.
+**Status:** Decided, 29 Nov 2026 (the user). Database and data: Bhantoo (`@dhruv-bhantoo`). Backend: Roni (`@ronisahajoo`) and Ismail (`@urhomeboyismail`). Screens: Shruti (`@shruti-beegoo`). Photo AI, cloud and deployment, APEX dashboard, tests, README, slides and PR reviews: the user (`@raghavburtony-creator`). Detail: [roles.md](../architecture/roles.md) (A16), [CONTRIBUTING.md](../../CONTRIBUTING.md#who-owns-what).
 
 ### Q-15 Project licence
 
-**Status:** Open. Not chosen. [NOTICE.md](../../NOTICE.md) lists the terms of the data and imported files.
+**Status:** Decided, 29 Nov 2026 (the user). MIT licence for the team's own code ([LICENSE](../../LICENSE)). The FAREI data, legal lists, reports and photos keep their sources' terms ([NOTICE.md](../../NOTICE.md)).
 
 ### Q-16 Team name, team leader and app name
 
@@ -36,4 +36,4 @@
 
 ### Q-17 Track and SDGs
 
-**Status:** Proposed. Food security and sustainable agriculture; SDG 2 *Zero hunger*, supported by SDG 12 *Responsible consumption and production*.
+**Status:** Accepted, 29 Nov 2026 (the user). Food security and sustainable agriculture; SDG 2 *Zero hunger*, supported by SDG 12 *Responsible consumption and production*.

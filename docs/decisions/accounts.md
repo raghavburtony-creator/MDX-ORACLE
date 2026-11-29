@@ -1,6 +1,6 @@
 # Decisions: accounts and budget
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-19, D-20 · **Details in:** [deployment.md](../architecture/deployment.md) (A11.1)
+> **Part of:** [Decision log](README.md) · **Entries:** D-19, D-20, D-26 · **Details in:** [deployment.md](../architecture/deployment.md) (A11.1)
 
 ### D-19 Run on Always Free resources
 
@@ -9,3 +9,7 @@
 ### D-20 One main account in London, a backup, everything scripted
 
 **Status:** Accepted. Accounts can't be linked, so the main account's owner adds the other 4 as users. A second London account is the backup. Keep everything scripted in GitHub so the app can move accounts in 1-2 hours. Detail: [A11.1](../architecture/deployment.md#a111-accounts-and-budget).
+
+### D-26 The backend connects as `cropapp`; database access is limited to the server
+
+**Status:** Decided, 29 Nov 2026 (the user). For the prototype the backend uses the app user `cropapp`, which owns the tables. The database access list allows only the server's IP (and teammates' IPs while they need it), replacing "open to everywhere". A backend user with only EXECUTE on `advice_pkg` and INSERT on `scans` is good-to-have (issue #20). Detail: [A11](../architecture/deployment.md), [A12](../architecture/security.md).
