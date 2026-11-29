@@ -1,0 +1,93 @@
+/*
+ * MDX-ORACLE farmer app design tokens.
+ *
+ * Approved foreground/background pairs (WCAG contrast, rounded to 2 decimals):
+ * - text / background:          #1F2937 on #FFFFFF = 14.68:1
+ * - muted / surface:            #4B5563 on #F3F4F6 = 6.87:1
+ * - disabled text / disabled:   #4B5563 on #E5E7EB = 6.10:1
+ * - brand text / background:    #14532D on #FFFFFF = 9.11:1
+ * - brand text / brand soft:    #14532D on #F0FDF4 = 8.70:1
+ * - button text / brand:        #FFFFFF on #166534 = 7.13:1
+ * - warning text / warning:     #663C00 on #FFF4CC = 8.62:1
+ * - danger text / danger:       #8A1C13 on #FDECEA = 8.14:1
+ * - info text / info:           #164E8A on #EAF2FF = 7.48:1
+ * - banned text / banned:       #FFFFFF on #9F1D16 = 7.89:1
+ * - phase-out text / phase-out: #4A2A00 on #FFE39A = 10.30:1
+ * - recommended text / rec.:    #14532D on #DCFCE7 = 8.30:1
+ * - unknown text / unknown:     #1F2937 on #E5E7EB = 11.86:1
+ * - border / background:        #6B7280 on #FFFFFF = 4.83:1
+ * - focus / background:         #005FCC on #FFFFFF = 5.98:1
+ * - warning border / warning:   #9A5B00 on #FFF4CC = 4.93:1
+ * - danger border / danger:     #B42318 on #FDECEA = 5.75:1
+ * - info border / info:         #1D5FA7 on #EAF2FF = 5.74:1
+ *
+ * These are the supported semantic pairings. Do not mix colour tokens into a
+ * new pair without checking and documenting its contrast first.
+ */
+
+:root {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-surface: #f3f4f6;
+  --color-surface-disabled: #e5e7eb;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-border: #6b7280;
+  --color-brand: #166534;
+  --color-brand-text: #14532d;
+  --color-brand-soft: #f0fdf4;
+  --color-on-brand: #ffffff;
+  --color-warning-background: #fff4cc;
+  --color-warning-text: #663c00;
+  --color-warning-border: #9a5b00;
+  --color-danger-background: #fdecea;
+  --color-danger-text: #8a1c13;
+  --color-danger-border: #b42318;
+  --color-info-background: #eaf2ff;
+  --color-info-text: #164e8a;
+  --color-info-border: #1d5fa7;
+  --color-status-banned-background: #9f1d16;
+  --color-status-banned-text: #ffffff;
+  --color-status-phase-out-background: #ffe39a;
+  --color-status-phase-out-text: #4a2a00;
+  --color-status-restricted-background: #fff4cc;
+  --color-status-restricted-text: #663c00;
+  --color-status-recommended-background: #dcfce7;
+  --color-status-recommended-text: #14532d;
+  --color-status-unknown-background: #e5e7eb;
+  --color-status-unknown-text: #1f2937;
+  --color-focus: #005fcc;
+  --font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-size-body: 1rem;
+  --font-size-small: 0.875rem;
+  --font-size-title: clamp(1.75rem, 7vw, 2.25rem);
+  --font-size-heading: clamp(1.25rem, 5vw, 1.5rem);
+  --font-size-metric: 1.5rem;
+  --line-height-body: 1.5;
+  --line-height-tight: 1.2;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius-small: 0.5rem;
+  --radius-medium: 0.75rem;
+  --radius-large: 1rem;
+  --border-width: 0.125rem;
+  --touch-target-min: 3rem;
+  --touch-target-gap: 0.5rem;
+  --content-max: 48rem;
+  --shadow-card: 0 0.25rem 1rem rgb(31 41 55 / 12%);
+  --focus-ring: 0 0 0 0.1875rem var(--color-background),
+    0 0 0 0.375rem var(--color-focus);
+  --motion-fast: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
