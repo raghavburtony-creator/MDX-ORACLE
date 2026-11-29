@@ -21,8 +21,8 @@ MATCH_SYMPTOMS = ("SELECT * FROM TABLE(advice_pkg.match_symptoms(:crop_id, :type
 CHECK_PRODUCT = "SELECT * FROM TABLE(advice_pkg.check_product(:typed))"
 ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
                       ":problem_id, :days, :water, :litres)) ORDER BY sort_order")
-# ASSUMPTION: allowed_treatments carries no advice text, so the reply's "advice" is read from
-# problems.non_chem_advice (FAREI text typed in data/problems.csv).
+# Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
+# problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
 
 

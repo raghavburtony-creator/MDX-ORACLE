@@ -88,8 +88,9 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
 def symptoms(request: SymptomsRequest, http: Request):
     pool = pool_of(http)
     if pool is None:
-        matches = mocks.SYMPTOM_MATCHES if request.crop == "tomato" else []
-        return {"matches": matches, "mock": True}
+        if request.crop != "tomato":  # Q-19: no data for this crop yet, same as live
+            return {"matches": [], "fallback": "tap_list", "mock": True}
+        return {"matches": mocks.SYMPTOM_MATCHES, "mock": True}
     try:
         matches = db.match_symptoms(pool, request.crop, request.text)
     except oracledb.DatabaseError as error:
