@@ -1,0 +1,134 @@
+import csv
+import io
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from backend import mocks
+from backend.app import MAX_PHOTO_BYTES, app
+
+ROOT = Path(__file__).resolve().parents[2]
+LABELS = json.loads((ROOT / "ml" / "models" / "labels.json").read_text(encoding="utf-8"))
+client = TestClient(app)
+
+
+def rows(name):
+    with open(ROOT / "data" / f"{name}.csv", encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def photo(image_format="JPEG"):
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), (40, 140, 40)).save(buffer, image_format)
+    return buffer.getvalue()
+
+
+def upload(data, crop="tomato", name="leaf.jpg"):
+    return client.post("/api/diagnose", files={"photo": (name, data)}, data={"crop": crop})
+
+
+@pytest.mark.parametrize("crop", ["tomato", "chilli", "cabbage"])
+def test_a_photo_gets_up_to_three_suggestions_from_the_real_model(crop):
+    response = upload(photo(), crop)
+    assert response.status_code == 200
+    suggestions = response.json()["suggestions"]
+    assert 1 <= len(suggestions) <= 3
+    for item in suggestions:
+        assert item["problem_id"] in LABELS and item["problem_id"].startswith(crop)
+        assert 0 <= item["confidence"] <= 1
+
+
+def test_a_text_file_is_refused_even_when_named_like_a_photo():
+    assert upload(b"not a photo", name="leaf.jpg").status_code == 415
+
+
+def test_a_cut_off_photo_is_refused():
+    assert upload(photo("PNG")[:40]).status_code == 415
+
+
+def test_a_huge_pixel_count_is_refused(monkeypatch):
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 100)
+    assert upload(photo()).status_code == 415
+
+
+@pytest.mark.parametrize("size, status", [(11 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
+                                          (MAX_PHOTO_BYTES, 415)])
+def test_the_size_limit_is_ten_megabytes(size, status):
+    assert upload(b"0" * size).status_code == status
+
+
+def test_an_unknown_crop_or_a_missing_photo_is_refused():
+    assert upload(photo(), crop="lettuce").status_code == 422
+    assert client.post("/api/diagnose", data={"crop": "tomato"}).status_code == 422
+
+
+def test_symptoms_mock():
+    body = {"crop": "tomato", "text": "small white flies"}
+    matches = client.post("/api/symptoms", json=body).json()["matches"]
+    assert matches[0]["match_rank"] == 1 and matches[0]["problem_id"] == "tomato_whitefly"
+    problems = {row["problem_id"]: row for row in rows("problems")}
+    sentences = {(row["problem_id"], row["description_en"]) for row in rows("symptoms")}
+    for match in matches:
+        assert match["name_en"] == problems[match["problem_id"]]["name_en"]
+        assert match["kind"] == problems[match["problem_id"]]["kind"]
+        assert (match["problem_id"], match["best_sentence"]) in sentences
+    body["crop"] = "chilli"  # no chilli data yet
+    assert client.post("/api/symptoms", json=body).json()["matches"] == []
+
+
+GOOD = {"problem_id": "tomato_early_blight", "tank_litres": 16, "days_to_harvest": 3,
+        "water_nearby": "no"}
+
+
+def test_recommend_mock_hides_difenoconazole_without_an_amount():
+    reply = client.post("/api/recommend", json=GOOD).json()
+    treatments = {row["active_ingredient"]: row for row in reply["treatments"]}
+    assert treatments["Azoxystrobin"]["amount_per_tank"] == 16
+    assert treatments["Difenoconazole"]["hide_reason"] == "HARVEST_WAIT"
+    assert treatments["Difenoconazole"]["amount_per_tank"] is None
+    assert treatments["Difenoconazole"]["partner_amount_per_tank"] is None
+
+
+def test_recommend_mock_values_are_the_typed_farei_rows():
+    typed = [r for r in rows("treatments") if r["problem_id"] == GOOD["problem_id"]]
+    assert len(mocks.EARLY_BLIGHT) == len(typed)
+    typed = {row["active_ingredient"]: row for row in typed}
+    for mock in mocks.EARLY_BLIGHT:  # shown first, so the order differs from the file
+        row = typed[mock["active_ingredient"]]
+        for column, text in row.items():
+            if column == "problem_id":
+                continue
+            value = mock[column]
+            if text == "":
+                assert value is None, column
+            else:
+                assert value == (type(value)(text)), column
+    problem = next(r for r in rows("problems") if r["problem_id"] == GOOD["problem_id"])
+    assert mocks.EARLY_BLIGHT_ADVICE == problem["non_chem_advice"]
+
+
+def test_recommend_mock_gives_no_treatment_for_another_problem():
+    reply = client.post("/api/recommend", json=GOOD | {"problem_id": "tomato_mosaic_virus"}).json()
+    assert reply == {"treatments": [], "advice": None, "mock": True}
+
+
+@pytest.mark.parametrize("change", [{"days_to_harvest": -1}, {"days_to_harvest": 2},
+                                    {"water_nearby": "maybe"}, {"tank_litres": 0},
+                                    {"tank_litres": 51}, {"tank_litres": 2.5},
+                                    {"problem_id": ""}])
+def test_recommend_refuses_bad_answers(change):
+    assert client.post("/api/recommend", json=GOOD | change).status_code == 422
+
+
+def test_check_product_mock():
+    lindane = client.get("/api/check-product", params={"q": "lindane"}).json()["matches"]
+    assert lindane[0]["status"] == "BANNED"
+    assert any(r["active_ingredient"] == "Lindane" and r["status"] == "BANNED"
+               and r["list_name"] == lindane[0]["list_name"] for r in rows("substance_status"))
+    other = client.get("/api/check-product", params={"q": "zzz"}).json()["matches"]
+    assert [row["status"] for row in other] == ["UNKNOWN"]
+    assert client.get("/api/check-product", params={"q": "ab"}).json()["matches"] == []
+    assert client.get("/api/check-product").status_code == 422

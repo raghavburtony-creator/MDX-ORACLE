@@ -1,0 +1,10 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+# Needed by ml/diagnose.py
+numpy==2.5.5
+pillow==13.0.0
+onnxruntime==1.32.0
+# Tests only
+pytest==9.2.0
+httpx2==2.16.2

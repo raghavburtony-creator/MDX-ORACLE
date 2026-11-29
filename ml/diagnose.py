@@ -57,7 +57,8 @@ def load_photo(photo_bytes):
         image = Image.open(io.BytesIO(photo_bytes))
         image = ImageOps.exif_transpose(image)
         return image.convert("RGB")
-    except (UnidentifiedImageError, OSError) as error:
+    # SyntaxError: some broken PNGs. DecompressionBombError: far too many pixels.
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as error:
         raise ValueError("The file is not a readable photo.") from error
 
 

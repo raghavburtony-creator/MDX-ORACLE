@@ -17,14 +17,14 @@ sequenceDiagram
   participant M as diagnose()
   F->>S: take or upload a leaf photo
   S->>B: POST /api/diagnose (photo, crop)
-  B->>B: refuse non-photos and large files
+  B->>B: refuse over 10 MB (413) and non-photos (415)
   B->>M: diagnose(photo_bytes, crop)
   M-->>B: up to 3 problem_id with confidence, or empty
   alt empty list
-    B-->>S: no photo model for this crop
+    B-->>S: suggestions: [] (no photo model for this crop)
     S-->>F: describe it instead
   else suggestions
-    B-->>S: suggestions
+    B-->>S: suggestions: [problem_id, confidence]
     S-->>F: confirm screen, "Not sure" warning below 75%
   end
 ```

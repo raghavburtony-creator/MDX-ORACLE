@@ -30,3 +30,21 @@ flowchart LR
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
 **Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)).
+
+**Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
+
+| Request | Request body | Reply |
+|---|---|---|
+| `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an empty list means ask for typed symptoms |
+| `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}` |
+| `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
+| `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
+
+- `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
+
+**Mock replies** (until #8 and #9): symptoms, recommend and check-product don't read the database yet. Their replies carry `"mock": true` and fixed values from `data/`:
+
+- symptoms: two tomato matches whatever is typed; none for other crops
+- recommend: the early blight rows for a 16 L tank, 3 days to harvest and no water, **whatever tank, days or water are sent**; no rows for any other problem
+- check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
+

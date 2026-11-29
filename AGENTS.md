@@ -59,7 +59,8 @@ Files depend on each other. **When you change a file, check and update its relat
 ## Rules for code
 
 - Keep diffs small and limited to the task.
-- Run the tests before saying something works. If you could not run them, say so. Tests: `python -m pytest ml/tests db/tests` (needs `numpy pillow onnxruntime pytest`; 3 tests skip without `torch`; `db/tests` needs only `pytest`). Add the build, test and lint commands here when the first backend and frontend code lands.
+- Run the tests before saying something works. If you could not run them, say so. Tests: `python -m pytest ml/tests db/tests` (needs `numpy pillow onnxruntime pytest`; 3 tests skip without `torch`; `db/tests` needs only `pytest`). Add the build, test and lint commands here when the first frontend code lands.
+- Backend (from the repo root, Python 3.12): install `pip install -r backend/requirements.txt`; test `python -m pytest backend/tests`; run `uvicorn backend.app:app --reload` (it also serves `frontend/dist` once built).
 - Add a dependency only when the standard library or an installed package cannot do the job. Pin versions.
 - Never invent a dose, waiting time, legal status or buffer distance. If a value is missing, leave it empty and say so: an empty waiting time never means zero.
 - An unclear field, endpoint or internal API: pick the simplest design that fits the specs, mark it `ASSUMPTION:` in a comment, and report it.
@@ -124,7 +125,7 @@ docs/       decisions/ (index + topic files), architecture/ (A1–A19), research
             organisers.md, handover.md, README.md (precedence, routing, related files)
 ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
 db/ data/   SQL scripts, loader and tests; FAREI data and legal lists (db/README.md) (Bhantoo)
-backend/    to come: FastAPI, the four requests                                     (Roni, Ismail)
+backend/    FastAPI, the four requests (three still mocked)                         (Roni, Ismail)
 frontend/   to come: TypeScript screens                                             (Shruti)
 apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
