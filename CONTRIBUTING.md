@@ -11,7 +11,7 @@ These rules are **agreed by the team, not enforced by GitHub**: there are no rul
 3. **Branch from `dev`:** `git fetch origin && git switch -c <type>/<n>-<slug> origin/dev`, where `<type>` is `feat`, `fix`, `docs` or `chore` and `<n>` is the issue number.
 4. **Make the change** and keep to the issue's Scope. Leave anything under Out of scope for another issue.
 5. **Update the related files.** For every file you changed, check its row in the [related files map](docs/README.md#related-files) and update what no longer matches. `/mx-spec-sync` does this for you.
-6. **Run the checks:** `python -m pytest ml/tests` for `ml/`; the commands for `backend/` and `frontend/` are added to AGENTS.md when that code lands. Docs-only changes need none.
+6. **Run the checks:** `python -m pytest ml/tests` for `ml/`; `python -m pytest db/tests` for `db/` and `data/`; the commands for `backend/` and `frontend/` are added to AGENTS.md when that code lands. Docs-only changes need none.
 7. **Open the PR against `dev`.** Title `Issue-<n>: <title>`, and `Closes #<n>` in the body. Fill in the PR template.
 8. **Wait for CI and one review.** Then merge.
 
@@ -19,7 +19,7 @@ Stuck? Ask in the issue.
 
 ## What a PR needs to merge
 
-1. **`ci-gate` is green.** It runs on every PR: the ml tests when `ml/` changes, a link check when Markdown changes.
+1. **`ci-gate` is green.** It runs on every PR: the ml tests when `ml/` changes, the db tests when `db/`, `data/` or `ml/models/labels.json` changes, a link check when Markdown changes.
 2. **One approval** from someone who is **not the PR author**.
 3. **All review threads resolved.**
 

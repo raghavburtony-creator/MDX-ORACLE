@@ -57,7 +57,7 @@ The 2019 guide recommends some ingredients that are now on the 2023 DCCB phase-o
 
 ### P2.5 Other things worth knowing
 - **Trade names:** p.446-450 maps trade names to ingredients and families (e.g. Karaté Zeon = lambda-cyhalothrin), so "Check my product" can accept brand names too.
-- **Pest and disease photos:** p.451-473 show common Mauritian pests and diseases. Use them to write symptom descriptions and as test references, but credit FAREI and don't republish the photos.
+- **Pest and disease photos:** p.451-473 show common Mauritian pests and diseases, with only photo captions as text, so our symptom sentences come from other fact sheets (links in `data/symptoms.csv`). Use the photos as test references, but credit FAREI and don't republish them.
 - **Language:** the guide is French. The team translates rows when entering data, and keeps the French names so they match bottle labels.
 - **MauriGAP:** a Mauritian good-farming certification mentioned in the preface. Worth one line in the pitch.
 - **Disclaimer:** FAREI says its information is indicative (p.vii). Show a similar note in the app.

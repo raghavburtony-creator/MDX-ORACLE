@@ -21,14 +21,14 @@ flowchart LR
 
 ## A6 Database design
 
-All tables carry `source` and `source_page` where data comes from a document. `problems.problem_id` is **text** and must match the photo AI's names.
+Page numbers are stored only where the column list shows them: `crops.farei_page` and `treatments.source_page`. `problems` rows come from FAREI p.425-437 (tomato) and `trade_names` from p.446-450, with no page column. `problems.problem_id` is **text** and must match the photo AI's names.
 
 | Table | Key columns | Filled from |
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
 | `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week | FAREI crop chapters |
-| `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written by the team from FAREI p.451-473, embedded once |
-| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (about 30-60 rows) |
+| `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
+| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (tomato: 91 rows) |
 | `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, typed by hand: one row per sample, including samples with nothing found |
@@ -51,4 +51,4 @@ All tables carry `source` and `source_page` where data comes from a document. `p
 - Cabbage (p.168-170): `cabbage_cutworm`, `cabbage_stem_miner`, `cabbage_leaf_miner`, `cabbage_leaf_caterpillar`, `cabbage_slugs_snails`
 - Chilli (p.367-370): `chilli_fire_ant`, `chilli_leaf_miner`, `chilli_mites`, `chilli_thrips`, `chilli_aphid`
 
-The 16 photo AI names are in `ml/README.md`. Acetamiprid and lufénuron stay in the table so the app can show them as hidden.
+The 16 photo AI names are in `ml/README.md`. `tomato_target_spot` is also in the data: only the ready-made model in `ml/diagnose.py` returns it, so it is not in `ml/models/labels.json`. Acetamiprid and lufénuron stay in the table so the app can show them as hidden.

@@ -21,14 +21,16 @@ flowchart LR
 ## A7 PL/SQL package `advice_pkg`
 
 **PL/SQL package `advice_pkg`**
-- `match_symptoms(crop_id, text)` returns the top 3 problems using `VECTOR_DISTANCE` within the crop.
-- `allowed_treatments(problem_id, days_to_harvest, water_nearby)`:
+- `match_symptoms(crop_id, text)` returns up to 3 problems of the crop with `match_rank`, `best_sentence` and `distance`, using cosine `VECTOR_DISTANCE` to each problem's closest description. It needs `db/04_embeddings.sql`, run again after every data reload.
+- `allowed_treatments(problem_id, days_to_harvest, water_nearby, tank_litres optional)` returns every treatment of the problem: shown ones first, hidden ones with the reason, amounts only for shown ones. `water_nearby` is `yes`, `no` or `not_sure`:
   - checks `active_ingredient` and `active_ingredient_2` against `substance_status`
-  - removes rows where either is BANNED or PHASE_OUT, flags RESTRICTED
-  - removes rows where `phi_days` > days to harvest
+  - hides rows where either is BANNED or PHASE_OUT, flags RESTRICTED
+  - hides rows where `phi_days` > days to harvest
   - puts biological first if water is nearby or not sure
-- `dose_per_tank(treatment_id, tank_litres)` returns dose_value × tank_litres with its unit.
-- `check_product(text)` searches trade names and ingredients and returns the status.
+- `dose_per_tank(treatment_id, tank_litres)` returns dose_value × tank_litres; `dose_unit_per_tank(treatment_id)` returns its unit.
+- `check_product(text)` searches trade names, product names, ingredients and the legal lists, and returns one row per match with its status.
+
+The columns, accepted values and errors are in [db/README.md](../../db/README.md#call-contract-for-the-backend).
 
 Logic sits in the database so the backend stays thin, the APEX app can reuse it, and judges see Oracle doing the real work.
 
@@ -36,7 +38,7 @@ Logic sits in the database so the backend stays thin, the APEX app can reuse it,
 
 | Rule | What the functions do | Decision |
 |---|---|---|
-| Restricted products | `allowed_treatments` keeps them, with a `restricted` flag; the screen shows the warning "Restricted: a permit is needed to buy or use this. Check with FAREI before use." ([Q-09](../decisions/rules.md#q-09-what-the-restricted-warning-says)) | [D-15](../decisions/rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
+| Restricted products | `allowed_treatments` keeps them, with `restricted_flag` = `Y`; the screen shows the warning "Restricted: a permit is needed to buy or use this. Check with FAREI before use." ([Q-09](../decisions/rules.md#q-09-what-the-restricted-warning-says)) | [D-15](../decisions/rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | "14+" days to harvest | Counts as 14, so products with a longer wait before harvest are hidden | [D-14](../decisions/rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | One product shown | `allowed_treatments` returns every allowed product in order; the screen shows the first and puts the rest behind "More options". The order is `sort_order` from `allowed_treatments` ([Q-04](../decisions/rules.md#q-04-how-the-best-product-is-chosen)) | [D-16](../decisions/rules.md#d-16-show-one-product-the-rest-behind-more-options) |
 | Check my product | When a name matches more than one status, the legal status wins: Banned > Phasing out > Restricted > Recommended > Unknown | [D-17](../decisions/rules.md#d-17-check-my-product-the-legal-status-wins) |

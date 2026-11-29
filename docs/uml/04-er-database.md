@@ -18,7 +18,7 @@ erDiagram
   treatments }o--o{ substance_status : "checked against"
   residue_samples ||--o{ residue_detections : contains
   crops ||--o{ scans : "chosen in"
-  problems ||--o{ scans : "confirmed in"
+  problems |o..o{ scans : "confirmed in (not enforced)"
 
   crops {
     text crop_id PK
@@ -54,13 +54,13 @@ erDiagram
     int source_page
   }
   trade_names {
-    text trade_name
-    text active_ingredient
+    text trade_name PK
+    text active_ingredient PK
     text chemical_family
   }
   substance_status {
-    text active_ingredient
-    text status
+    text active_ingredient PK
+    text status PK
     text list_name
     date list_date
   }
@@ -72,8 +72,8 @@ erDiagram
     text locality
   }
   residue_detections {
-    int sample_id FK
-    text pesticide
+    int sample_id PK, FK
+    text pesticide PK
     number amount_mgkg
     number mrl_mgkg
     char above_limit
@@ -81,9 +81,9 @@ erDiagram
   }
   scans {
     int scan_id PK
-    date created_at
+    timestamp created_at
     text crop_id FK
-    text chosen_problem_id FK
+    text chosen_problem_id
     text model_name
     number photo_confidence
     text water_nearby

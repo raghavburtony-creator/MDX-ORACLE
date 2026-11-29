@@ -34,6 +34,8 @@ How the app works out amounts. Updated 28 Nov 2026. Source: [FAREI Guide Agricol
 | Azoxystrobine on tomato early blight, 1.0 mL per litre, 16 L tank (p.436) | **16 mL** |
 | 0.25 g per litre, 20 L tank | **5 g** |
 
+FAREI works it out the same way (p.38): 0.5 g per litre × 20 L = 10 g.
+
 The dose always comes from the database (typed from FAREI), never from AI.
 
 **Mixing (p.29):** half fill the sprayer with water, add the product, top up. Never prepare more than needed.
@@ -76,6 +78,7 @@ The water needed depends on the farmer and the sprayer, so it must come from the
 | Case | Example | The app shows |
 |---|---|---|
 | Two products mixed | Difénoconazole 0.5 mL + Complement Super 0.5 mL per litre | Both amounts |
+| Two products taking turns | Fungus Leaf Control and PF Control 83, early blight, every 7-14 days (p.435) | Each its own amount and the note; never mixed |
 | Poured at the soil (drench) | Cutworm, fire ant | Per litre and per tank only |
 | Dry bait | Slug pellets, 5 g per m² placed near plants | FAREI's instruction, no calculation |
 | Weedkiller | Stated per hectare with 640 L of water | Left out |

@@ -107,8 +107,8 @@ TypeScript screens and a Python backend are expected; confirm with whoever build
 ```
 /README.md        problem, architecture, setup, data sources, limits
 /docs/research/   research plan (was PLAN.md)
-/db/              01_tables.sql, 02_advice_pkg.sql, 03_seed_*.sql, 04_embeddings.sql
-/data/            treatments.csv, problems.csv, symptoms.csv, substance_status.csv, residue_samples.csv, residue_detections.csv (with source pages)
+/db/              00_app_user.sql, 00b_model_grants.sql, 01_tables.sql, 02_advice_pkg.sql, 03_seed_*.sql, 04_embeddings.sql, check_*.sql, make_seed.py, tests/, README.md, SETUP.md
+/data/            crops.csv, problems.csv, treatments.csv, symptoms.csv, trade_names.csv, substance_status.csv; later residue_samples.csv, residue_detections.csv
 /backend/         app (API routes, database access, calls ml/diagnose.py), requirements file
 /frontend/        TypeScript screens, example photos (our own or openly licensed)
 /apex/            exported APEX app
