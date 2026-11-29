@@ -33,7 +33,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, typed by hand: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
-| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
+| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | Backend, `POST /api/scans`, after the farmer's choice ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved)): `demo_flag` is always `Y`, `model_name` is the photo model's file name, `chosen_problem_id` is empty for "None of these" and "Not sure"; no photo is stored |
 
 **Rules for typing the data**
 - **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, accents, spaces and punctuation, not spelling.

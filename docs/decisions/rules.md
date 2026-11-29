@@ -71,7 +71,7 @@ flowchart LR
 
 ### Q-08 When a scan is saved
 
-**Status:** Decided, 29 Nov 2026 (the user). One scan is saved after the farmer's choice: "This one", "None of these" or "Not sure". `chosen_problem_id` is empty for the last two. `demo_flag` is `Y`; no photo is stored (Q-01).
+**Status:** Decided, 29 Nov 2026 (the user). One scan is saved after the farmer's choice: "This one", "None of these" or "Not sure". `chosen_problem_id` is empty for the last two. `demo_flag` is `Y`; no photo is stored (Q-01). The screens save it with `POST /api/scans` ([A8](../architecture/endpoints.md)); a failed save is logged and never breaks the answer.
 
 ### Q-09 What the "Restricted" warning says
 

@@ -1,8 +1,9 @@
-"""The web API: the four requests of docs/architecture/endpoints.md (A8).
+"""The web API: the five requests of docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -19,6 +20,10 @@ MAX_PHOTO_BYTES = 10 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 Crop = Literal[CROPS]
+
+log = logging.getLogger(__name__)
+# ASSUMPTION: the model's name in `scans.model_name` is the file ml/diagnose.py loads.
+MODEL_NAME = "crop_model.onnx"
 
 
 @asynccontextmanager
@@ -68,6 +73,15 @@ class RecommendRequest(BaseModel):
     tank_litres: int = Field(ge=1, le=50)
     days_to_harvest: Literal[0, 1, 3, 7, 14]
     water_nearby: Literal["yes", "no", "not_sure"]
+
+
+class ScanRequest(BaseModel):
+    """The farmer's choice (Q-08). chosen_problem_id is empty for "None of these" and "Not sure"."""
+    crop: Crop
+    chosen_problem_id: str | None = Field(default=None, max_length=60)
+    photo_guess: str | None = Field(default=None, max_length=60)
+    photo_confidence: float | None = Field(default=None, ge=0, le=1)
+    water_nearby: Literal["yes", "no", "not_sure"] | None = None
 
 
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
@@ -123,6 +137,24 @@ def recommend(request: RecommendRequest, http: Request):
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
     return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True}
+
+
+@app.post("/api/scans")
+def save_scan(request: ScanRequest, http: Request):
+    """Save one demo scan for the dashboard. A failed save is logged, never the farmer's problem."""
+    pool = pool_of(http)
+    if pool is None:
+        return {"saved": False, "mock": True}
+    try:
+        db.save_scan(pool, request.crop, request.chosen_problem_id or None, MODEL_NAME,
+                     request.photo_guess, request.photo_confidence, request.water_nearby)
+    except Exception as error:  # noqa: BLE001 - nothing here may break the answer on screen
+        # Only the error type and Oracle number: a driver message or traceback can carry the
+        # DSN or host (A12).
+        log.error("Could not save the scan: %s (ORA-%s)", type(error).__name__,
+                  db.error_code(error) if isinstance(error, oracledb.DatabaseError) else "none")
+        return {"saved": False, "mock": False}
+    return {"saved": True, "mock": False}
 
 
 @app.get("/api/check-product")

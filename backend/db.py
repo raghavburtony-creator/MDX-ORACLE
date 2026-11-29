@@ -24,6 +24,10 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
+# Q-08: one row per scan. scan_id and created_at fill themselves (db/01_tables.sql).
+INSERT_SCAN = ("INSERT INTO scans (crop_id, chosen_problem_id, model_name, photo_guess, "
+               "photo_confidence, water_nearby, demo_flag) VALUES (:crop_id, :chosen_problem_id, "
+               ":model_name, :photo_guess, :photo_confidence, :water_nearby, :demo_flag)")
 
 
 def load_env_file(path=ENV_FILE, environ=os.environ):
@@ -106,3 +110,16 @@ def allowed_treatments(pool, problem_id, days, water, litres):
         cursor.execute(PROBLEM_ADVICE, {"problem_id": problem_id})
         advice = cursor.fetchone()
     return treatments, (advice[0] if advice else None)
+
+
+def save_scan(pool, crop_id, chosen_problem_id, model_name, photo_guess, photo_confidence,
+              water_nearby):
+    """Insert one row into scans (Q-08). The caller decides what a failure means."""
+    # demo_flag has no table default; every scan of the prototype is demo data (Q-08).
+    binds = {"crop_id": crop_id, "chosen_problem_id": chosen_problem_id,
+             "model_name": model_name, "photo_guess": photo_guess,
+             "photo_confidence": photo_confidence, "water_nearby": water_nearby,
+             "demo_flag": "Y"}
+    with pool.acquire() as connection, connection.cursor() as cursor:
+        cursor.execute(INSERT_SCAN, binds)
+        connection.commit()

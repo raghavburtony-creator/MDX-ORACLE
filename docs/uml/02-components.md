@@ -29,6 +29,7 @@ flowchart TB
   screens -->|HTTPS| caddy --> api
   api --> photoai
   api -->|python-oracledb| pkg
+  api -->|INSERT scans| tables
   pkg --> tables
   pkg --> vec
   browser -->|HTTPS| apexapp --> tables

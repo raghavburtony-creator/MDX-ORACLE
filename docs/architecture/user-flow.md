@@ -102,7 +102,7 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 - **"Other" tank:** a whole number of litres from 1 to 50; anything else asks again (Q-06).
 - **"None of these" after typing:** opens the tap-the-problem list for the crop; its "Not sure" leads to FAREI with no pesticide (Q-07).
 - **Intervals and taking turns:** show "Repeat every N-M days" when FAREI gives it, and the row's notes for products used in turn ("Alterner", Q-11).
-- **Saved scans:** one row after the farmer's choice, demo data, no photo kept (Q-08).
+- **Saved scans:** one row after the farmer's choice, demo data, no photo kept (Q-08). The screens send it with `POST /api/scans`; a failed save is not shown to the farmer.
 
 **Results with no pesticide**
 

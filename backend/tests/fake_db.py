@@ -153,11 +153,14 @@ class FakeConnection:
     def cursor(self):
         return FakeCursor(self.pool)
 
+    def commit(self):
+        self.pool.commits += 1
+
 
 class FakePool:
     def __init__(self):
         self.calls = []
-        self.acquired = self.released = 0
+        self.acquired = self.released = self.commits = 0
         self.closed = False
         self.answers = {
             db.ALLOWED_TREATMENTS: lambda problem_id, days, water, litres: (
@@ -166,6 +169,7 @@ class FakePool:
                                                    problem_advice(problem_id)),
             db.CHECK_PRODUCT: (PRODUCT_COLUMNS, []),
             db.MATCH_SYMPTOMS: (SYMPTOM_COLUMNS, []),
+            db.INSERT_SCAN: ((), []),  # an INSERT returns no rows
         }
 
     def acquire(self):

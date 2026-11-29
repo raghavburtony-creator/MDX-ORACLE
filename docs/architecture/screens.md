@@ -22,6 +22,8 @@ flowchart LR
 3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
 
+After the farmer's choice on screen 1 or 3, the screens send `POST /api/scans` to save one demo scan; a failed save is not shown to the farmer ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved)).
+
 Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.
 
 Example photos must be our own or openly licensed with credit, never FAREI's.

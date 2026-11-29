@@ -52,13 +52,13 @@ flowchart TB
 If text search isn't working by Tuesday, switch to a tap-the-problem list.
 
 #### 3. Backend (Python, FastAPI) — name: Roni (`@ronisahajoo`) and Ismail (`@urhomeboyismail`)
-- [ ] Build the four requests above; start with made-up answers and `diagnose(..., mock=True)`
+- [ ] Build the five requests above; start with made-up answers and `diagnose(..., mock=True)`
 - [ ] Connect to the database with `python-oracledb`; keep credentials in `.env`
 - [ ] Accept a photo upload; refuse files that aren't photos or are too large
 - [ ] Empty photo result or "None of these" leads to typing
 - [ ] Save each scan for the dashboard (marked as demo data)
 
-**Done when:** all four requests work against the real database.
+**Done when:** all five requests work against the real database.
 
 #### 4. Screens (TypeScript, phone first) — name: Shruti (`@shruti-beegoo`)
 - [ ] Screen 1: crop (tomato, chilli, cabbage; "Coming soon" only for a crop without checked data); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background

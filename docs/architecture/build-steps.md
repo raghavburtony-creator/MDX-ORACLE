@@ -38,7 +38,7 @@ Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) an
 ### A17.3 Backend
 
 5. **Skeleton and photo request.** FastAPI in `backend/`; `POST /api/diagnose` calls `diagnose()` from `ml/diagnose.py` (reuse it), `mock=True` first; refuse non-photos and files that are too large. Done when a photo returns up to 3 suggestions.
-6. **Database requests.** `/api/symptoms`, `/api/recommend`, `/api/check-product` with `python-oracledb` (thin); connection from `.env`; a committed `env.example`. Blocked by steps 2, 3 and 4. Done when all four requests work against `cropdb`.
+6. **Database requests.** `/api/symptoms`, `/api/recommend`, `/api/check-product` with `python-oracledb` (thin); connection from `.env`; a committed `env.example`. Blocked by steps 2, 3 and 4. Done when all four requests work against `cropdb` (step 7 adds the fifth, `POST /api/scans`).
 7. **Save scans** in `scans` with `model_name` and the demo flag after the farmer's choice ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved)).
 
 ### A17.4 Screens
