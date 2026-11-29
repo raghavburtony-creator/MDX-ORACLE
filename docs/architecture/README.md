@@ -1,5 +1,22 @@
 # Architecture spec: crop and pesticide app
 
+**At a glance**
+
+- **What it is:** Index of the architecture spec: every A-section and the fragment that holds it.
+- **In plain words:** A1 fixes what we build and A3 is the official flow; the other sections describe one part each (AI, database, requests, screens, cloud, tests, plan).
+- **Related files:** [docs/overview.md](../overview.md) · [docs/README.md](../README.md) · [UML](../uml/README.md) · [Decision log](../decisions/README.md)
+
+```mermaid
+flowchart LR
+  A1["A1-A2 what we build"] --> A3["A3 flow"]
+  A3 --> AI["A4 photo AI, A5 text AI"]
+  A3 --> DB["A6 tables, A7 rules, A13 dose"]
+  DB --> API["A8 requests"]
+  API --> UI["A9 screens"]
+  DB --> DASH["A10 APEX"]
+  API --> OPS["A11 deploy, A12 security, A14 tests"]
+```
+
 The **technical design and the official app flow**. Updated 28 Nov 2026. Pitch: 4 Dec 2026. Team of 5. Research (data sources, rules, evidence) is in [research/](../research/README.md); who builds what is in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16).
 
 **Photo AI is core.** We trained our own model (see [photo-ai.md](photo-ai.md), A4). Typed symptoms cover pests and act as the backup.

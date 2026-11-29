@@ -2,6 +2,20 @@
 
 > **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
 
+**At a glance**
+
+- **What it is:** App rule decisions D-11 to D-18 and the flow answers Q-03 to Q-13.
+- **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, and the flow details.
+- **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
+
+```mermaid
+flowchart LR
+  D["D-11 to D-18, Q-03 to Q-13"] --> A3["A3 flow"]
+  D --> A7["A7 advice_pkg"]
+  D --> A9["A9 screens"]
+  D --> A13["A13 dose"]
+```
+
 ### D-11 Doses come only from the FAREI PDF
 
 **Status:** Accepted. Dose per litre, re-entry hours and pre-harvest days come only from the FAREI Guide Agricole 2019 PDF, never from AI. The FAREI web version has copy errors, so don't use it. Printed page + 7 = PDF page. Detail: [A6](../architecture/database.md), [P5.1](../research/recommendations.md#p51-dosage-data-and-calculation).

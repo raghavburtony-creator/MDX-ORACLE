@@ -2,6 +2,19 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.1 · **Implements:** [D-11, D-15](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
 
+**At a glance**
+
+- **What it is:** How we check that the app is right (A14).
+- **In plain words:** The checks to run: dose, legal and rule cases, symptom matching, the photo AI tests, a full run on a phone, and hand checks against the FAREI PDF before submitting.
+- **Related files:** [calculation.md (A13.5)](calculation.md) · [ml/README.md](../../ml/README.md) · [risks.md (A18)](risks.md) · [CI workflow](../../.github/workflows/ci.yml)
+
+```mermaid
+flowchart LR
+  U["Dose, legal and rule cases"] --> E["Phone run on mobile data"]
+  P["Photo AI tests and symptom matching"] --> E
+  E --> H["A14.1 checks before submitting"]
+```
+
 ## A14 Verification
 
 - **Dose tests:** cases worked by hand from FAREI pages; `dose_per_tank` must match exactly (1.0 mL/L × 16 L = 16 mL; 0.2 g/L × 16 L = 3.2 g).

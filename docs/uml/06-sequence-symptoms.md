@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A5](../architecture/text-ai.md), [A7](../architecture/advice-rules.md) (`match_symptoms`), [A8](../architecture/endpoints.md) (`POST /api/symptoms`). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Sequence: typed symptom search.
+- **In plain words:** Typed text goes to the database, which compares it with the stored problem descriptions.
+- **Related files:** [text-ai.md (A5)](../architecture/text-ai.md) · [endpoints.md (A8)](../architecture/endpoints.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 sequenceDiagram
   actor F as Farmer

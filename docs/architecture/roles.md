@@ -2,6 +2,23 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A16–A16.2 · **Implements:** [Q-14](../decisions/process.md) · **Read with:** [plan.md](plan.md) (A15), [build-steps.md](build-steps.md) (A17)
 
+**At a glance**
+
+- **What it is:** Who does what, with checklists (A16).
+- **In plain words:** Five roles: photo AI and slides, database, backend, screens, cloud and dashboard; each has a checklist and a done-when.
+- **Related files:** [plan.md (A15)](plan.md) · [build-steps.md (A17)](build-steps.md) · [decisions: process (Q-14)](../decisions/process.md) · [CODEOWNERS](../../.github/CODEOWNERS) · [CONTRIBUTING.md](../../CONTRIBUTING.md)
+
+```mermaid
+flowchart TB
+  R["Raghav: photo AI, cloud, APEX, tests, slides"]
+  B["Bhantoo: database and data"]
+  RI["Roni + Ismail: backend"]
+  S["Shruti: screens"]
+  B --> RI
+  RI --> S
+  R --> RI
+```
+
 ## A16 Roles and checklists
 
 ### A16.1 Roles

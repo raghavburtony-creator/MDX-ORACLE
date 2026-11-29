@@ -2,6 +2,19 @@
 
 > **Part of:** [Decision log](README.md) · **Entries:** D-21 to D-25, Q-14 to Q-17 · **Details in:** [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [docs/README.md](../README.md)
 
+**At a glance**
+
+- **What it is:** How the team works: D-21 to D-25 and Q-14 to Q-17.
+- **In plain words:** Branches from `dev` and PRs, approved issue drafts, the docs structure, shared agent rules, code owners, owners, licence, team name and track.
+- **Related files:** [AGENTS.md](../../AGENTS.md) · [CONTRIBUTING.md](../../CONTRIBUTING.md) · [roles.md (A16)](../architecture/roles.md) · [docs/README.md](../README.md) · [index](README.md)
+
+```mermaid
+flowchart LR
+  D["D-21 to D-25, Q-14 to Q-17"] --> AG["AGENTS.md, CONTRIBUTING.md"]
+  D --> R["A16 roles"]
+  D --> CO["CODEOWNERS"]
+```
+
 ### D-21 `dev` is the development branch; the PR rule is written, not enforced
 
 **Status:** Decided, 28 Nov 2026 (the user). Every branch starts from `dev` (`feat/`, `fix/`, `docs/`, `chore/` + `<n>-<slug>`); every change reaches `dev` through a pull request titled `Issue-<n>: <title>` with `Closes #<n>`. `main` holds only the release build, merged from `dev` by a PR the team agrees. Nobody pushes straight to `dev` or `main`. **No GitHub rulesets:** the rule is kept by agreement. Detail: [CONTRIBUTING.md](../../CONTRIBUTING.md).

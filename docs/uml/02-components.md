@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A2](../architecture/overview.md#a2-overview), [A2.1](../architecture/overview.md#a21-components). The specs win if they differ.
 
+**At a glance**
+
+- **What it is:** Component diagram: the parts of the system.
+- **In plain words:** Screens, backend, photo model, database package and APEX, and who calls whom.
+- **Related files:** [overview.md (A2.1)](../architecture/overview.md) · [endpoints.md (A8)](../architecture/endpoints.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 flowchart TB
   subgraph phone[Farmer phone]

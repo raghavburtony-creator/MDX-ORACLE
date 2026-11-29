@@ -2,6 +2,18 @@
 
 > **Part of:** [Decision log](README.md) · **Entries:** D-19, D-20, D-26 · **Details in:** [deployment.md](../architecture/deployment.md) (A11.1)
 
+**At a glance**
+
+- **What it is:** Account and budget decisions D-19, D-20, D-26.
+- **In plain words:** Always Free only, one main London account with a scripted backup, and the backend's database user and access list.
+- **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md) · [index](README.md)
+
+```mermaid
+flowchart LR
+  D["D-19, D-20, D-26"] --> A11["A11 deployment"]
+  D --> A12["A12 security"]
+```
+
 ### D-19 Run on Always Free resources
 
 **Status:** Accepted. All 5 accounts have $300 credit each for 365 days and no card, so we can't be billed. The core app runs on Always Free resources, so the demo keeps working when credit runs out. Never upgrade an account to Pay As You Go. Never create a dedicated AI cluster. Detail: [A11.1](../architecture/deployment.md#a111-accounts-and-budget).

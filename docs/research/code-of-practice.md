@@ -2,6 +2,19 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P3 · **Implements:** [D-18](../decisions/rules.md) · **Read with:** [agriculture.md](agriculture.md) (P2)
 
+**At a glance**
+
+- **What it is:** What the official Pesticides Code of Practice says (P3).
+- **In plain words:** It gives no spraying distance in metres, so the app's 16 m warning is our own cautious trigger, never a legal distance.
+- **Related files:** [agriculture.md (P2)](agriculture.md) · [decisions: rules (D-18)](../decisions/rules.md) · [user-flow.md (A3)](../architecture/user-flow.md)
+
+```mermaid
+flowchart LR
+  C["Code of Practice"] --> N["No buffer distance in metres"]
+  N --> D["D-18: 16 m is our cautious trigger"]
+  D --> A["Water question in the three taps"]
+```
+
 ## P3 Official Pesticides Code of Practice (Ministry rules, read in full)
 
 Issued by the **Pesticides Regulatory Office, Ministry of Agro Industry and Food Security** ([PDF](https://agriculture.govmu.org/Documents/Report/Pesticides%20Code%20of%20Practice%20(1).pdf), 25 pages, undated, written after the Use of Pesticides Act came into force in Sept 2018). It mostly agrees with FAREI (rinse water differs, see rule 8 above) and adds these points:

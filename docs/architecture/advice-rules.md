@@ -2,6 +2,22 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A7–A7.1 · **Implements:** [D-11, D-14 to D-17](../decisions/rules.md) · **Read with:** [database.md](database.md) (A6), [user-flow.md](user-flow.md) (A3), [calculation.md](calculation.md) (A13), [uml/07](../uml/07-sequence-recommend.md)
 
+**At a glance**
+
+- **What it is:** The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7).
+- **In plain words:** Given a problem and the three tap answers, the database returns every treatment with a reason if it is hidden and the amount per tank if it is shown. AI never takes part in this.
+- **Related files:** [database.md (A6)](database.md) · [calculation.md (A13)](calculation.md) · [user-flow.md (A3)](user-flow.md) · [uml/07 recommend](../uml/07-sequence-recommend.md) · [uml/09 check product](../uml/09-sequence-check-product.md) · [testing.md (A14)](testing.md)
+
+```mermaid
+flowchart LR
+  I["problem, days, water, litres"] --> A["allowed_treatments"]
+  A --> L{"Banned or phased out?"}
+  L -->|yes| H["hide_reason"]
+  L -->|no| W{"Wait before harvest too long?"}
+  W -->|yes| H
+  W -->|no| O["Shown: biological first near water, amount per tank"]
+```
+
 ## A7 PL/SQL package `advice_pkg`
 
 **PL/SQL package `advice_pkg`**

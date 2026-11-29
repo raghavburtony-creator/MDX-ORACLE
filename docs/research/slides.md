@@ -2,6 +2,22 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P7–P7.1 · **Read with:** [../organisers.md](../organisers.md) (slide structure), [evidence.md](evidence.md) (P4)
 
+**At a glance**
+
+- **What it is:** The draft description and the 5 slides (P7).
+- **In plain words:** The 200-word description and a slide-by-slide plan in the organisers' structure, using only claims we can back.
+- **Related files:** [organisers.md](../organisers.md) · [evidence.md (P4)](evidence.md) · [calculation.md (A13)](../architecture/calculation.md)
+
+```mermaid
+flowchart LR
+  E["Evidence P4"] --> S2["Slide 2 problem"]
+  D["Working demo"] --> S3["Slide 3 solution + demo"]
+  S1["Slide 1 overview"] --> S2
+  S2 --> S3
+  S3 --> S4["Slide 4 innovation + impact"]
+  S4 --> S5["Slide 5 next steps"]
+```
+
 ## P7 Draft description
 
 > Pesticide misuse can harm farmers, consumers and the waters around Mauritius. Our web app helps farmers treat crop problems more safely. A farmer photographs a diseased leaf or describes a pest. Our AI suggests the likely problem and the farmer confirms it. Oracle Autonomous AI Database matches typed symptoms with AI Vector Search, removes banned and phased-out pesticides, checks the harvest waiting time and calculates how much of FAREI's recommended treatment to mix in each sprayer tank. The app warns about spraying near water. Agricultural officers view Ministry residue test results on an Oracle APEX dashboard. Running on Oracle Cloud Infrastructure, the app aims to reduce unnecessary spraying, save farmers money and protect health and marine life.

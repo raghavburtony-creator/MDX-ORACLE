@@ -2,6 +2,20 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06](../decisions/scope.md), [D-07, D-08](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [plan.md](plan.md) (A15)
 
+**At a glance**
+
+- **What it is:** What we build (A1) and how the parts fit together (A2).
+- **In plain words:** A farmer's phone talks to a small Python server on Oracle Cloud; the server runs the photo AI and asks the Oracle database, which holds all data and rules. Officers see an APEX dashboard on the same database.
+- **Related files:** [user-flow.md (A3)](user-flow.md) · [plan.md (A15)](plan.md) · [decisions: scope](../decisions/scope.md) · [decisions: stack](../decisions/stack.md) · [uml/02 components](../uml/02-components.md) · [uml/03 deployment](../uml/03-deployment.md)
+
+```mermaid
+flowchart LR
+  P["Farmer phone: TypeScript screens"] --> V["OCI VM: FastAPI + photo model"]
+  V --> DB["Autonomous AI Database cropdb: tables, advice_pkg, Vector Search"]
+  O["Officer"] --> APEX["APEX dashboard"]
+  APEX --> DB
+```
+
 ## A1 What we are building
 
 Agreed 28 Nov 2026. Every other document follows this list.
@@ -89,7 +103,6 @@ We only need a **working prototype** that judges can open and that meets the gui
 TypeScript screens and a Python backend are expected; confirm with whoever builds them.
 
 ### A2.2 Repository layout (as planned on 28 Nov)
-
 
 ```
 /README.md        problem, architecture, setup, data sources, limits

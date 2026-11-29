@@ -2,6 +2,23 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-04, D-05](../decisions/scope.md), [D-12 to D-18](../decisions/rules.md) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/08](../uml/08-activity-farmer-flow.md)
 
+**At a glance**
+
+- **What it is:** The official app flow (A3): from choosing a crop to the treatment result, with its rules.
+- **In plain words:** The farmer shows or describes the problem, confirms it, answers three taps, and the database returns only legal, safe-to-harvest treatments with the amount per tank.
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
+
+```mermaid
+flowchart LR
+  C["Choose crop"] --> S["Photo or typing"]
+  S --> K["Confirm problem"]
+  K --> Q{"Spray possible?"}
+  Q -->|no| A["Advice or contact FAREI"]
+  Q -->|yes| T["Three taps"]
+  T --> D["Database checks"]
+  D --> R["Result"]
+```
+
 ## A3 Final user flow
 
 **Farmer opens app → shows or describes the problem → confirms it → taps 3 answers → gets the treatment.**
@@ -59,7 +76,6 @@
           |
 6. RESULT
    Treatment, amount per tank, waiting times, safety advice, FAREI page
-
 
 ALSO IN THE APP
    Farmer:   Check my product --> Banned / Phasing out / Restricted /

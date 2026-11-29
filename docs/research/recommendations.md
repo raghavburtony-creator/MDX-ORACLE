@@ -2,8 +2,21 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P5–P5.1 · **Implements:** [D-11, D-15](../decisions/rules.md) · **Read with:** [../architecture/advice-rules.md](../architecture/advice-rules.md) (A7), [../architecture/calculation.md](../architecture/calculation.md) (A13)
 
-## P5 What the app recommends, and how
+**At a glance**
 
+- **What it is:** What the app recommends, and where the dose and legal data come from (P5).
+- **In plain words:** Doses from the FAREI PDF, legal status from the banned and phase-out lists; the database combines them.
+- **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [calculation.md (A13)](../architecture/calculation.md) · [database.md (A6)](../architecture/database.md)
+
+```mermaid
+flowchart LR
+  F["FAREI PDF: dose per litre, waits"] --> T["treatments"]
+  L["Banned 73 + phase-out lists"] --> S["substance_status"]
+  T --> A["advice_pkg"]
+  S --> A
+```
+
+## P5 What the app recommends, and how
 
 The app doesn't invent advice. It finds **FAREI's official recommendation** for the crop and problem, then filters it.
 
@@ -26,7 +39,6 @@ The app doesn't invent advice. It finds **FAREI's official recommendation** for 
 **Expert check:** no agriculture expert is available, so FAREI's guide is the expert source. A second teammate checks every data row against its PDF page.
 
 ### P5.1 Dosage data and calculation
-
 
 **Sources found**
 | Source | What it gives |

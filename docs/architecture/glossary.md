@@ -2,6 +2,18 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A19 · **Read with:** [../research/agriculture.md](../research/agriculture.md) (P2), [calculation.md](calculation.md) (A13, "Words used")
 
+**At a glance**
+
+- **What it is:** Key terms used across the docs (A19).
+- **In plain words:** Plain explanations of the farming and pesticide words, such as pre-harvest interval and re-entry time.
+- **Related files:** [agriculture.md (P2)](../research/agriculture.md) · [calculation.md (A13)](calculation.md)
+
+```mermaid
+flowchart LR
+  F["FAREI guide"] --> T["Terms: dose per litre, harvest wait, re-entry hours"]
+  T --> A["Used by the app and the docs"]
+```
+
 ## A19 Key terms
 
 | Term (French in guide) | Meaning |

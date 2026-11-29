@@ -2,6 +2,18 @@
 
 > **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06 · **Details in:** [overview.md](../architecture/overview.md) (A1), [user-flow.md](../architecture/user-flow.md) (A3)
 
+**At a glance**
+
+- **What it is:** Scope decisions D-01 to D-06: what we build and what we leave out.
+- **In plain words:** Three crops, three taps, no crop age question, no GPS, and a list of things not in the prototype.
+- **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
+
+```mermaid
+flowchart LR
+  D["D-01 to D-06"] --> A1["A1 what we build"]
+  D --> A3["A3 flow"]
+```
+
 ### D-01 What we build, and what we don't
 
 **Status:** Accepted, 28 Nov 2026 (team). Every other document follows the list in [A1](../architecture/overview.md#a1-what-we-are-building): choose a crop; show the problem (photo or typing); confirm one of up to 3 suggestions; no spray for a virus or a healthy plant; three taps; safety checks; result; Check my product; officer dashboard in APEX.

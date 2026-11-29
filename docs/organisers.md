@@ -1,5 +1,18 @@
 # Organisers' instructions
 
+**At a glance**
+
+- **What it is:** The organisers' rules: deadlines, event day, slide structure and the use of Oracle technology.
+- **In plain words:** Features stop Wed 2 Dec, slides are emailed by Thu 3 Dec midday, and the 7-minute pitch with a live demo is Fri 4 Dec at 08:00.
+- **Related files:** [slides.md (P7)](research/slides.md) · [plan.md (A15)](architecture/plan.md) · [technology.md (P1.1 guideline check)](research/technology.md) · [AGENTS.md key dates](../AGENTS.md)
+
+```mermaid
+flowchart LR
+  A["Wed 2 Dec: features stop"] --> B["Thu 3 Dec midday: slides emailed"]
+  B --> C["Fri 4 Dec 08:00: on campus"]
+  C --> D["7 min pitch incl. 2:30 demo + 3 min questions"]
+```
+
 **Island Innovation Challenge 2026**, Middlesex University Mauritius. Summary of the Organising Committee's email to participants, received 28 November 2026. Our tasks are in [plan.md](architecture/plan.md) (A15); our slide plan is in [slides.md](research/slides.md#p71-5-slides-7-minutes) (P7.1).
 
 ## Key deadlines

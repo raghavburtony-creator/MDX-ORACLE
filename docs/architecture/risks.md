@@ -2,6 +2,19 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A18–A18.1 · **Implements:** [D-19](../decisions/accounts.md#d-19-run-on-always-free-resources) · **Read with:** [deployment.md](deployment.md) (A11), [plan.md](plan.md) (A15, "If we run late")
 
+**At a glance**
+
+- **What it is:** Risks and the register of items still marked [verify] (A18).
+- **In plain words:** What could break the demo and what we do about it, plus every claim not yet checked against a real source.
+- **Related files:** [deployment.md (A11)](deployment.md) · [plan.md (A15.6)](plan.md) · [sources.md (P8)](../research/sources.md)
+
+```mermaid
+flowchart LR
+  R["Risk"] --> M["Mitigation"]
+  V["[verify] item"] --> C["Check against a source"]
+  C --> X["Remove the marker and update the spec"]
+```
+
 ## A18 Risks
 
 Each row names where the fallback is written down. Nothing here is a new decision.

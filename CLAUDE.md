@@ -4,6 +4,45 @@
 
 # Claude Code notes
 
+## Finding your way: docs and code
+
+Use this every session before reading files. It keeps the context small.
+
+```mermaid
+flowchart LR
+  T["Task or issue"] --> O["docs/overview.md: pick the page"]
+  T --> R["docs/README.md routing table: what to load"]
+  O --> G["Page: At a glance block"]
+  R --> D["Decision index, then topic file"]
+  G --> S["Section A.. / P.."]
+  T --> J["Code: jcodemunch"]
+  J --> C["Symbol, callers, impact"]
+  S --> M["After a change: related files map"]
+  C --> M
+```
+
+**Docs** (Markdown is not indexed by jcodemunch; it accepts only code files):
+1. [docs/overview.md](docs/overview.md): one line per page. Pick the page.
+2. Open the page and read its **At a glance** block first: what it is, plain words, related files, diagram. Read further only if the task needs it.
+3. For a task, the row in the routing table ([docs/README.md](docs/README.md#what-to-load-for-a-task)) names the decision files and sections. Load those and nothing else.
+4. Jump straight to an item with Grep: a section `^## A7` or `^### A13.1` in `docs/architecture/`, `^### P5.1` in `docs/research/`; a decision `^### D-15` or `^### Q-08` in `docs/decisions/`.
+5. After any change, walk the related files map ([docs/README.md](docs/README.md#related-files)), or run `/mx-spec-sync`.
+
+**Code** (`ml/`, and `backend/`, `db/` tests and `frontend/` as they land): use jcodemunch, repo id `raghavburtony-creator/MDX-ORACLE`. Load its tools in one go: ToolSearch `select:mcp__jcodemunch__route,mcp__jcodemunch__menu,mcp__jcodemunch__order`.
+
+| Need | Call |
+|---|---|
+| How does X work? | `order("get_ranked_context", {repo, query: "X", token_budget: 4000})` |
+| Where is a function defined? | `order("search_symbols", {repo, query: "diagnose"})` |
+| What is in a file? | `order("get_file_outline", {repo, file_path: "ml/diagnose.py"})` |
+| Who calls it / what breaks if I change it? | `route("who calls diagnose", repo)` or `route("what breaks if I change diagnose", repo)` |
+| Text across code files | `order("search_text", {repo, query: "mock=True"})` |
+| New code landed (e.g. `backend/`) | `order("index_folder", {path: ".", use_ai_summaries: false}, allow_state_change: true)` (also at the start of a session, AGENTS.md "Code search"), then the calls above |
+
+For a small, known file, plain Read or Grep is as cheap.
+
+**Issues and PRs:** `gh issue view <n> -R raghavburtony-creator/MDX-ORACLE`. Each issue says what to read (Documentation), what to change (Structure, Scope), how to test (Test cases) and when it is done (Definition of done). Raghav reviews PRs with his `/review-team-pr`; use `/mx-pr-review` and `/mx-code-review` for your own.
+
 ## Agents
 
 Subagents live in `.claude/agents/`. They work on their own and don't stop to ask for permission; they make the smallest reasonable choice and report their assumptions. Exception: they never create issues or milestones (AGENTS.md "Tickets and milestones").

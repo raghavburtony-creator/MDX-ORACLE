@@ -2,6 +2,20 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A11–A11.1 · **Implements:** [D-07](../decisions/stack.md), [D-19, D-20](../decisions/accounts.md) · **Read with:** [security.md](security.md) (A12), [uml/03](../uml/03-deployment.md)
 
+**At a glance**
+
+- **What it is:** How the parts connect on Oracle Cloud, and the accounts and budget (A11).
+- **In plain words:** The plan, not yet tried: everything on Always Free, one VM with the backend behind HTTPS and one Autonomous AI Database with APEX, kept scripted so it can move to the backup account.
+- **Related files:** [security.md (A12)](security.md) · [uml/03 deployment](../uml/03-deployment.md) · [decisions: accounts](../decisions/accounts.md) · [risks.md (A18)](risks.md)
+
+```mermaid
+flowchart LR
+  G["GitHub repo"] --> V["Always Free VM: Caddy HTTPS -> FastAPI"]
+  V -->|TLS, VM IP on access list| DB["Autonomous AI Database cropdb"]
+  DB --> AP["APEX"]
+  B["Backup account"] -.->|rebuilt from scripts| V
+```
+
 ## A11 Connecting the parts on Oracle Cloud (not yet tried)
 
 1. Create an Always Free Autonomous AI Database; run the `/db` scripts in Database Actions.
@@ -12,7 +26,6 @@
 6. Build the dashboard in APEX, opened from the database page.
 
 ### A11.1 Accounts and budget
-
 
 **Accounts can't be linked**, and credits can't be combined or moved: each resource is paid from the account it runs in. So we avoid needing credit at all:
 

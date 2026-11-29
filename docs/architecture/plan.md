@@ -2,8 +2,23 @@
 
 > **Part of:** [Architecture spec](README.md) · **Sections:** A15–A15.7 · **Implements:** [D-02](../decisions/scope.md), [D-21](../decisions/process.md) · **Read with:** [roles.md](roles.md) (A16), [build-steps.md](build-steps.md) (A17), [../organisers.md](../organisers.md)
 
-## A15 Team tasks (updated Saturday 28 November 2026)
+**At a glance**
 
+- **What it is:** Team tasks and the timeline to the pitch (A15).
+- **In plain words:** Tomato first end to end, then chilli, cabbage and the dashboard; features stop Wed 2 Dec. If late, drop chilli and cabbage photos first.
+- **Related files:** [roles.md (A16)](roles.md) · [build-steps.md (A17)](build-steps.md) · [organisers.md](../organisers.md) · [risks.md (A18)](risks.md)
+
+```mermaid
+flowchart LR
+  S["Sat 28: setup"] --> U["Sun 29: data + mocks"]
+  U --> M["Mon 30: tomato end to end"]
+  M --> T["Tue 1: chilli, cabbage, APEX"]
+  T --> W["Wed 2: stop features"]
+  W --> H["Thu 3: slides"]
+  H --> F["Fri 4: pitch"]
+```
+
+## A15 Team tasks (updated Saturday 28 November 2026)
 
 **Pitch: Friday 4 December. Stop adding features: Wednesday 2 December.** Rules and deadlines: [organisers.md](../organisers.md).
 

@@ -2,6 +2,13 @@
 
 > **Illustrates:** [A3](../architecture/user-flow.md#a3-final-user-flow). The spec wins if they differ; its text diagram is the source.
 
+**At a glance**
+
+- **What it is:** Activity diagram: the whole farmer flow.
+- **In plain words:** Every path from choosing a crop to a result, advice, or "Contact FAREI".
+- **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
+- **Diagram:** this page is the diagram (below).
+
 ```mermaid
 flowchart TD
   A[Choose crop: tomato, chilli, cabbage] --> B{What do you see?}

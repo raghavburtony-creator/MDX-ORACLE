@@ -1,5 +1,20 @@
 # Documentation
 
+**At a glance**
+
+- **What it is:** How to find your way in the docs: which doc wins, what to load for a task, and which files change together.
+- **In plain words:** Start at [overview.md](overview.md) for a one-line map of every page. For a task, find its row in the routing table, load only what it names, and after any change walk the related files map.
+- **Related files:** [overview.md](overview.md) · [Decision log](decisions/README.md) · [Architecture](architecture/README.md) · [Research](research/README.md) · [UML](uml/README.md) · [AGENTS.md](../AGENTS.md) · [CLAUDE.md](../CLAUDE.md)
+
+```mermaid
+flowchart LR
+  T["A task"] --> R["Routing table: its row"]
+  R --> D["Decision files"]
+  R --> F["Spec fragments"]
+  F --> C["Change"]
+  C --> M["Related files map: update what depends on it"]
+```
+
 The docs are split into small fragments, so you only load the parts a task needs. Each spec folder has an index with a **section map**:
 - "architecture spec §7" means section **A7** in [architecture/](architecture/README.md)
 - "research §5.1" means section **P5.1** in [research/](research/README.md)
@@ -61,6 +76,7 @@ When you change a file in the left column, check the files on the right **in the
 | When you change… | …also check and update | Why |
 |---|---|---|
 | A decision in `docs/decisions/<topic>.md` | its row in [decisions/README.md](decisions/README.md); the A- or P-section it cites; the key facts in [AGENTS.md](../AGENTS.md) if listed there | The index and the specs must say the same as the decision |
+| Any page in `docs/` (its purpose, links or what it describes) | its **At a glance** block (what, plain words, related files, flowchart); its row in [overview.md](overview.md) | The overview and the blocks are how people and agents find pages |
 | A section heading in `docs/architecture/` or `docs/research/` | that folder's section map (README); the routing table above; the header lines that cite it; links to its anchor (grep the repo) | Anchors and section IDs are cited everywhere |
 | What we build ([A1](architecture/overview.md#a1-what-we-are-building)) | [decisions/scope.md](decisions/scope.md); [plan.md](architecture/plan.md) (A15); [build-steps.md](architecture/build-steps.md) (A17); [README.md](../README.md); [slides.md](research/slides.md) (P7) | Every doc follows A1 |
 | The user flow ([A3](architecture/user-flow.md)) | [uml/08](uml/08-activity-farmer-flow.md); [screens.md](architecture/screens.md) (A9); [advice-rules.md](architecture/advice-rules.md) (A7); the README "How it works" | The diagram and screens copy the flow |
@@ -76,7 +92,7 @@ When you change a file in the left column, check the files on the right **in the
 | A source or a claim | [sources.md](research/sources.md) (P8); [NOTICE.md](../NOTICE.md) if it is data we use | Every claim needs its source |
 | `.mcp.json` server versions | `.codex/config.toml` (same versions) | Claude Code and Codex must run the same servers |
 | A skill in `.agents/skills/` | its symlink in `.claude/skills/`; the skills table in [AGENTS.md](../AGENTS.md) | Claude Code finds skills through the symlinks |
-| An agent in `.claude/agents/` | the agents list in [CLAUDE.md](../CLAUDE.md); the skill that launches it; [NOTICE.md](../NOTICE.md) if imported | Skills name agents; imports keep their licence |
+| An agent in `.claude/agents/`, or how to navigate docs and code | the agents list and the "Finding your way" section in [CLAUDE.md](../CLAUDE.md); the skill that launches it; [NOTICE.md](../NOTICE.md) if imported | Skills name agents; imports keep their licence |
 | `.github/CODEOWNERS` | [CONTRIBUTING.md](../CONTRIBUTING.md#who-owns-what) | The table and the file must match |
 | `AGENTS.md` git workflow or tickets rules | [CONTRIBUTING.md](../CONTRIBUTING.md); [decisions/process.md](decisions/process.md); the skills that commit or file issues | The same rules are written in three places |
 | Dependencies (`ml/requirements.txt`, later `backend/`, `frontend/`) | `.github/workflows/ci.yml`; [NOTICE.md](../NOTICE.md) if the licence matters | CI installs them |
@@ -85,6 +101,8 @@ When you change a file in the left column, check the files on the right **in the
 
 - Keep each fragment to one topic, about 150 lines and 20 KB or fewer (indexes excepted). Keep the `A`/`P` section numbers in the headings; other docs cite them.
 - Every fragment starts with one header line: `> **Part of:** … · **Sections:** … · **Implements:** … · **Read with:** …`. The Sections value matches the file's headings.
+- Right after it, every page has an **At a glance** block: **What it is** (one line), **In plain words** (a high-level explanation for someone new), **Related files** (links), and a small Mermaid flowchart of what the page describes (UML pages are the diagram themselves). Keep it true when the page changes.
+- Every page has a row in [overview.md](overview.md). Adding, removing or renaming a page updates that row in the same change.
 - When you add, move or rename a section, update the section map in that folder's `README.md` and the rows in the routing table above.
 - When you change a spec, update the matching diagram in `uml/` in the same commit.
 - Record a decision in the matching topic file with the next free `D-` or `Q-` number, and add its index row in the same commit.
