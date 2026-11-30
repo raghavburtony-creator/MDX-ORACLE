@@ -20,6 +20,8 @@ import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
 import { createRequestGuard } from "./app/request-guard";
+import { isDemoReply } from "./app/demo";
+import { canReachSameOriginApi } from "./app/network";
 import { createRouter, type TabRoute } from "./app/router";
 import type {
   CropId,
@@ -158,7 +160,7 @@ function showHelp(): void {
 function showCrop(): void {
   pendingScan = null;
   requests.invalidate();
-  if (!navigator.onLine) return showOffline(showCrop);
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCrop);
   const install = isInstalled()
     ? undefined
     : {
@@ -179,7 +181,7 @@ function showCheckProduct(): void {
     activeRoute = "report";
     renderNavigation();
   }
-  if (!navigator.onLine) return showOffline(showCheckProduct);
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCheckProduct);
   show(() => renderCheckProductScreen((query) => api.checkProduct(query), showCrop));
 }
 
@@ -210,7 +212,7 @@ async function analysePhoto(file: File): Promise<void> {
     };
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
-    showConfirmation(suggestions, "photo");
+    showConfirmation(suggestions, "photo", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
@@ -228,13 +230,17 @@ async function searchSymptoms(text: string): Promise<void> {
     const reply = await api.symptoms(crop, text);
     if (!requests.isCurrent(ticket)) return;
     if (reply.fallback === "tap_list" || reply.matches.length === 0) return showTapList();
-    showConfirmation(typedSuggestions(reply.matches), "typing");
+    showConfirmation(typedSuggestions(reply.matches), "typing", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showTyping);
   }
 }
 
-function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): void {
+function showConfirmation(
+  suggestions: Suggestion[],
+  origin: SuggestionOrigin,
+  demo = false,
+): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
     onChoose: (suggestion) => {
@@ -251,7 +257,7 @@ function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): 
     },
     onRetryPhoto: showPhoto,
     onType: showTyping,
-  }));
+  }, demo));
 }
 
 function showTapList(): void {
@@ -364,7 +370,7 @@ function showLoading(messageKey: "loading.photo" | "loading.symptoms" | "loading
 }
 
 function showError(error: unknown, retry: () => void): void {
-  if (!navigator.onLine) {
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) {
     showOffline(retry);
     return;
   }
@@ -383,7 +389,7 @@ function showError(error: unknown, retry: () => void): void {
 
 function showOffline(retry: () => void): void {
   const onRetry = () => {
-    if (navigator.onLine) retry();
+    if (canReachSameOriginApi(navigator.onLine, window.location.hostname)) retry();
     else window.location.reload();
   };
   show(() => renderOfflineScreen(onRetry));
@@ -415,6 +421,11 @@ window.addEventListener("pwa-install-state", () => {
 });
 
 window.addEventListener("offline", () => {
+  // A local Uvicorn server is still reachable over loopback without Wi-Fi.
+  if (canReachSameOriginApi(false, window.location.hostname)) {
+    if (activeRoute === "home") showHome();
+    return;
+  }
   if (activeRoute === "report") showOffline(showCrop);
   else if (activeRoute === "home") showHome();
 });

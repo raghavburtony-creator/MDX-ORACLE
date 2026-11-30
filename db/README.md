@@ -38,7 +38,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-30-november-2026-18)): 12 of 12 in step 5, 47 of 47 in step 7, 18 of 20 in step 10, 19 of 19 in step 12a and 9 of 9 in step 13. Steps 3 (18 of 18) and 12 (9 of 9) were last run after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and not repeated. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Farmer reports (#65)\n\nRun `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect both PASS lines. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.\n\n## Upgrading a database made before #58
 
@@ -286,7 +286,7 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
 - Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
 - -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
-- The paraquat case expects `RESTRICTED` from the MCAF product-page row after step 4; `lindane` remains `BANNED`. The live database still needs the refreshed seed and checks.
+- The two paraquat tests expect `RESTRICTED`, from the MCAF product-page row loaded in step 4. Against data loaded before #18 they fail.
 - The database must have the #58 scripts. Against an older one, the two query tests fail because the new columns are missing.
 
 ## Symptom search results (29 Nov, tomato)
@@ -301,7 +301,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+Chilli and cabbage data and the APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Rebuilding in a new database (issue #45)
 
@@ -372,7 +372,7 @@ One run, into an empty Always Free database (`cropdbscratch`) in the same accoun
 
 Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
 
-**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has had the same [#58 upgrade](#upgrade-test-30-november-2026-58) as `cropdb`. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It has had the same [#58 upgrade](#upgrade-test-30-november-2026-58) and [#18 reload](#reload-of-both-databases-30-november-2026-18) as `cropdb`. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
 
 ### Upgrade test (30 November 2026, #58)
 
@@ -406,3 +406,18 @@ Run in Database Actions as `CROPAPP`, from about 20:30 Mauritius time, in the or
 | [Live smoke test](#live-smoke-test), from a laptop after the upgrade | 9 of 9 passed. Before the upgrade, its two column tests failed |
 
 **Still untested:** a fresh build from `01_tables.sql` with the new columns, and `04_embeddings.sql` on a database where #20 has removed the model rights. The app on the server was not part of this check.
+
+### Reload of both databases (30 November 2026, #18)
+
+Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`, finishing about 22:45 Mauritius time. `treatment_records` did not exist on either, so no row pointed at the treatments that the seed replaces. The results were the same on both.
+
+| Script | Result |
+|---|---|
+| `03_seed_tomato.sql` | Completed with no error |
+| `04_embeddings.sql` | Model already loaded; 33 of 33 embeddings |
+| `check_seed.sql`, `check_advice.sql` | 12 of 12, 47 of 47 PASS (paraquat `RESTRICTED`, Lindane `BANNED`) |
+| `check_provenance.sql`, `check_rebuild.sql` | 19 of 19, 9 of 9 PASS; `scans` empty |
+| `check_symptoms.sql` | 18 of 20 in the top 3, the same two missed |
+| [Live smoke test](#live-smoke-test), from a laptop, once, against the database set in `.env` | 9 of 9 passed |
+
+`02_advice_pkg.sql` and `06_seed_residue.sql` did not change and were not run; `check_tables.sql` and `check_residue.sql` were not repeated. The app on the server was not part of this check.

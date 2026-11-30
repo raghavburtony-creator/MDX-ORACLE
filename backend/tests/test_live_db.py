@@ -105,7 +105,7 @@ def test_query_allowed_treatments(cropdb):
 def test_query_check_product(cropdb):
     rows = db.check_product(cropdb, "paraquat")
     assert rows and list(rows[0]) == list(PRODUCT_COLUMNS)
-    assert {row["status"] for row in rows} == {"UNKNOWN"}
+    assert {row["status"] for row in rows} == {"RESTRICTED"}
 
 
 def test_query_match_symptoms(cropdb):
@@ -125,13 +125,12 @@ def test_recommend_aphid(client):
     check_aphid_rows(reply["treatments"])
 
 
-def test_check_product_paraquat_is_unknown(client):
-    # No restricted list is loaded yet: RESTRICTED once #18 loads it (db/README.md).
+def test_check_product_paraquat_is_restricted(client):
     response = client.get("/api/check-product", params={"q": "paraquat"})
     assert response.status_code == 200
     reply = response.json()
     assert reply["mock"] is False
-    assert reply["matches"] and {row["status"] for row in reply["matches"]} == {"UNKNOWN"}
+    assert reply["matches"] and {row["status"] for row in reply["matches"]} == {"RESTRICTED"}
 
 
 def test_symptoms_whitefly_first(client):

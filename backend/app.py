@@ -237,6 +237,7 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
         raise HTTPException(415, str(error)) from error
 
     settings = get_settings()
+    is_leaf = True
     if settings.leaf_gate_enabled:
         try:
             is_leaf, _leaf_score = classify_leaf(data)
@@ -254,10 +255,14 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
                 "state": "UNSUPPORTED", "suggestions": [], "model_name": None,
                 "mock": True, "demo": True,
             }
-        if not is_leaf:
-            return {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
-
-    return diagnose(data, crop)
+    response = (
+        diagnose(data, crop) if is_leaf
+        else {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
+    )
+    if settings.app_env == "development":
+        # The ONNX inference is real model execution, but this is still an unverified demo result.
+        response["demo"] = True
+    return response
 
 
 @app.post("/api/symptoms")

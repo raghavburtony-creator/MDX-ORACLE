@@ -37,7 +37,7 @@ flowchart LR
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
 | [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
 | [architecture/calculation.md](architecture/calculation.md) | A13–A13.6 | How the amount per sprayer tank is worked out (A13). |
-| [architecture/testing.md](architecture/testing.md) | A14–A14.1 | How we check that the app is right (A14). |
+| [architecture/testing.md](architecture/testing.md) | A14–A14.2 | How we check that the app is right (A14). |
 | [architecture/plan.md](architecture/plan.md) | A15–A15.7 | Team tasks and the timeline to the pitch (A15). |
 | [architecture/roles.md](architecture/roles.md) | A16–A16.2 | Who does what, with checklists (A16). |
 | [architecture/build-steps.md](architecture/build-steps.md) | A17–A17.6 | The build split into steps, one GitHub issue each (A17). |

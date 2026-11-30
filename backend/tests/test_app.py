@@ -84,6 +84,22 @@ def test_an_unknown_crop_or_a_missing_photo_is_refused():
     assert client.post("/api/diagnose", data={"crop": "tomato"}).status_code == 422
 
 
+def test_development_photo_reply_is_marked_as_demo_not_mock(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setattr(
+        app_module, "diagnose",
+        lambda _data, _crop: {"state": "SUPPORTED", "suggestions": [
+            {"problem_id": "tomato_early_blight", "confidence": 0.82},
+        ]},
+    )
+
+    response = upload(photo())
+
+    assert response.status_code == 200
+    assert response.json()["demo"] is True
+    assert "mock" not in response.json()
+
+
 def test_symptoms_mock():
     body = {"crop": "tomato", "text": "small white flies"}
     matches = client.post("/api/symptoms", json=body).json()["matches"]

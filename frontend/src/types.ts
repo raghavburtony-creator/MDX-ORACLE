@@ -25,6 +25,8 @@ export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNS
 export interface DiagnoseReply {
   state: DiagnosisState;
   suggestions: Array<{ problem_id: string; confidence: number }>;
+  /** Development-mode result; the photo model still runs locally. */
+  demo?: boolean;
   /** The exact vision model that produced the suggestions, or null if none did. */
   model_name?: string | null;
 }
@@ -56,6 +58,7 @@ export interface SymptomsReply {
   matches: SymptomMatch[];
   fallback?: "tap_list";
   mock: boolean;
+  demo?: boolean;
 }
 
 export interface RecommendRequest {

@@ -54,7 +54,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | Photo AI (`ml/`) | **Trained and working** on a laptop: 36 of 69 tomato test photos right first, 56 in top 3 |
 | App flow | Agreed version in [user-flow.md](user-flow.md) (A3) |
 | GitHub repo | Created; private for now |
-| Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (46 of 46 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |
+| Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (47 of 47 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |
 | Backend (`backend/`) | Photo diagnosis works; the other three requests return made-up replies until #8 and #9 (29 Nov) |
 | Screens, server, dashboard, slides | Not in the repo yet. Tick off anything already done elsewhere |
 
@@ -83,6 +83,8 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | Wed 2 | Stop features; fix, README, finish slides |
 | Thu 3 | **Email slides by midday** (deadline 23:00); backup video, rehearsal |
 | Fri 4 | Arrive 08:00; pitch |
+
+**Laptop fallback (#43):** the local runbook is in [A14.2](testing.md#a142-local-laptop-fallback-rehearsal-43). Build and install dependencies before switching Wi-Fi off; use the localhost backend in development mode, never as live FAREI/Oracle data. The independent airplane-mode rehearsal is still pending.
 
 ### A15.6 If we run late, drop in this order
 1. Photos for chilli and cabbage (use typed symptoms)

@@ -180,7 +180,8 @@ export function createMockClient(): ApiClient {
     },
     async checkProduct(query) {
       // Same rules as backend/mocks.py check_product (D-33): under 3 characters no rows, lindane
-      // is BANNED, any other name UNKNOWN (paraquat stays UNKNOWN until #18 loads the list).
+      // is BANNED, any other name UNKNOWN. The mock has no restricted list, so paraquat is UNKNOWN
+      // here although the database shows it as RESTRICTED.
       const typed = query.trim();
       if (typed.length < 3) return { matches: [], mock: true };
       if (typed.toLowerCase() === "lindane") return { matches: [MOCK_LINDANE], mock: true };
