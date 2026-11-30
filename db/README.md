@@ -60,7 +60,7 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
     WHERE model_name = 'ALL_MINILM_L12_V2';
    ```
 
-2. Before running the fallback, confirm that `CROPAPP` can execute `APEX_ZIP`. Run this harmless lookup (an invalid-ZIP error from the package itself still confirms that the call is reachable):
+2. Before running the fallback, confirm that `CROPAPP` can execute the current `APEX_ZIP` directory-entry API. This in-memory round-trip creates a tiny ZIP, lists it, extracts the file, and frees the temporary LOBs; it does not download the model or change database data:
 
    ```sql
    SET SERVEROUTPUT ON
