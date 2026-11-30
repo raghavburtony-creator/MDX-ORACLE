@@ -34,7 +34,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (18). Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-On our `cropdb` (29 November, the scripts before #58): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. The #58 scripts have run on the [spare database](#upgrade-test-30-november-2026-58) only. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+`cropdb` was first checked on 29 November with the scripts before #58 (13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12). On 30 November it was upgraded with the #58 scripts, and the database owner reports that all checks pass; the per-script counts were not recorded here. The #58 scripts also ran on the [spare database](#upgrade-test-30-november-2026-58). Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Upgrading a database made before #58
 
@@ -324,7 +324,7 @@ One run, into an empty Always Free database (`cropdbscratch`) in the same accoun
 
 Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
 
-**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has the [#58 upgrade](#upgrade-test-30-november-2026-58), which `cropdb` does not have yet, so "Check my product" answers differently on the two. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has the [#58 upgrade](#upgrade-test-30-november-2026-58), which `cropdb` now has too (upgraded 30 November), so "Check my product" should answer the same on both; this has not been compared. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
 
 ### Upgrade test (30 November 2026, #58)
 
@@ -340,4 +340,4 @@ The [upgrade steps](#upgrading-a-database-made-before-58) run on `cropdbscratch`
 | `check_symptoms.sql` | 18 of 20 in the top 3, the same two missed |
 | `check_residue.sql`, `check_provenance.sql`, `check_rebuild.sql` | 9 of 9, 18 of 18, 9 of 9 PASS |
 
-Not covered: `cropdb`, the case where #20 has removed rights, and the backend connected to an upgraded database. A fresh build from `01_tables.sql` with the new columns has not been run in Oracle.
+Backend and `cropdb` (30 November, reported by the database owner): the 9 live backend tests passed from a laptop against the upgraded `cropdb`, including the two that failed before the upgrade. They only read. Not covered: the app running on the server, and azoxystrobin and Dipel by name in those tests. Also not covered: the case where #20 has removed rights, and the backend connected to an upgraded database. A fresh build from `01_tables.sql` with the new columns has not been run in Oracle.
