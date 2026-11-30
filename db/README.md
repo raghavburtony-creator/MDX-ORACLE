@@ -170,3 +170,29 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 ## Not done yet
 
 Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+
+
+## Rebuilding in a new database (issue #45)
+
+Use this only on a **new, empty database**. It is a rebuild, not a restore into the existing `cropdb`: step 2 drops tables and all their rows. Keep the old database untouched until the new one has passed every check.
+
+1. Create a new Always Free Autonomous AI Database and note its connection details privately. Never put passwords, wallet files or DSNs in Git.
+2. Run `00_app_user.sql` as `ADMIN` (replace the worksheet placeholder locally), then sign in as `CROPAPP`.
+3. Run `01_tables.sql` once, then `check_tables.sql`. All 13 checks must pass.
+4. On an older schema only, run `05_partner_ingredient.sql` before seeding. Skip it on a fresh schema.
+5. Run `03_seed_tomato.sql`, then `check_seed.sql`. The expected counts are crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
+6. Run `02_advice_pkg.sql`, then `check_advice.sql` (46 checks).
+7. Run `00b_model_grants.sql` as `ADMIN`; sign out and back in as `CROPAPP`.
+8. Run `04_embeddings.sql`, then `check_symptoms.sql`. The embedding model is downloaded on the first run; allow for that time.
+9. Run `06_seed_residue.sql`, then `check_residue.sql`. The expected residue data is 107 samples across the three checked months and 133 detections.
+10. Run `check_rebuild.sql` for a single read-only count summary across the nine application tables.
+
+Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables.sql` against a database that contains data: it drops all nine tables. If any check fails, stop and investigate rather than continuing or hand-editing generated seed SQL.
+
+### Data that is not rebuilt from CSV
+
+The repository seeds the reference data and residue reports. It does **not** contain the runtime `scans` rows. A fresh database therefore starts with an empty `scans` table; this is expected for a clean rebuild. If scan history must be retained, export it separately from the source database using an approved, access-controlled process and load it only after the schema is created. Do not commit an export containing photos, personal data or other operational records.
+
+### Recording a real rebuild
+
+A rebuild is not proven by the expected counts in this document. On the scratch database, record the date, database version, start/end time, any manual intervention, every check result and the row counts from `check_rebuild.sql`. Compare those results with a fresh count-only report from `cropdb` (including `scans`, whose count is expected to differ if runtime rows were not exported). Do not record a duration or claim parity until someone has performed that comparison. The Oracle account and database are not available to this documentation change, so the live restore and timing remain to be witnessed by a teammate.
