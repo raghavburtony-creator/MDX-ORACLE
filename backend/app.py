@@ -231,9 +231,16 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
                 "state": "UNSUPPORTED", "suggestions": [], "mock": True, "demo": True,
             }
         if not is_leaf:
-            return {"state": "UNSUPPORTED", "suggestions": []}
+            response = {"state": "UNSUPPORTED", "suggestions": []}
+            if settings.app_env == "development":
+                response["demo"] = True
+            return response
 
-    return diagnose(data, crop)
+    response = diagnose(data, crop)
+    if settings.app_env == "development":
+        # The ONNX inference is real model execution, but this is still an unverified demo result.
+        response["demo"] = True
+    return response
 
 
 @app.post("/api/symptoms")
