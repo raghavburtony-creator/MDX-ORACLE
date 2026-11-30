@@ -129,3 +129,22 @@ def test_enabled_missing_gate_blocks_production_startup(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError, match="enabled leaf-photo gate is unavailable"):
         with TestClient(app):
             pass
+
+
+def test_gate_failure_in_production_returns_503_without_crop_diagnosis(monkeypatch):
+    monkeypatch.setattr(app_module, "get_settings", lambda: settings(env="production", enabled=True))
+    monkeypatch.setattr(
+        app_module, "classify_leaf",
+        lambda data: (_ for _ in ()).throw(RuntimeError("inference failed")),
+    )
+    monkeypatch.setattr(
+        app_module, "diagnose",
+        lambda data, crop: pytest.fail("Crop classifier must not run after a gate failure"),
+    )
+
+    response = post_photo(monkeypatch)
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": "Photo checking is temporarily unavailable. Please try again later."
+    }
