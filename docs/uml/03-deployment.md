@@ -22,7 +22,8 @@ flowchart LR
   gh[(GitHub repo)]
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
-  db -->|analytics_ro: SELECT on allow-listed views| db
+  db --> views["Approved v_* views"]
+  analytics_ro["analytics_ro: SELECT only"] --> views
   gh -->|deploy/ scripts, db/ scripts, data/ CSVs, apex/ export| main
   gh -.->|"move accounts (1-2 hours)"| backup
 ```
