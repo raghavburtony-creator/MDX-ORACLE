@@ -133,6 +133,7 @@ def score(records, threshold=0.75, unsupported_records=None):
             confident["right"] += names[:1] == [truth]
     per_crop = {}
     for problem, row in problems.items():
+        row["passed"] = row["top3"] / row["total"] >= 0.8
         crop = problem.split("_", 1)[0]
         bucket = per_crop.setdefault(crop, {"total": 0, "first": 0, "top3": 0})
         for key in bucket:
