@@ -104,7 +104,7 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
 
-**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. It is an in-process limit; run one backend worker for the configured per-IP guarantee.
+**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
