@@ -4,7 +4,7 @@ import { createHttpClient, createMockClient } from "./api";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("HTTP API client", () => {
-  it("calls all four documented routes with the expected request shape", async () => {
+  it("calls the documented routes with the expected request shapes", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       new Response(JSON.stringify({ suggestions: [], matches: [], mock: true }), {
         status: 200,
@@ -21,6 +21,14 @@ describe("HTTP API client", () => {
       tank_litres: 16,
       days_to_harvest: 7,
       water_nearby: "no",
+    });
+    await client.saveScan({
+      crop: "tomato",
+      chosen_problem_id: "tomato_early_blight",
+      model_name: "crop_model.onnx",
+      photo_guess: "tomato_early_blight",
+      photo_confidence: 0.91,
+      water_nearby: null,
     });
     await client.checkProduct("A+B");
 
@@ -46,7 +54,20 @@ describe("HTTP API client", () => {
         water_nearby: "no",
       }),
     });
-    expect(fetchMock.mock.calls[3]?.[0]).toBe("/api/check-product?q=A%2BB");
+    expect(fetchMock.mock.calls[3]?.[0]).toBe("/api/scans");
+    expect(fetchMock.mock.calls[3]?.[1]).toMatchObject({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        crop: "tomato",
+        chosen_problem_id: "tomato_early_blight",
+        model_name: "crop_model.onnx",
+        photo_guess: "tomato_early_blight",
+        photo_confidence: 0.91,
+        water_nearby: null,
+      }),
+    });
+    expect(fetchMock.mock.calls[4]?.[0]).toBe("/api/check-product?q=A%2BB");
     for (const call of fetchMock.mock.calls) {
       expect(call[1]).toMatchObject({ cache: "no-store" });
     }

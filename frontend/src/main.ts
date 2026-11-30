@@ -25,6 +25,7 @@ import type {
   CropId,
   ProblemRecord,
   RecommendReply,
+  SaveScanRequest,
   Suggestion,
   SuggestionOrigin,
   TapAnswers,
@@ -49,6 +50,25 @@ let currentRenderer: (() => HTMLElement) | null = null;
 let router: ReturnType<typeof createRouter> | null = null;
 const requests = createRequestGuard();
 let offlineRetry: (() => void) | null = null;
+let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_nearby"> & {
+  saved: boolean;
+}) | null = null;
+
+function savePendingScan(chosenProblemId: string | null): void {
+  if (!crop || !pendingScan || pendingScan.saved) return;
+  pendingScan.saved = true;
+  const request: SaveScanRequest = {
+    crop,
+    chosen_problem_id: chosenProblemId,
+    model_name: pendingScan.model_name,
+    photo_guess: pendingScan.photo_guess,
+    photo_confidence: pendingScan.photo_confidence,
+    // Q-08 saves at the farmer's choice, before the later water question is asked.
+    water_nearby: null,
+  };
+  // Dashboard telemetry is best-effort and must never interrupt the farmer's flow.
+  void api.saveScan(request).catch(() => undefined);
+}
 
 function show(renderer: () => HTMLElement, options: { keepPosition?: boolean } = {}): void {
   currentRenderer = renderer;
@@ -136,6 +156,7 @@ function showHelp(): void {
 }
 
 function showCrop(): void {
+  pendingScan = null;
   requests.invalidate();
   if (!navigator.onLine) return showOffline(showCrop);
   const install = isInstalled()
@@ -169,6 +190,7 @@ function showProblemType(): void {
 }
 
 function showPhoto(): void {
+  pendingScan = null;
   show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
 }
 
@@ -180,6 +202,12 @@ async function analysePhoto(file: File): Promise<void> {
     const upload = await shrinkPhoto(file);
     const reply = await api.diagnose(upload, crop);
     if (!requests.isCurrent(ticket)) return;
+    pendingScan = {
+      model_name: reply.model_name ?? null,
+      photo_guess: reply.suggestions[0]?.problem_id ?? null,
+      photo_confidence: reply.suggestions[0]?.confidence ?? null,
+      saved: false,
+    };
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
     showConfirmation(suggestions, "photo");
@@ -209,9 +237,18 @@ async function searchSymptoms(text: string): Promise<void> {
 function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
-    onChoose: showHandoff,
-    onNone: () => (nextAfterNone(origin) === "typing" ? showTyping() : showTapList()),
-    onNotSure: showContact,
+    onChoose: (suggestion) => {
+      savePendingScan(suggestion.problemId);
+      showHandoff(suggestion);
+    },
+    onNone: () => {
+      savePendingScan(null);
+      return nextAfterNone(origin) === "typing" ? showTyping() : showTapList();
+    },
+    onNotSure: () => {
+      savePendingScan(null);
+      showContact();
+    },
     onRetryPhoto: showPhoto,
     onType: showTyping,
   }));
@@ -219,7 +256,18 @@ function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): 
 
 function showTapList(): void {
   if (!crop) return showCrop();
-  show(() => renderTapList(problemsForCrop(crop as CropId), showHandoffFromProblem, showContact, showTyping));
+  show(() => renderTapList(
+    problemsForCrop(crop as CropId),
+    (problem) => {
+      savePendingScan(problem.id);
+      showHandoffFromProblem(problem);
+    },
+    () => {
+      savePendingScan(null);
+      showContact();
+    },
+    showTyping,
+  ));
 }
 
 function showHandoffFromProblem(problem: ProblemRecord): void {
