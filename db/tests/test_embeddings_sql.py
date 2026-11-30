@@ -27,6 +27,7 @@ def test_zip_fallback_uses_current_apex_zip_directory_entry_api():
     assert "APEX_ZIP.GET_DIR_ENTRIES" in code
     assert "model_entries.FIRST" in code
     assert "model_entries.NEXT(model_path)" in code
+    assert "LIKE '%/all_MiniLM_L12_v2.onnx'" in code  # zip may nest the file in a folder
     calls = re.findall(r"APEX_ZIP\.GET_FILE_CONTENT\s*\((.*?)\)", code, re.S)
     assert len(calls) == 1
     assert "p_dir_entry" in calls[0]

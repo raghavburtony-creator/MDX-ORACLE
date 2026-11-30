@@ -50,7 +50,7 @@ For `cropdb`, or any database that holds data without the `sources` table. Nothi
 
 ## If the model link stops working
 
-The normal route in `04_embeddings.sql` downloads the ONNX file directly from Oracle's public Object Storage link. If that link is unavailable on a new database, use the augmented ZIP linked by Oracle's [SQL Quick Start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html). That guide explicitly says to unzip `all-MiniLM-L12-v2_augmented.zip` and shows the two archive entries. The model is also listed in Oracle's [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) catalogue (384 dimensions; 116.92 MB).
+The normal route in `04_embeddings.sql` downloads the ONNX file directly from Oracle's public Object Storage link. If that link is unavailable on a new database, use the augmented ZIP linked by Oracle's [SQL Quick Start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html). That guide explicitly says to unzip `all-MiniLM-L12-v2_augmented.zip` and shows the two archive entries. (The guide spells the file name with hyphens; the link in `04_embeddings.sql` uses underscores. The script uses the link that was checked.) The model is also listed in Oracle's [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) catalogue (384 dimensions; 116.92 MB).
 
 1. Sign in to Database Actions as `CROPAPP` and check whether the model is already registered:
 
@@ -109,7 +109,7 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
    /
    ```
 
-   This round-trip creates a tiny ZIP in memory; it does not download the model or change database data. If the block fails with an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
+   If the block fails with an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
 
    ```sql
    SELECT owner
