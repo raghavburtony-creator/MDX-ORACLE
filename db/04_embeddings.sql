@@ -43,6 +43,8 @@ END;
 
 /*
 
+Copy only the executable SQL between these delimiters into the SQL worksheet.
+
 ZIP fallback (run this block separately, as CROPAPP, only when the direct .onnx
 download above stops working). Oracle's 26ai download page links this augmented
 archive. APEX_ZIP extracts the model from the downloaded ZIP in memory; the BLOB
