@@ -267,7 +267,7 @@ Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables
 - **Extra database users.** `cropdb` also has a team member's own database user, which no script creates.
 - **Network access.** The access list and the mTLS setting are set in the Oracle console. `cropdb` has an access list: on 30 November it refused a teammate whose public address had changed ("403 IP Address Rejected") until the new address was added.
 - **Passwords and connection settings.** Choose new passwords and update `.env` wherever the backend runs.
-- **An APEX app.** None is in the repository yet; one built in a database has to be exported to be rebuilt.
+- **An APEX app.** No deployable application export is checked in yet. The first residue-dashboard views and region queries are in [apex/](../apex/README.md); create the authenticated application in the APEX workspace and export it there after #67 provisions the read-only parsing schema and view grants.
 
 ### Rebuild test (30 November 2026)
 
