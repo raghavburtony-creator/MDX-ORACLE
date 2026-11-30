@@ -188,7 +188,6 @@ These are target tables from the expansion roadmap. They must be implemented and
 erDiagram
   districts ||--o{ localities : contains
   localities ||--o{ fields : locates
-  farmer_reports ||--o{ report_reviews : reviewed_by
   sources ||--o{ knowledge_documents : sources
   knowledge_documents ||--o{ knowledge_chunks : contains
   ingest_batches ||--o{ ingest_issues : reports
@@ -202,17 +201,6 @@ erDiagram
     int locality_id PK
     int district_id FK
     geometry geom
-  }
-  farmer_reports {
-    int report_id PK
-    text farmer_id
-    text status
-    text location_precision
-  }
-  report_reviews {
-    int review_id PK
-    int report_id FK
-    text reviewer_role
   }
   knowledge_documents {
     int document_id PK
