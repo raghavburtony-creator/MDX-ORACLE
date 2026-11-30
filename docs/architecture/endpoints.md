@@ -42,7 +42,7 @@ check, so the browser's own HTTP cache cannot supply an old legal or treatment a
 Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
 server error.
 
-**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 8 MB, **415** if it is unreadable or not JPEG, PNG or WebP ([A12](security.md)). The route accepts at most 30 requests per client IP in each 60-second window by default; the 31st receives **429** with `Retry-After: 60`.
+**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 8 MB, **415** if it is unreadable or not JPEG, PNG or WebP ([A12](security.md)). The route accepts at most 30 requests per client IP in each 60-second window by default; the 31st receives **429** with `Retry-After: 60`. Before upload, the frontend sends files unchanged only when both dimensions are at most 1024 px and the file is at most 500 KB. Otherwise it resizes the whole image to a longest side of at most 1024 px, preserves aspect ratio, and encodes JPEG at quality 0.85 (reducing dimensions further if needed to stay under 500 KB). If the browser cannot decode or encode the image, it sends the original for normal server validation.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
