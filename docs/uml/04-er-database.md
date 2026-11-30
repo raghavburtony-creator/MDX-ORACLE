@@ -147,6 +147,7 @@ erDiagram
 erDiagram
   crops ||--o{ farmer_reports : concerns
   problems ||--o{ farmer_reports : farmer_confirms
+  farmer_reports ||--o{ report_reviews : reviewed_by
 
   farmer_reports {
     int report_id PK
