@@ -38,7 +38,7 @@ flowchart TB
   - Tomato p.425-437
   - Tomato typed 29 Nov (not yet checked)
 - [x] Type the banned list (73) and phase-out list (links in [recommendations.md](../research/recommendations.md), P5.1); fix spelling mistakes and repeats (typed 29 Nov, not yet checked)
-- [ ] Add the pests (tomato first: whitefly, leaf miner, fruit caterpillar) (tomato typed 29 Nov)
+- [ ] Add the tomato pests (whitefly, leaf miner, fruit caterpillar) (typed 29 Nov)
 - [ ] Write 1-2 plain sentences per problem (shown on screen and used by text search) (tomato typed 29 Nov, not yet checked)
 - [x] Tables: `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans`. Follow the typing rules in [database.md](database.md) (A6)
 - [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs, second chemical for two-chemical products. For tomato late blight, type FAREI's "en cas d'attaque déclarée" rows (p.436), not the weekly prevention schedule
