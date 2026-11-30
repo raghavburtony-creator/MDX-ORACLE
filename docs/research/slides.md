@@ -172,7 +172,7 @@ If all 50 issues are completed, reviewed, merged, deployed and integrated, MDX-O
 **Deck rule:** Keep the competition deck to five slides. Present the target-state journey and platform architecture only when the corresponding issues have merged and the integrated flow has been tested. Until then, label those capabilities “in development” and present only the working prototype in the live demo.
 
 
-### P7.2 Speaker notes and 2:30 backup-video script
+### P7.2 Speaker notes and backup-video script
 
 **Deck draft (30 November 2026):** a five-slide PowerPoint named `TeamName_TeamLeaderFullName.pptx` is delivered separately from the repository. It is deliberately not committed: the organisers require one team submission by email. It contains presenter notes and the evidence caveats below. The team name, team-leader name and full legal/member names still need confirmation before the file is renamed and sent.
 
