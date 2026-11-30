@@ -141,7 +141,7 @@ export function renderTypingScreen(
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "typing-title");
   section.innerHTML = `
-    <button type="button" class="back-button" data-back>← Back</button>
+    <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
       <p class="step-label">${t("common.stepTwo")}</p>
       <h2 id="typing-title" class="section-title">${t("typing.title")}</h2>
