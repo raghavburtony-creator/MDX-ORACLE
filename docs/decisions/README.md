@@ -24,13 +24,13 @@ Load this index first (it is short), then only the topic files your task touches
 | [scope.md](scope.md) | prototype scope and the wider A21 platform; crops, farmer flow, Spatial, farm/field and environmental context |
 | [stack.md](stack.md) | web app, APEX, database, photo model, Object Storage, controlled Select AI and production mode |
 | [rules.md](rules.md) | FAREI and legal rules, the farmer flow, provenance and verification, authenticated officer roles and the Q- answers |
-| [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user and access list |
+| [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user, access list and laptop connection answer (Q-21) |
 | [process.md](process.md) | `dev` and PRs, approving issues and milestones, the docs structure, Claude Code and Codex, code owners; owners (Q-14), licence (Q-15), team name (Q-16, open), track (Q-17) |
 
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-35 and Q-21 (30 Nov 2026).
+- **Next free:** D-36 and Q-22 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -60,7 +60,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
 | D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
-
+| D-35 | Farmer app adds report follow-up, not a new chemical workflow | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-35-farmer-app-adds-report-follow-up-not-a-new-chemical-workflow) |
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
@@ -85,6 +85,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-19 | Run on Always Free resources | Accepted | [accounts](accounts.md#d-19-run-on-always-free-resources) |
 | D-20 | One main account in London, a backup, everything scripted | Accepted | [accounts](accounts.md#d-20-one-main-account-in-london-a-backup-everything-scripted) |
 | D-26 | The backend connects as `cropapp`; database access is limited to the server | Decided, 29 Nov 2026 (the user) | [accounts](accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server) |
+| Q-21 | Can a developer laptop connect to `cropdb` without a wallet? | Decided, 30 Nov 2026 (Dhruv; recorded by repo owner) | [accounts](accounts.md#q-21-can-a-developer-laptop-connect-to-cropdb-without-a-wallet) |
 | D-21 | `dev` is the development branch; the PR rule is written, not enforced | Decided, 28 Nov 2026 (the user) | [process](process.md#d-21-dev-is-the-development-branch-the-pr-rule-is-written-not-enforced) |
 | D-22 | Issues and milestones are drafted and approved before they are created | Decided, 28 Nov 2026 (the user) | [process](process.md#d-22-issues-and-milestones-are-drafted-and-approved-before-they-are-created) |
 | D-23 | Docs follow the SphereX structure | Decided, 28 Nov 2026 (the user) | [process](process.md#d-23-docs-follow-the-spherex-structure) |

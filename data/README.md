@@ -17,7 +17,7 @@ FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
-To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql`.
+To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change).
 
 ## Checklist for the data checker
 Compare every row with the PDF page, then sign.

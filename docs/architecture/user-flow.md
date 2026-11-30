@@ -1,22 +1,24 @@
 # Final user flow
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
-- **What it is:** The official app flow (A3): from choosing a crop to the treatment result, with its rules.
-- **In plain words:** The 4 December prototype uses the 75% warning; explicit photo states and matching farmer-screen wording are planned under #60 and #72.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
+- **What it is:** The official farmer flow (A3), including the four-tab shell and the report-follow-up loop.
+- **In plain words:** The Report tab keeps the existing FAREI treatment flow; Home, My Reports and Help add context and follow-up, not a second chemical workflow.
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [expansion.md (A21)](expansion.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
 
 ```mermaid
 flowchart LR
-  C["Choose crop"] --> S["Photo or typing"]
-  S --> K["Confirm problem"]
-  K --> Q{"Spray possible?"}
-  Q -->|no| A["Advice or contact FAREI"]
-  Q -->|yes| T["Three taps"]
-  T --> D["Database checks"]
-  D --> R["Result"]
+  TABS["Home · Report · My Reports · Help"] --> HOME["Home: context and latest report"]
+  TABS --> REPORT["Report: existing A3 crop-to-result flow"]
+  TABS --> MINE["My Reports: status and timeline"]
+  TABS --> HELP["Help: verified information and support"]
+  REPORT --> RESULT["FAREI result or advice only"]
+  RESULT --> SEND["Optional farmer-confirmed report"]
+  SEND --> MINE
+  MINE -->|NEEDS_INFO only| REPLY["Reply on the same report"]
+  REPLY --> MINE
 ```
 
 ## A3 Final user flow
@@ -78,6 +80,8 @@ flowchart LR
    Treatment, amount per tank, waiting times, safety advice, FAREI page
 
 ALSO IN THE APP
+   Farmer tabs: Home | Report | My Reports | Help
+   My Reports: own reports, status timeline, reply only for NEEDS_INFO
    Farmer:   Check my product --> Banned / Phasing out / Restricted /
                                   Recommended / Unknown
    Officer:  APEX dashboard ----> Ministry residue test results
@@ -89,6 +93,27 @@ WHO BUILDS WHAT (roles in roles.md, A16)
    Database    text AI, step 5, amounts, check my product
    Cloud       server, deployment, APEX dashboard
 ```
+
+### Farmer app shell and report follow-up (D-35; target in #77–#82)
+
+Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
+
+No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+
+The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65, #73). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
+
+**Gap analysis: farmer-app plan to tickets**
+
+| Plan capability | Existing issue or child ticket |
+|---|---|
+| Report submission, records, status review and officer pages | #13, #65, #72, #73 |
+| PWA, camera, photo compression and offline drafts | #38, #40, #81 |
+| Farmer key, session and owner scoping | #77 |
+| Idempotent report APIs, list/detail, timeline and reply | #78 |
+| Four-tab shell, Home entry point and EN/FR wording | #79 |
+| My Reports screens, update badge and optional push | #80 |
+| Home/Help, weather, notices, My crops and notes | #82; #70, #58, #64, #61 |
+| Locality map and end-to-end integration tests | #62, #74 |
 
 ### Photo-state extension (planned under #60 and #72; not in the current code)
 
