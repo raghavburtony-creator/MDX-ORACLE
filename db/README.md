@@ -207,6 +207,22 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` are not checked against `problems`.
 - `water_nearby` takes any text up to 10 characters: use `yes`, `no`, `not_sure`.
 
+### Live smoke test
+
+`backend/tests/test_live_db.py` checks that the backend really talks to `cropdb`: the TLS connection, the three queries above, the routes that use them and the errors -20001, -20006 and -20007. It only reads.
+
+1. Copy `env.example` to `.env` at the repo root and set `DB_USER`, `DB_PASSWORD` and `DB_DSN`. Never commit `.env`. The database access list must allow your IP ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
+2. Load the data first (steps 4, 6 and 9 of the run order). From the repo root, with Python 3.12 and `pip install -r backend/requirements.txt`, run:
+
+   ```sh
+   python -m pytest backend/tests/test_live_db.py -v --tb=short
+   ```
+
+- Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
+- Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
+- -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
+- The paraquat case expects `UNKNOWN`; change it when the restricted list is loaded (#18).
+
 ## Symptom search results (29 Nov, tomato)
 
 Right problem in the top 3 for **18 of 20** test sentences, first for 11. The test sentences were written after reading the stored descriptions, so real farmers may do worse.
