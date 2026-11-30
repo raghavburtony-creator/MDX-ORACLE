@@ -1,11 +1,11 @@
 # Final user flow
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-04, D-05](../decisions/scope.md), [D-12 to D-18](../decisions/rules.md) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
 - **What it is:** The official app flow (A3): from choosing a crop to the treatment result, with its rules.
-- **In plain words:** The farmer shows or describes the problem, confirms it, answers three taps, and the database returns only legal, safe-to-harvest treatments with the amount per tank.
+- **In plain words:** The 4 December prototype uses the 75% warning; explicit photo states and matching farmer-screen wording are planned under #60 and #72.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
 
 ```mermaid
@@ -35,7 +35,7 @@ flowchart LR
    Take or upload a photo (or type)        Type what you see
    PHOTO AI suggests                       TEXT AI finds matches
           |                                       |
-   At least 75% sure?                             |
+   Current prototype: top-1 at least 75% sure?                             |
      |          |                                 |
     yes         no: "NOT SURE" warning            |
      |              [Try another photo] --> back to photo
@@ -89,6 +89,14 @@ WHO BUILDS WHAT (roles in roles.md, A16)
    Database    text AI, step 5, amounts, check my product
    Cloud       server, deployment, APEX dashboard
 ```
+
+### Photo-state extension (planned under #60 and #72; not in the current code)
+
+The current `ml/diagnose.py` returns ranked suggestions with confidence only; it does not return a `state`, detect unsupported leaf photos, or apply a top-1/top-2 margin. The current farmer flow uses the existing 75% warning.
+
+D-34 defines the later response: SUPPORTED requires top-1 confidence ≥0.75 and a top-1/top-2 margin ≥0.15; AMBIGUOUS means margin <0.15 (takes precedence when both conditions are low); LOW_CONFIDENCE means top-1 <0.75 when the margin is not below 0.15; UNSUPPORTED means a non-leaf image or crop outside the model. These thresholds are assumptions, not proven cut-offs.
+
+Issue #60 adds the model/API states and held-out evaluation. Issue #72 updates the screens: “Possible issue” for candidates, “Not sure” for LOW_CONFIDENCE and AMBIGUOUS, and “We can't recognise this photo” for UNSUPPORTED. Do not describe those states as implemented until the child issues land.
 
 **Rules**
 - AI only suggests the problem. The farmer confirms. The database chooses products and amounts.
