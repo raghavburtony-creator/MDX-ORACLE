@@ -4,17 +4,19 @@ Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residu
 
 | File | Rows | Source |
 |---|---|---|
-| `sources.csv` | 6 (one per document) | The documents the other files are typed from; the links below |
+| `sources.csv` | 7 (one per document or product page) | FAREI, the two SAPReF legal-list copies, three residue reports and the MCAF Paraquat 276 SL product page |
 | `crops.csv` | 1 (tomato) | FAREI p.425 |
 | `problems.csv` | 17 | FAREI p.425-437; names from [ml/README.md](../ml/README.md) and [A6.1](../docs/architecture/database.md#a61-pest-problem-names-add-to-problems-they-use-typed-symptoms) |
 | `treatments.csv` | 91 | FAREI p.429-436 |
 | `symptoms.csv` | 33 | University, government and Pacific island fact sheets, one link per row (not FAREI) |
 | `trade_names.csv` | 89 | FAREI p.446-450 (products with a tomato chemical, plus "Match 240 EC") |
-| `substance_status.csv` | 73 printed banned entries (74 chemicals: two entries name two each, one is listed twice) and 25 phase-out chemicals, plus 10 other spellings (109 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies |
+| `substance_status.csv` | 73 printed banned entries (74 chemicals: two entries name two each, one is listed twice), 25 phase-out chemicals, 10 other spellings and 1 MCAF restricted entry (110 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies; MCAF [Paraquat 276 SL product page](https://mcafcoop.com/product/paraquat-276-sl/) (21 May 2024) |
 | `residue_samples.csv` | 107 (one per sample, with or without a pesticide) | Pesticides Regulatory Office reports: [Oct 2025](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202025/Website%20%20REPORT%20PRA%20results%20OCT%202025.pdf), [May 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May%202026_updated_08_09_2026.pdf), [June 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf) |
 | `residue_detections.csv` | 133 (one per pesticide found) | Same reports |
 
 FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf). PDF page = printed page + 7. The PDFs are not stored in this repo.
+
+The MCAF record is deliberately narrow: the Paraquat 276 SL page identifies its active ingredient as Paraquat Dichloride 276 g/L, labels the product `RESTRICTED PESTICIDE` and says an MSIRI permit is required. The recorded date is the product page's publication date (21 May 2024). This is not a comprehensive register of restricted chemicals, and the row remains `UNVERIFIED` until a person checks it.
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
@@ -39,7 +41,7 @@ Compare every row with the PDF page, then sign.
 | 433 | Chemical pest products | 16 | | |
 | 434-436 | Disease products and advice | 10 | | |
 | 446-450 | Trade names and chemical families | 89 | | |
-| Legal lists | Every name and status | 109 | | |
+| Legal lists + MCAF | Every name and status; the restricted entry is product-specific | 110 | | |
 | Symptoms | Each sentence against its link in `symptoms.csv` | 33 | | |
 | Residue Oct 2025 | Every sample and pesticide against the report | 29 + 14 | | |
 | Residue May 2026 | Every sample and pesticide against the report | 34 + 53 | | |
