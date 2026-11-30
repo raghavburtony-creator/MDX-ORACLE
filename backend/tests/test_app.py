@@ -37,7 +37,9 @@ def upload(data, crop="tomato", name="leaf.jpg"):
 def test_a_photo_gets_up_to_three_suggestions_from_the_real_model(crop):
     response = upload(photo(), crop)
     assert response.status_code == 200
-    suggestions = response.json()["suggestions"]
+    reply = response.json()
+    assert reply["state"] in {"SUPPORTED", "LOW_CONFIDENCE", "AMBIGUOUS", "UNSUPPORTED"}
+    suggestions = reply["suggestions"]
     assert 1 <= len(suggestions) <= 3
     for item in suggestions:
         assert item["problem_id"] in LABELS and item["problem_id"].startswith(crop)

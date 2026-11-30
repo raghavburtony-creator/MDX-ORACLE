@@ -29,7 +29,7 @@ flowchart LR
 
 ### D-13 Below 75% sure, the app warns "Not sure"
 
-**Status:** Accepted, 28 Nov 2026. The suggestions are still listed. Which score the 75% uses is Q-03. Amended by D-34: the planned platform response also requires a top-1/top-2 margin and explicit photo states. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai).
+**Status:** Accepted, 28 Nov 2026. The suggestions are still listed. Which score the 75% uses is Q-03. Amended by D-34: the implemented platform response also requires a top-1/top-2 margin and explicit photo states. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai).
 
 ### D-14 Days to harvest: use the lower end; 14+ counts as 14
 
@@ -89,7 +89,7 @@ flowchart LR
 
 ### Q-12 Photos that aren't leaves, and pests chosen under "Spots on leaves"
 
-**Status:** Decided, 29 Nov 2026 (the user). The non-leaf part is superseded by D-37: the 4 December prototype adds a leaf-photo gate (#106). The photo hint and the 75% warning still apply, and pests go through "Insects or holes" (typing). D-34 adds the UNSUPPORTED state; #60 implements it and #72 supplies the farmer-facing wording.
+**Status:** Decided, 29 Nov 2026 (the user). The non-leaf part is superseded by D-37: the 4 December prototype adds a leaf-photo gate (#106). Pests go through "Insects or holes" (typing). D-34 and #60 implement the four-state response and thresholds, but until #106 lands the current model has no validated non-leaf detector: `UNSUPPORTED` is returned for crops outside the model or empty model results, not reliably for unrelated photos. The photo hint and 75% warning remain; #72 supplies the farmer-facing wording.
 
 ### Q-13 How officers log in to APEX
 
@@ -111,7 +111,7 @@ flowchart LR
 - `LOW_CONFIDENCE`: top-1 is below 0.75 and the margin is not below 0.15.
 - `UNSUPPORTED`: the image is not a leaf photo or its crop is outside the model.
 
-The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. #60 owns the model/API state and held-out evaluation; #72 owns farmer-facing state wording. Until those issues are implemented, the current code still returns ranked suggestions with confidence only and applies the existing 75% warning. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai), [A9](../architecture/screens.md#a9-farmer-screens), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
+The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. #60 owns the model/API state and held-out evaluation; #72 owns farmer-facing state wording. The state/API implementation is now present, but held-out metrics and reliable non-leaf rejection remain unverified; keep #60 open until its remaining acceptance criteria are met. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai), [A9](../architecture/screens.md#a9-farmer-screens), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
 
 ### D-37 The prototype checks that a photo is a leaf before diagnosis
 

@@ -363,7 +363,7 @@ def report(test_items, output):
     rows = {}
     for path, problem in test_items:
         crop = problem.split("_")[0]
-        names = [s["problem_id"] for s in diagnose(path.read_bytes(), crop, model_dir=output)]
+        names = [s["problem_id"] for s in diagnose(path.read_bytes(), crop, model_dir=output)["suggestions"]]
         row = rows.setdefault(problem, [0, 0, 0])
         row[0] += 1
         row[1] += names[:1] == [problem]

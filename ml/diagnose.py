@@ -2,7 +2,7 @@
 
 The backend calls one function:
 
-    diagnose(photo_bytes, crop) -> [{"problem_id": ..., "confidence": 0..1}, ...]
+    diagnose(photo_bytes, crop) -> {"state": ..., "suggestions": [{"problem_id": ..., "confidence": 0..1}, ...]}
 
 It returns up to 3 suggestions, best first. It never chooses a pesticide or a dose:
 the farmer confirms the problem and the database does the rest.
@@ -18,6 +18,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 CROPS = ("tomato", "chilli", "cabbage")
 IMAGE_SIZE = 224
+SUPPORTED_THRESHOLD = 0.75
+AMBIGUOUS_MARGIN = 0.15
+DIAGNOSIS_STATES = ("SUPPORTED", "LOW_CONFIDENCE", "AMBIGUOUS", "UNSUPPORTED")
 # The public API accepts only these formats; the ML data pipeline keeps its wider decoder.
 API_PHOTO_FORMATS = ("JPEG", "PNG", "WEBP")
 TRAINING_PHOTO_FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
@@ -131,19 +134,35 @@ def _own_probabilities(image, model_dir):
     return dict(zip(labels, output.tolist()))
 
 
-def diagnose(photo_bytes, crop, mock=False, model_dir=MODEL_DIR):
-    """Return up to 3 likely problems for this crop, best first.
+def diagnosis_state(suggestions):
+    """Apply D-34's confidence and margin gates to ranked model suggestions."""
+    if not suggestions:
+        return "UNSUPPORTED"
+    top1 = float(suggestions[0]["confidence"])
+    top2 = float(suggestions[1]["confidence"]) if len(suggestions) > 1 else 0.0
+    margin = top1 - top2
+    if margin < AMBIGUOUS_MARGIN:
+        return "AMBIGUOUS"
+    if top1 < SUPPORTED_THRESHOLD:
+        return "LOW_CONFIDENCE"
+    return "SUPPORTED"
 
-    An empty list means there is no photo model for the crop: ask for typed symptoms.
+
+def diagnose(photo_bytes, crop, mock=False, model_dir=MODEL_DIR):
+    """Return a D-34 state and up to three likely problems, best first.
+
+    UNSUPPORTED is returned for a crop outside this model or when no model can
+    produce suggestions. A dedicated non-leaf detector is not part of this model.
     mock=True gives a made-up reply for building the rest of the app.
     """
-    if crop not in CROPS:
-        raise ValueError(f"Unknown crop '{crop}'. Use one of: {', '.join(CROPS)}.")
     image = load_photo(photo_bytes)
+    if crop not in CROPS:
+        return {"state": "UNSUPPORTED", "suggestions": []}
     if mock:
-        return top_matches(MOCK_PROBABILITIES, crop)
-    suggestions = top_matches(_own_probabilities(image, model_dir), crop)
-    # Our own model wins. The ready-made one covers tomato until ours includes it.
-    if not suggestions and crop == "tomato":
-        suggestions = top_matches(_tomato_probabilities(image), crop)
-    return suggestions
+        suggestions = top_matches(MOCK_PROBABILITIES, crop)
+    else:
+        suggestions = top_matches(_own_probabilities(image, model_dir), crop)
+        # Our own model wins. The ready-made one covers tomato until ours includes it.
+        if not suggestions and crop == "tomato":
+            suggestions = top_matches(_tomato_probabilities(image), crop)
+    return {"state": diagnosis_state(suggestions), "suggestions": suggestions}

@@ -20,7 +20,10 @@ export interface Suggestion {
   confidence?: number;
 }
 
+export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNSUPPORTED";
+
 export interface DiagnoseReply {
+  state: DiagnosisState;
   suggestions: Array<{ problem_id: string; confidence: number }>;
 }
 

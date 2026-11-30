@@ -28,7 +28,7 @@ flowchart LR
 
 | Request | Sends | Gets back |
 |---|---|---|
-| `POST /api/diagnose` | photo, crop | up to 3 problems with confidence |
+| `POST /api/diagnose` | photo, crop | D-34 state and up to 3 possible problems with confidence |
 | `POST /api/symptoms` | crop, text | up to 3 problems |
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
@@ -48,7 +48,7 @@ server error.
 
 | Request | Request body | Reply |
 |---|---|---|
-| `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an empty list means ask for typed symptoms |
+| `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
 | `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20006 or -20007 also `"fallback": "tap_list"` ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
