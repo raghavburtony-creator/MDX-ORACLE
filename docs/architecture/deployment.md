@@ -46,7 +46,7 @@ Always Free limits: the database stops after 7 days without use (restart it in t
 
 **Moving to another account** (credit runs out, or the account has a problem). Code is in GitHub, so nothing is lost:
 1. New account: create Always Free database, VM and bucket (same names).
-2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs).
+2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs). Follow the clean-database rebuild checklist in [db/README.md](../../db/README.md#rebuilding-in-a-new-database-issue-45), then compare the row counts before switching over.
 3. Import the APEX app from `/apex`.
 4. Export `scans` from the old database as CSV and load them (or skip if they're demo data).
 5. Run `/deploy` setup on the new VM and update `.env`.
