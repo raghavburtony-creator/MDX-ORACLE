@@ -151,3 +151,35 @@ Our model covers all three crops, so the ready-made tomato model is no longer us
 - Leaf diseases only: no insects, no fruit. Our model has no spider mites or target spot: use typed symptoms.
 - There is no dedicated leaf-vs-non-leaf detector yet; a non-leaf image can still receive a disease suggestion. The rejection evaluation measures this limitation but does not remove it.
 - Test sets are small and not from Mauritius. Chilli and cabbage test photos come from the same collections as their training photos, so their scores will look better than real life.
+
+## Leaf-vs-non-leaf gate (issue #104)
+
+The separate gate's implementation and dataset requirements are in [LEAF_GATE_DATASET.md](LEAF_GATE_DATASET.md). The inference wrapper expects `models/leaf_gate.onnx` and `models/leaf_gate.json`; if either is missing it raises `LeafGateUnavailableError`. It never treats a crop-classifier prediction as proof that the input is a leaf.
+
+The team dataset has not yet been supplied, so **there is no trained gate, selected threshold, held-out score, or production integration in this change**. Do not claim non-leaf rejection is validated until those items are completed. The manifest validator can be run with:
+
+```bash
+python ml/leaf_gate_data.py ml/data/leaf-gate/manifest.jsonl
+```
+
+## Zero-shot leaf gate (issue #106; not yet enabled)
+
+The next issue adds a separate frozen CLIP ViT-B/32 image encoder. The exporter
+writes an ONNX image encoder and precomputed leaf/non-leaf text embeddings;
+the request path uses only ONNX Runtime, NumPy and Pillow. It does not load
+PyTorch or a tokenizer. See [LEAF_GATE_DATASET.md](LEAF_GATE_DATASET.md) for the
+dataset contract, export, threshold selection and deployment steps.
+
+Export with `python ml/export_leaf_gate.py --output-dir ml/models`. The exported
+config deliberately has no threshold. Supply a reviewed manifest and run
+`python ml/tune_leaf_gate.py ml/data/leaf-gate/manifest.jsonl` to select one
+using validation data only. After freezing it, run the same command with
+`--evaluate-held-out` to produce the held-out report once.
+
+**Current status (#106):** the exporter, ONNX inference path,
+validation/held-out reporting scripts and backend route integration are present.
+The route remains disabled by default. The team dataset has not yet been
+supplied, so no threshold or held-out score is available. The ONNX model has not
+been exported or measured on the VM; size, RAM and latency are unknown. Keep
+`LEAF_GATE_ENABLED` off until the dataset evaluation, model licence review and
+deployment checks pass.
