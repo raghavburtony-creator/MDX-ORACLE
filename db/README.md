@@ -42,7 +42,9 @@ Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-o
 
 ## Farmer reports
 
-Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. After step 5 (`check_seed.sql`), run `check_reports.sql` and expect both PASS lines. The check inserts a temporary tomato report, so it must not run before the tomato seed rows exist. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration. The `08_reports.sql` and `check_reports.sql` scripts still need to be run on `cropdb`; no live result is claimed here.\n\n<a id="upgrading-a-database-made-before-58"></a>
+Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. After step 5 (`check_seed.sql`), run `check_reports.sql` and expect both PASS lines. The check inserts a temporary tomato report, so it must not run before the tomato seed rows exist. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration. The `08_reports.sql` and `check_reports.sql` scripts still need to be run on `cropdb`; no live result is claimed here.
+
+<a id="upgrading-a-database-made-before-58"></a>
 
 ## Upgrading a database made before #58
 
