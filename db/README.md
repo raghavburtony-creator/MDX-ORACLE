@@ -34,7 +34,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-On our `cropdb` (30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58)): 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Upgrading a database made before #58
 
@@ -238,7 +238,7 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
 - Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
 - -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
-- The paraquat case expects `UNKNOWN`; change it when the restricted list is loaded (#18).
+- The paraquat case expects `RESTRICTED` from the MCAF product-page row after step 4; `lindane` remains `BANNED`. The live database still needs the refreshed seed and checks.
 - The database must have the #58 scripts. Against an older one, the two query tests fail because the new columns are missing.
 
 ## Symptom search results (29 Nov, tomato)
