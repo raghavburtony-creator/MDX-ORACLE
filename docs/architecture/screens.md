@@ -17,11 +17,14 @@ flowchart LR
   REPORT --> MINE
   MINE -->|NEEDS_INFO| REPLY["Reply on same report"]
   REPLY --> MINE
+  I["Install hint or installed PWA"] --> TABS
+  O["No signal: no advice shown"] -.-> REPORT
 ```
 
 ## A9 Farmer screens
 
 1. Crop and problem:
+   - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
    - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
    - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background.
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning.
@@ -62,6 +65,14 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. They are a 
 “Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
 
 The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
+
+**Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
+
+The service worker activates a newly built shell as soon as its files are ready and removes the
+previous version's shell cache. An already open page remains safe because advice is never cached;
+the next navigation or app open uses the new shell.
+
+**Officer link:** the footer shows **“For officers: residue results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
 ### Planned trust-state and report changes (#60 and #72)
 

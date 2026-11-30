@@ -2,7 +2,7 @@
 
 A crop and pesticide decision-support app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. The wider platform roadmap adds provenance, protected farmer reports, Spatial aggregation and an authenticated APEX officer application; those capabilities are specified in [A21](docs/architecture/expansion.md) and are not claimed as deployed.
 
-> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. A first backend is in place; the database connection, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
+> **Status (30 Nov 2026):** the photo AI, FastAPI backend and first TypeScript farmer screens are in place. The installable PWA shell works locally; the live HTTPS deployment, complete result screen and dashboard are still being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
 ## How it works
 
@@ -43,7 +43,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 | [ml/](ml/README.md) | Photo AI: `diagnose()` currently returns ranked confidence scores; state field is planned in #60 |
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
 | `backend/` | The FastAPI app: photo diagnosis works; the other three requests return made-up replies |
-| `frontend/` | To come: the TypeScript screens |
+| `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
 | `apex/`, `deploy/` | To come: the exported APEX app; server setup |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
@@ -69,7 +69,23 @@ python -m pytest backend/tests
 uvicorn backend.app:app --reload   # then open http://127.0.0.1:8000/docs
 ```
 
-The screens steps are added here when that code lands.
+**Frontend** (Node 22), from `frontend/`:
+
+```sh
+npm ci
+npm run dev          # local Vite server
+npm run lint
+npm run build        # writes the PWA and service worker to frontend/dist
+npm test
+npm run test:design
+```
+
+Set `VITE_API_MODE=mock` for the frontend-only mock client. Copy `env.example` to `.env`
+at the repository root before starting Vite or running the build. The optional public
+`VITE_APEX_OFFICER_URL` is read from that root file **at build time** to show the
+officer-dashboard footer link; changing it requires another `npm run build`. After the
+build, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside localhost
+needs HTTPS.
 
 ## Setup for coding agents
 
