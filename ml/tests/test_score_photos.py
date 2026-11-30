@@ -7,7 +7,9 @@ def reply(*pairs):
 
 
 def test_every_test_folder_maps_to_a_problem_the_model_can_name():
-    assert set(e.FOLDERS.values()) <= set(d.TOMATO_LABELS.values())
+    import json
+    labels = set(json.loads((d.MODEL_DIR / "labels.json").read_text(encoding="utf-8")))
+    assert set(e.FOLDERS.values()) <= labels
 
 
 def test_score_counts_first_place_and_top_three_per_problem():
