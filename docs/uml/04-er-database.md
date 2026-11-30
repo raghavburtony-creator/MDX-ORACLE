@@ -141,6 +141,46 @@ erDiagram
   treatments ||--o{ treatment_records : referenced
 ```
 
+## Implemented farmer report schema (#65)
+
+```mermaid
+erDiagram
+  crops ||--o{ farmer_reports : concerns
+  problems ||--o{ farmer_reports : farmer_confirms
+  farmer_reports ||--o{ report_reviews : reviewed_by
+
+  farmer_reports {
+    int report_id PK
+    text owner_hash
+    text crop_id FK
+    text problem_id FK
+    text ai_candidate
+    number ai_confidence
+    char farmer_confirmed
+    text description
+    text photo_object_name
+    text photo_content_type
+    text locality
+    text location_precision
+    timestamp submitted_at
+    text status
+    text data_source
+    char demo_flag
+  }
+  report_reviews {
+    int review_id PK
+    int report_id FK
+    text reviewer_id
+    text reviewer_role
+    timestamp reviewed_at
+    text previous_status
+    text decision
+    text notes
+  }
+```
+
+The backend returns no owner hash or object name to officers. Photo bytes remain in private storage, not Oracle. Status updates and review-history inserts are performed together by `review_pkg`.
+
 ## Planned A21 schema families
 
 These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
