@@ -52,7 +52,7 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .bottom-nav__item.is-active { background: var(--color-brand-soft); color: var(--color-brand-text); font-weight: 800; }
 .bottom-nav__item:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
 .bottom-nav__icon { font-size: 1.15rem; line-height: 1.1; }
-.bottom-nav__label { font-size: 0.75rem; line-height: 1.2; overflow-wrap: anywhere; }
+.bottom-nav__label { font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .network-status { border-radius: 999px; font-size: var(--font-size-small); font-weight: 700; margin: 0; padding: var(--space-2) var(--space-3); }
 .network-status--online { background: var(--color-brand-soft); color: var(--color-brand-text); }
 .network-status--offline { background: var(--color-info-background); color: var(--color-info-text); }
