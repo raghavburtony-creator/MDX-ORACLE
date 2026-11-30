@@ -25,7 +25,7 @@ flowchart LR
 
 ### Secrets and environment
 
-- Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` lists variable names only; it never contains values.
+- Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` may list safe non-secret defaults, but never credentials or connection details.
 - The backend uses explicit `APP_ENV=development` or `production` (default: production): development fixture replies carry both `mock: true` and `demo: true`; production fails at startup if database settings or either required model file (`crop_model.onnx`, `labels.json`) is missing and never falls back to mock agricultural answers.
 - If only some database settings are present, fail startup rather than running with a partial configuration. Never print secrets or connection details in errors or logs.
 
