@@ -85,7 +85,8 @@ flowchart LR
 | [uml/07-sequence-recommend.md](uml/07-sequence-recommend.md) | — | Sequence: getting the recommendation. |
 | [uml/08-activity-farmer-flow.md](uml/08-activity-farmer-flow.md) | — | Activity diagram: the whole farmer flow. |
 | [uml/09-sequence-check-product.md](uml/09-sequence-check-product.md) | — | Sequence: Check my product. |
-| [uml/10-sequence-save-scan.md](uml/10-sequence-save-scan.md) | — | Sequence: best-effort scan persistence after the farmer's choice. |\n| [uml/11-sequence-report-review.md](uml/11-sequence-report-review.md) | — | Sequence: farmer report submission and officer review. |
+| [uml/10-sequence-save-scan.md](uml/10-sequence-save-scan.md) | — | Sequence: best-effort scan persistence after the farmer's choice. |
+| [uml/11-sequence-report-review.md](uml/11-sequence-report-review.md) | — | Sequence: farmer report submission and officer review. |
 
 ## Event and background
 
