@@ -173,7 +173,7 @@ def submit_report(
     return {"report_id": report_id, "status": "NEW", "message": "Awaiting verification"}
 
 
-@router.get("/officer/farmer-reports")
+@router.get("/farmer-reports")
 def list_reports(request: Request,
                  claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
     """Officer queue; never returns the farmer owner hash or private object name."""
@@ -181,7 +181,7 @@ def list_reports(request: Request,
     return {"reports": _query(_pool(request), LIST_REPORTS, {})}
 
 
-@router.get("/officer/farmer-reports/{report_id}/photo")
+@router.get("/farmer-reports/{report_id}/photo")
 def report_photo(report_id: int, request: Request,
                  claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
     """Stream a private report photo only after an officer role check."""
@@ -202,7 +202,7 @@ def report_photo(report_id: int, request: Request,
     })
 
 
-@router.post("/officer/farmer-reports/{report_id}/review")
+@router.post("/farmer-reports/{report_id}/review")
 def review_report(
     report_id: int,
     request: Request,
