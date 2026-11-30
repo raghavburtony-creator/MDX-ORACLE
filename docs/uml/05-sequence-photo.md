@@ -24,9 +24,22 @@ sequenceDiagram
     S-->>F: try again in a minute
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
-    B->>M: diagnose(photo_bytes, crop)
-    M-->>B: state + up to 3 problem_id / confidence suggestions
-    B-->>S: state + suggestions
+    alt LEAF_GATE_ENABLED
+      B->>B: verify gate model checksum and validation threshold
+      alt gate unavailable
+        B-->>S: demo-marked UNSUPPORTED in development; 503 in production
+      else gate rejects non-leaf
+        B-->>S: UNSUPPORTED; crop model is not called
+      else gate accepts leaf
+        B->>M: diagnose(photo_bytes, crop)
+        M-->>B: D-34 state + up to 3 suggestions
+        B-->>S: state + suggestions
+      end
+    else gate disabled (default)
+      B->>M: diagnose(photo_bytes, crop)
+      M-->>B: D-34 state + up to 3 suggestions
+      B-->>S: state + suggestions
+    end
     S-->>F: farmer confirms a possible issue; #72 owns state-specific wording
   end
 ```

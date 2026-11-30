@@ -18,6 +18,7 @@ class Settings:
     cors_origins: tuple[str, ...]
     rate_limit_per_minute: int
     trusted_proxy_ips: frozenset[str]
+    leaf_gate_enabled: bool
 
 
 def get_settings(environ=None):
@@ -31,6 +32,11 @@ def get_settings(environ=None):
     app_env = (environ.get("APP_ENV") or "production").strip().lower()
     if app_env not in {"development", "production"}:
         raise RuntimeError("APP_ENV must be 'development' or 'production'.")
+
+    raw_leaf_gate = (environ.get("LEAF_GATE_ENABLED") or "false").strip().lower()
+    if raw_leaf_gate not in {"true", "false"}:
+        raise RuntimeError("LEAF_GATE_ENABLED must be 'true' or 'false'.")
+    leaf_gate_enabled = raw_leaf_gate == "true"
 
     origins = []
     for item in environ.get("CORS_ORIGINS", "").split(","):
@@ -85,6 +91,7 @@ def get_settings(environ=None):
         cors_origins=tuple(origins),
         rate_limit_per_minute=rate_limit,
         trusted_proxy_ips=frozenset(trusted_proxy_ips),
+        leaf_gate_enabled=leaf_gate_enabled,
     )
 
 
