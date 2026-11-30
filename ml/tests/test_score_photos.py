@@ -43,7 +43,8 @@ def test_evaluate_folder_scores_each_photo_against_its_folder(tmp_path):
     (folder / "001.jpg").write_bytes(b"good")
     (folder / "002.jpg").write_bytes(b"broken")
 
-    def predict(photo):
+    def predict(photo, crop):
+        assert crop == "tomato"
         if photo == b"broken":
             raise ValueError("not a photo")
         return reply(("tomato_late_blight", 0.7))
@@ -52,3 +53,55 @@ def test_evaluate_folder_scores_each_photo_against_its_folder(tmp_path):
 
     assert records == [("tomato_late_blight", reply(("tomato_late_blight", 0.7)))]
     assert [path.name for path in skipped] == ["002.jpg"]
+
+
+
+def test_score_reports_top1_top3_and_ece_for_state_envelopes():
+    records = [
+        ("tomato_early_blight", {
+            "state": "SUPPORTED",
+            "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.9}],
+        }),
+        ("tomato_healthy", {
+            "state": "LOW_CONFIDENCE",
+            "suggestions": [{"problem_id": "tomato_leaf_mold", "confidence": 0.6}],
+        }),
+    ]
+    result = e.score(records)
+    assert result["total"] == 2
+    assert result["top1_accuracy"] == 0.5
+    assert result["top3_accuracy"] == 0.5
+    assert result["ece"] == 0.25
+    assert result["per_crop"]["tomato"] == {"total": 2, "first": 1, "top3": 1}
+
+
+def test_score_measures_rejection_of_unsupported_photos():
+    unsupported = [
+        (None, {"state": "UNSUPPORTED", "suggestions": []}),
+        (None, {"state": "LOW_CONFIDENCE", "suggestions": []}),
+    ]
+    result = e.score([], unsupported_records=unsupported)
+    assert result["unsupported_rejection"] == 0.5
+    assert result["unsupported_total"] == 2
+
+
+def test_evaluation_aborts_when_a_test_image_is_in_training(tmp_path):
+    training = tmp_path / "train"
+    held_out = tmp_path / "test"
+    training.mkdir()
+    held_out.mkdir()
+    (training / "train.jpg").write_bytes(b"same image")
+    (held_out / "test.jpg").write_bytes(b"same image")
+    import pytest
+    with pytest.raises(ValueError, match="also occur in training"):
+        e.assert_no_training_overlap(held_out, training)
+
+
+def test_evaluation_hash_guard_accepts_distinct_images(tmp_path):
+    training = tmp_path / "train"
+    held_out = tmp_path / "test"
+    training.mkdir()
+    held_out.mkdir()
+    (training / "train.jpg").write_bytes(b"training image")
+    (held_out / "test.jpg").write_bytes(b"held-out image")
+    assert e.assert_no_training_overlap(held_out, training) == 1
