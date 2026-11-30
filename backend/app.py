@@ -142,7 +142,7 @@ async def limit_photo_requests(request: Request, call_next):
         route = "/api/farmer-reports/reply" if is_reply else path
         if not request.app.state.rate_limiter.allow(f"{route}:{client_ip}"):
             return JSONResponse(
-                {"detail": "Too many photo requests. Please try again in a minute."},
+                {"detail": "Too many requests. Please try again in a minute."},
                 status_code=429,
                 headers={"Retry-After": "60"},
             )

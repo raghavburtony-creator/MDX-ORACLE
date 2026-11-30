@@ -124,8 +124,14 @@ class Cursor:
         elif sql == reports.INSERT_REPLY:
             if pool.fail_reply:
                 raise pool.fail_reply
+            asked = [v["reviewed_at"] for v in pool.reviews
+                     if v["report_id"] == rid and v["decision"] == "NEEDS_INFO"]
+            last_ask = max(asked) if asked else None
+            # One answer per officer request (the NOT EXISTS of INSERT_REPLY).
+            answered = any(p["report_id"] == rid and last_ask is not None and p["created_at"] > last_ask
+                           for p in pool.replies)
             ok = [r for r in pool.reports if r["report_id"] == rid and r["owner_hash"] == owner
-                  and r["status"] == "NEEDS_INFO"]
+                  and r["status"] == "NEEDS_INFO" and not answered]
             for _ in ok:
                 pool.replies.append({"report_id": rid, "body": binds["body"],
                                      "created_at": START + timedelta(hours=9 + len(pool.replies))})
@@ -301,6 +307,19 @@ def test_reply_while_needs_info_is_201_and_shows_in_the_timeline(env):
     assert pool.commits == 1
 
 
+def test_a_second_reply_waits_until_the_officer_asks_again(env):
+    http, pool, _ = env
+    report = pool.add_report(auth.owner_id(KEY_A))
+    pool.add_review(report, "NEEDS_INFO", "First question.", hours=1)
+    url = f"/api/farmer-reports/{ref_of(report)}/reply"
+    assert http.post(url, headers=bearer(), json={"body": "First answer"}).status_code == 201
+    again = http.post(url, headers=bearer(), json={"body": "Flood"})
+    assert again.status_code == 409 and len(pool.replies) == 1
+    pool.add_review(report, "NEEDS_INFO", "One more question.", hours=20)  # the officer asks again
+    assert http.post(url, headers=bearer(), json={"body": "Second answer"}).status_code == 201
+    assert len(pool.replies) == 2
+
+
 def test_reply_to_another_farmers_report_is_404(env):
     http, pool, _ = env
     report = pool.add_report(auth.owner_id(KEY_A), status="NEEDS_INFO")
@@ -344,11 +363,13 @@ def test_without_a_database_the_routes_answer_with_a_flagged_sample(monkeypatch)
     app.state.pool = None
     http = TestClient(app)
     mine = http.get("/api/farmer-reports/mine", headers=bearer()).json()
-    assert mine["mock"] is True and mine["reports"][0]["ref"] == reports.MOCK_REF
+    assert mine["mock"] is True and mine["demo"] is True  # D-33: fixture replies say both
+    assert mine["reports"][0]["ref"] == reports.MOCK_REF
     detail = http.get(f"/api/farmer-reports/{reports.MOCK_REF}", headers=bearer()).json()
     assert detail["mock"] is True and detail["status"] == "NEEDS_INFO"
     reply = http.post(f"/api/farmer-reports/{reports.MOCK_REF}/reply", headers=bearer(), json={"body": "hi"})
-    assert reply.status_code == 201 and reply.json()["mock"] is True
+    assert reply.status_code == 201 and reply.json()["mock"] is True and reply.json()["demo"] is True
+    assert detail["demo"] is True
     assert http.get("/api/farmer-reports/R-2026-000002", headers=bearer()).status_code == 404
 
 
@@ -358,3 +379,5 @@ def test_the_reply_route_is_rate_limited_across_references(env):
     codes = [http.post(f"/api/farmer-reports/R-2026-00010{n}/reply", headers=bearer(),
                        json={"body": "hi"}).status_code for n in range(4)]
     assert codes[:2] == [404, 404] and codes[2:] == [429, 429]  # 404: no such report; still counted
+    limited = http.post("/api/farmer-reports/R-2026-000109/reply", headers=bearer(), json={"body": "hi"})
+    assert limited.json()["detail"] == "Too many requests. Please try again in a minute."  # neutral text

@@ -81,11 +81,18 @@ MY_REPLIES = """
      ORDER BY created_at, reply_id
 """
 # The status test is part of the INSERT, so a status change cannot slip in between a check
-# and the write.
+# and the write. One answer per officer request: a second reply is refused until the officer
+# asks again (a NEEDS_INFO review newer than the last reply), so one farmer cannot flood the
+# officer's view.
 INSERT_REPLY = """
     INSERT INTO report_replies (report_id, body)
-    SELECT report_id, :body FROM farmer_reports
-     WHERE report_id = :report_id AND owner_hash = :owner_hash AND status = 'NEEDS_INFO'
+    SELECT r.report_id, :body FROM farmer_reports r
+     WHERE r.report_id = :report_id AND r.owner_hash = :owner_hash AND r.status = 'NEEDS_INFO'
+       AND NOT EXISTS (
+         SELECT 1 FROM report_replies p
+          WHERE p.report_id = r.report_id
+            AND p.created_at > (SELECT MAX(v.reviewed_at) FROM report_reviews v
+                                 WHERE v.report_id = r.report_id AND v.decision = 'NEEDS_INFO'))
 """
 LIST_REPORTS = """
     SELECT report_id, crop_id, problem_id, ai_candidate, ai_confidence,
@@ -394,7 +401,7 @@ def _mock_list():
     return {"reports": [{
         "ref": MOCK_REF, "crop": MOCK_DETAIL["crop"], "created_at": MOCK_SUBMITTED_AT,
         "description": MOCK_DETAIL["description"][:80], "status": "NEEDS_INFO",
-        "last_update": MOCK_ASKED_AT}], "mock": True}
+        "last_update": MOCK_ASKED_AT}], "mock": True, "demo": True}
 
 
 def _own_report(pool, ref: str, owner_hash: str):
@@ -457,7 +464,7 @@ def my_report(ref: str, request: Request, claims: dict = Depends(auth.require_fa
     if pool is None:
         if ref != MOCK_REF:
             raise HTTPException(404, "Report not found.")
-        return MOCK_DETAIL | {"mock": True}
+        return MOCK_DETAIL | {"mock": True, "demo": True}
     return _detail(pool, _own_report(pool, ref, claims["sub"])) | {"mock": False}
 
 
@@ -472,7 +479,7 @@ def reply_to_officer(ref: str, reply: ReplyRequest, request: Request,
     if pool is None:
         if ref != MOCK_REF:
             raise HTTPException(404, "Report not found.")
-        return MOCK_DETAIL | {"mock": True}  # nothing is written without a database
+        return MOCK_DETAIL | {"mock": True, "demo": True}  # nothing is written without a database
     report = _own_report(pool, ref, claims["sub"])
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
@@ -488,5 +495,5 @@ def reply_to_officer(ref: str, reply: ReplyRequest, request: Request,
             code if code is not None else "none")
         raise HTTPException(503, "Your answer could not be saved. Please try again.") from None
     if not written:
-        raise HTTPException(409, "The officer is not waiting for an answer on this report.")
+        raise HTTPException(409, "The officer is not waiting for an answer on this report. If you already answered, the officer will look at it.")
     return _detail(pool, _own_report(pool, ref, claims["sub"])) | {"mock": False}
