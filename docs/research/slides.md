@@ -34,7 +34,7 @@ Structure and timings are from the organisers' email (received 28 Nov). The cont
 | 2 Problem | 1:00 | Problem, users and stakeholders, SIDS relevance, evidence | May + June 2026 PRO reports: 34/78 marked not recommended for that crop; 7/78 above the legal limit; flags may overlap and two months are not national prevalence |
 | 3 Solution and demo | 1:00 + 2:30 demo | Simple explanation, architecture, Oracle technology and why, prototype link, live demo | Farmer confirms; AI names the problem; Oracle data + PL/SQL apply rules. Demo path: early-blight photo, typed whitefly symptoms, Lindane lookup, 16 L harvest-wait case |
 | 4 Innovation and impact | 1:15 | Difference from existing apps, impact, SDG contribution, indicators, assumptions, validation | Photo model: 56/69 top 3; symptom search: 18/20 top 3; small curated tests, not farmer validation |
-| 5 Next steps | 0:30 | Next steps, other SIDS, partners needed, take-home message | Complete phone flow and deployment; FAREI / PRO review; farmer pilot; French and Kreol; adapt only with each island's official guide and legal lists |
+| 5 Open issue roadmap and close | 0:30 | Priorities, realistic next steps, partner support, take-home message | 50 tracked open issues across 23 MVP/readiness items, platform expansion #56 (18 children) and farmer PWA #75 (7 children); sequence MVP → trust gates → reporting/PWA → officer platform |
 
 **Demo (2:30), only after the app and live database have passed the readiness checks:** early-blight tomato photo and farmer confirmation (0:50); typed whitefly sentence with whitefly first (0:40); Lindane product lookup showing `BANNED` (0:25); early blight, 16 L, 3 days, water `no`, showing Azoxystrobin 16 mL and Difenoconazole hidden for its 7-day wait (0:30); close on the source and reason (0:05). Use the phone app directly, as the organisers require. As checked on 30 Nov 2026, frontend PR [#54](https://github.com/raghavburtony-creator/MDX-ORACLE/pull/54) and deployment PR [#48](https://github.com/raghavburtony-creator/MDX-ORACLE/pull/48) were still open; the APEX dashboard was not ready for this demo. Do not present mock responses as live database results. The `/docs` API walk-through is only a rehearsal fallback, not a substitute for the required app demo.
 
@@ -78,6 +78,23 @@ These numbers are for this product only. Every product has its own dose in the d
 **Assumptions:** farmers have a phone with internet and can read English; the 2019 guide is still current apart from the legal lists; farmers follow the advice.
 
 **Validation:** automated tests; a second person checks the data against the PDF; then FAREI officers review the data and a small farmer pilot compares the app's advice with an officer's.
+
+#### Open GitHub issue map (snapshot: 30 November 2026)
+
+The tracker has **50 open issues**. The counts below include the two epic parent issues and classify the open items by delivery stream; they are not a claim that the work is completed.
+
+| Workstream | Open issues | Coverage |
+|---|---:|---|
+| Competition MVP and readiness | 23 | #7, #10–13, #17–24, #34–38, #40, #43, #45–46, #55. Includes the farmer flow and crop/product data; VM/HTTPS and DB access; APEX; CI, smoke tests and rehearsal; reliability, backup and documentation. |
+| Trusted platform (#56) | 19 (epic + 18 children) | #57–60 are the P0 gates: decisions/spec sync, provenance and verification, production hardening/no silent mocks, and explicit photo-AI states with held-out evaluation. #61–67 add farm/field, spatial, staged ingestion, knowledge, report review, data quality and roles. #68–74 add cited officer assistance, controlled analytics, weather context, farmOS adapter, farmer-screen trust/reporting, APEX officer pages and integration tests. |
+| Farmer PWA (#75) | 8 (epic + 7 children) | #76–78 establish the flow decision, device identity and My Reports APIs with safe retries; #79–80 add Home/Report/My Reports/Help navigation and follow-up screens; #81–82 add offline text drafts, weather/notices, Help and My Crops. |
+
+**Near-term delivery order:** finish and verify the phone MVP (#7, #10, #11); finish the live deployment and restrict DB access (#19, #20); complete the officer demo view and data checks (#21, #22); publish the repo and pitch assets (#23, #24); prove the real backend-to-cropdb path (#34). Keep the laptop mock path as a clearly labelled fallback (#43), never as live data. Other MVP work includes #12–13, #17–18, #35–38, #40, #45–46 and #55; potato (#37) and some data/backup tasks are explicitly lower priority or conditional.
+
+The platform expansion starts with #57 before its dependent P0 work (#58–60), then uses verified sources and production controls as prerequisites for its data, reporting and officer modules. The farmer PWA sequence is #76 → #77 → #78 → (#79 and #80) → #81 → #82. Do not promise dates or feature completion beyond the issue priorities and dependencies.
+
+Six pull requests were open at this snapshot: #48, #49, #53, #54, #83 and #84. Open PRs are pending work, not merged features. Refresh the tracker before the actual pitch because issue and PR states can change.
+
 
 #### 7-minute run-of-show
 
