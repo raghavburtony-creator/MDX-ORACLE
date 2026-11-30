@@ -108,7 +108,7 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 | **Being phased out** | On the DCCB phase-out list | Orange: "Being phased out. Use this alternative instead." |
 | **Restricted** | Needs a permit (e.g. paraquat) | Orange: "Permit needed" |
 | **Recommended** | In the FAREI guide, in a row a person has checked ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)), and on neither list above | Green, with the dose |
-| **Unknown** | Not in our data, or only in rows no person has checked | Grey: "Not in our data. Ask FAREI." (inaccurate for the second case; the wording still has to change) |
+| **Unknown** | Not in our data, or only in rows no person has checked | Grey, "Unknown does not mean safe", then "We could not find it on our lists", or, when the reply names a source, "It is in our data but not yet checked by a person" |
 
 **Steps**
 1. Type both lists into a `substance_status` table: active ingredient, status, list name, date.
