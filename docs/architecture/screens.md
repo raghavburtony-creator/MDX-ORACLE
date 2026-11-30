@@ -1,11 +1,11 @@
 # Farmer screens
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05](../decisions/scope.md), [D-13, D-16, D-34, D-35](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05, D-36](../decisions/scope.md), [D-13, D-16, D-34, D-35](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
-- **What it is:** The farmer screens (A9), including the planned four-tab shell and report-follow-up screens.
-- **In plain words:** Report keeps the FAREI treatment flow; Home, My Reports and Help add sourced context and report follow-up without a new chemical workflow.
+- **What it is:** The farmer screens (A9), including the implemented four-tab shell and existing crop-report flow.
+- **In plain words:** Report keeps the FAREI treatment flow; Home, My Reports and Help add context and report follow-up without a new chemical workflow.
 - **Related files:** [user-flow.md (A3)](user-flow.md) · [endpoints.md (A8)](endpoints.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [agriculture.md (P2.6 safety)](../research/agriculture.md) · [decisions: rules](../decisions/rules.md)
 
 ```mermaid
@@ -23,6 +23,10 @@ flowchart LR
 
 ## A9 Farmer screens
 
+**Current shell (#79):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, and reserved weather/notice slots for #82. My Reports and Help are clear placeholders until #80 and #82 provide their real content; no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
+
+**Language:** the shared shell and interface labels support English and French; the selection is stored on the device. First-pass French interface strings in `frontend/src/i18n/fr.ts` are marked **TO REVIEW**. The water-safety question, FAREI-derived advice, pesticide guidance, emergency text and other safety-critical copy remain in English until a fluent reviewer checks it against the source. Unreviewed strings fall back to English (D-36). Kreol is not included.
+
 1. Crop and problem:
    - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
    - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
@@ -35,12 +39,24 @@ flowchart LR
    - Days to harvest are 0, 1-2, 3-6, 7-13 or 14+. The screen sends the lower end: 0, 1, 3, 7 or 14.
    - Water within 16 m (about 20 steps) is Yes, No or Not sure. It sends `yes`, `no` or `not_sure`; the screen states that 16 m is a cautious trigger, not a legal spraying distance.
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
-3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
-4. Check my product.
+3. Result (`frontend/src/screens/result.ts`, #11): built from the rows of `POST /api/recommend` in `sort_order`.
+   - **One product card** (the first shown row) with its amount per tank, its interval ("Repeat every 7-14 days") and its `notes` (products used taking turns, e.g. Fungus Leaf Control and PF Control 83, p.435). Any other shown rows sit behind "More options" (D-16).
+   - **Amount per tank** to at most 2 decimals, with the partner product's amount for mixed pairs. Under every amount: "Spray until the leaves are evenly wet; stop before they drip" and "For a bigger field, refill and add the same amount each time". A row with no amount (bait) shows FAREI's instruction text instead; the screen never calculates one.
+   - **Waiting times:** re-entry hours and days before harvest. An empty value shows "unknown", never 0.
+   - **Hidden products** are listed with the reason: "Hidden: needs N days before harvest", "Hidden: being phased out" (never "banned" or "illegal" for phase-out), "Hidden: on the banned list". A restricted row stays visible with "Restricted: a permit is needed to buy or use this. Check with FAREI before use."
+   - **Water** (yes or not sure): the unsprayed-strip line and "16 m is a cautious trigger, not a legal spraying distance".
+   - **Pests** (insect, mite): "Spray only when the pests are present. Do not repeat the same product or chemical family (FAREI p.428)."
+   - **Nothing to spray:** rows but all hidden shows "No safe option in our data. Contact FAREI." (with 0 days: "Harvest first. Nothing in our data is safe to spray this close to harvest. Contact FAREI.", Q-05); no rows shows the database's no-pesticide advice, or "No FAREI treatment listed. Contact FAREI.".
+   - **Always:** safety steps (FAREI p.29-31, [P2.6](../research/agriculture.md)), SAMU 114 or 999 (marked "still to be confirmed" until `EMERGENCY_NUMBERS_VERIFIED` is set), "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app." and the FAREI page on each card. A reply with `mock: true` shows "Demo data. Not real advice." (D-33). "None of these" and "Not sure" stay on the confirm screen and never lead here.
+4. Check my product (`frontend/src/screens/check-product.ts`, #12): reached from "Check my product" under the crop list; "Back" returns there. It is not a step of the main flow, but it belongs to the Report tab (the Report tab stays active) and, like the crop list, shows the offline screen when there is no signal.
+   - A labelled search box sends the typed name to `GET /api/check-product?q=`. Empty shows "Type a product or chemical name."; under 3 letters shows "Type at least 3 letters." and sends nothing.
+   - **Every row** of the reply is shown (one per name and chemical), worst status first: Banned, Phasing out, Restricted, Recommended, Unknown. Each has a status chip, a plain explanation, the matched name, the chemical, how it matched and the legal list's name. A status the screen does not know is shown as Unknown. Values are escaped.
+   - **Wording:** Banned "On the banned list. Do not buy or use it."; Phasing out "Being phased out. Do not buy it." (never "banned" or "illegal", Q-09); Restricted uses the Q-09 line; Recommended "In our tomato data" and nothing more; Unknown "Unknown does not mean safe". No dose or waiting time is shown here.
+   - **No match** ("No match in our lists. This does not mean it is safe.") and **request errors** ("We could not check this product. Do not assume it is safe.") never read as safe. The page ends with the FAREI source line, and a reply with `mock: true` shows "Demo data. Not real advice." (D-33). The frontend mock client follows `backend/mocks.py`: Lindane is Banned, any other name (paraquat, until #18 loads the restricted list) is Unknown, under 3 characters gives no rows.
 
-### Farmer app shell and report follow-up (D-35; planned under #77–#82)
+### Farmer app shell and report follow-up (D-35; shell in #79, report follow-up under #77–#82)
 
-The four tabs are **Home**, **Report**, **My Reports** and **Help**. They are a navigation shell around the existing A3 flow, not four different ways to choose a pesticide.
+The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports remains a placeholder until #78/#80 supply report data and actions; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
@@ -49,7 +65,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. They are a 
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
 
-**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. This is planned, not yet implemented on dev.
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
@@ -86,6 +102,6 @@ The current prototype screens use the 75% “Not sure” warning and do not rece
 
 These are target behaviours owned by #72, not claims about the current prototype.
 
-Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.
+Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The shell provides English and first-pass French interface labels; safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it (D-36). Kreol is not in the prototype.
 
 Example photos must be our own or openly licensed with credit, never FAREI's.

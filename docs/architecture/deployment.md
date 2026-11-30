@@ -21,7 +21,7 @@ flowchart LR
 1. Create an Always Free Autonomous AI Database; run the `/db` scripts in Database Actions.
 2. Create an Always Free Ubuntu VM; open ports 80 and 443 in the network security rules and in the VM's firewall.
 3. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
-4. On the VM, copy [env.example](../../env.example) to `.env` at the repo root and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). At startup the current backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`); on `dev`, missing DB settings select mock replies. That is for development only: issue #59 adds `APP_ENV`, marks development mocks with `mock: true` and `demo: true`, and makes production fail at startup without the database and model. See [A8](endpoints.md) and [A12](security.md).
+4. On the VM, copy [env.example](../../env.example) to `.env` at the repo root and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). Also set `TOKEN_SIGNING_KEY` (at least 32 random characters, see `env.example`); without it `POST /api/farmer/session` answers 503. At startup the current backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`); on `dev`, missing DB settings select mock replies. That is for development only: issue #59 adds `APP_ENV`, marks development mocks with `mock: true` and `demo: true`, and makes production fail at startup without the database and model. See [A8](endpoints.md) and [A12](security.md).
 5. Set any public `VITE_*` build values in the repository-root `.env`, then build `frontend/` (Vite reads those values at build time). Copy the code and `ml/models`, run the backend as a service, and put Caddy in front (needs a domain name). FastAPI serves the built app plus `/manifest.webmanifest` and `/sw.js`; Caddy supplies the HTTPS required for installation. The service worker stores only the app shell and icons, never `/api/*` replies.
 6. The 4 December prototype has its one-page APEX residue dashboard. The expanded seven-page officer app is planned in [A10](dashboard.md) and issue #73; its OFFICER, DATA_REVIEWER and ADMIN access is specified in [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) and [A12](security.md).
 
@@ -46,7 +46,7 @@ Always Free limits: the database stops after 7 days without use (restart it in t
 
 **Moving to another account** (credit runs out, or the account has a problem). Code is in GitHub, so nothing is lost:
 1. New account: create Always Free database, VM and bucket (same names).
-2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs).
+2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs). Follow the clean-database rebuild checklist in [db/README.md](../../db/README.md#rebuilding-in-a-new-database-issue-45), then compare the row counts before switching over.
 3. Import the APEX app from `/apex`.
 4. Export `scans` from the old database as CSV and load them (or skip if they're demo data).
 5. Run `/deploy` setup on the new VM and update `.env`.

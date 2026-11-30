@@ -48,9 +48,60 @@ export interface RecommendRequest {
 
 export type TapAnswers = Omit<RecommendRequest, "problem_id">;
 
+/**
+ * One row of `advice_pkg.allowed_treatments` (db/README.md call contract), as `POST /api/recommend`
+ * returns it. Every value comes from FAREI rows; null means "not in our data", never zero.
+ */
+export interface TreatmentRow {
+  sort_order: number;
+  treatment_id: number;
+  product_name: string | null;
+  active_ingredient: string | null;
+  active_ingredient_2: string | null;
+  formulation: string | null;
+  product_type: string | null;
+  application_method: string | null;
+  dose_value: number | null;
+  dose_unit: string | null;
+  partner_name: string | null;
+  partner_dose_value: number | null;
+  partner_dose_unit: string | null;
+  instruction_text: string | null;
+  interval_min_days: number | null;
+  interval_max_days: number | null;
+  reentry_hours: number | null;
+  phi_days: number | null;
+  chemical_family: string | null;
+  notes: string | null;
+  source_page: number | null;
+  legal_status: "BANNED" | "PHASE_OUT" | "RESTRICTED" | null;
+  hide_reason: "BANNED" | "PHASE_OUT" | "HARVEST_WAIT" | null;
+  restricted_flag: "Y" | "N" | null;
+  amount_per_tank: number | null;
+  amount_unit: string | null;
+  partner_amount_per_tank: number | null;
+  partner_amount_unit: string | null;
+}
+
 export interface RecommendReply {
-  treatments: unknown[];
+  treatments: TreatmentRow[];
   advice: string | null;
+  mock: boolean;
+}
+
+export type ProductStatus = "BANNED" | "PHASE_OUT" | "RESTRICTED" | "RECOMMENDED" | "UNKNOWN";
+
+/** One row of `advice_pkg.check_product` (db/02_advice_pkg.sql): one per name and chemical. */
+export interface ProductMatch {
+  matched_name: string | null;
+  match_type: "ingredient" | "trade name" | "product name" | null;
+  active_ingredient: string | null;
+  status: ProductStatus;
+  list_name: string | null;
+}
+
+export interface CheckProductReply {
+  matches: ProductMatch[];
   mock: boolean;
 }
 
@@ -58,5 +109,5 @@ export interface ApiClient {
   diagnose(photo: File, crop: CropId): Promise<DiagnoseReply>;
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
   recommend(request: RecommendRequest): Promise<RecommendReply>;
-  checkProduct(query: string): Promise<unknown>;
+  checkProduct(query: string): Promise<CheckProductReply>;
 }

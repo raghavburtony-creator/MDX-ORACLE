@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend, the health check, and the two root PWA files (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
+- **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -18,6 +18,8 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
+  K["Phone key (screens: planned)"] --> F["POST /api/farmer/session"]
+  F --> TK["FARMER token"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
 ```
@@ -53,6 +55,18 @@ server error.
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
+**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
+
+| Request | Request body | Reply |
+|---|---|---|
+| `POST /api/farmer/session` | JSON `{"key"}`: the phone's 128-bit random key as 32 characters, `0`-`9` and `a`-`f` | `{"token", "expires_in"}`: a FARMER token and its lifetime in seconds (86400, 24 hours), sent with `Cache-Control: no-store` |
+
+- Farmer routes take the token in the header `Authorization: Bearer <token>`. **401** (with `WWW-Authenticate: Bearer`): no bearer token, or one that is changed, expired or not signed by this server; send the key again for a new one. **403**: a signed token with another role.
+- A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
+- **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
+- The session route needs no database and its reply has no `mock` flag.
+- **Not built yet:** no farmer report route exists, so no route in the app asks for the token, nothing is filtered by owner, and the screens don't create or send a key (#77 parts 2 and 3).
+
 **Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
 ### Platform routes planned by A21
@@ -80,7 +94,7 @@ Role checks are enforced in the backend, not by hiding UI controls. Analytics us
 | `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
 
-**Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time or the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's.
+**Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42), [#55](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/55)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time, the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`) or the database host name cannot be looked up (`socket.gaierror`, which the driver does not wrap), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's. Each such 503 writes one warning to the server log, `Database not reachable (<code>)`, where the code is the `DPY-` or `ORA-` number or `name lookup failed`; the line holds no DSN, host, user, password or driver message.
 
 Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.
 
