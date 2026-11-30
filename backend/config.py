@@ -21,12 +21,12 @@ class Settings:
 def get_settings(environ=None):
     """Read and validate the public runtime settings.
 
-    APP_ENV defaults to development to keep local setup convenient. Production is
-    deliberately fail-closed in the application lifespan.
+    APP_ENV defaults to production so an unset environment cannot silently enable mocks.
+    Development must be selected explicitly.
     """
     environ = os.environ if environ is None else environ
 
-    app_env = (environ.get("APP_ENV") or "development").strip().lower()
+    app_env = (environ.get("APP_ENV") or "production").strip().lower()
     if app_env not in {"development", "production"}:
         raise RuntimeError("APP_ENV must be 'development' or 'production'.")
 
@@ -76,7 +76,7 @@ def get_settings(environ=None):
 
 
 class RateLimiter:
-    """Thread-safe fixed-window limiter keyed by the client's address."""
+    """Thread-safe rolling-window limiter keyed by the client's address."""
 
     def __init__(self, limit=DEFAULT_RATE_LIMIT_PER_MINUTE, window_seconds=60):
         if limit < 1 or window_seconds <= 0:
