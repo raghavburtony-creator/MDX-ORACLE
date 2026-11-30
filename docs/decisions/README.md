@@ -21,7 +21,7 @@ Load this index first (it is short), then only the topic files your task touches
 
 | File | Holds |
 |---|---|
-| [scope.md](scope.md) | prototype scope and the wider A21 platform; crops, farmer flow, Spatial, farm/field and environmental context |
+| [scope.md](scope.md) | prototype scope, farmer-app language boundary (D-36) and the wider A21 platform; crops, Spatial, farm/field and environmental context |
 | [stack.md](stack.md) | web app, APEX, database, photo model, Object Storage, controlled Select AI and production mode |
 | [rules.md](rules.md) | FAREI and legal rules, the farmer flow, provenance and verification, authenticated officer roles and the Q- answers |
 | [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user, access list and laptop connection answer (Q-21) |
@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-36 and Q-22 (30 Nov 2026).
+- **Next free:** D-37 and Q-22 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -44,7 +44,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-03 | No crop age question | Accepted, 28 Nov 2026 | [scope](scope.md#d-03-no-crop-age-question) |
 | D-04 | No Spatial or GPS: the app asks about water | Superseded by D-28, 30 Nov 2026 | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
 | D-05 | Three taps: tank size, days to harvest, water within 16 m | Accepted, 28 Nov 2026 | [scope](scope.md#d-05-three-taps-tank-size-days-to-harvest-water-within-16-m) |
-| D-06 | Not in the prototype | Accepted, 28 Nov 2026; amended by D-29 | [scope](scope.md#d-06-not-in-the-prototype) |
+| D-06 | Not in the prototype | Accepted, 28 Nov 2026; amended by D-29 and D-36 | [scope](scope.md#d-06-not-in-the-prototype) |
 | D-27 | Scope expands to the A21 platform | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-27-the-project-scope-expands-to-the-a21-platform) |
 | D-28 | Oracle Spatial is in scope; the 16 m question stays | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-28-oracle-spatial-is-in-scope-the-16-m-question-stays) |
 | D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
@@ -61,6 +61,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
 | D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
 | D-35 | Farmer app adds report follow-up, not a new chemical workflow | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-35-farmer-app-adds-report-follow-up-not-a-new-chemical-workflow) |
+| D-36 | English and French app-shell wording | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-36-english-and-french-app-shell-wording) |
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
