@@ -215,6 +215,7 @@ def list_reports(
     })}
 
 
+@router.get("/farmer-reports/{report_id}/photo")
 @router.get("/officer/farmer-reports/{report_id}/photo")
 def report_photo(report_id: int, request: Request,
                  claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
