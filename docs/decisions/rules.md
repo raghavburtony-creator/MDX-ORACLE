@@ -1,11 +1,11 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-32, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
-- **What it is:** App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20.
-- **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, the flow details, and where the symptom sentences come from.
+- **What it is:** App rules D-11 to D-18 and D-31 to D-32, plus the flow answers and source/verification guardrails.
+- **In plain words:** Doses still come only from FAREI and AI never chooses treatment; officer access is authenticated and provenance states never imply safety.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
@@ -91,7 +91,15 @@ flowchart LR
 
 ### Q-13 How officers log in to APEX
 
-**Status:** Decided, 29 Nov 2026 (the user). The APEX dashboard is a public page with no login. The data are the Ministry's public residue reports and demo scans. Amends the "demo login" in [A10](../architecture/dashboard.md).
+**Status:** Decided, 29 Nov 2026 (the user). Superseded by D-31. The former prototype dashboard was public; the expanded APEX officer application requires authenticated role-based access. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+
+### D-31 Authenticated officer roles replace the public APEX page
+
+**Status:** Decided, 30 Nov 2026 (the user). Supersedes Q-13. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+
+### D-32 Every authoritative record has provenance and verification
+
+**Status:** Decided, 30 Nov 2026 (the user). Add a source reference and verification status to authoritative records. Use VERIFIED, UNDER_REVIEW, SUPERSEDED, UNVERIFIED and UNKNOWN. UNKNOWN and UNVERIFIED never mean safe, approved or recommended. Detail: [A21.1](../architecture/expansion.md#a211-provenance-and-verification), [A6](../architecture/database.md#a6-database-design).
 
 ### Q-18 Where the symptom sentences come from
 
