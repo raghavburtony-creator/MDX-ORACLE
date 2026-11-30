@@ -157,12 +157,22 @@ def diagnose(photo_bytes, crop, mock=False, model_dir=MODEL_DIR):
     """
     image = load_photo(photo_bytes)
     if crop not in CROPS:
-        return {"state": "UNSUPPORTED", "suggestions": []}
+        return {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
     if mock:
         suggestions = top_matches(MOCK_PROBABILITIES, crop)
+        model_name = "mock"
     else:
+        # Record the model that actually produced a usable suggestion, not merely a model
+        # file that is installed but does not contain this crop's labels.
         suggestions = top_matches(_own_probabilities(image, model_dir), crop)
+        model_name = "crop_model.onnx" if suggestions else None
         # Our own model wins. The ready-made one covers tomato until ours includes it.
         if not suggestions and crop == "tomato":
             suggestions = top_matches(_tomato_probabilities(image), crop)
-    return {"state": diagnosis_state(suggestions), "suggestions": suggestions}
+            if suggestions:
+                model_name = f"{TOMATO_MODEL}@{TOMATO_REVISION}"
+    return {
+        "state": diagnosis_state(suggestions),
+        "suggestions": suggestions,
+        "model_name": model_name,
+    }

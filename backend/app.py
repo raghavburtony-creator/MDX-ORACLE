@@ -1,4 +1,4 @@
-"""The web API: the four requests, the farmer session and the health check of
+"""The web API: the farmer requests, farmer session and health check of
 docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
@@ -199,6 +199,17 @@ class RecommendRequest(BaseModel):
     water_nearby: Literal["yes", "no", "not_sure"]
 
 
+class ScanRequest(BaseModel):
+    """Photo metadata written after the farmer confirms a choice (Q-08)."""
+
+    crop: Crop
+    chosen_problem_id: str | None = Field(default=None, max_length=60)
+    model_name: str | None = Field(default=None, max_length=100)
+    photo_guess: str | None = Field(default=None, max_length=60)
+    photo_confidence: float | None = Field(default=None, ge=0, le=1)
+    water_nearby: Literal["yes", "no", "not_sure"] | None = None
+
+
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
@@ -228,10 +239,11 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
                     503, "Photo checking is temporarily unavailable. Please try again later."
                 ) from None
             return {
-                "state": "UNSUPPORTED", "suggestions": [], "mock": True, "demo": True,
+                "state": "UNSUPPORTED", "suggestions": [], "model_name": None,
+                "mock": True, "demo": True,
             }
         if not is_leaf:
-            return {"state": "UNSUPPORTED", "suggestions": []}
+            return {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
 
     return diagnose(data, crop)
 
@@ -277,6 +289,35 @@ def recommend(request: RecommendRequest, http: Request):
                                  "use tomato_early_blight, 16 litres, 3 days.")
     treatments = [db.with_provenance(row) for row in mocks.EARLY_BLIGHT]
     return {"treatments": treatments, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
+
+
+@app.post("/api/scans")
+def save_scan(request: ScanRequest, http: Request):
+    """Persist one demo scan after Q-08's choice; never retain the uploaded photo."""
+    pool = pool_of(http)
+    if pool is None:
+        return {"saved": False, "mock": True}
+
+    try:
+        db.save_scan(
+            pool,
+            crop_id=request.crop,
+            chosen_problem_id=request.chosen_problem_id or None,
+            model_name=request.model_name,
+            photo_guess=request.photo_guess,
+            photo_confidence=request.photo_confidence,
+            water_nearby=request.water_nearby,
+        )
+    except Exception as error:
+        # Scan history is dashboard telemetry, never a dependency of the farmer's answer.
+        # Log only safe metadata: driver messages can contain a DSN or host name.
+        code = db.error_code(error) if isinstance(error, oracledb.DatabaseError) else None
+        logging.getLogger(__name__).warning(
+            "Could not save demo scan (%s, code=%s)", type(error).__name__,
+            code if code is not None else "none",
+        )
+        return {"saved": False, "mock": False}
+    return {"saved": True, "mock": False}
 
 
 @app.get("/api/check-product")
