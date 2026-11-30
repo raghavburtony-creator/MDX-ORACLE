@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Sequence: a photo diagnosis.
-- **In plain words:** The photo goes from the phone to the backend and the model, and up to three problems come back.
+- **In plain words:** The photo goes from the phone to the backend and the model; a state and up to three possible problems come back.
 - **Related files:** [photo-ai.md (A4)](../architecture/photo-ai.md) · [endpoints.md (A8)](../architecture/endpoints.md) · [ml/README.md](../../ml/README.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -25,14 +25,8 @@ sequenceDiagram
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
     B->>M: diagnose(photo_bytes, crop)
-    M-->>B: current: up to 3 problem_id + confidence, or empty
-    Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
-    alt empty list
-      B-->>S: suggestions: [] (no photo model for this crop)
-      S-->>F: describe it instead
-    else suggestions
-      B-->>S: suggestions: [problem_id, confidence]
-      S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
-    end
+    M-->>B: state + up to 3 problem_id / confidence suggestions
+    B-->>S: state + suggestions
+    S-->>F: farmer confirms a possible issue; #72 owns state-specific wording
   end
 ```
