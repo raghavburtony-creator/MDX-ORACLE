@@ -4,6 +4,8 @@ Farmer routes are owner-bound to the signed device identity. Officer routes expo
 hash or storage object name. Every review state change goes through Oracle review_pkg.
 """
 from io import BytesIO
+import json
+from pathlib import Path
 from typing import Literal
 
 import oracledb
@@ -20,6 +22,11 @@ Crop = Literal["tomato", "chilli", "cabbage"]
 PRECISION = Literal["LOCALITY", "UNKNOWN"]
 DECISIONS = {"UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"}
 MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
+LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
+AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) | {
+    # The fixed ready-made tomato model can return this label too.
+    "tomato_target_spot",
+}
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -119,9 +126,15 @@ def submit_report(
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
     if not problem_id.startswith(f"{crop}_") or (
-        ai_candidate and not ai_candidate.startswith(f"{crop}_")
+        ai_candidate and (
+            not ai_candidate.startswith(f"{crop}_") or ai_candidate not in AI_PROBLEM_IDS
+        )
     ):
-        raise HTTPException(422, "Problem ids must belong to the selected crop.")
+        raise HTTPException(422, "Problem ids must belong to the selected crop and the supported problem list.")
+    if not description.strip():
+        raise HTTPException(422, "Describe the reported problem.")
+    if (ai_candidate is None) != (ai_confidence is None):
+        raise HTTPException(422, "AI candidate and confidence must be supplied together.")
     if location_precision == "LOCALITY" and not (locality and locality.strip()):
         raise HTTPException(422, "A locality is required for LOCALITY precision.")
     if location_precision == "UNKNOWN" and locality:
