@@ -18,6 +18,8 @@ VARIANTS = (
     "canvas-high", "canvas-medium", "canvas-low", "canvas-nearest",
     "staged-high", "staged-low",
     "bitmap-high", "bitmap-medium", "bitmap-low",
+    "canvas-none-high", "canvas-none-low", "staged-none-high",
+    "bitmap-none-high", "bitmap-none-low",
 )
 RESIZE = r"""
 async ([encoded, variant]) => {
@@ -27,7 +29,8 @@ async ([encoded, variant]) => {
   const file = new File([bytes], "held-out-photo.jpg", { type: "image/jpeg" });
   let bitmap = null;
   try {
-    bitmap = await createImageBitmap(file);
+    const colorNone = variant.includes("none");
+    bitmap = await createImageBitmap(file, colorNone ? { colorSpaceConversion: "none" } : {});
     const width = bitmap.width, height = bitmap.height;
     const longest = Math.max(width, height);
     if (longest <= 1024 && file.size <= 500 * 1024) {
@@ -42,11 +45,13 @@ async ([encoded, variant]) => {
 
     if (variant.startsWith("bitmap-")) {
       const quality = variant.slice("bitmap-".length);
-      const resizedBitmap = await createImageBitmap(file, {
+      const resizeOptions = {
         resizeWidth: targetWidth,
         resizeHeight: targetHeight,
         resizeQuality: quality,
-      });
+      };
+      if (colorNone) resizeOptions.colorSpaceConversion = "none";
+      const resizedBitmap = await createImageBitmap(file, resizeOptions);
       bitmap.close();
       bitmap = resizedBitmap;
       source = bitmap;
