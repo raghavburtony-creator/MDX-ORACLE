@@ -134,7 +134,7 @@ def form_data():
 def post_report(client, headers=None, data=None, photo=None):
     return client.post(
         "/api/farmer-reports",
-        headers=headers or bearer(),
+        headers=bearer() if headers is None else headers,
         data=data or form_data(),
         files={"photo": ("leaf.png", photo or png(), "image/png")},
     )
@@ -219,7 +219,7 @@ def test_invalid_review_decision_is_rejected_before_database_call(client):
     response = http.post(
         "/api/officer/farmer-reports/42/review",
         headers=bearer("OFFICER"),
-        data={"decision": "RESOLVED"},
+        data={"decision": "APPROVED"},
     )
-    assert response.status_code == 200  # RESOLVED is a valid decision; transition rules live in PL/SQL.
-    assert pool.reviewed["decision"] == "RESOLVED"
+    assert response.status_code == 422
+    assert pool.reviewed is None
