@@ -39,6 +39,8 @@ export function t(key: MessageKey, values: MessageValues = {}): string {
   );
 }
 
+const FRENCH_REVIEWED_KEYS: ReadonlySet<MessageKey> = new Set();
+
 export function isFrenchReviewed(key: MessageKey): boolean {
-  return currentLanguage !== "fr" || fr[key] !== null;
+  return FRENCH_REVIEWED_KEYS.has(key);
 }
