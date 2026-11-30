@@ -51,6 +51,7 @@ flowchart LR
 ### Network, privacy and location
 
 - Restrict CORS to the exact-origin `CORS_ORIGINS` allow-list (empty means same-origin only; wildcard origins are rejected). Apply the in-process per-IP limit to `POST /api/diagnose`; `RATE_LIMIT_PER_MINUTE` defaults to 30 over 60 seconds and requests over the limit receive 429. Trust `X-Forwarded-For` only when the socket peer is an exact IP in `TRUSTED_PROXY_IPS`; traverse the proxy chain right to left and ignore forwarded headers from all other peers. For same-VM Caddy, set its loopback address(es) in that list. The limiter is process-local, so the per-IP guarantee assumes one backend worker.
+- On the server, only TCP 80 and 443 are open to everyone, and 22 (SSH) only to the team's IPs. The backend runs as the unprivileged user `cropapp`, listens only on the VM itself, and Caddy serves HTTPS and refuses request bodies over 9 MB. Only root and that user can read `.env` ([deploy/](../../deploy/)).
 - Keep the database access list restricted to the server IP, plus teammates' IPs only while required ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
 - Use locality-level location by default. Do not collect GPS by default. EXACT precision is permitted only for measured coordinates; never infer coordinates from a locality name.
 - Public geographic views expose locality aggregates only and no farmer identity. Never put a farmer's identity or exact location on the APEX map.

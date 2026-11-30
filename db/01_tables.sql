@@ -1,7 +1,8 @@
--- The app's 9 tables. Design: docs/architecture/database.md (A6).
+-- The app's 10 tables. Design: docs/architecture/database.md (A6).
 -- Run signed in as CROPAPP, not ADMIN (Database Actions > SQL > Run script, F5).
 --
 -- WARNING: running it again deletes these tables AND all their rows.
+-- To change a database that holds data, use an upgrade script (07_provenance.sql).
 
 DROP TABLE IF EXISTS scans CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS residue_detections CASCADE CONSTRAINTS PURGE;
@@ -12,6 +13,31 @@ DROP TABLE IF EXISTS treatments CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS symptoms CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS problems CASCADE CONSTRAINTS PURGE;
 DROP TABLE IF EXISTS crops CASCADE CONSTRAINTS PURGE;
+DROP TABLE IF EXISTS sources CASCADE CONSTRAINTS PURGE;
+
+-- Where a record comes from, and whether a person has checked it (D-32). New columns on the
+-- other tables go last, in the same order as 07_provenance.sql.
+-- UNVERIFIED and UNKNOWN never mean safe, approved or recommended.
+CREATE TABLE sources (
+  source_id            VARCHAR2(40 CHAR)    CONSTRAINT sources_pk PRIMARY KEY,
+  title                VARCHAR2(300 CHAR)   NOT NULL,
+  publisher            VARCHAR2(200 CHAR),
+  document_type        VARCHAR2(30 CHAR),
+  source_document      VARCHAR2(1000 CHAR),
+  version              VARCHAR2(50 CHAR),
+  publication_date     DATE,
+  effective_from       DATE,
+  effective_to         DATE,
+  superseded_date      DATE,
+  verification_status  VARCHAR2(20 CHAR)    DEFAULT 'UNVERIFIED' NOT NULL
+                       CONSTRAINT sources_status_ck CHECK (verification_status IN
+                       ('VERIFIED', 'UNDER_REVIEW', 'SUPERSEDED', 'UNVERIFIED', 'UNKNOWN')),
+  verified_by          VARCHAR2(100 CHAR),
+  verified_at          DATE,
+  notes                VARCHAR2(1000 CHAR),
+  CONSTRAINT sources_verified_ck CHECK (verification_status <> 'VERIFIED'
+    OR (verified_by IS NOT NULL AND verified_at IS NOT NULL))
+);
 
 CREATE TABLE crops (
   crop_id     VARCHAR2(30 CHAR)  CONSTRAINT crops_pk PRIMARY KEY,
@@ -34,7 +60,16 @@ CREATE TABLE problems (
                    CONSTRAINT problems_sprayable_ck CHECK (sprayable IN ('Y', 'N')),
   non_chem_advice  VARCHAR2(4000 CHAR),
   risk_start_week  NUMBER(2),
-  risk_end_week    NUMBER(2)
+  risk_end_week    NUMBER(2),
+  source_id            VARCHAR2(40 CHAR)
+                       CONSTRAINT problems_source_fk REFERENCES sources,
+  verification_status  VARCHAR2(20 CHAR)    DEFAULT 'UNVERIFIED' NOT NULL
+                       CONSTRAINT problems_status_ck CHECK (verification_status IN
+                       ('VERIFIED', 'UNDER_REVIEW', 'SUPERSEDED', 'UNVERIFIED', 'UNKNOWN')),
+  verified_by          VARCHAR2(100 CHAR),
+  verified_at          DATE,
+  CONSTRAINT problems_verified_ck CHECK (verification_status <> 'VERIFIED'
+    OR (verified_by IS NOT NULL AND verified_at IS NOT NULL))
 );
 
 -- embedding is filled later by the text AI (384 numbers per description).
@@ -84,6 +119,15 @@ CREATE TABLE treatments (
   chemical_family      VARCHAR2(100 CHAR),
   notes                VARCHAR2(1000 CHAR),
   source_page          NUMBER(4)          NOT NULL,
+  source_id            VARCHAR2(40 CHAR)
+                       CONSTRAINT treatments_source_fk REFERENCES sources,
+  verification_status  VARCHAR2(20 CHAR)    DEFAULT 'UNVERIFIED' NOT NULL
+                       CONSTRAINT treatments_status_ck CHECK (verification_status IN
+                       ('VERIFIED', 'UNDER_REVIEW', 'SUPERSEDED', 'UNVERIFIED', 'UNKNOWN')),
+  verified_by          VARCHAR2(100 CHAR),
+  verified_at          DATE,
+  CONSTRAINT treatments_verified_ck CHECK (verification_status <> 'VERIFIED'
+    OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)),
   CONSTRAINT treatments_required_ck CHECK (
     application_method = 'BAIT'
     OR (dose_value IS NOT NULL AND dose_unit IS NOT NULL
@@ -108,6 +152,15 @@ CREATE TABLE substance_status (
                      CHECK (status IN ('BANNED', 'PHASE_OUT', 'RESTRICTED')),
   list_name          VARCHAR2(200 CHAR),
   list_date          DATE,
+  source_id            VARCHAR2(40 CHAR)
+                       CONSTRAINT substance_status_source_fk REFERENCES sources,
+  verification_status  VARCHAR2(20 CHAR)    DEFAULT 'UNVERIFIED' NOT NULL
+                       CONSTRAINT substance_status_status_ck CHECK (verification_status IN
+                       ('VERIFIED', 'UNDER_REVIEW', 'SUPERSEDED', 'UNVERIFIED', 'UNKNOWN')),
+  verified_by          VARCHAR2(100 CHAR),
+  verified_at          DATE,
+  CONSTRAINT substance_status_verified_ck CHECK (verification_status <> 'VERIFIED'
+    OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)),
   CONSTRAINT substance_status_pk PRIMARY KEY (active_ingredient, status)
 );
 
@@ -120,7 +173,20 @@ CREATE TABLE residue_samples (
                  CONSTRAINT residue_samples_source_ck CHECK (sample_source IN
                  ('farm', 'auction', 'wholesale', 'supermarket', 'retailer', 'import')),
   crop           VARCHAR2(100 CHAR) NOT NULL,
-  locality       VARCHAR2(100 CHAR)
+  locality       VARCHAR2(100 CHAR),
+  source_url           VARCHAR2(1000 CHAR),
+  source_id            VARCHAR2(40 CHAR)
+                       CONSTRAINT residue_samples_source_fk REFERENCES sources,
+  verification_status  VARCHAR2(20 CHAR)    DEFAULT 'UNVERIFIED' NOT NULL
+                       CONSTRAINT residue_samples_status_ck CHECK (verification_status IN
+                       ('VERIFIED', 'UNDER_REVIEW', 'SUPERSEDED', 'UNVERIFIED', 'UNKNOWN')),
+  verified_by          VARCHAR2(100 CHAR),
+  verified_at          DATE,
+  data_source          VARCHAR2(30 CHAR)    DEFAULT 'OFFICIAL_REPORT',
+  demo_flag            CHAR(1)              DEFAULT 'N'
+                       CONSTRAINT residue_samples_demo_ck CHECK (demo_flag IN ('Y', 'N')),
+  CONSTRAINT residue_samples_verified_ck CHECK (verification_status <> 'VERIFIED'
+    OR (verified_by IS NOT NULL AND verified_at IS NOT NULL))
 );
 
 -- One row per pesticide found. Copy both flags from the report; don't calculate them.
@@ -151,5 +217,6 @@ CREATE TABLE scans (
   photo_confidence   NUMBER,
   water_nearby       VARCHAR2(10 CHAR),
   demo_flag          CHAR(1)
-                     CONSTRAINT scans_demo_ck CHECK (demo_flag IN ('Y', 'N'))
+                     CONSTRAINT scans_demo_ck CHECK (demo_flag IN ('Y', 'N')),
+  data_source        VARCHAR2(30 CHAR)  DEFAULT 'APP'  -- ASSUMPTION: rows come from the app
 );

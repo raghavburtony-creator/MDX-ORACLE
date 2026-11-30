@@ -4,13 +4,16 @@ Run from the repo root:  python db/make_seed.py
 Edit the CSV files, never the SQL.
 """
 import csv
+import datetime
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUTPUT = ROOT / "db" / "03_seed_tomato.sql"
-TABLES = ("crops", "problems", "treatments", "symptoms", "trade_names", "substance_status")
+# sources first: the other tables, and the residue samples in the other script, point at it.
+TABLES = ("sources", "crops", "problems", "treatments", "symptoms", "trade_names",
+          "substance_status")
 RESIDUE_OUTPUT = ROOT / "db" / "06_seed_residue.sql"
 # Kept apart from TABLES: another script and other checks. Samples first: detections point at them.
 RESIDUE_TABLES = ("residue_samples", "residue_detections")
@@ -18,9 +21,13 @@ REQUIRED = {
     "residue_samples": ("sample_id", "report_month", "crop"),
     "residue_detections": ("sample_id", "pesticide"),
 }
-# CSV columns for the data checker that the tables have no column for.
-NOT_LOADED = {"source_url"}
-KEYS = {"crops": "crop_id", "problems": "problem_id"}
+# CSV columns for the data checker that a table has no column for.
+NOT_LOADED = {"symptoms": {"source_url"}}
+KEYS = {"sources": "source_id", "crops": "crop_id", "problems": "problem_id"}
+DATES = {
+    "publication_date", "effective_from", "effective_to", "superseded_date", "verified_at",
+    "list_date",
+}
 NUMBERS = {
     "farei_page", "risk_start_week", "risk_end_week", "dose_value",
     "partner_dose_value", "interval_min_days", "interval_max_days",
@@ -37,6 +44,12 @@ def literal(column, value):
         if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
             raise ValueError(f"{column} must be YYYY-MM, not {value!r}")
         return f"DATE '{value}-01'"
+    if column in DATES:
+        # The pattern as well as fromisoformat, which also accepts 20261130.
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"{column} must be YYYY-MM-DD, not {value!r}")
+        datetime.date.fromisoformat(value)  # refuses 30 February
+        return f"DATE '{value}'"
     if column in NUMBERS:
         if not re.fullmatch(r"\d+(\.\d+)?", value):
             raise ValueError(f"{column} must be a number, not {value!r}")
@@ -45,7 +58,7 @@ def literal(column, value):
 
 
 def insert(table, row):
-    columns = [column for column in row if column not in NOT_LOADED]
+    columns = [column for column in row if column not in NOT_LOADED.get(table, set())]
     values = ", ".join(literal(column, row[column]) for column in columns)
     return f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({values});"
 
@@ -64,7 +77,9 @@ def script(statements):
     """One PL/SQL block that commits only at the end."""
     return "\n".join([
         "-- Made by db/make_seed.py from the CSV files in data/. Do not edit by hand.",
-        "-- Run as CROPAPP after 01_tables.sql (Run script, F5). Safe to run again.",
+        "-- Run as CROPAPP after 01_tables.sql, or 07_provenance.sql on an older database",
+        "-- (Run script, F5). The residue script also needs 03_seed_tomato.sql first.",
+        "-- Safe to run again.",
         "-- All or nothing: if any row is refused, no row is changed.",
         "SET DEFINE OFF",
         "BEGIN",
@@ -76,8 +91,8 @@ def script(statements):
 
 
 def build_sql(tables):
-    statements = [merge("crops", row) for row in tables["crops"]]
-    statements += [merge("problems", row) for row in tables["problems"]]
+    statements = [merge(table, row) for table in ("sources", "crops", "problems")
+                  for row in tables[table]]
     for table in ("treatments", "symptoms"):
         statements.append(f"DELETE FROM {table} WHERE problem_id IN "
                           "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")

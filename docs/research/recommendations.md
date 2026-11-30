@@ -107,13 +107,13 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 | **Banned** | On the 73-chemical banned list | Red: "Banned in Mauritius. Do not use." |
 | **Being phased out** | On the DCCB phase-out list | Orange: "Being phased out. Use this alternative instead." |
 | **Restricted** | Needs a permit (e.g. paraquat) | Orange: "Permit needed" |
-| **Recommended** | In the FAREI guide and on neither list above | Green, with the dose |
-| **Unknown** | Not in our data | Grey: "Not in our data. Ask FAREI." |
+| **Recommended** | In the FAREI guide, in a row a person has checked ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)), and on neither list above | Green, with the dose |
+| **Unknown** | Not in our data, or only in rows no person has checked | Grey: "Not in our data. Ask FAREI." (inaccurate for the second case; the wording still has to change) |
 
 **Steps**
 1. Type both lists into a `substance_status` table: active ingredient, status, list name, date.
 2. Check every FAREI treatment's active ingredient against it. The 2019 guide may recommend chemicals that are now being phased out, such as imidacloprid or chlorpyrifos. Those are not recommended; the app offers a FAREI alternative for the same problem.
-3. Add a **"Check my product"** screen: the farmer types the active ingredient from the bottle label and gets the status. A chemical that only an unchecked row names reads Unknown, "in our data but not yet checked", never "not on our lists" and never safe (D-38 in #109, [A9](../architecture/screens.md#a9-farmer-screens)).
+3. Add a **"Check my product"** screen: the farmer types the active ingredient from the bottle label and gets the status. A chemical that only an unchecked row names reads Unknown, "in our data but not yet checked", never "not on our lists" and never safe ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows), [A9](../architecture/screens.md#a9-farmer-screens)).
 4. The app recommends only green products, and shows the organic option first when water is nearby.
 5. Every result shows its source and date.
 

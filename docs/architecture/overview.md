@@ -65,7 +65,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 **Screens:** (1) crop, photo or typing, and confirm; (2) three taps; (3) result; plus Check my product.
 
-**Database:** `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
+**Database:** `sources`, `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
 
 **Order:** timeline and roles are in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16). Feature freeze Wednesday 2 Dec.
 
