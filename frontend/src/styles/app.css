@@ -16,6 +16,8 @@
 .screen .section-intro { margin-block-end: 0; }
 .back-button { align-items: center; align-self: start; background: transparent; border: 0; color: var(--color-brand-text); cursor: pointer; display: inline-flex; font-weight: 700; inline-size: fit-content; min-block-size: var(--touch-target-min); padding: var(--space-2); }
 .field-label { font-weight: 800; }
+#product-query { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: var(--touch-target-min); padding: var(--space-3); }
+#product-query[aria-invalid="true"] { border-color: var(--color-danger-border); box-shadow: inset 0 0 0 0.0625rem var(--color-danger-border); }
 textarea { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: 8rem; padding: var(--space-3); resize: vertical; }
 .supporting-text { margin: 0; }
 .question-group { border: 0; display: grid; gap: var(--space-3); margin: 0; min-inline-size: 0; padding: 0; }

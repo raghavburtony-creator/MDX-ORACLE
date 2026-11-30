@@ -44,7 +44,11 @@ flowchart LR
    - **Pests** (insect, mite): "Spray only when the pests are present. Do not repeat the same product or chemical family (FAREI p.428)."
    - **Nothing to spray:** rows but all hidden shows "No safe option in our data. Contact FAREI." (with 0 days: "Harvest first. Nothing in our data is safe to spray this close to harvest. Contact FAREI.", Q-05); no rows shows the database's no-pesticide advice, or "No FAREI treatment listed. Contact FAREI.".
    - **Always:** safety steps (FAREI p.29-31, [P2.6](../research/agriculture.md)), SAMU 114 or 999 (marked "still to be confirmed" until `EMERGENCY_NUMBERS_VERIFIED` is set), "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app." and the FAREI page on each card. A reply with `mock: true` shows "Demo data. Not real advice." (D-33). "None of these" and "Not sure" stay on the confirm screen and never lead here.
-4. Check my product.
+4. Check my product (`frontend/src/screens/check-product.ts`, #12): reached from "Check my product" under the crop list; "Back" returns there. It is not a step of the main flow.
+   - A labelled search box sends the typed name to `GET /api/check-product?q=`. Empty shows "Type a product or chemical name."; under 3 letters shows "Type at least 3 letters." and sends nothing.
+   - **Every row** of the reply is shown (one per name and chemical), worst status first: Banned, Phasing out, Restricted, Recommended, Unknown. Each has a status chip, a plain explanation, the matched name, the chemical, how it matched and the legal list's name. A status the screen does not know is shown as Unknown. Values are escaped.
+   - **Wording:** Banned "On the banned list. Do not buy or use it."; Phasing out "Being phased out. Do not buy it." (never "banned" or "illegal", Q-09); Restricted uses the Q-09 line; Recommended "In our tomato data" and nothing more; Unknown "Unknown does not mean safe". No dose or waiting time is shown here.
+   - **No match** ("No match in our lists. This does not mean it is safe.") and **request errors** ("We could not check this product. Do not assume it is safe.") never read as safe. The page ends with the FAREI source line, and a reply with `mock: true` shows "Demo data. Not real advice." (D-33). The frontend mock client follows `backend/mocks.py`: Lindane is Banned, any other name (paraquat, until #18 loads the restricted list) is Unknown, under 3 characters gives no rows.
 
 ### Farmer app shell and report follow-up (D-35; planned under #77–#82)
 

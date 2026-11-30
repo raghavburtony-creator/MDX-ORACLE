@@ -1,8 +1,10 @@
 import { cropHasCheckedData, problemById } from "./data";
 import type {
   ApiClient,
+  CheckProductReply,
   CropId,
   DiagnoseReply,
+  ProductMatch,
   RecommendReply,
   RecommendRequest,
   SymptomMatch,
@@ -59,7 +61,7 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       );
     },
     async checkProduct(query) {
-      return parseResponse<unknown>(
+      return parseResponse<CheckProductReply>(
         await fetch(`${baseUrl}/api/check-product?q=${encodeURIComponent(query)}`, {
           cache: "no-store",
         }),
@@ -90,6 +92,14 @@ const MOCK_BLIGHT: Array<
   { product_name: null, active_ingredient: "Azoxystrobin", active_ingredient_2: null, formulation: "250 SC", product_type: "chemical", dose_value: 1.0, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 3, chemical_family: "Strobilurin", source_page: 436, notes: null, partner_name: null, partner_dose_value: null, partner_dose_unit: null },
   { product_name: null, active_ingredient: "Difenoconazole", active_ingredient_2: null, formulation: "250 EC", product_type: "chemical", dose_value: 0.5, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 7, chemical_family: "Triazole", source_page: 436, notes: "Complement Super is an adjuvant (a helper product).", partner_name: "Complement Super", partner_dose_value: 0.5, partner_dose_unit: "mL/L" },
 ];
+
+const MOCK_LINDANE: ProductMatch = {
+  matched_name: "Lindane",
+  match_type: "ingredient",
+  active_ingredient: "Lindane",
+  status: "BANNED",
+  list_name: "Banned, Dangerous Chemicals Control Act 2004 (SAPReF copy)",
+};
 
 function mockRecommend(request: RecommendRequest): RecommendReply {
   if (request.problem_id !== "tomato_early_blight") return { treatments: [], advice: null, mock: true };
@@ -156,7 +166,15 @@ export function createMockClient(): ApiClient {
       return mockRecommend(request);
     },
     async checkProduct(query) {
-      return { matches: [{ matched_name: query, status: "UNKNOWN" }], mock: true };
+      // Same rules as backend/mocks.py check_product (D-33): under 3 characters no rows, lindane
+      // is BANNED, any other name UNKNOWN (paraquat stays UNKNOWN until #18 loads the list).
+      const typed = query.trim();
+      if (typed.length < 3) return { matches: [], mock: true };
+      if (typed.toLowerCase() === "lindane") return { matches: [MOCK_LINDANE], mock: true };
+      return {
+        matches: [{ matched_name: typed, match_type: null, active_ingredient: null, status: "UNKNOWN", list_name: null }],
+        mock: true,
+      };
     },
   };
 }

@@ -10,6 +10,7 @@ export interface InstallControls {
 export function renderCropScreen(
   onChoose: (cropId: CropId) => void,
   install?: InstallControls,
+  onCheckProduct?: () => void,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -32,6 +33,11 @@ export function renderCropScreen(
         : ""
     }
     <div class="choice-grid" data-crop-list></div>
+    ${
+      onCheckProduct
+        ? `<aside class="state-card" aria-labelledby="check-product-title"><h3 id="check-product-title" class="state-title">Already have a product?</h3><p>Check if it is banned, being phased out or restricted.</p><button type="button" class="button button--secondary" data-check-product>Check my product</button></aside>`
+        : ""
+    }
   `;
 
   const list = section.querySelector<HTMLElement>("[data-crop-list]");
@@ -40,6 +46,10 @@ export function renderCropScreen(
   section.querySelector<HTMLButtonElement>("[data-install]")?.addEventListener("click", () =>
     install?.onInstall(),
   );
+
+  section
+    .querySelector<HTMLButtonElement>("[data-check-product]")
+    ?.addEventListener("click", () => onCheckProduct?.());
 
   for (const crop of CROPS) {
     const available = cropHasCheckedData(crop.id);

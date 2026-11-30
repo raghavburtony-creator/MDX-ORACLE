@@ -89,9 +89,25 @@ export interface RecommendReply {
   mock: boolean;
 }
 
+export type ProductStatus = "BANNED" | "PHASE_OUT" | "RESTRICTED" | "RECOMMENDED" | "UNKNOWN";
+
+/** One row of `advice_pkg.check_product` (db/02_advice_pkg.sql): one per name and chemical. */
+export interface ProductMatch {
+  matched_name: string | null;
+  match_type: "ingredient" | "trade name" | "product name" | null;
+  active_ingredient: string | null;
+  status: ProductStatus;
+  list_name: string | null;
+}
+
+export interface CheckProductReply {
+  matches: ProductMatch[];
+  mock: boolean;
+}
+
 export interface ApiClient {
   diagnose(photo: File, crop: CropId): Promise<DiagnoseReply>;
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
   recommend(request: RecommendRequest): Promise<RecommendReply>;
-  checkProduct(query: string): Promise<unknown>;
+  checkProduct(query: string): Promise<CheckProductReply>;
 }
