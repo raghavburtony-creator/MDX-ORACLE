@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, the implemented farm/field family and the remaining planned A21 tables.
+- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and the remaining planned A21 tables.
 - **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, and the report, spatial, ingestion, knowledge and environment families still to be added.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
 - **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned.
@@ -147,7 +147,6 @@ erDiagram
 erDiagram
   crops ||--o{ farmer_reports : concerns
   problems ||--o{ farmer_reports : farmer_confirms
-  farmer_reports ||--o{ report_reviews : reviewed_by
 
   farmer_reports {
     int report_id PK
@@ -181,7 +180,7 @@ erDiagram
 
 The backend returns no owner hash or object name to officers. Photo bytes remain in private storage, not Oracle. Status updates and review-history inserts are performed together by `review_pkg`.
 
-## Planned A21 schema families
+## Planned A21 schema families (excluding the implemented report tables)
 
 These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
 
