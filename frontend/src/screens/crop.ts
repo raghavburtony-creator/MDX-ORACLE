@@ -103,7 +103,7 @@ export function renderPhotoScreen(
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "photo-title");
   section.innerHTML = `
-    <button type="button" class="back-button" data-back>← Back</button>
+    <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
       <p class="step-label">${t("common.stepTwo")}</p>
       <h2 id="photo-title" class="section-title">${t("photo.title")}</h2>
@@ -143,7 +143,7 @@ export function renderTypingScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 2</p>
+      <p class="step-label">${t("common.stepTwo")}</p>
       <h2 id="typing-title" class="section-title">${t("typing.title")}</h2>
       <p class="section-intro">${t("typing.intro")}</p>
     </div>
