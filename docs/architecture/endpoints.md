@@ -6,7 +6,7 @@
 
 - **What it is:** The core farmer requests, farmer session, health check and two root PWA files (A8).
 - **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone swaps its random key for a farmer token. Farmers can submit a confirmed report with a validated photo; officers can view the queue, retrieve a photo through an authenticated route and review status through `review_pkg` (#65). One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 10](../uml/README.md)
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 11](../uml/README.md)
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,11 @@ flowchart LR
 | `POST /api/symptoms` | crop, text | up to 3 problems |
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
-| `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |\n| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |\n| `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |\n| `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |\n| `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
+| `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
+| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |
+| `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
+| `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
 
 The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
 `GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
