@@ -22,7 +22,7 @@ The docs are split into small fragments, so you only load the parts a task needs
 | Doc | Read it for | Authority |
 |---|---|---|
 | [decisions/](decisions/README.md) | Decisions (D-) and open questions (Q-): an index plus one file per topic | Highest |
-| [architecture/](architecture/README.md) | What we build, the user flow, photo and text AI, database, rules, requests, screens, dashboard, deployment, calculation, tests, plan, risks (A1–A19) | Everything technical |
+| [architecture/](architecture/README.md) | What we build, the user flow, photo and text AI, database, rules, requests, screens, design language, dashboard, deployment, calculation, tests, plan, risks (A1–A20) | Everything technical |
 | [research/](research/README.md) | Technology check, agriculture, the Code of Practice, evidence, dose and legal data, photo models, slides, sources (P1–P8) | Background facts with sources |
 | [uml/](uml/README.md) | Diagrams (use case, components, deployment, ER, sequences, the farmer flow) | Illustrates the specs; the specs win |
 | [organisers.md](organisers.md) | The organisers' rules, deadlines and slide structure | The competition's own rules |
@@ -56,7 +56,7 @@ If two docs disagree and `decisions/` is silent, follow the precedence above, ad
 | Symptom search (Vector Search) | stack (D-08), rules (Q-18, Q-19) | [text-ai.md](architecture/text-ai.md) (A5), [advice-rules.md](architecture/advice-rules.md) (A7), [uml/06](uml/06-sequence-symptoms.md), [../db/README.md](../db/README.md) |
 | Photo AI | stack (D-09), rules (D-13, Q-03, Q-12) | [photo-ai.md](architecture/photo-ai.md) (A4), [../ml/README.md](../ml/README.md), [photo-models.md](research/photo-models.md) (P6), [uml/05](uml/05-sequence-photo.md) |
 | A backend request | stack (D-07, D-10, Q-02) | [endpoints.md](architecture/endpoints.md) (A8), [security.md](architecture/security.md) (A12), the uml sequence for that request (05, 06, 07 or 09), [../db/README.md](../db/README.md) (call contract) |
-| A farmer screen | scope (D-05), rules (D-13, D-15, D-16, Q-05 to Q-12) | [screens.md](architecture/screens.md) (A9), [user-flow.md](architecture/user-flow.md) (A3), [endpoints.md](architecture/endpoints.md) (A8), [agriculture.md](research/agriculture.md) (P2.6 safety screen), [uml/08](uml/08-activity-farmer-flow.md) |
+| A farmer screen | scope (D-05), rules (D-13, D-15, D-16, Q-05 to Q-12) | [design-language.md](architecture/design-language.md) (A20), [screens.md](architecture/screens.md) (A9), [user-flow.md](architecture/user-flow.md) (A3), [endpoints.md](architecture/endpoints.md) (A8), [agriculture.md](research/agriculture.md) (P2.6 safety screen), [uml/08](uml/08-activity-farmer-flow.md) |
 | The amount per tank | rules (D-11) | [calculation.md](architecture/calculation.md) (A13), [advice-rules.md](architecture/advice-rules.md) (A7, `dose_per_tank`) |
 | APEX dashboard | stack (D-07), rules (Q-13) | [dashboard.md](architecture/dashboard.md) (A10), [database.md](architecture/database.md) (A6, residue tables), [evidence.md](research/evidence.md) (P4.1) |
 | Oracle Cloud setup and deployment | stack (D-07), accounts (D-19, D-20) | [deployment.md](architecture/deployment.md) (A11–A11.1), [security.md](architecture/security.md) (A12), [uml/03](uml/03-deployment.md) |

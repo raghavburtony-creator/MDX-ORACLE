@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
+  <title id="title">Farmer app component overview</title>
+  <desc id="desc">Buttons, a choice card, a result card, safety banners, product status chips, and loading, empty, error and offline states.</desc>
+  <rect width="1000" height="700" fill="#fff"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="40" y="52" fill="#14532d" font-size="30" font-weight="700">Farmer app components</text>
+    <text x="40" y="82" fill="#4b5563" font-size="17">Phone-first, high contrast, and safety wording in text</text>
+
+    <rect x="40" y="112" width="280" height="116" rx="14" fill="#f0fdf4" stroke="#14532d" stroke-width="3"/>
+    <text x="60" y="145" fill="#14532d" font-size="20" font-weight="700">Buttons</text>
+    <rect x="60" y="164" width="112" height="48" rx="11" fill="#166534"/>
+    <text x="116" y="195" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Continue</text>
+    <rect x="188" y="164" width="112" height="48" rx="11" fill="#fff" stroke="#14532d" stroke-width="3"/>
+    <text x="244" y="195" text-anchor="middle" fill="#14532d" font-size="16" font-weight="700">Not sure</text>
+
+    <rect x="350" y="112" width="280" height="116" rx="14" fill="#fff" stroke="#6b7280" stroke-width="3"/>
+    <text x="370" y="145" fill="#1f2937" font-size="20" font-weight="700">Choice card</text>
+    <circle cx="390" cy="187" r="14" fill="#166534"/>
+    <text x="390" y="193" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">✓</text>
+    <text x="418" y="183" fill="#1f2937" font-size="18" font-weight="700">Tomato</text>
+    <text x="418" y="207" fill="#4b5563" font-size="14">Selected in words and shape</text>
+
+    <rect x="660" y="112" width="300" height="250" rx="14" fill="#fff" stroke="#6b7280" stroke-width="3"/>
+    <text x="680" y="145" fill="#1f2937" font-size="20" font-weight="700">Result card</text>
+    <rect x="680" y="164" width="118" height="70" rx="9" fill="#f3f4f6"/>
+    <text x="692" y="185" fill="#4b5563" font-size="13" font-weight="700">Amount per tank</text>
+    <text x="692" y="216" fill="#1f2937" font-size="19" font-weight="800">From record</text>
+    <rect x="814" y="164" width="126" height="70" rx="9" fill="#f3f4f6"/>
+    <text x="826" y="185" fill="#4b5563" font-size="13" font-weight="700">Waiting time</text>
+    <text x="826" y="216" fill="#1f2937" font-size="19" font-weight="800">Not given</text>
+    <text x="680" y="268" fill="#14532d" font-size="14" font-weight="700">✓ Amount and waits stay prominent</text>
+    <text x="680" y="298" fill="#14532d" font-size="14" font-weight="700">✓ Safety lines remain visible</text>
+    <text x="680" y="328" fill="#4b5563" font-size="14">Complete source wording</text>
+
+    <text x="40" y="288" fill="#14532d" font-size="22" font-weight="700">Safety banners</text>
+    <rect x="40" y="308" width="280" height="82" rx="11" fill="#fff4cc" stroke="#9a5b00" stroke-width="3"/>
+    <text x="60" y="340" fill="#663c00" font-size="18" font-weight="700">! Restricted</text>
+    <text x="60" y="368" fill="#663c00" font-size="14">Icon, heading and warning text</text>
+    <rect x="350" y="308" width="280" height="82" rx="11" fill="#fdecea" stroke="#b42318" stroke-width="3"/>
+    <text x="370" y="340" fill="#8a1c13" font-size="18" font-weight="700">× Do not recommend</text>
+    <text x="370" y="368" fill="#8a1c13" font-size="14">Reason shown in words</text>
+    <rect x="40" y="412" width="590" height="82" rx="11" fill="#eaf2ff" stroke="#1d5fa7" stroke-width="3"/>
+    <text x="60" y="444" fill="#164e8a" font-size="18" font-weight="700">i Advice only</text>
+    <text x="60" y="472" fill="#164e8a" font-size="14">No pesticide for a virus, healthy plant or “Not sure”</text>
+
+    <text x="40" y="548" fill="#14532d" font-size="22" font-weight="700">Status chips</text>
+    <g font-size="14" font-weight="800">
+      <rect x="40" y="566" width="104" height="36" rx="18" fill="#9f1d16"/><text x="92" y="590" text-anchor="middle" fill="#fff">● Banned</text>
+      <rect x="154" y="566" width="158" height="36" rx="18" fill="#ffe39a"/><text x="233" y="590" text-anchor="middle" fill="#4a2a00">● Being phased out</text>
+      <rect x="322" y="566" width="126" height="36" rx="18" fill="#fff4cc"/><text x="385" y="590" text-anchor="middle" fill="#663c00">● Restricted</text>
+      <rect x="458" y="566" width="142" height="36" rx="18" fill="#dcfce7"/><text x="529" y="590" text-anchor="middle" fill="#14532d">● Recommended</text>
+      <rect x="610" y="566" width="110" height="36" rx="18" fill="#e5e7eb"/><text x="665" y="590" text-anchor="middle" fill="#1f2937">● Unknown</text>
+    </g>
+
+    <text x="40" y="646" fill="#14532d" font-size="22" font-weight="700">States</text>
+    <g font-size="15" font-weight="700">
+      <text x="40" y="680" fill="#1f2937">Loading…</text>
+      <text x="180" y="680" fill="#1f2937">No safe option</text>
+      <text x="350" y="680" fill="#8a1c13">Error</text>
+      <text x="450" y="680" fill="#164e8a">Offline</text>
+    </g>
+  </g>
+</svg>

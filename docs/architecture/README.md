@@ -12,7 +12,7 @@ flowchart LR
   A3 --> AI["A4 photo AI, A5 text AI"]
   A3 --> DB["A6 tables, A7 rules, A13 dose"]
   DB --> API["A8 requests"]
-  API --> UI["A9 screens"]
+  API --> UI["A9 screens, A20 design language"]
   DB --> DASH["A10 APEX"]
   API --> OPS["A11 deploy, A12 security, A14 tests"]
 ```
@@ -59,6 +59,7 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [build-steps.md](build-steps.md) | A17–A17.6 | you draft GitHub issues for the build |
 | [risks.md](risks.md) | A18–A18.1 | you check a risk, a fallback or a **[verify]** item |
 | [glossary.md](glossary.md) | A19 | you meet an unfamiliar farming term |
+| [design-language.md](design-language.md) | A20 | you build or review a farmer-facing component or screen |
 
 ## Section map
 
@@ -114,3 +115,4 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A18 | Risks | [risks.md](risks.md#a18-risks) |
 | A18.1 | Items marked [verify] | [risks.md](risks.md#a181-items-marked-verify) |
 | A19 | Key terms | [glossary.md](glossary.md#a19-key-terms) |
+| A20 | Farmer app design language | [design-language.md](design-language.md#a20-farmer-app-design-language) |

@@ -20,7 +20,7 @@ flowchart LR
 |---|---|---|
 | [README.md](README.md) | index | How to find your way in the docs: which doc wins, what to load for a task, and which files change together. |
 
-## Architecture spec (A1–A19)
+## Architecture spec (A1–A20)
 
 | Page | Sections | What it is |
 |---|---|---|
@@ -43,6 +43,7 @@ flowchart LR
 | [architecture/build-steps.md](architecture/build-steps.md) | A17–A17.6 | The build split into steps, one GitHub issue each (A17). |
 | [architecture/risks.md](architecture/risks.md) | A18–A18.1 | Risks and the register of items still marked [verify] (A18). |
 | [architecture/glossary.md](architecture/glossary.md) | A19 | Key terms used across the docs (A19). |
+| [architecture/design-language.md](architecture/design-language.md) | A20 | Visual and interaction rules for accessible, phone-first farmer screens (A20). |
 
 ## Decisions (win over every other doc)
 
