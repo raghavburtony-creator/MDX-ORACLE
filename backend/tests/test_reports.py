@@ -283,3 +283,18 @@ def test_officer_queue_supports_status_filter_and_bounded_page_size(client):
     )
     assert response.status_code == 200
     assert pool.calls[-1][1] == {"limit": 25, "status": "NEW"}
+
+
+
+def test_report_photo_reencoding_removes_exif_metadata(client):
+    http, _, root = client
+    image = Image.new("RGB", (8, 8), "green")
+    exif = Image.Exif()
+    exif[271] = "private-camera-metadata"
+    output = BytesIO()
+    image.save(output, format="JPEG", exif=exif)
+    response = post_report(http, photo=output.getvalue())
+    assert response.status_code == 201
+    stored_photo = next(root.iterdir()).read_bytes()
+    assert stored_photo.startswith(b"\\xff\\xd8")
+    assert b"private-camera-metadata" not in stored_photo
