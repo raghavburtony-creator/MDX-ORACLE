@@ -24,6 +24,7 @@ describe("farmer app wording", () => {
   it("keeps unreviewed agricultural guidance in English", () => {
     setLanguage("fr");
     expect(isFrenchReviewed("advice.only")).toBe(false);
+    expect(isFrenchReviewed("nav.home")).toBe(false);
     expect(t("advice.only")).toBe(en["advice.only"]);
     expect(t("taps.waterQuestion")).toBe(en["taps.waterQuestion"]);
   });
