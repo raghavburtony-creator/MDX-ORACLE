@@ -4,6 +4,7 @@ Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residu
 
 | File | Rows | Source |
 |---|---|---|
+| `sources.csv` | 6 (one per document) | The documents the other files are typed from; the links below |
 | `crops.csv` | 1 (tomato) | FAREI p.425 |
 | `problems.csv` | 17 | FAREI p.425-437; names from [ml/README.md](../ml/README.md) and [A6.1](../docs/architecture/database.md#a61-pest-problem-names-add-to-problems-they-use-typed-symptoms) |
 | `treatments.csv` | 91 | FAREI p.429-436 |
@@ -18,6 +19,13 @@ FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
 To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change).
+
+## Source and verification columns
+`problems`, `treatments`, `substance_status` and `residue_samples` name their document (`source_id`, from `sources.csv`) and a `verification_status`: `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` or `UNKNOWN` ([D-32](../docs/decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)). `residue_samples` also say where they came from (`data_source`) and whether they are demo data (`demo_flag`). `trade_names`, `symptoms`, `crops` and `residue_detections` have no status of their own.
+
+- **Only a person who compared a row with its document may mark it `VERIFIED`**, with `verified_by` and `verified_at` (YYYY-MM-DD). A check by an AI does not count.
+- **If you change a `VERIFIED` row, set it back to `UNVERIFIED`** and empty both fields until someone checks it again.
+- Unchecked never means safe, approved or recommended. The legal lists block products whatever their status.
 
 ## Checklist for the data checker
 Compare every row with the PDF page, then sign.
@@ -39,6 +47,9 @@ Compare every row with the PDF page, then sign.
 
 ### Checked so far
 - **Dhruv, 29 Nov 2026:** the 4 early blight and 11 whitefly treatment rows (product, amount, re-entry hours, harvest wait; p.430, 432, 435, 436), compared by eye with the PDF. Acetamiprid confirmed on the phase-out list. Other rows on those pages are not covered.
+- **Dhruv, 30 Nov 2026:** every column of the same 15 rows. These are the only rows marked `VERIFIED`. Method: Dhruv sent screenshots of p.429 (what `*` means), 430, 432, 435, 436 and 447-449 (chemical families), an AI assistant compared them with `treatments.csv`, and Dhruv confirmed the result. All values matched. Two notes:
+  - p.430 also lists **triterpene** for Neemicide, which the two ingredient columns can't hold, so it is in that row's `notes`. The three other Neemicide rows are not checked and may leave it out too.
+  - These pages state no application method for these rows: `SPRAY` is our default, not read from the page.
 - **Dhruv, 29 Nov 2026:** the 8 residue results above the legal limit (crop, place, pesticide, amount, limit), compared by eye with the reports: Oct 2025 lemon (imported); May 2026 Brede Tom Pouce at Gros Cailloux (p.6); June 2026 chilli at Calodyne (p.3), chilli at Triolet (p.5), pineapple and ladyfinger (p.6), chilli at Morc St Andre (p.9), cabbage (p.10). No difference found. Other residue rows are not covered.
 
 ## Partner products
@@ -48,9 +59,9 @@ Compare every row with the PDF page, then sign.
 | Partner product | Rows | Ingredient | FAREI page |
 |---|---|---|---|
 | Codacide oil | 4 | Canola oil (printed as "Huile de canola") | p.430-432 |
-| Complement Super | 1 | **Unchecked:** the page only calls it "an adjuvant" (a helper product) | p.436 |
+| Complement Super | 1 | **Not named, so left empty:** footnote 4 on the page says only "Un adjuvant" (a helper product) | p.436 |
 
-Read on 29 Nov 2026 by an AI from the PDF's text; not yet checked by a person.
+Read on 29 Nov 2026 by an AI from the PDF's text. On 30 Nov Dhruv confirmed the Complement Super row (p.436) and the Natrasoap row with Codacide oil (p.430). The other three Codacide oil rows are not checked by a person.
 
 ## Questions for the data checker
 1. **Cutworm, biological products:** typed as drench. FAREI's drench footnote (p.433) sits under the chemical table. Does it apply to the biological ones?

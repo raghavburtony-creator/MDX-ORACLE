@@ -82,8 +82,7 @@ def test_a_listed_name_written_differently_is_caught():
 
 def test_csv_columns_match_the_tables():
     # sample_id is an identity column, which columns_in_sql leaves out; we type it ourselves.
-    samples = [c for c in header("residue_samples") if c not in make_seed.NOT_LOADED]
-    assert samples == ["sample_id"] + columns_in_sql("residue_samples")
+    assert header("residue_samples") == ["sample_id"] + columns_in_sql("residue_samples")
     assert header("residue_detections") == columns_in_sql("residue_detections")
 
 
