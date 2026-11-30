@@ -1,6 +1,6 @@
 # MDX-ORACLE
 
-A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
+A crop and pesticide decision-support app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. The wider platform roadmap adds provenance, protected farmer reports, Spatial aggregation and an authenticated APEX officer application; those capabilities are specified in [A21](docs/architecture/expansion.md) and are not claimed as deployed.
 
 > **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. A first backend is in place; the database connection, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
