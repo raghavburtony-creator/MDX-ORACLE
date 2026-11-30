@@ -12,13 +12,8 @@
 flowchart LR
   P["Leaf photo"] --> B["POST /api/diagnose"]
   B --> M["diagnose(): ONNX model on the VM"]
-  M --> T["Top 3 problems + score"]
-  T --> C{"Current prototype: score >= 75%?"}
-  C -->|no| W["Not sure warning"]
-  C -->|yes| F["Farmer confirms"]
-  W --> F
-  T -.-> S["Planned D-34 state + margin gate (#60)"]
-  S -.-> F
+  M --> T["State + top 3 possible problems"]
+  T --> F["Farmer confirms a possible problem"]
 ```
 
 ### Photo-state contract (D-34; issue #60)
