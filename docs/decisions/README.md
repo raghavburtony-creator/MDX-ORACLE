@@ -13,7 +13,7 @@ flowchart LR
   D --> S["Spec section updated in the same PR"]
 ```
 
-Decisions that settle what the specs say. Where an entry here states a decision, it **wins over every other doc** ([precedence](../README.md#precedence)). Recorded from 28 Nov 2026.
+Decisions that settle what the specs say. Where an entry here states a decision, it **wins over every other doc** ([precedence](../README.md#precedence)). Updated through 30 Nov 2026.
 
 ## How to use this folder
 
@@ -21,16 +21,16 @@ Load this index first (it is short), then only the topic files your task touches
 
 | File | Holds |
 |---|---|
-| [scope.md](scope.md) | what we build and don't, the crops, no crop age question, no GPS, three taps, not in the prototype |
-| [stack.md](stack.md) | the web app and APEX, the database holds the logic, our photo model, TypeScript and Python, proposed tool choices |
-| [rules.md](rules.md) | doses only from FAREI, AI suggests only, 75%, days to harvest, the legal filter, one product shown, Check my product, 16 m; the flow questions Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20 (decided 29 Nov) |
+| [scope.md](scope.md) | prototype scope and the wider A21 platform; crops, farmer flow, Spatial, farm/field and environmental context |
+| [stack.md](stack.md) | web app, APEX, database, photo model, Object Storage, controlled Select AI and production mode |
+| [rules.md](rules.md) | FAREI and legal rules, the farmer flow, provenance and verification, authenticated officer roles and the Q- answers |
 | [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user and access list |
 | [process.md](process.md) | `dev` and PRs, approving issues and milestones, the docs structure, Claude Code and Codex, code owners; owners (Q-14), licence (Q-15), team name (Q-16, open), track (Q-17) |
 
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-27 and Q-21 (29 Nov 2026).
+- **Next free:** D-34 and Q-21 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -45,12 +45,17 @@ Load this index first (it is short), then only the topic files your task touches
 | D-04 | No Spatial or GPS: the app asks about water | Accepted | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
 | D-05 | Three taps: tank size, days to harvest, water within 16 m | Accepted, 28 Nov 2026 | [scope](scope.md#d-05-three-taps-tank-size-days-to-harvest-water-within-16-m) |
 | D-06 | Not in the prototype | Accepted, 28 Nov 2026 | [scope](scope.md#d-06-not-in-the-prototype) |
+| D-27 | Scope expands to the A21 platform | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-27-the-project-scope-expands-to-the-a21-platform) |
+| D-28 | Oracle Spatial is in scope; the 16 m question stays | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-28-oracle-spatial-is-in-scope-the-16-m-question-stays) |
+| D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
 | D-07 | A custom web app on an OCI VM, plus an APEX dashboard | Accepted | [stack](stack.md#d-07-a-custom-web-app-on-an-oci-vm-plus-an-apex-dashboard) |
 | D-08 | The database holds all data and logic | Accepted | [stack](stack.md#d-08-the-database-holds-all-data-and-logic) |
 | D-09 | Photo AI is core: our own model | Accepted, 28 Nov 2026 | [stack](stack.md#d-09-photo-ai-is-core-our-own-model) |
 | D-10 | TypeScript screens, Python backend | Accepted, 29 Nov 2026 (the user) | [stack](stack.md#d-10-typescript-screens-python-backend) |
 | Q-01 | Skip Object Storage and Select AI in the prototype | Accepted, 29 Nov 2026 (the user) | [stack](stack.md#q-01-skip-object-storage-and-select-ai-in-the-prototype) |
 | Q-02 | Suggested tools for the build | Decided, 29 Nov 2026 (the user) | [stack](stack.md#q-02-suggested-tools-for-the-build) |
+| D-30 | Private photo storage and read-only Select AI are in scope | Decided, 30 Nov 2026 (the user) | [stack](stack.md#d-30-private-photo-storage-and-read-only-select-ai-are-in-scope) |
+| D-33 | Production never falls back to mocks | Decided, 30 Nov 2026 (the user) | [stack](stack.md#d-33-production-never-falls-back-to-mocks) |
 | D-11 | Doses come only from the FAREI PDF | Accepted | [rules](rules.md#d-11-doses-come-only-from-the-farei-pdf) |
 | D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
@@ -70,6 +75,8 @@ Load this index first (it is short), then only the topic files your task touches
 | Q-11 | Spray intervals and "Alterner" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-11-spray-intervals-and-alterner) |
 | Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
 | Q-13 | How officers log in to APEX | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
+| D-31 | Authenticated officer roles replace the public APEX page | Decided, 30 Nov 2026 (the user) | [rules](rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) |
+| D-32 | Every authoritative record has provenance and verification | Decided, 30 Nov 2026 (the user) | [rules](rules.md#d-32-every-authoritative-record-has-provenance-and-verification) |
 | Q-18 | Where the symptom sentences come from | Decided, 29 Nov 2026 (Bhantoo) | [rules](rules.md#q-18-where-the-symptom-sentences-come-from) |
 | Q-19 | Typed symptoms for a crop with no data yet | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet) |
 | Q-20 | Where the no-pesticide advice text comes from | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-20-where-the-no-pesticide-advice-text-comes-from) |
