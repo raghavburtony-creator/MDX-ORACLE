@@ -315,7 +315,8 @@ def test_lifespan_makes_one_pool_and_closes_it(startup, monkeypatch):
     assert made_pool.closed and app.state.pool is None
 
 
-def test_lifespan_without_settings_keeps_the_mocks(startup):
+def test_lifespan_without_settings_keeps_the_mocks(startup, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
     with TestClient(app) as client:
         assert app.state.pool is None
         reply = client.get("/api/check-product", params={"q": "lindane"}).json()
