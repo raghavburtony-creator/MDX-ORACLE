@@ -27,6 +27,8 @@ flowchart LR
 
 A farmer takes or uploads a photo of a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. Officers see Ministry residue results on an Oracle APEX dashboard.
 
+**Scope boundary:** A15 records the 4 December competition prototype. The wider post-prototype platform is specified separately in [A21](expansion.md) and tracked by [epic #56](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/56); it must not be mistaken for features already delivered in this timeline.
+
 ```
 Phone (TypeScript screens)
    │

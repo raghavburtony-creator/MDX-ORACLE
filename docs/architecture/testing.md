@@ -22,7 +22,8 @@ flowchart LR
 - **Rule tests:** tomato early blight with 3-6 days shows azoxystrobine and hides difénoconazole; whitefly with 7-13 days hides acetamiprid for being phased out; water nearby puts biological first; a virus gives no product.
 - **Symptom matching:** 20 farmer-style sentences give the right problem in the top 3 at least 16 times.
 - **Database:** `python -m pytest db/tests` (the typed data and the loader), and in Database Actions `db/check_tables.sql`, `check_seed.sql`, `check_advice.sql` and `check_symptoms.sql` ([run order](../../db/README.md#run-order)). On 29 Nov: 13 of 13, 11 of 11, 46 of 46 and 18 of 20.
-- **Photo AI:** `python -m pytest ml/tests` and `python ml/score_photos.py ml/data/tomato_test`.
+- **Photo AI (current code):** `python -m pytest ml/tests` and `python ml/score_photos.py ml/data/tomato_test`. Current tests cover ranked suggestions and the current confidence-only result; they do not yet test explicit states.
+- **Photo-state target (#60):** test 0.50/0.45 → AMBIGUOUS; 0.60 with no close second score → LOW_CONFIDENCE; non-leaf or crop outside model → UNSUPPORTED; 0.90/0.05 → SUPPORTED. Every reply must include a state. The held-out evaluation must report top-1, top-3, unsupported rejection, ECE calibration and per-crop results, and abort if a test-image hash overlaps training. Run these after #60 lands; don't report them as current results.
 - **End to end:** on a phone using mobile data, complete a scan and see the dashboard.
 - **Cost:** check the OCI cost dashboard daily.
 
@@ -33,6 +34,6 @@ flowchart LR
 - Check the calculated dose by hand against the source document.
 - A second team member checks every treatment row against its PDF page.
 - Confirm the scan appears on the APEX dashboard.
-- Test an unclear photo, a banned product and "water nearby".
+- Test an unclear photo, a banned product and "water nearby". After #60 and #72 land, also test a non-leaf/unsupported photo, a low-confidence photo, an ambiguous top-2 result, the “Possible issue”/“Not sure” wording and the report submission path.
 - Have someone outside the team follow the README and open the prototype.
 - Tick every row of the guideline check before submitting.

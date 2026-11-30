@@ -1,11 +1,11 @@
 # Database design
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A6–A6.1 · **Implements:** [D-08](../decisions/stack.md), [D-11](../decisions/rules.md) · **Read with:** [advice-rules.md](advice-rules.md) (A7), [uml/04](../uml/04-er-database.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A6–A6.1 · **Implements:** [D-08](../decisions/stack.md), [D-11, D-32](../decisions/rules.md) · **Read with:** [expansion.md](expansion.md) (A21), [advice-rules.md](advice-rules.md) (A7), [uml/04](../uml/04-er-database.md)
 
 **At a glance**
 
-- **What it is:** The nine tables and the rules for typing FAREI data (A6).
-- **In plain words:** Everything the app recommends comes from these tables, typed from the FAREI PDF with page numbers; legal lists, residue results and saved scans live here too.
+- **What it is:** The nine core tables, provenance registry and schema families planned for A21 (A6).
+- **In plain words:** Treatment data stays FAREI-derived; authoritative records gain source and verification metadata, while reports, farms, geography, knowledge, ingestion and quality views extend the same Oracle database.
 - **Related files:** [uml/04 ER](../uml/04-er-database.md) · [advice-rules.md (A7)](advice-rules.md) · [recommendations.md (P5)](../research/recommendations.md) · [labels.json](../../ml/models/labels.json) · [decisions: rules (D-11)](../decisions/rules.md)
 
 ```mermaid
@@ -26,14 +26,15 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | Table | Key columns | Filled from |
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
-| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week | FAREI crop chapters |
+| `sources` | source_id, title, publisher, document_type, source_document, version, publication/effective dates, verification_status, verified_by, verified_at | FAREI PDF, legal lists, PRO reports and other approved sources |
+| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
-| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (tomato: 91 rows) |
+| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | FAREI tables (tomato: 91 rows) |
 | `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
-| `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
-| `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, copied from the PDFs: one row per sample, including samples with nothing found |
+| `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date, source_id, verification_status, verified_by, verified_at | Banned list (73), phase-out list (about 25), MCAF restricted |
+| `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality, locality_id, location_precision, source_id, source_url, verification_status, verified_by, verified_at, data_source, demo_flag | PRO monthly reports, one row per sample, copied from the PDFs: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
-| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
+| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, data_source, demo_flag (no district question in the prototype) | App |
 
 **Rules for typing the data**
 - **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, accents, spaces and punctuation, not spelling.
@@ -46,6 +47,20 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **Residue rows:** `sample_id` is typed by us as the report month plus a 3-digit number counting through that month's tables (`202606017` is the 17th sample of the June 2026 report), so ids stay the same on every reload. `report_month` is typed `YYYY-MM` and stored as the first day of that month. An empty `mrl_mgkg` stays empty. Loaded by `db/06_seed_residue.sql`, checked by `db/check_residue.sql`.
 - **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
 - **`model_name`:** which photo model answered, because the model may be replaced.
+
+### Platform expansion schema families (details in [A21](expansion.md))
+
+The nine prototype tables remain the base. The expansion adds the following governed families; child issues define their DDL and API contracts:
+
+| Family | Tables / views | Purpose |
+|---|---|---|
+| Farm and field | `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records`, `harvests` | Optional owner-scoped farm history |
+| Reports | `farmer_reports`, `report_reviews` | Farmer-submitted evidence and controlled officer review |
+| Spatial | `districts`, `localities`, `v_reports_by_locality` | Cited boundaries, precision and privacy-safe aggregation |
+| Ingestion | `stg_residue_samples`, `stg_residue_detections`, `stg_substance_status`, `ingest_batches`, `ingest_issues` | Validate and promote external records |
+| Knowledge | `knowledge_documents`, `knowledge_chunks` | Page-aware, source-linked vector corpus |
+| Environment | `env_observations` | Locality weather/context with source and quality |
+| Data quality | `dq_summary`, `dq_records` | Counts and record-level drill-down |
 
 ### A6.1 Pest problem names (add to `problems`; they use typed symptoms)
 
