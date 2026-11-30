@@ -4,7 +4,7 @@
         --training-dir ml/data/training/photos/train
         --unsupported-dir ml/data/eval/non_leaf
 
-The held-out and optional non-leaf folders must not overlap the training images.
+The labelled held-out and curated non-leaf folders must not overlap each other or the training images.
 """
 import argparse
 import hashlib
