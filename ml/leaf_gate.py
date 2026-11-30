@@ -49,12 +49,21 @@ def _session(model_path, model_mtime_ns, model_size):
 
 
 @lru_cache(maxsize=2)
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@lru_cache(maxsize=2)
 def _read_config(config_path, config_mtime_ns, model_path, model_mtime_ns, model_size):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     expected = config.get("model_sha256")
     if not isinstance(expected, str) or len(expected) != 64:
         raise LeafGateUnavailableError("Leaf gate model checksum is missing.")
-    digest = hashlib.sha256(Path(model_path).read_bytes()).hexdigest()
+    digest = _sha256_file(model_path)
     if digest != expected.lower():
         raise LeafGateUnavailableError("Leaf gate model checksum does not match its config.")
     if not isinstance(config.get("prompt_embeddings"), dict):
