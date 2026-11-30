@@ -140,7 +140,7 @@ def main():
                     row["bytes_before"] += len(original)
                     row["bytes_after"] += len(transformed)
                     row["changed"] += bool(resized["changed"])
-                    if resized["changed"] and (
+                    if (
                         max(resized["width"], resized["height"]) > 1024 or len(transformed) > 500 * 1024
                     ):
                         row["limit_failures"] += 1
