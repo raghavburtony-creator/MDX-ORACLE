@@ -43,7 +43,7 @@ Do not add bookkeeping, finance, inventory, task scheduling or a calendar. The o
 
 **Issue #71 connector boundary:** `FARMOS_URL` absent or blank means no connector is constructed. A valid HTTP(S) URL constructs the adapter, but does not start a client, make a request, sync data or write to Oracle. The adapter accepts an already-fetched JSON:API document. Root `asset--land` resources map to `farms`; child land assets map to `fields`; supported `asset--plant` resources map to `crop_cycles`; and `log--observation` resources linked to a mapped plant map to `observations`. Only explicit locality text produces `location_precision = LOCALITY`; otherwise it remains `UNKNOWN`. Coordinates and geometry are not inferred or imported.
 
-The mapper keeps upstream identifiers as `source_id`, `farm_source_id`, `field_source_id` and `cycle_source_id` references. These are not Oracle identity keys: a future importer must resolve them to local foreign keys and supply the authenticated farmer's owner id. Unsupported crops, missing relationships and incomplete records are reported as mapping warnings rather than guessed. The checked-in JSON:API fixture is sanitized test data; it is not a live farm record.
+The mapper keeps upstream identifiers as `source_id`, `farm_source_id`, `field_source_id` and `cycle_source_id` references. These are not Oracle identity keys: a future importer must resolve them to local foreign keys and supply the authenticated farmer's owner id. Crop-cycle status is derived from a valid end date; an end date earlier than the start date is cleared with a warning. Observations without a valid source timestamp are skipped with a warning so the database default cannot invent an import-time observation. Mapped free text is capped to the target Oracle column widths and truncation is reported in warnings. Unsupported crops, missing relationships and incomplete records are reported as mapping warnings rather than guessed. The checked-in JSON:API fixture is sanitized test data; it is not a live farm record.
 
 ### A21.3 Spatial data and location precision
 
@@ -87,7 +87,7 @@ The expanded APEX application has seven pages:
 
 1. **National Overview** — national indicators and links to the records behind every metric.
 2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
-3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
+3. **Geographic Monitor** — Interactive Report and record detail, including why a finding was classified.
 4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
 5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
 6. **Data Quality** — governed metrics with record-level drill-down.
@@ -109,7 +109,7 @@ Use the application roles `FARMER`, `OFFICER`, `DATA_REVIEWER` and `ADMIN`. Offi
 
 Use signed HMAC tokens; the signing key and all credentials stay in `.env`, never in Git or logs. Keep the regular app database account separate from `analytics_ro`; the latter has SELECT on approved `v_*` views only and no INSERT, UPDATE, DELETE or DDL privileges. Store report photos through a storage interface in a private OCI Object Storage bucket, accessed by the server's instance principal; do not publish bucket objects.
 
-Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The upload contract implemented under #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing. Reject invalid or oversized files before model inference or storage.
+Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The upload contract implemented under #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing or storage. Reject invalid or oversized files before model inference or storage.
 
 ### A21.12 Photo AI states and evaluation
 
