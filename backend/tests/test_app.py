@@ -48,12 +48,12 @@ def test_a_text_file_is_refused_even_when_named_like_a_photo():
     assert upload(b"not a photo", name="leaf.jpg").status_code == 415
 
 
-@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP", "GIF", "BMP", "MPO"])
+@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP"])
 def test_photo_formats_are_accepted(image_format):
     assert upload(photo(image_format)).status_code == 200
 
 
-@pytest.mark.parametrize("image_format", ["EPS", "TIFF", "PPM"])
+@pytest.mark.parametrize("image_format", ["GIF", "BMP", "MPO", "EPS", "TIFF", "PPM"])
 def test_other_image_formats_are_refused(image_format):
     assert upload(photo(image_format), name="leaf.jpg").status_code == 415
 
@@ -67,7 +67,7 @@ def test_a_huge_pixel_count_is_refused(monkeypatch):
     assert upload(photo()).status_code == 415
 
 
-@pytest.mark.parametrize("size, status", [(11 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
+@pytest.mark.parametrize("size, status", [(9 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
                                           (MAX_PHOTO_BYTES, 415)])
 def test_the_size_limit_is_ten_megabytes(size, status):
     assert upload(b"0" * size).status_code == status
@@ -90,7 +90,7 @@ def test_symptoms_mock():
         assert (match["problem_id"], match["best_sentence"]) in sentences
     body["crop"] = "chilli"  # no chilli data yet: Q-19 sends the farmer to the tap list
     assert client.post("/api/symptoms", json=body).json() == {
-        "matches": [], "fallback": "tap_list", "mock": True}
+        "matches": [], "fallback": "tap_list", "mock": True, "demo": True}
 
 
 GOOD = {"problem_id": "tomato_early_blight", "tank_litres": 16, "days_to_harvest": 3,
@@ -127,7 +127,7 @@ def test_recommend_mock_values_are_the_typed_farei_rows():
 
 def test_recommend_mock_gives_no_treatment_for_a_virus():
     reply = client.post("/api/recommend", json=GOOD | {"problem_id": "tomato_mosaic_virus"}).json()
-    assert reply == {"treatments": [], "advice": None, "mock": True}
+    assert reply == {"treatments": [], "advice": None, "mock": True, "demo": True}
 
 
 @pytest.mark.parametrize("change", [{"days_to_harvest": 0}, {"days_to_harvest": 1},
@@ -214,3 +214,69 @@ def test_pwa_files_return_404_before_frontend_build(path, tmp_path, monkeypatch)
 
     assert response.status_code == 404
     assert response.json() == {"detail": "The frontend PWA has not been built."}
+
+
+
+# --- production safety ---------------------------------------------------------------------
+
+def test_production_refuses_to_start_without_database_settings(monkeypatch):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    for name in app_module.db.SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("APP_ENV", "production")
+
+    with pytest.raises(RuntimeError, match="Database settings missing"):
+        with TestClient(app):
+            pass
+
+
+def test_production_refuses_to_start_without_model_files(monkeypatch, tmp_path):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DB_USER", "test-user")
+    monkeypatch.setenv("DB_PASSWORD", "test-password")
+    monkeypatch.setenv("DB_DSN", "test-dsn")
+    monkeypatch.setattr(app_module, "MODEL_DIR", tmp_path)
+    monkeypatch.setattr(
+        app_module.db, "create_pool",
+        lambda config: pytest.fail("The pool must not be created without model files"),
+    )
+
+    with pytest.raises(RuntimeError, match="Photo model files missing"):
+        with TestClient(app):
+            pass
+
+
+def test_cors_allows_only_configured_origins(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://farmer.example, http://localhost:5173")
+
+    allowed = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://farmer.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    denied = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "https://farmer.example"
+    assert denied.status_code == 400
+
+
+def test_photo_endpoint_limits_each_ip_to_30_requests_per_minute(monkeypatch):
+    monkeypatch.setattr(app_module, "diagnose", lambda data, crop: [])
+    monkeypatch.setattr(app.state, "rate_limiter", app_module.RateLimiter(30), raising=False)
+
+    for _ in range(30):
+        assert upload(photo()).status_code == 200
+
+    response = upload(photo())
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "60"
