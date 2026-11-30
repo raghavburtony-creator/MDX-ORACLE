@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Sequence: a photo diagnosis.
-- **In plain words:** The photo goes from the phone to the backend and the model, and up to three problems come back.
+- **In plain words:** The photo goes from the phone to the backend and the model; a state and up to three possible problems come back.
 - **Related files:** [photo-ai.md (A4)](../architecture/photo-ai.md) · [endpoints.md (A8)](../architecture/endpoints.md) · [ml/README.md](../../ml/README.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -24,30 +24,22 @@ sequenceDiagram
     S-->>F: try again in a minute
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
-    Note over B,M: Implemented behind LEAF_GATE_ENABLED (default off)
-    B->>B: if LEAF_GATE_ENABLED, verify gate model and threshold
-    alt gate enabled and model unavailable
-      B-->>S: refuse (production startup is blocked by D-33)
-    else gate enabled and model available
-      B->>B: verify model checksum and tuned threshold
-      B->>B: CLIP leaf/non-leaf gate
-      alt non-leaf rejected
+    alt LEAF_GATE_ENABLED
+      B->>B: verify gate model checksum and validation threshold
+      alt gate unavailable
+        B-->>S: demo-marked UNSUPPORTED in development; 503 in production
+      else gate rejects non-leaf
         B-->>S: UNSUPPORTED; crop model is not called
-      else leaf accepted
+      else gate accepts leaf
         B->>M: diagnose(photo_bytes, crop)
-        M-->>B: four-state result from #60 + suggestions
+        M-->>B: D-34 state + up to 3 suggestions
+        B-->>S: state + suggestions
       end
-    else gate disabled
+    else gate disabled (default)
       B->>M: diagnose(photo_bytes, crop)
-      M-->>B: current #60 response; no leaf check
+      M-->>B: D-34 state + up to 3 suggestions
+      B-->>S: state + suggestions
     end
-    Note over M,B: #60 state contract is still under review in PR #103
-    alt empty list
-      B-->>S: suggestions: [] (no photo model for this crop)
-      S-->>F: describe it instead
-    else suggestions
-      B-->>S: suggestions: [problem_id, confidence]
-      S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
-    end
+    S-->>F: farmer confirms a possible issue; #72 owns state-specific wording
   end
 ```
