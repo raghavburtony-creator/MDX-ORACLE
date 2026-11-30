@@ -38,6 +38,12 @@ def validate_manifest(manifest_path):
         if row["split"] not in SPLITS:
             errors.append(f"line {line_number}: invalid split {row['split']!r}")
             continue
+        if row["label"] == "leaf" and row.get("crop") not in {"tomato", "chilli", "cabbage"}:
+            errors.append(f"line {line_number}: leaf rows require crop tomato, chilli or cabbage")
+            continue
+        if row.get("crop") is not None and row["crop"] not in {"tomato", "chilli", "cabbage"}:
+            errors.append(f"line {line_number}: invalid crop {row['crop']!r}")
+            continue
         if not all(isinstance(row[key], str) and row[key].strip() for key in REQUIRED):
             errors.append(f"line {line_number}: required values must be non-empty strings")
             continue
