@@ -233,9 +233,7 @@ def test_production_refuses_to_start_without_database_settings(monkeypatch):
 def test_production_refuses_to_start_without_model_files(monkeypatch, tmp_path):
     monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
     monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setenv("DB_USER", "test-user")
-    monkeypatch.setenv("DB_PASSWORD", "test-password")
-    monkeypatch.setenv("DB_DSN", "test-dsn")
+    monkeypatch.setattr(app_module.db, "settings", lambda: object())
     monkeypatch.setattr(app_module, "MODEL_DIR", tmp_path)
     monkeypatch.setattr(
         app_module.db, "create_pool",
