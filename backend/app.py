@@ -189,7 +189,8 @@ class RecommendRequest(BaseModel):
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
-    # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
+    # The whole upload is received before this check: on the server, Caddy cuts bodies off at
+    # 9 MB (deploy/Caddyfile).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
@@ -224,13 +225,14 @@ def recommend(request: RecommendRequest, http: Request):
     pool = pool_of(http)
     if pool is not None:
         try:
-            # Rows are passed on as they are: amounts are not rounded and an empty waiting
+            # Values are passed on as they are: amounts are not rounded and an empty waiting
             # time stays null (D-11). No rows: the screen shows the no-pesticide advice.
             treatments, advice = db.allowed_treatments(
                 pool, request.problem_id, request.days_to_harvest, request.water_nearby,
                 request.tank_litres)
         except oracledb.DatabaseError as error:
             refuse(error, {20001, 20002, 20003, 20004})
+        treatments = [db.with_provenance(row) for row in treatments]
         return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
         return {"treatments": [], "advice": None, "mock": True, "demo": True}
@@ -239,15 +241,18 @@ def recommend(request: RecommendRequest, http: Request):
     if case != mocks.CASE:
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
-    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
+    treatments = [db.with_provenance(row) for row in mocks.EARLY_BLIGHT]
+    return {"treatments": treatments, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
 
 
 @app.get("/api/check-product")
 def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     pool = pool_of(http)
+    rows = mocks.check_product(q) if pool is None else db.check_product(pool, q)
+    matches = [db.with_provenance(row) for row in rows]
     if pool is None:
-        return {"matches": mocks.check_product(q), "mock": True, "demo": True}
-    return {"matches": db.check_product(pool, q), "mock": False}
+        return {"matches": matches, "mock": True, "demo": True}
+    return {"matches": matches, "mock": False}
 
 
 @app.get("/api/health")

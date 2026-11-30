@@ -1,6 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
+import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
 import { renderEmptyState } from "./components/empty-state";
@@ -176,7 +177,8 @@ async function analysePhoto(file: File): Promise<void> {
   const ticket = requests.begin();
   showLoading("loading.photo");
   try {
-    const reply = await api.diagnose(file, crop);
+    const upload = await shrinkPhoto(file);
+    const reply = await api.diagnose(upload, crop);
     if (!requests.isCurrent(ticket)) return;
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();

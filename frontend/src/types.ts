@@ -101,6 +101,10 @@ export interface ProductMatch {
   active_ingredient: string | null;
   status: ProductStatus;
   list_name: string | null;
+  /** Added by the backend (#58, D-32). Absent on a reply from an older backend. */
+  source?: { title: string; page: number | null } | null;
+  verification?: "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
+  verification_label?: string;
 }
 
 export interface CheckProductReply {

@@ -25,7 +25,7 @@ diagnose(photo_bytes, crop) -> {
 }
 ```
 
-SUPPORTED requires top-1 ≥0.75 and a top-1/top-2 margin ≥0.15. AMBIGUOUS is margin <0.15 and takes precedence over LOW_CONFIDENCE. LOW_CONFIDENCE is top-1 <0.75 with a margin ≥0.15. UNSUPPORTED is currently returned for a crop outside the model or when no model can produce suggestions. It does not reliably reject unrelated/non-leaf photos because no validated leaf detector is integrated. The 0.75 and 0.15 thresholds are project assumptions, not validated universal cut-offs.
+SUPPORTED requires top-1 ≥0.75 and a top-1/top-2 margin ≥0.15. AMBIGUOUS is margin <0.15 and takes precedence over LOW_CONFIDENCE. LOW_CONFIDENCE is top-1 <0.75 with a margin ≥0.15. UNSUPPORTED is currently returned for a crop outside the model or when no model can produce suggestions. It does not reliably reject unrelated/non-leaf photos because no validated leaf detector is integrated. The 0.75 and 0.15 thresholds are project assumptions, not validated universal cut-offs. D-37 adds a separate leaf-photo gate before the crop model (#106): a rejected photo is UNSUPPORTED and the crop model is not called. It is off (`LEAF_GATE_ENABLED`) until its held-out results pass; its model, cut-off and results are recorded here when #106 lands.
 
 The evaluator reports top-1, top-3, unsupported rejection, expected calibration error (ECE) and per-crop results. It aborts if a SHA-256 image hash overlaps training or the other evaluation set. **Limitation:** the current classifier has no separate leaf-vs-non-leaf detector, so it cannot reliably identify unrelated images as non-leaf; the rejection metric makes that gap visible but does not solve it. Farmer-facing copy is owned by #72 and is specified in [A3](user-flow.md) and [A9](screens.md).
 

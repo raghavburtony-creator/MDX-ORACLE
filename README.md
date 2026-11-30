@@ -44,7 +44,8 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
-| `apex/`, `deploy/` | To come: the exported APEX app; server setup |
+| `apex/` | Read-only residue-dashboard views and APEX region queries; the live authenticated application export is still pending #21 and #67 |
+| `deploy/` | Server setup: the setup script, the systemd service and the Caddy settings |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
 | [NOTICE.md](NOTICE.md) | Licences and credits of data and imported files |
@@ -86,6 +87,20 @@ at the repository root before starting Vite or running the build. The optional p
 officer-dashboard footer link; changing it requires another `npm run build`. After the
 build, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside localhost
 needs HTTPS.
+
+## Deploy
+
+Needs an Ubuntu 24.04 VM with a public IP and ports 80 and 443 open ([A11](docs/architecture/deployment.md)). From the repo root, with `<vm-ip>` replaced by that IP:
+
+```sh
+# Sends committed files only, so .env never leaves your laptop.
+git archive HEAD backend ml/diagnose.py ml/models deploy env.example |
+  ssh ubuntu@<vm-ip> 'rm -rf cropapp-src && mkdir cropapp-src && tar -x -C cropapp-src'
+ssh -t ubuntu@<vm-ip> 'sudo bash cropapp-src/deploy/setup.sh <vm-ip>'
+curl -I https://<vm-ip>.sslip.io   # expect 200; https://<vm-ip>.nip.io works too
+```
+
+Built screens in `frontend/dist` are not committed: before the second command, run `ssh ubuntu@<vm-ip> mkdir -p cropapp-src/frontend` and `scp -r frontend/dist ubuntu@<vm-ip>:cropapp-src/frontend/`. Database settings: A11, steps 4 and 5. Logs on the VM: `journalctl -u cropapp`.
 
 ## Setup for coding agents
 

@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-37 and Q-22 (30 Nov 2026).
+- **Next free:** D-39 and Q-22 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -59,13 +59,15 @@ Load this index first (it is short), then only the topic files your task touches
 | D-11 | Doses come only from the FAREI PDF | Accepted | [rules](rules.md#d-11-doses-come-only-from-the-farei-pdf) |
 | D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
-| D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
+| D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner); extended by D-37 | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
 | D-35 | Farmer app adds report follow-up, not a new chemical workflow | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-35-farmer-app-adds-report-follow-up-not-a-new-chemical-workflow) |
 | D-36 | English and French app-shell wording | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-36-english-and-french-app-shell-wording) |
+| D-37 | The prototype checks that a photo is a leaf before diagnosis | Decided, 30 Nov 2026 (repo owner); supersedes Q-12 (non-leaf part) | [rules](rules.md#d-37-the-prototype-checks-that-a-photo-is-a-leaf-before-diagnosis) |
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
-| D-17 | Check my product: the legal status wins | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-17-check-my-product-the-legal-status-wins) |
+| D-17 | Check my product: the legal status wins | Decided, 28 Nov 2026 (the user); amended by D-38 | [rules](rules.md#d-17-check-my-product-the-legal-status-wins) |
+| D-38 | Check my product recommends only checked rows | Decided, 30 Nov 2026 (Bhantoo) | [rules](rules.md#d-38-check-my-product-recommends-only-checked-rows) |
 | D-18 | 16 m is our cautious trigger, not a legal distance | Accepted | [rules](rules.md#d-18-16-m-is-our-cautious-trigger-not-a-legal-distance) |
 | Q-03 | Which score the 75% rule uses | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-03-which-score-the-75-rule-uses) |
 | Q-04 | How the best product is chosen | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-04-how-the-best-product-is-chosen) |
@@ -76,7 +78,7 @@ Load this index first (it is short), then only the topic files your task touches
 | Q-09 | What the "Restricted" warning says | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-09-what-the-restricted-warning-says) |
 | Q-10 | Show "you could use X if harvest is N days away"? | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-10-show-you-could-use-x-if-harvest-is-n-days-away) |
 | Q-11 | Spray intervals and "Alterner" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-11-spray-intervals-and-alterner) |
-| Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user); extended by D-34 | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
+| Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user); extended by D-34; non-leaf part superseded by D-37 | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
 | Q-13 | How officers log in to APEX | Superseded by D-31, 30 Nov 2026 | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
 | D-31 | Authenticated officer roles replace the public APEX page | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) |
 | D-32 | Every authoritative record has provenance and verification | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-32-every-authoritative-record-has-provenance-and-verification) |

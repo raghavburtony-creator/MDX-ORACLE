@@ -63,7 +63,9 @@ def test_whitefly_16_litres_7_days(live, pool):
 
 def test_rows_keep_every_column_and_the_database_order(live, pool):
     reply = live.post("/api/recommend", json=WHITEFLY | {"water_nearby": "yes"}).json()
-    assert all(list(row) == list(TREATMENT_COLUMNS) for row in reply["treatments"])
+    # The database's columns in order, then the route's provenance fields (db.with_provenance).
+    expected = [*TREATMENT_COLUMNS, "source", "verification", "verification_label"]
+    assert all(list(row) == expected for row in reply["treatments"])
     assert [row["sort_order"] for row in reply["treatments"]] == list(
         range(1, len(reply["treatments"]) + 1))
 
