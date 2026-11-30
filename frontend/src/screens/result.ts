@@ -138,11 +138,11 @@ function renderHidden(rows: Treatment[]): string {
     </section>`;
 }
 
-function renderSafety(waterNearby: boolean): string {
+function renderSafety(waterNearby: boolean, pestResult: boolean): string {
   return `
     <section class="stack" aria-labelledby="safety-title">
       <h3 id="safety-title" class="section-title">Before, during and after spraying</h3>
-      ${waterNearby ? `<div class="safety-banner safety-banner--water" role="note"><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><strong>Protect nearby water</strong><p>Leave an unsprayed strip next to the water. Don’t mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank. The 16 m question is our cautious trigger, not a legal spraying distance.</p></div></div>` : ""}
+      ${pestResult ? `<div class="safety-banner safety-banner--warning" role="note"><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><strong>Spray only when pests are present</strong><p>For insect and mite problems, do not spray preventively. Do not repeat the same product or chemical family in consecutive treatments (FAREI p.428).</p></div></div>` : ""}\n      ${waterNearby ? `<div class="safety-banner safety-banner--water" role="note"><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><strong>Protect nearby water</strong><p>Leave an unsprayed strip next to the water. Don’t mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank. The 16 m question is our cautious trigger, not a legal spraying distance.</p></div></div>` : ""}
       <div class="result-card">
         <h4 class="card-title">Protect yourself and others</h4>
         <ul class="safety-list">
@@ -180,7 +180,7 @@ function renderSafety(waterNearby: boolean): string {
 
 /** Renders only database-supplied treatment facts; the frontend never calculates a dose. */
 export function renderResultScreen(
-  problem: Pick<ProblemRecord, "name">,
+  problem: Pick<ProblemRecord, "name" | "kind">,
   reply: RecommendReply,
   onRestart: () => void,
   waterNearby = false,
@@ -230,7 +230,7 @@ export function renderResultScreen(
       ${renderTreatment(first, 0)}
       ${more.length > 0 ? `<details class="more-options"><summary>More options (${more.length})</summary><div class="stack">${more.map((row, index) => renderTreatment(row, index + 1)).join("")}</div></details>` : ""}
       ${renderHidden(hidden)}
-      ${renderSafety(waterNearby)}
+      ${renderSafety(waterNearby, problem.kind === "insect" || problem.kind === "mite")}
       <p class="result-source">${SOURCE_LINE}</p>
       <button type="button" class="button button--secondary" data-restart>Start again</button>`;
   }
