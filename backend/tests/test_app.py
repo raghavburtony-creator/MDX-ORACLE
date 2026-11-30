@@ -48,12 +48,12 @@ def test_a_text_file_is_refused_even_when_named_like_a_photo():
     assert upload(b"not a photo", name="leaf.jpg").status_code == 415
 
 
-@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP"])
+@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP", "MPO"])
 def test_photo_formats_are_accepted(image_format):
     assert upload(photo(image_format)).status_code == 200
 
 
-@pytest.mark.parametrize("image_format", ["GIF", "BMP", "MPO", "EPS", "TIFF", "PPM"])
+@pytest.mark.parametrize("image_format", ["GIF", "BMP", "EPS", "TIFF", "PPM"])
 def test_other_image_formats_are_refused(image_format):
     assert upload(photo(image_format), name="leaf.jpg").status_code == 415
 
