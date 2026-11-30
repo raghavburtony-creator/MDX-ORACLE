@@ -24,9 +24,23 @@ sequenceDiagram
     S-->>F: try again in a minute
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
-    B->>M: diagnose(photo_bytes, crop)
-    M-->>B: current: up to 3 problem_id + confidence, or empty
-    Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
+    Note over B,M: Target flow for #106; not wired in the current route yet
+    B->>B: if LEAF_GATE_ENABLED, verify gate model and threshold
+    alt gate enabled and model unavailable
+      B-->>S: refuse (production startup is blocked by D-33)
+    else gate enabled and model available
+      B->>B: CLIP leaf/non-leaf gate
+      alt non-leaf rejected
+        B-->>S: UNSUPPORTED; crop model is not called
+      else leaf accepted
+        B->>M: diagnose(photo_bytes, crop)
+        M-->>B: four-state result from #60 + suggestions
+      end
+    else gate disabled
+      B->>M: diagnose(photo_bytes, crop)
+      M-->>B: current #60 response; no leaf check
+    end
+    Note over M,B: #60 state contract is still under review in PR #103
     alt empty list
       B-->>S: suggestions: [] (no photo model for this crop)
       S-->>F: describe it instead
