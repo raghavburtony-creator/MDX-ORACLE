@@ -24,6 +24,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
+| 3d | `08_reports.sql` | `CROPAPP` | After the core tables, #58 provenance upgrade and #61 farm migration: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
@@ -39,7 +40,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 
 Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
-## Upgrading a database made before #58
+## Farmer reports (#65)\n\nRun `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect both PASS lines. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.\n\n## Upgrading a database made before #58
 
 For `cropdb`, or any database that holds data without the `sources` table. Nothing is deleted by `07`, but step 4 empties and refills the tomato, trade name and legal tables, and step 11 the residue tables.
 
