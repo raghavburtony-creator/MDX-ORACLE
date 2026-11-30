@@ -113,12 +113,12 @@ embeddings for leaf and non_leaf. ml/leaf_gate.py verifies the model SHA-256,
 uses CLIP preprocessing, and fails closed if model/config/checksum/threshold is
 missing or invalid. It never falls back to the crop classifier.
 
-The route integration is intentionally not included in this foundation step:
-#106 is blocked by #60's state contract (PR #103). Once that contract is on dev,
-the backend must call the gate before diagnose(), return UNSUPPORTED for a
-rejected image without calling the crop model, and enforce D-33 behaviour:
-development may show a visibly marked demo response; production refuses startup
-when the enabled gate model is unavailable. LEAF_GATE_ENABLED defaults off.
-Model size, peak RAM and CPU latency must be measured on the actual Always Free VM
-before enabling the feature. No such measurements or held-out results are claimed
-by this change.
+The backend integration is now present behind LEAF_GATE_ENABLED (default false).
+When enabled, the backend calls the gate before diagnose(); a rejected image
+returns UNSUPPORTED without calling the crop model. A missing or failing gate
+produces a visibly marked demo response in development and blocks production
+startup. If an enabled gate fails during a production request, the route returns
+503 and does not run crop diagnosis. PR #103 has merged the D-34 state contract.
+Model size, peak RAM and CPU latency must still be measured on the actual Always
+Free VM before enabling the feature. No held-out results or VM measurements are
+claimed by this change.
