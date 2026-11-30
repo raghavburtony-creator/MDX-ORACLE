@@ -51,7 +51,7 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [advice-rules.md](advice-rules.md) | A7–A7.1 | you write `advice_pkg` (legal filter, harvest wait, water, dose, check product) |
 | [endpoints.md](endpoints.md) | A8 | you add or call a backend request |
 | [screens.md](screens.md) | A9 | you build a farmer screen |
-| [dashboard.md](dashboard.md) | A10 | you build the APEX officer dashboard |
+| [dashboard.md](dashboard.md) | A10 | you build or review the authenticated APEX officer dashboard and its first residue-monitoring page |
 | [deployment.md](deployment.md) | A11–A11.1 | you set up Oracle Cloud, accounts, budget or a move to another account |
 | [security.md](security.md) | A12 | you handle credentials, the bucket or access lists |
 | [calculation.md](calculation.md) | A13–A13.6 | you calculate amounts (per tank now, whole field later) |
