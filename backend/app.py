@@ -71,9 +71,9 @@ async def lifespan(app):
                 "Leaf gate is enabled but unavailable; photo diagnosis will be marked as demo."
             )
 
-    app.state.pool = db.create_pool(database_config) if database_config else None
     from backend.storage import build_storage
     app.state.report_storage = build_storage(settings.app_env)
+    app.state.pool = db.create_pool(database_config) if database_config else None
     try:
         yield
     finally:
