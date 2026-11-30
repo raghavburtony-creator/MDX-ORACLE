@@ -290,3 +290,5 @@ One run, into an empty Always Free database (`cropdbscratch`) in the same accoun
 | `scans` | 0 | 0 |
 
 Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
+
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November: it gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
