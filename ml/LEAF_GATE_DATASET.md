@@ -26,9 +26,10 @@ ml/data/leaf-gate/
 ```
 
 Each JSONL row records the image path, human-reviewed label (leaf or non_leaf),
-source, exact licence/permission, capture_group, split, SHA-256 and reviewer.
-Leaf rows must also include crop (tomato, chilli or cabbage) so false rejects can
-be reported per crop. Non-leaf rows may omit crop.
+source, exact licence/permission, capture_group, split, SHA-256, reviewer and
+crop context (tomato, chilli or cabbage). For non-leaf images, crop is the crop
+selected by the person submitting the photo; this allows false accepts to be
+reported per crop as well as false rejects.
 
 ```json
 {"path":"images/example.jpg","label":"leaf","crop":"tomato","source":"team capture","licence":"permission granted","capture_group":"plant-01-session-01","split":"train","sha256":"<sha256>","reviewed_by":"team reviewer"}
