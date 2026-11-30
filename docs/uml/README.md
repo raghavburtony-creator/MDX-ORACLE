@@ -20,6 +20,6 @@ Mermaid diagrams of the app. They **illustrate** the specs; the specs win if the
 | [07-sequence-recommend.md](07-sequence-recommend.md) | three taps to result | A3, A7, A8, A13 |
 | [08-activity-farmer-flow.md](08-activity-farmer-flow.md) | four-tab shell, farmer flow and report follow-up | A3, D-35 |
 | [09-sequence-check-product.md](09-sequence-check-product.md) | Check my product | A7, A8 |
-| [10-sequence-save-scan.md](10-sequence-save-scan.md) | best-effort scan persistence after the farmer's choice | Q-08, A8 |
+| [10-sequence-save-scan.md](10-sequence-save-scan.md) | best-effort scan persistence after the farmer's choice | Q-08, A8 |\n| [11-sequence-report-review.md](11-sequence-report-review.md) | farmer report submission and officer review | #65, A8, A12 |
 
 **Mermaid rules:** no `;` inside a sequence message, note or `alt` label; quote labels that contain `(`, `)`, `:` or `%`.
