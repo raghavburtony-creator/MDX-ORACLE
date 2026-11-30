@@ -105,6 +105,17 @@ describe("FAREI result screen", () => {
 
 
 
+
+  it("marks mock treatment responses as demonstration-only", () => {
+    const element = renderResultScreen(problem, {
+      treatments: [azoxystrobin],
+      advice: null,
+      mock: true,
+    }, vi.fn());
+    expect(element.textContent).toContain("Demonstration data — not for real spraying");
+    expect(element.textContent).toContain("Do not apply a pesticide based on it.");
+  });
+
   it("adds the FAREI pest-only spraying rule for insect and mite results", () => {
     const element = renderResultScreen(
       { name: "Whitefly", kind: "insect" },
