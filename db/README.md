@@ -10,6 +10,7 @@ Creates the app's tables in `cropdb`, loads the data and holds the rules (`advic
 - `trade_names` and `substance_status` are **emptied and refilled** on every load. Rows typed straight into Oracle would be lost.
 - **Verification comes from the CSVs.** A row is `VERIFIED` only if a person checked it ([data/README.md](../data/README.md#source-and-verification-columns)); marking it in Oracle is lost at the next load.
 - Never write a password in a file in this repo.
+- **Model-download grants are temporary.** After `04_embeddings.sql` succeeds, run `00c_revoke_model_grants.sql` as `ADMIN`; do not leave `DB_DEVELOPER_ROLE`, `DBMS_CLOUD` or `DATA_PUMP_DIR` access on the backend account.
 
 ## Run order
 
@@ -26,9 +27,10 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
 | 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (47), including paraquat = RESTRICTED and lindane = BANNED. Its test rows are rolled back |
-| 8 | `00b_model_grants.sql` | `ADMIN` | Once per database. Then sign `CROPAPP` out and in again |
+| 8 | `00b_model_grants.sql` | `ADMIN` | Temporary: only when the model must be downloaded/loaded. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
-| 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
+| 9a | `00c_revoke_model_grants.sql` | `ADMIN` | Immediately after step 9 succeeds. Removes the temporary elevated grants from `CROPAPP` |
+| 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6, 9 and 9a. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 4 (the samples point at its sources). Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
 | 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
@@ -40,9 +42,9 @@ Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-o
 
 For `cropdb`, or any database that holds data without the `sources` table. Nothing is deleted by `07`, but step 4 empties and refills the tomato, trade name and legal tables, and step 11 the residue tables.
 
-1. Run steps **3b, 4, 9, 6 and 11** in that order, then the checks: steps 3, 5, 7, 10, 12, 12a and 13.
+1. Run steps **3b, 4, 6, 8, 9 and 9a** in that order, then the checks: steps 3, 5, 7, 10, 12, 12a and 13.
 2. The symptom search is down between steps 4 and 9.
-3. If the rights from `00b_model_grants.sql` have been removed (#20), the first block of `04_embeddings.sql` shows an error because it names `DBMS_CLOUD`. Run only its embedding block (the second), then `check_symptoms.sql`. This case has not been tested.
+3. After the model has been loaded, keep the grants removed. If a later rebuild must download the model again, re-run step 8 as `ADMIN`, sign `CROPAPP` out and in, run step 9, then immediately run step 9a again. If the model is already registered, do not re-grant `DBMS_CLOUD` just to rebuild its embeddings. The model-download recovery path is documented below.
 4. To undo the new product-check rule, run the previous `02_advice_pkg.sql` again. The added columns can stay.
 5. **Upgrade the database no later than the backend.** The #58 backend shows no product as Recommended, and every row as "Status not confirmed", while the database lacks these scripts. For the same reason, undoing step 4 also hides every Recommended.
 

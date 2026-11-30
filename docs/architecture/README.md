@@ -85,7 +85,7 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A8 | Requests between screens and backend (proposal) | [endpoints.md](endpoints.md#a8-requests-between-screens-and-backend-proposal) |
 | A9 | Farmer screens | [screens.md](screens.md#a9-farmer-screens) |
 | A10 | Officer dashboard (APEX) | [dashboard.md](dashboard.md#a10-officer-dashboard-apex) |
-| A11 | Connecting the parts on Oracle Cloud (not yet tried) | [deployment.md](deployment.md#a11-connecting-the-parts-on-oracle-cloud-not-yet-tried) |
+| A11 | Connecting the parts on Oracle Cloud (VM deployment tested; database access still pending) | [deployment.md](deployment.md#a11-connecting-the-parts-on-oracle-cloud-vm-deployment-tested-database-access-still-pending) |
 | A11.1 | Accounts and budget | [deployment.md](deployment.md#a111-accounts-and-budget) |
 | A12 | Security and privacy | [security.md](security.md#a12-security-and-privacy) |
 | A13 | Spray calculation | [calculation.md](calculation.md#a13-spray-calculation) |
