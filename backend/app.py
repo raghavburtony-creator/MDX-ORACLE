@@ -35,7 +35,9 @@ async def lifespan(app):
     db.load_env_file()
     settings = get_settings()
     app.state.config = settings
-    app.state.rate_limiter.set_limit(settings.rate_limit_per_minute)
+    # Restore the single module-level limiter if a test or app-state reset replaced State.
+    app.state.rate_limiter = RATE_LIMITER
+    RATE_LIMITER.set_limit(settings.rate_limit_per_minute)
 
     try:
         database_config = db.settings()
@@ -76,7 +78,8 @@ class AllowlistCORSMiddleware(CORSMiddleware):
 
 app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
 # One limiter instance is shared by requests and reconfigured at application startup.
-app.state.rate_limiter = RateLimiter()
+RATE_LIMITER = RateLimiter()
+app.state.rate_limiter = RATE_LIMITER
 
 
 def rate_limit_client_ip(request: Request) -> str:
