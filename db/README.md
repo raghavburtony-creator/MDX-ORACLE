@@ -44,7 +44,7 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
     WHERE model_name = 'ALL_MINILM_L12_V2';
    ```
 
-2. In `db/04_embeddings.sql`, copy the commented **ZIP fallback** block and run it separately in the SQL worksheet. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
+2. In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
 
    Oracle's archive contains the ONNX file and a README. The BLOB overload is documented for single-file ONNX models up to 2 GB; it cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory. See the [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html).
 
