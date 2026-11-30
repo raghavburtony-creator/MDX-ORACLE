@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend import auth
+from backend.config import RateLimiter
+from backend.tests.fake_db import oracle_error
 from backend.app import app
 from backend.storage import LocalPhotoStorage
 from backend.routes.reports import INSERT_REPORT, LIST_REPORTS, GET_PHOTO, GET_REPORT, LIST_REVIEWS, REVIEW_REPORT
@@ -34,6 +36,8 @@ class Cursor:
         self.pool.calls.append((sql, dict(binds)))
         self.rows = []
         if sql == INSERT_REPORT:
+            if self.pool.insert_error:
+                raise self.pool.insert_error
             self.pool.inserted = dict(binds)
         elif sql == LIST_REPORTS:
             self.description = [(name.upper(),) for name in (
@@ -47,6 +51,8 @@ class Cursor:
             self.description = [("PHOTO_OBJECT_NAME",), ("PHOTO_CONTENT_TYPE",)]
             self.rows = [(self.pool.inserted["photo_object_name"], "image/png")]
         elif sql == REVIEW_REPORT:
+            if self.pool.review_error:
+                raise self.pool.review_error
             self.pool.reviewed = dict(binds)
         elif sql == GET_REPORT:
             self.description = [(name.upper(),) for name in (
@@ -79,7 +85,7 @@ class Connection:
         return False
 
     def cursor(self):
-        return Cursor(self)
+        return Cursor(self.pool)
 
     def commit(self):
         self.pool.commits += 1
@@ -91,6 +97,8 @@ class Pool:
         self.inserted = None
         self.reviewed = None
         self.commits = 0
+        self.insert_error = None
+        self.review_error = None
 
     def acquire(self):
         return Connection(self)
@@ -102,6 +110,7 @@ def client(monkeypatch, tmp_path):
     pool = Pool()
     app.state.pool = pool
     app.state.report_storage = LocalPhotoStorage(tmp_path)
+    monkeypatch.setattr(app.state, "rate_limiter", RateLimiter(100), raising=False)
     yield TestClient(app), pool, tmp_path
     app.state.pool = None
     app.state.report_storage = None
@@ -223,3 +232,54 @@ def test_invalid_review_decision_is_rejected_before_database_call(client):
     )
     assert response.status_code == 422
     assert pool.reviewed is None
+
+
+
+def test_farmer_cannot_use_officer_review_endpoint(client):
+    http, pool, _ = client
+    response = http.post(
+        "/api/officer/farmer-reports/42/review",
+        headers=bearer("FARMER"),
+        data={"decision": "VERIFIED"},
+    )
+    assert response.status_code == 403
+    assert pool.reviewed is None
+
+
+@pytest.mark.parametrize(("code", "expected_status"), [(20002, 409), (20001, 404), (20003, 422)])
+def test_review_package_errors_are_mapped_to_client_responses(client, code, expected_status):
+    http, pool, _ = client
+    pool.review_error = oracle_error(code)
+    response = http.post(
+        "/api/officer/farmer-reports/42/review",
+        headers=bearer("OFFICER"),
+        data={"decision": "VERIFIED"},
+    )
+    assert response.status_code == expected_status
+
+
+def test_photo_larger_than_eight_mb_is_rejected_before_storage(client):
+    http, pool, root = client
+    response = post_report(http, photo=b"x" * (8 * 1024 * 1024 + 1))
+    assert response.status_code == 413
+    assert pool.inserted is None
+    assert list(root.iterdir()) == []
+
+
+def test_database_failure_removes_the_uploaded_photo(client):
+    http, pool, root = client
+    pool.insert_error = RuntimeError("simulated database failure")
+    response = post_report(http)
+    assert response.status_code == 503
+    assert list(root.iterdir()) == []
+
+
+def test_officer_queue_supports_status_filter_and_bounded_page_size(client):
+    http, pool, _ = client
+    response = http.get(
+        "/api/officer/farmer-reports",
+        params={"status": "NEW", "limit": 25},
+        headers=bearer("OFFICER"),
+    )
+    assert response.status_code == 200
+    assert pool.calls[-1][1] == {"limit": 25, "status": "NEW"}
