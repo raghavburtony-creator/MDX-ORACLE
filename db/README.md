@@ -29,6 +29,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 2. Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
 | 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
+| 13 | `check_rebuild.sql` | `CROPAPP` | After steps 4 and 11. Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (8); `scans` is information |
 
 On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
@@ -88,11 +89,11 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
 1. Edit the CSV file in [data/](../data/README.md).
 2. `python db/make_seed.py` (writes `03_seed_tomato.sql` and `06_seed_residue.sql`; never edit those files by hand).
 3. `python -m pytest db/tests`
-4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` first.
+4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` and `check_rebuild.sql` first.
 
 ## Changing the residue results
 
-Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first.
+Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first; if a table's row count changes, update `check_rebuild.sql` too.
 
 ## Call contract for the backend
 
@@ -225,23 +226,67 @@ Chilli and cabbage data, the restricted list and the APEX dashboard. The residue
 
 Use this only on a **new, empty database**. It is a rebuild, not a restore into the existing `cropdb`: step 2 drops tables and all their rows. Keep the old database untouched until the new one has passed every check.
 
-1. Create a new Always Free Autonomous AI Database and note its connection details privately. Never put passwords, wallet files or DSNs in Git.
-2. Run `00_app_user.sql` as `ADMIN` (replace the worksheet placeholder locally), then sign in as `CROPAPP`.
-3. Run `01_tables.sql` once, then `check_tables.sql`. All 13 checks must pass.
-4. On an older schema only, run `05_partner_ingredient.sql` before seeding. Skip it on a fresh schema.
-5. Run `03_seed_tomato.sql`, then `check_seed.sql`. The expected counts are crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
-6. Run `02_advice_pkg.sql`, then `check_advice.sql` (46 checks).
-7. Run `00b_model_grants.sql` as `ADMIN`; sign out and back in as `CROPAPP`.
-8. Run `04_embeddings.sql`, then `check_symptoms.sql`. The embedding model is downloaded on the first run; allow for that time.
-9. Run `06_seed_residue.sql`, then `check_residue.sql`. The expected residue data is 107 samples across the three checked months and 133 detections.
-10. Run `check_rebuild.sql` for a single read-only count summary across the nine application tables.
+1. Create a new Always Free Autonomous AI Database with the settings in [SETUP.md](SETUP.md#settings), under a new name. Set an `ADMIN` password and keep it and the connection details private. Never put passwords, wallet files or DSNs in Git.
+2. Run `00_app_user.sql` as `ADMIN`, replacing `<password>` in the worksheet only. The password needs a number (the script lists the rules); a refused password also makes the two statements after it fail, so fix it and run the whole script again. Then [sign in as `CROPAPP`](#signing-in-as-cropapp).
+3. Check that you are on the new database. The next script deletes tables, so the name must end in the **new** database's name:
+
+   ```sql
+   SELECT USER, SYS_CONTEXT('USERENV', 'CON_NAME') AS database_name FROM dual;
+   ```
+
+4. Run `01_tables.sql` once, then `check_tables.sql` (13 PASS). On an empty database it still prints "dropped" for each table.
+5. On an older schema only, run `05_partner_ingredient.sql` before seeding. Skip it on a fresh schema.
+6. Run `03_seed_tomato.sql`, then `check_seed.sql` (11 PASS). The expected counts are crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
+7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (46 PASS).
+8. Run `00b_model_grants.sql` as `ADMIN` (three grants); sign out and back in as `CROPAPP`.
+9. Run `04_embeddings.sql` (the model is downloaded on the first run; 33 of 33 embeddings), then `check_symptoms.sql` (at least 16 of 20).
+10. Run `06_seed_residue.sql`, then `check_residue.sql` (9 PASS). The expected residue data is 107 samples across the three checked months and 133 detections.
+11. Run `check_rebuild.sql` for a single read-only count summary across the nine application tables (8 PASS).
 
 Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables.sql` against a database that contains data: it drops all nine tables. If any check fails, stop and investigate rather than continuing or hand-editing generated seed SQL.
 
-### Data that is not rebuilt from CSV
+### What a rebuild does not bring back
 
-The repository seeds the reference data and residue reports. It does **not** contain the runtime `scans` rows. A fresh database therefore starts with an empty `scans` table; this is expected for a clean rebuild. If scan history must be retained, export it separately from the source database using an approved, access-controlled process and load it only after the schema is created. Do not commit an export containing photos, personal data or other operational records.
+- **`scans` rows.** The repository seeds the reference data and residue reports only, so a fresh database starts with an empty `scans` table. If scan history must be kept, export it separately from the source database using an approved, access-controlled process and load it only after the schema is created. Do not commit an export containing photos, personal data or other operational records.
+- **Rows typed straight into Oracle** (see [Warnings](#warnings)).
+- **Extra database users.** `cropdb` also has a team member's own database user, which no script creates.
+- **Network access.** The access list and the mTLS setting are set in the Oracle console. `cropdb` has an access list: on 30 November it refused a teammate whose public address had changed ("403 IP Address Rejected") until the new address was added.
+- **Passwords and connection settings.** Choose new passwords and update `.env` wherever the backend runs.
+- **An APEX app.** None is in the repository yet; one built in a database has to be exported to be rebuilt.
 
-### Recording a real rebuild
+### Rebuild test (30 November 2026)
 
-A rebuild is not proven by the expected counts in this document. On the scratch database, record the date, database version, start/end time, any manual intervention, every check result and the row counts from `check_rebuild.sql`. Compare those results with a fresh count-only report from `cropdb` (including `scans`, whose count is expected to differ if runtime rows were not exported). Do not record a duration or claim parity until someone has performed that comparison. The Oracle account and database are not available to this documentation change, so the live restore and timing remain to be witnessed by a teammate.
+One run, into an empty Always Free database (`cropdbscratch`) in the same account and region as `cropdb`, from the scripts in this folder.
+
+| | |
+|---|---|
+| Database version | Oracle AI Database 26ai, 23.26.4.1.0 (the same on `cropdb`) |
+| Start (database created) | 14:26:51 Mauritius time (10:26:51 UTC) |
+| End (`check_rebuild.sql` run) | 14:53:20 Mauritius time (10:53:20 UTC) |
+| Time taken | **26 min 29 s**, including pauses to check each output and one password retry. Reconnecting the app is not included |
+
+**Done by hand:** created the database in the console; chose both passwords (the first `CROPAPP` one had no number and was refused); signed in as `ADMIN` and as `CROPAPP`; opened and ran each script; signed `CROPAPP` out and in after the grants. `05_partner_ingredient.sql` was skipped. No script needed a change.
+
+| Check | Result |
+|---|---|
+| `check_tables.sql` | 13 of 13 PASS |
+| `check_seed.sql` | 11 of 11 PASS |
+| `02_advice_pkg.sql` | Compiled, no errors |
+| `check_advice.sql` | 46 of 46 PASS |
+| `04_embeddings.sql` | Model loaded from the direct link in 17 s; 33 of 33 embeddings |
+| `check_symptoms.sql` | 8 setup checks PASS; 18 of 20 in the top 3, the [same two missed](#symptom-search-results-29-nov-tomato) |
+| `check_residue.sql` | 9 of 9 PASS |
+
+| Table (`check_rebuild.sql`) | `cropdbscratch` | `cropdb` |
+|---|---|---|
+| `crops` | 1 | 1 |
+| `problems` | 17 | 17 |
+| `treatments` | 91 | 91 |
+| `symptoms` | 33 | 33 |
+| `trade_names` | 89 | 89 |
+| `substance_status` | 109 | 109 |
+| `residue_samples` | 107 | 107 |
+| `residue_detections` | 133 | 133 |
+| `scans` | 0 | 0 |
+
+Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
