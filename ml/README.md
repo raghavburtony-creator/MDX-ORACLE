@@ -161,3 +161,25 @@ The team dataset has not yet been supplied, so **there is no trained gate, selec
 ```bash
 python ml/leaf_gate_data.py ml/data/leaf-gate/manifest.jsonl
 ```
+
+## Zero-shot leaf gate (issue #106; not yet enabled)
+
+The next issue adds a separate frozen CLIP ViT-B/32 image encoder. The exporter
+writes an ONNX image encoder and precomputed leaf/non-leaf text embeddings;
+the request path uses only ONNX Runtime, NumPy and Pillow. It does not load
+PyTorch or a tokenizer. See [LEAF_GATE_DATASET.md](LEAF_GATE_DATASET.md) for the
+dataset contract, export, threshold selection and deployment steps.
+
+Export with `python ml/export_leaf_gate.py --output-dir ml/models`. The exported
+config deliberately has no threshold. Supply a reviewed manifest and run
+`python ml/tune_leaf_gate.py ml/data/leaf-gate/manifest.jsonl` to select one
+using validation data only. After freezing it, run the same command with
+`--evaluate-held-out` to produce the held-out report once.
+
+**Current status (draft PR #116):** the exporter, ONNX inference path,
+validation/held-out reporting scripts and backend route integration are present.
+The route remains disabled by default. The team dataset has not yet been
+supplied, so no threshold or held-out score is available. The ONNX model has not
+been exported or measured on the VM; size, RAM and latency are unknown. Keep
+`LEAF_GATE_ENABLED` off until the dataset evaluation, model licence review and
+deployment checks pass.

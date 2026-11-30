@@ -10,7 +10,7 @@ from pathlib import Path
 
 LABELS = {"leaf", "non_leaf"}
 SPLITS = {"train", "validation", "held_out"}
-REQUIRED = {"path", "label", "source", "licence", "capture_group", "split", "sha256", "reviewed_by"}
+REQUIRED = {"path", "label", "crop", "source", "licence", "capture_group", "split", "sha256", "reviewed_by"}
 
 
 def validate_manifest(manifest_path):
@@ -32,11 +32,14 @@ def validate_manifest(manifest_path):
         if missing:
             errors.append(f"line {line_number}: missing fields {', '.join(sorted(missing))}")
             continue
-        if row["label"] not in LABELS:
+        if not isinstance(row["label"], str) or row["label"] not in LABELS:
             errors.append(f"line {line_number}: invalid label {row['label']!r}")
             continue
-        if row["split"] not in SPLITS:
+        if not isinstance(row["split"], str) or row["split"] not in SPLITS:
             errors.append(f"line {line_number}: invalid split {row['split']!r}")
+            continue
+        if not isinstance(row["crop"], str) or row["crop"] not in {"tomato", "chilli", "cabbage"}:
+            errors.append(f"line {line_number}: every row requires crop tomato, chilli or cabbage")
             continue
         if not all(isinstance(row[key], str) and row[key].strip() for key in REQUIRED):
             errors.append(f"line {line_number}: required values must be non-empty strings")

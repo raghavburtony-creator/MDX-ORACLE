@@ -22,6 +22,7 @@ from backend import db, mocks
 from backend.config import RateLimiter, get_settings
 from backend.routes import farmer
 from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
+from ml.leaf_gate import LeafGateUnavailableError, classify_leaf, validate_leaf_gate_model
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -56,6 +57,18 @@ async def lifespan(app):
         if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
             raise RuntimeError(
                 "Production startup blocked: required photo model files missing."
+            )
+
+    if settings.leaf_gate_enabled:
+        try:
+            validate_leaf_gate_model(MODEL_DIR)
+        except Exception:
+            if settings.app_env == "production":
+                raise RuntimeError(
+                    "Production startup blocked: enabled leaf-photo gate is unavailable."
+                ) from None
+            logging.getLogger(__name__).warning(
+                "Leaf gate is enabled but unavailable; photo diagnosis will be marked as demo."
             )
 
     app.state.pool = db.create_pool(database_config) if database_config else None
@@ -199,6 +212,27 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
         load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
+
+    settings = get_settings()
+    if settings.leaf_gate_enabled:
+        try:
+            is_leaf, _leaf_score = classify_leaf(data)
+        except Exception as error:
+            # Never run the crop classifier when the enabled gate cannot make a decision.
+            logging.getLogger(__name__).warning(
+                "Leaf gate unavailable or failed (%s); diagnosis not run.",
+                type(error).__name__,
+            )
+            if settings.app_env == "production":
+                raise HTTPException(
+                    503, "Photo checking is temporarily unavailable. Please try again later."
+                ) from None
+            return {
+                "state": "UNSUPPORTED", "suggestions": [], "mock": True, "demo": True,
+            }
+        if not is_leaf:
+            return {"state": "UNSUPPORTED", "suggestions": []}
+
     return diagnose(data, crop)
 
 
