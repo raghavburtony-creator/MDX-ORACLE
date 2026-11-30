@@ -20,7 +20,7 @@ The MCAF record is deliberately narrow: the Paraquat 276 SL page identifies its 
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
-To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change). A new report also needs a row in `sources.csv`: run `db/03_seed_tomato.sql` and `db/04_embeddings.sql` before `06`, and raise the source count (6) in `db/check_seed.sql`, `db/check_rebuild.sql`, `db/check_provenance.sql` and `db/tests/test_provenance.py`.
+To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change). A new report also needs a row in `sources.csv`: run `db/03_seed_tomato.sql` and `db/04_embeddings.sql` before `06`, and raise the source count (7) in `db/check_seed.sql`, `db/check_rebuild.sql`, `db/check_provenance.sql` and `db/tests/test_provenance.py`.
 
 ## Source and verification columns
 `problems`, `treatments`, `substance_status` and `residue_samples` name their document (`source_id`, from `sources.csv`) and a `verification_status`: `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` or `UNKNOWN` ([D-32](../docs/decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)). `residue_samples` also say where they came from (`data_source`) and whether they are demo data (`demo_flag`). `trade_names`, `symptoms`, `crops` and `residue_detections` have no status of their own.
@@ -111,10 +111,10 @@ Questions for the data checker:
 - "Parathion and methyl parathion" and "Demeton O and S" are two rows each.
 - "Endosulfan - Alpha and Beta", "Dinoseb and Dinoseb salts", "DNOC and its salts" and "Pentachlorophenol (PCP)" are shortened to the chemical name; "D.D.T" is DDT.
 - Repeats removed: Toxafene (same as Toxaphene); on the phase-out list Methiocarb, Thiodicarb and Fipronil.
-- `list_date` is empty: neither list prints a date.
+- The banned and phase-out PDFs do not print a list date, so their `list_date` stays empty. The MCAF restricted row uses its product-page publication date (21 May 2024).
 
 ## Not loaded
-- Chilli, cabbage and MCAF restricted products. Residue reports for other months.
+- Additional MCAF restricted products (none with an explicit restricted marking were found in the site search beyond Paraquat 276 SL). Chilli, cabbage and residue reports for other months.
 - Tomato anthracnose, powdery mildew, Stemphylium, bacterial canker and fruit fly (not among the app's problems), except where FAREI shares a row with bacterial spot.
 - Late blight's weekly prevention schedule, and the weedkiller.
 - Risk weeks: FAREI shows risk periods as month bars; they were not converted.
