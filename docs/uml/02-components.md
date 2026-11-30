@@ -32,7 +32,8 @@ flowchart TB
   env[EnvironmentalDataProvider]
   screens -->|HTTPS| caddy --> api
   api --> photoai
-  api -->|python-oracledb| pkg
+  api -->|python-oracledb advice queries| pkg
+  api -->|scan insert| tables
   api -->|private photo storage| obj
   pkg --> tables
   pkg --> vec
