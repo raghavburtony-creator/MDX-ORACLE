@@ -62,7 +62,7 @@ async def lifespan(app):
     if settings.leaf_gate_enabled:
         try:
             validate_leaf_gate_model(MODEL_DIR)
-        except LeafGateUnavailableError:
+        except Exception:
             if settings.app_env == "production":
                 raise RuntimeError(
                     "Production startup blocked: enabled leaf-photo gate is unavailable."
