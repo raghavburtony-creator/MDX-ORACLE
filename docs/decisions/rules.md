@@ -89,7 +89,7 @@ flowchart LR
 
 ### Q-12 Photos that aren't leaves, and pests chosen under "Spots on leaves"
 
-**Status:** Decided, 29 Nov 2026 (the user). This remains the behaviour of the 4 December prototype: no separate non-leaf checker, the photo hint and 75% warning apply, and pests go through "Insects or holes" (typing). D-34 adds a planned UNSUPPORTED state for non-leaf photos or crops outside the model; #60 implements it and #72 supplies the farmer-facing wording.
+**Status:** Decided, 29 Nov 2026 (the user). The non-leaf part is superseded by D-37: the 4 December prototype adds a leaf-photo gate (#106). The photo hint and the 75% warning still apply, and pests go through "Insects or holes" (typing). D-34 adds the UNSUPPORTED state; #60 implements it and #72 supplies the farmer-facing wording.
 
 ### Q-13 How officers log in to APEX
 
@@ -105,13 +105,17 @@ flowchart LR
 
 ### D-34 Photo diagnosis uses confidence, margin and explicit states
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-13 and extends Q-12 for the platform photo flow. The planned response in #60 has one state on every photo diagnosis:
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-13 and extends Q-12 for the platform photo flow. Extended by D-37 (leaf-photo gate). The planned response in #60 has one state on every photo diagnosis:
 - `SUPPORTED`: top-1 confidence is at least 0.75 **and** top-1 minus top-2 confidence is at least 0.15.
 - `AMBIGUOUS`: the top-1/top-2 margin is below 0.15. This takes precedence if the score is also below 0.75.
 - `LOW_CONFIDENCE`: top-1 is below 0.75 and the margin is not below 0.15.
 - `UNSUPPORTED`: the image is not a leaf photo or its crop is outside the model.
 
 The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. #60 owns the model/API state and held-out evaluation; #72 owns farmer-facing state wording. Until those issues are implemented, the current code still returns ranked suggestions with confidence only and applies the existing 75% warning. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai), [A9](../architecture/screens.md#a9-farmer-screens), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
+
+### D-37 The prototype checks that a photo is a leaf before diagnosis
+
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes the non-leaf part of Q-12; extends D-34. The 4 December prototype adds a separate leaf-photo gate before the crop model (#106, parent #104). A photo the gate rejects returns `UNSUPPORTED` and the crop model is not called; high crop-model confidence never counts as proof of a leaf. The gate is a frozen zero-shot CLIP image model with fixed leaf and non-leaf prompts (method from a public repo, no code copied), or a small MobileNet if CLIP is too slow on the VM. Its cut-off is chosen on validation photos only and reported once on held-out photos, with false-accept and false-reject rates per crop; claims stay within what the held-out set shows. The gate is controlled by `LEAF_GATE_ENABLED` (default off) and is enabled for the demo only if its held-out results pass #106's acceptance criteria; when enabled, a missing model fails closed in production (D-33). The gate does not detect crops outside the model; that stays with D-34. The pest route in Q-12 ("Insects or holes", typing) is unchanged. Detail: [A4](../architecture/photo-ai.md#a4-photo-ai), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
 
 ### D-35 Farmer app adds report follow-up, not a new chemical workflow
 
