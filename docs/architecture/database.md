@@ -73,6 +73,17 @@ The additive migration `db/07_farm.sql` creates the farm-history family. `farms.
 
 Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
 
+### Farmer reports and review (Issue #65)
+
+The additive `db/08_reports.sql` migration creates `farmer_reports` and `report_reviews`, plus the `review_pkg` transition guard. A report stores the SHA-256 farmer owner hash, crop, farmer-confirmed problem, optional AI candidate/confidence, description, opaque private photo object name/content type, locality and precision, submission timestamp, status, data source and demo flag. It does not store photo bytes, the device key, or exact coordinates. The report photo is stored by the backend's `PhotoStorage` interface: local disk in development and private OCI Object Storage in production.
+
+| Table | Key columns | Relationship / privacy |
+|---|---|---|
+| `farmer_reports` | report_id, owner_hash, crop_id, problem_id, ai_candidate, ai_confidence, farmer_confirmed, description, photo_object_name, photo_content_type, locality, location_precision, submitted_at, status, data_source, demo_flag | crop/problem FKs; owner hash comes from signed FARMER token; photo object name is private |
+| `report_reviews` | review_id, report_id, reviewer_id, reviewer_role, reviewed_at, previous_status, decision, notes | FK to report; immutable review history with actor, time, decision and notes |
+
+Status values are `NEW`, `UNDER_REVIEW`, `NEEDS_INFO`, `VERIFIED`, `REJECTED` and `RESOLVED`. Only `review_pkg.review_report` may change a status. It locks the report row, checks the transition, inserts the review history row and updates the report in one transaction. The package rejects NEW → RESOLVED with ORA-20002. `db/check_reports.sql` tests the refused and allowed transition and rolls back its fixture. Run `08_reports.sql` after the #58 provenance and core schema migrations; see [db/README.md](../../db/README.md#farmer-reports-65).
+
 ### Platform expansion schema families (details in [A21](expansion.md))
 
 The ten core tables remain the base. The expansion adds the following governed families; child issues define their DDL and API contracts:
