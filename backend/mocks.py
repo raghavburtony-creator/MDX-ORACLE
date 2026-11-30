@@ -14,6 +14,9 @@ _EMPTY = dict.fromkeys(
         "amount_unit", "partner_amount_per_tank", "partner_amount_unit",
     )
 ) | {"application_method": "SPRAY", "restricted_flag": "N"}
+# All four early blight rows were checked by a person (data/README.md "Checked so far").
+_EMPTY |= {"source_id": "FAREI_GUIDE_2019", "source_title": "FAREI Guide Agricole 2019",
+           "verification_status": "VERIFIED"}
 
 EARLY_BLIGHT = [
     _EMPTY | {
@@ -74,6 +77,10 @@ SYMPTOM_MATCHES = [
 LINDANE = {
     "matched_name": "Lindane", "match_type": "ingredient", "active_ingredient": "Lindane",
     "status": "BANNED", "list_name": "Banned, Dangerous Chemicals Control Act 2004 (SAPReF copy)",
+    "source_id": "MU_BANNED_DCCA",
+    "source_title": "Banned pesticides in Mauritius, Dangerous Chemicals Control Act 2004 "
+                    "(SAPReF copy)",
+    "verification_status": "UNVERIFIED",
 }
 
 
@@ -83,5 +90,6 @@ def check_product(typed):
         return []
     if typed.lower() == "lindane":
         return [LINDANE]
-    unknown = dict.fromkeys(LINDANE) | {"matched_name": typed, "status": "UNKNOWN"}
+    unknown = dict.fromkeys(LINDANE) | {"matched_name": typed, "status": "UNKNOWN",
+                                        "verification_status": "UNKNOWN"}
     return [unknown]

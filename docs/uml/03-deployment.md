@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   subgraph main["Main account, London (Always Free)"]
-    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + ml/models"]
+    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + PWA shell + ml/models"]
     db["Autonomous AI Database, cropdb<br/>governed tables + read-only views"]
     bucket["Object Storage, private report-photo bucket"]
   end
@@ -20,6 +20,8 @@ flowchart LR
     copy["Same setup, rebuilt from GitHub scripts"]
   end
   gh[(GitHub repo)]
+  phone["Farmer phone<br/>installed TypeScript PWA"]
+  phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
   db --> views["Approved v_* views"]

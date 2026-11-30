@@ -65,7 +65,7 @@ Files depend on each other. **When you change a file, check and update its relat
 
 - Keep diffs small and limited to the task.
 - Run the tests before saying something works. If you could not run them, say so. Tests: `python -m pytest ml/tests db/tests` (needs `numpy pillow onnxruntime pytest`; 3 tests skip without `torch`; `db/tests` needs only `pytest`). Add the build, test and lint commands here when the first frontend code lands.
-- Backend (from the repo root, Python 3.12): install `pip install -r backend/requirements.txt`; test `python -m pytest backend/tests`; run `uvicorn backend.app:app --reload` (it also serves `frontend/dist` once built). It reads `DB_USER`, `DB_PASSWORD`, `DB_DSN` from `.env` (template `env.example`); without them it answers with mock replies.
+- Backend (from the repo root, Python 3.12): install `pip install -r backend/requirements.txt`; test `python -m pytest backend/tests`; run `uvicorn backend.app:app --reload` (it also serves `frontend/dist` once built). It reads `APP_ENV`, `CORS_ORIGINS`, `RATE_LIMIT_PER_MINUTE`, and `DB_USER`, `DB_PASSWORD`, `DB_DSN` from the environment or root `.env` (template `env.example`). Production is the safe default; set `APP_ENV=development` explicitly for local fixture replies, which carry both `mock: true` and `demo: true`. Production refuses startup without all DB settings and `ml/models/crop_model.onnx` plus `labels.json`. `POST /api/diagnose` accepts JPEG, PNG and WebP up to 8 MB and is limited to 30 requests per minute per client IP by default. `TOKEN_SIGNING_KEY` signs farmer tokens; without it `POST /api/farmer/session` answers 503.
 - Frontend (from `frontend/`, Node 22): install `npm ci`; run `npm run dev`; lint `npm run lint`; build `npm run build`; test `npm test` and `npm run test:design`. Set `VITE_API_MODE=mock` only for the frontend-only mock client; the default calls the FastAPI `/api` routes.
 - Add a dependency only when the standard library or an installed package cannot do the job. Pin versions.
 - Never invent a dose, waiting time, legal status or buffer distance. If a value is missing, leave it empty and say so: an empty waiting time never means zero.
@@ -132,8 +132,9 @@ docs/       decisions/ (index + topic files), architecture/ (A1–A21, including
 ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
 db/ data/   SQL scripts, loader and tests; FAREI data and legal lists (db/README.md) (Bhantoo)
 backend/    FastAPI, the four requests (mock replies without DB settings)            (Roni, Ismail)
-frontend/   to come: TypeScript screens                                             (Shruti)
-apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Raghav)
+frontend/   TypeScript farmer screens, PWA shell, four-tab navigation and i18n     (Shruti)
+deploy/     server setup: setup.sh, the systemd service, the Caddyfile               (Raghav)
+apex/       to come: the exported APEX app                                           (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
 .github/    CODEOWNERS, issue and PR templates, CI
 ```
@@ -156,5 +157,5 @@ The `oci-cloud` (Python SDK, prefer it) and `oci-api` (OCI CLI) MCP servers act 
 ## Secrets
 
 - Never read or commit `.env` or `.env.*` files.
-- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it).
+- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it); it may contain safe non-secret defaults, never credentials.
 - Never put a database URL, password or IP address in a committed file: they go in `.env`.

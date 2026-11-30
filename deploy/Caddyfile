@@ -1,0 +1,16 @@
+# Caddy in front of the app: HTTPS with an automatic certificate (A11).
+# deploy/setup.sh replaces __DOMAIN__ with <vm-ip>.sslip.io, <vm-ip>.nip.io. Never commit a real IP.
+{
+	# Only TCP 80 and 443 are open, so don't offer HTTP/3 (UDP).
+	servers {
+		protocols h1 h2
+	}
+}
+
+__DOMAIN__ {
+	# The app takes photos up to 8 MB (A12). The extra room is for the form around the photo.
+	request_body {
+		max_size 9MB
+	}
+	reverse_proxy 127.0.0.1:8000
+}

@@ -2,16 +2,25 @@ import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
 import { shrinkPhoto } from "./photo";
+import { officerUrlFrom } from "./config";
+import { renderBottomNav } from "./components/bottom-nav";
+import { renderEmptyState } from "./components/empty-state";
+import { renderPageHeader } from "./components/page-header";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
+import { language, t } from "./i18n";
+import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
+import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
-import {
-  renderCropScreen,
-  renderPhotoScreen,
-  renderProblemTypeScreen,
-  renderTypingScreen,
-} from "./screens/crop";
+import { renderCropScreen, renderPhotoScreen, renderProblemTypeScreen, renderTypingScreen } from "./screens/crop";
+import { renderHomeScreen } from "./screens/home";
+import { renderCheckProductScreen } from "./screens/check-product";
+import { renderOfflineScreen } from "./screens/offline";
+import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
+import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
+import { createRequestGuard } from "./app/request-guard";
+import { createRouter, type TabRoute } from "./app/router";
 import type {
   CropId,
   ProblemRecord,
@@ -22,84 +31,195 @@ import type {
 } from "./types";
 
 const appElement = document.querySelector<HTMLElement>("#app");
-if (!appElement) throw new Error("The app container is missing.");
+const headerElement = document.querySelector<HTMLElement>("#app-header");
+const navElement = document.querySelector<HTMLElement>("#bottom-nav");
+const officerFooter = document.querySelector<HTMLElement>("[data-officer-footer]");
+const skipLink = document.querySelector<HTMLAnchorElement>(".skip-link");
+if (!appElement || !headerElement || !navElement) throw new Error("The app shell is incomplete.");
+// Typed constants keep the narrowing inside the function declarations below.
 const app: HTMLElement = appElement;
+const headerMount: HTMLElement = headerElement;
+const navMount: HTMLElement = navElement;
 
 const api = createApiClient();
 let crop: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
+let activeRoute: TabRoute = "home";
+let currentRenderer: (() => HTMLElement) | null = null;
+let router: ReturnType<typeof createRouter> | null = null;
+const requests = createRequestGuard();
+let offlineRetry: (() => void) | null = null;
 
-function show(content: HTMLElement): void {
-  app.replaceChildren(content);
+function show(renderer: () => HTMLElement, options: { keepPosition?: boolean } = {}): void {
+  currentRenderer = renderer;
+  offlineRetry = null;
+  app.replaceChildren(renderer());
+  if (options.keepPosition) return;
   app.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function rerenderForLanguage(): void {
+  const before = captureTyped(app);
+  const retry = offlineRetry;
+  renderHeader();
+  renderNavigation();
+  renderOfficerLink();
+  if (currentRenderer) {
+    show(currentRenderer, { keepPosition: true });
+    offlineRetry = retry;
+    restoreTyped(app, before);
+  }
+  focusLanguageSelect(headerMount);
+}
+
+function renderHeader(): void {
+  document.documentElement.lang = language();
+  document.title = t("app.title");
+  headerMount.replaceChildren(renderPageHeader());
+  if (skipLink) skipLink.textContent = t("app.skip");
+}
+
+function renderNavigation(): void {
+  navMount.replaceChildren(renderBottomNav(activeRoute, (route) => router?.navigate(route)));
+}
+
+function renderOfficerLink(): void {
+  if (!officerFooter) return;
+  const url = officerUrlFrom(import.meta.env.VITE_APEX_OFFICER_URL);
+  const link = officerFooter.querySelector<HTMLAnchorElement>("[data-officer-link]");
+  if (!url || !link) {
+    officerFooter.hidden = true;
+    return;
+  }
+  link.href = url;
+  link.textContent = t("footer.officer");
+  officerFooter.hidden = false;
+}
+
+function showHome(): void {
+  show(() => renderHomeScreen(() => router?.navigate("report")));
+}
+
+function showMyReports(): void {
+  show(() => {
+    const section = document.createElement("section");
+    section.className = "screen stack";
+    section.setAttribute("aria-labelledby", "my-reports-title");
+    const heading = document.createElement("h2");
+    heading.id = "my-reports-title";
+    heading.className = "section-title";
+    heading.textContent = t("myReports.title");
+    section.append(heading, renderEmptyState({
+      title: t("myReports.title"),
+      description: t("myReports.placeholder"),
+    }));
+    return section;
+  });
+}
+
+function showHelp(): void {
+  show(() => {
+    const section = document.createElement("section");
+    section.className = "screen stack";
+    section.setAttribute("aria-labelledby", "help-title");
+    const heading = document.createElement("h2");
+    heading.id = "help-title";
+    heading.className = "section-title";
+    heading.textContent = t("help.title");
+    section.append(heading, renderEmptyState({
+      title: t("help.title"),
+      description: t("help.placeholder"),
+    }));
+    return section;
+  });
+}
+
 function showCrop(): void {
-  show(
+  requests.invalidate();
+  if (!navigator.onLine) return showOffline(showCrop);
+  const install = isInstalled()
+    ? undefined
+    : {
+        canPrompt: canPromptInstall(),
+        onInstall: () => void promptInstall(),
+      };
+  show(() =>
     renderCropScreen((chosen) => {
       crop = chosen;
       showProblemType();
-    }),
+    }, install, showCheckProduct),
   );
+}
+
+function showCheckProduct(): void {
+  requests.invalidate();
+  if (activeRoute !== "report") {
+    activeRoute = "report";
+    renderNavigation();
+  }
+  if (!navigator.onLine) return showOffline(showCheckProduct);
+  show(() => renderCheckProductScreen((query) => api.checkProduct(query), showCrop));
 }
 
 function showProblemType(): void {
   if (!crop) return showCrop();
   const cropName = CROPS.find((item) => item.id === crop)?.name ?? crop;
-  show(renderProblemTypeScreen(cropName, showPhoto, showTyping, showCrop));
+  show(() => renderProblemTypeScreen(cropName, showPhoto, showTyping, showCrop));
 }
 
 function showPhoto(): void {
-  show(renderPhotoScreen(analysePhoto, showTyping, showProblemType));
+  show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
 }
 
 async function analysePhoto(file: File): Promise<void> {
   if (!crop) return showCrop();
-  showLoading("Checking the photo");
+  const ticket = requests.begin();
+  showLoading("loading.photo");
   try {
     const upload = await shrinkPhoto(file);
     const reply = await api.diagnose(upload, crop);
+    if (!requests.isCurrent(ticket)) return;
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
     showConfirmation(suggestions, "photo");
   } catch (error) {
-    showError(error, showPhoto);
+    if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
 }
 
 function showTyping(): void {
-  show(renderTypingScreen(searchSymptoms, showProblemType));
+  show(() => renderTypingScreen(searchSymptoms, showProblemType));
 }
 
 async function searchSymptoms(text: string): Promise<void> {
   if (!crop) return showCrop();
-  showLoading("Looking for possible problems");
+  const ticket = requests.begin();
+  showLoading("loading.symptoms");
   try {
     const reply = await api.symptoms(crop, text);
+    if (!requests.isCurrent(ticket)) return;
     if (reply.fallback === "tap_list" || reply.matches.length === 0) return showTapList();
     showConfirmation(typedSuggestions(reply.matches), "typing");
   } catch (error) {
-    showError(error, showTyping);
+    if (requests.isCurrent(ticket)) showError(error, showTyping);
   }
 }
 
 function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): void {
   lastOrigin = origin;
-  show(
-    renderConfirmScreen(suggestions, origin, {
-      onChoose: showHandoff,
-      onNone: () => (nextAfterNone(origin) === "typing" ? showTyping() : showTapList()),
-      onNotSure: showContact,
-      onRetryPhoto: showPhoto,
-      onType: showTyping,
-    }),
-  );
+  show(() => renderConfirmScreen(suggestions, origin, {
+    onChoose: showHandoff,
+    onNone: () => (nextAfterNone(origin) === "typing" ? showTyping() : showTapList()),
+    onNotSure: showContact,
+    onRetryPhoto: showPhoto,
+    onType: showTyping,
+  }));
 }
 
 function showTapList(): void {
   if (!crop) return showCrop();
-  show(renderTapList(problemsForCrop(crop), showHandoffFromProblem, showContact, showTyping));
+  show(() => renderTapList(problemsForCrop(crop as CropId), showHandoffFromProblem, showContact, showTyping));
 }
 
 function showHandoffFromProblem(problem: ProblemRecord): void {
@@ -113,127 +233,144 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 
 function showHandoff(suggestion: Suggestion): void {
   const problem = problemById(suggestion.problemId);
-  if (!problem || shouldSkipTaps(problem)) {
-    void requestAdviceOnly(problem ?? suggestion, suggestion.problemId);
+  if (!problem) {
+    showContact();
+    return;
+  }
+  if (shouldSkipTaps(problem)) {
+    if (needsAdviceLookup(problem)) void requestAdviceOnly(problem);
+    else showAdviceOnly(problem);
     return;
   }
   showTaps(problem);
 }
 
 function showTaps(problem: ProblemRecord): void {
-  show(
-    renderTapsScreen(
-      problem.name,
-      (answers) => requestRecommendation(problem, answers),
-      () => (lastOrigin === "photo" ? showPhoto() : showTyping()),
-    ),
-  );
+  show(() => renderTapsScreen(
+    problem.name,
+    (answers) => requestRecommendation(problem, answers),
+    () => (lastOrigin === "photo" ? showPhoto() : showTyping()),
+  ));
 }
 
 async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers): Promise<void> {
-  showLoading("Checking suitable treatments");
+  const ticket = requests.begin();
+  showLoading("loading.treatments");
   try {
     const reply = await api.recommend({ problem_id: problem.id, ...answers });
-    showRecommendationReady(problem, reply);
+    if (!requests.isCurrent(ticket)) return;
+    showResult(problem, reply, answers);
   } catch (error) {
-    showError(error, () => showTaps(problem));
+    if (requests.isCurrent(ticket)) showError(error, () => showTaps(problem));
   }
 }
 
-function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply): void {
-  // ASSUMPTION: issue #11 will replace this acknowledgement with the full result screen.
-  // Until then, use only response metadata and do not invent or partially render treatment facts.
-  const responseNote = reply.mock
-    ? "Demo treatment data is ready for the result screen."
-    : `${reply.treatments.length} treatment option${reply.treatments.length === 1 ? "" : "s"} returned for the result screen.`;
-  const section = document.createElement("section");
-  section.className = "screen stack";
-  section.innerHTML = `
-    <div class="state-card" role="status">
-      <h2 class="state-title">Advice ready</h2>
-      <p><strong>${escapeHtml(problem.name)}</strong></p>
-      <p>${escapeHtml(responseNote)}</p>
-    </div>
-    <button type="button" class="button button--secondary">Start again</button>
-  `;
-  section.querySelector("button")?.addEventListener("click", showCrop);
-  show(section);
+function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
+  show(() => renderResultScreen(problem, reply, answers, showCrop));
 }
 
-async function requestAdviceOnly(
-  problem: { name: string; kind: string },
-  problemId: string,
-): Promise<void> {
-  showLoading("Loading non-pesticide advice");
+async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
+  const ticket = requests.begin();
+  showLoading("loading.advice");
   try {
-    // Non-sprayable problems cannot return treatment rows. The required A8 fields are neutral
-    // placeholders used only so /api/recommend can return problems.non_chem_advice (Q-20).
-    const reply = await api.recommend(requestWithoutTaps(problemId));
-    showAdviceOnly(problem, reply);
-  } catch (error) {
-    showError(error, () => void requestAdviceOnly(problem, problemId));
+    // Virus advice is authoritative FAREI text from problems.non_chem_advice (Q-20).
+    // Neutral required fields are sent only for this lookup, never to calculate a treatment.
+    const reply = await api.recommend(requestWithoutTaps(problem.id));
+    if (requests.isCurrent(ticket)) showAdviceOnly(problem, reply.advice);
+  } catch {
+    if (requests.isCurrent(ticket)) showAdviceOnly(problem, null);
   }
 }
 
-function showAdviceOnly(problem: { name: string; kind: string }, reply: RecommendReply): void {
-  const healthy = problem.kind === "healthy";
-  const fallback = healthy
-    ? "No spray needed."
-    : "No pesticide advice is available in this demo. Contact FAREI for non-chemical steps.";
-  const message = reply.advice?.trim() || fallback;
-  const section = document.createElement("section");
-  section.className = "screen stack";
-  section.innerHTML = `
-    <div class="safety-banner safety-banner--info" role="status">
-      <span class="safety-banner__icon" aria-hidden="true">i</span>
-      <div class="safety-banner__content">
-        <h2 class="banner-title">${escapeHtml(problem.name)}</h2>
-        <p><strong>Advice only. No spray.</strong></p>
-        <p>${escapeHtml(message)}</p>
-        <p>The three treatment questions were skipped because there is no pesticide amount to calculate.</p>
-      </div>
-    </div>
-    <button type="button" class="button button--secondary">Start again</button>
-  `;
-  section.querySelector("button")?.addEventListener("click", showCrop);
-  show(section);
+function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = null): void {
+  show(() => renderAdviceScreen(problem, databaseAdvice, showCrop));
 }
 
 function showContact(): void {
-  const section = document.createElement("section");
-  section.className = "screen stack";
-  section.innerHTML = `
-    <div class="safety-banner safety-banner--info" role="status">
-      <span class="safety-banner__icon" aria-hidden="true">i</span>
-      <div class="safety-banner__content">
-        <h2 class="banner-title">Contact FAREI</h2>
-        <p>Do not choose a pesticide from this result. Ask FAREI to identify the problem.</p>
+  show(() => {
+    const section = document.createElement("section");
+    section.className = "screen stack";
+    section.innerHTML = `
+      <div class="safety-banner safety-banner--info" role="status">
+        <span class="safety-banner__icon" aria-hidden="true">i</span>
+        <div class="safety-banner__content">
+          <h2 class="banner-title">${t("contact.title")}</h2>
+          <p>${t("contact.body")}</p>
+        </div>
       </div>
-    </div>
-    <button type="button" class="button button--secondary">Start again</button>
-  `;
-  section.querySelector("button")?.addEventListener("click", showCrop);
-  show(section);
+      <button type="button" class="button button--secondary">${t("common.startAgain")}</button>
+    `;
+    section.querySelector("button")?.addEventListener("click", showCrop);
+    return section;
+  });
 }
 
-function showLoading(message: string): void {
-  const section = document.createElement("section");
-  section.className = "screen";
-  section.setAttribute("aria-live", "polite");
-  section.innerHTML = `<div class="state-card loading-row"><span class="spinner" aria-hidden="true"></span><div><h2 class="state-title">Loading</h2><p>${escapeHtml(message)}…</p></div></div>`;
-  show(section);
+function showLoading(messageKey: "loading.photo" | "loading.symptoms" | "loading.treatments" | "loading.advice"): void {
+  show(() => {
+    const section = document.createElement("section");
+    section.className = "screen";
+    section.setAttribute("aria-live", "polite");
+    section.innerHTML = `<div class="state-card loading-row"><span class="spinner" aria-hidden="true"></span><div><h2 class="state-title">${t("loading.title")}</h2><p>${t(messageKey)}…</p></div></div>`;
+    return section;
+  });
 }
 
 function showError(error: unknown, retry: () => void): void {
-  const message = error instanceof Error ? error.message : "Please try again.";
-  const section = document.createElement("section");
-  section.className = "screen stack";
-  section.innerHTML = `
-    <div class="state-card state-card--error" role="alert"><h2 class="state-title">Something went wrong</h2><p>${escapeHtml(message)}</p></div>
-    <button type="button" class="button button--primary">Try again</button>
-  `;
-  section.querySelector("button")?.addEventListener("click", retry);
-  show(section);
+  if (!navigator.onLine) {
+    showOffline(retry);
+    return;
+  }
+  const message = error instanceof Error ? error.message : t("error.generic");
+  show(() => {
+    const section = document.createElement("section");
+    section.className = "screen stack";
+    section.innerHTML = `
+      <div class="state-card state-card--error" role="alert"><h2 class="state-title">${t("error.title")}</h2><p>${escapeHtml(message)}</p></div>
+      <button type="button" class="button button--primary">${t("common.tryAgain")}</button>
+    `;
+    section.querySelector("button")?.addEventListener("click", retry);
+    return section;
+  });
 }
 
-showCrop();
+function showOffline(retry: () => void): void {
+  const onRetry = () => {
+    if (navigator.onLine) retry();
+    else window.location.reload();
+  };
+  show(() => renderOfflineScreen(onRetry));
+  offlineRetry = retry;
+}
+
+function onRouteChange(route: TabRoute): void {
+  requests.invalidate();
+  activeRoute = route;
+  renderNavigation();
+  if (route === "home") showHome();
+  else if (route === "report") showCrop();
+  else if (route === "my-reports") showMyReports();
+  else showHelp();
+}
+
+renderHeader();
+renderOfficerLink();
+initializePwa();
+router = createRouter(onRouteChange);
+
+window.addEventListener("language-change", () => {
+  rerenderForLanguage();
+});
+
+window.addEventListener("pwa-install-state", () => {
+  if (isInstalled()) document.querySelector("[data-install-hint]")?.remove();
+  else if (activeRoute === "report" && document.querySelector("[data-crop-list]")) showCrop();
+});
+
+window.addEventListener("offline", () => {
+  if (activeRoute === "report") showOffline(showCrop);
+  else if (activeRoute === "home") showHome();
+});
+window.addEventListener("online", () => {
+  // Only the offline screen is replaced; a screen mid-flow is left alone.
+  if (offlineRetry) offlineRetry();
+});

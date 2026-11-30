@@ -17,6 +17,7 @@ DECLARE
     report(actual = expected, table_name || ': ' || actual || ' rows, expected ' || expected);
   END;
 BEGIN
+  count_rows('sources', 6);
   count_rows('crops', 1);
   count_rows('problems', 17);
   count_rows('treatments', 91);

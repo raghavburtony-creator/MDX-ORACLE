@@ -1,22 +1,29 @@
-"""The web API: the four requests and the health check of docs/architecture/endpoints.md (A8).
+"""The web API: the four requests, the farmer session and the health check of
+docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
+import logging
+import socket
+from ipaddress import ip_address
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import oracledb
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend import db, mocks
-from ml.diagnose import CROPS, diagnose, load_photo
+from backend.config import RateLimiter, get_settings
+from backend.routes import farmer
+from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
 
-MAX_PHOTO_BYTES = 10 * 1024 * 1024
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 Crop = Literal[CROPS]
@@ -24,10 +31,34 @@ Crop = Literal[CROPS]
 
 @asynccontextmanager
 async def lifespan(app):
-    """One connection pool for the app's life; none (mock replies) without DB_* settings."""
+    """Load runtime configuration, then create one pool for the app's life."""
     db.load_env_file()
-    config = db.settings()
-    app.state.pool = db.create_pool(config) if config else None
+    settings = get_settings()
+    app.state.config = settings
+    # Restore the single module-level limiter if a test or app-state reset replaced State.
+    app.state.rate_limiter = RATE_LIMITER
+    RATE_LIMITER.set_limit(settings.rate_limit_per_minute)
+
+    try:
+        database_config = db.settings()
+    except RuntimeError:
+        if settings.app_env == "production":
+            raise RuntimeError(
+                "Production startup blocked: database settings missing or incomplete."
+            ) from None
+        raise
+
+    if settings.app_env == "production":
+        if database_config is None:
+            raise RuntimeError(
+                "Production startup blocked: database settings missing or incomplete."
+            )
+        if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
+            raise RuntimeError(
+                "Production startup blocked: required photo model files missing."
+            )
+
+    app.state.pool = db.create_pool(database_config) if database_config else None
     try:
         yield
     finally:
@@ -37,8 +68,71 @@ async def lifespan(app):
 
 
 # ASSUMPTION: A8 names no fields. Request fields and the reply keys (suggestions, matches,
-# treatments, advice, mock, fallback) were chosen here; docs/architecture/endpoints.md lists them.
+# treatments, advice, mock, demo, fallback) were chosen here; docs/architecture/endpoints.md lists them.
+class AllowlistCORSMiddleware(CORSMiddleware):
+    """Read the exact-origin allow-list after the .env file has been loaded at startup."""
+
+    def is_allowed_origin(self, origin: str) -> bool:
+        return origin in get_settings().cors_origins
+
+
 app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
+# One limiter instance is shared by requests and reconfigured at application startup.
+RATE_LIMITER = RateLimiter()
+app.state.rate_limiter = RATE_LIMITER
+
+
+def rate_limit_client_ip(request: Request) -> str:
+    """Resolve a client IP, trusting X-Forwarded-For only from configured proxy peers.
+
+    Walk the forwarded chain from right to left. This skips trusted proxy hops and
+    selects the first untrusted address, avoiding a client-supplied prefix spoof.
+    """
+    peer = request.client.host if request.client is not None else "unknown"
+    settings = get_settings()
+    try:
+        peer_address = ip_address(peer).compressed
+    except ValueError:
+        return peer
+
+    if peer_address not in settings.trusted_proxy_ips:
+        return peer_address
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if not forwarded:
+        return peer_address
+
+    for value in reversed(forwarded.split(",")):
+        try:
+            address = ip_address(value.strip()).compressed
+        except ValueError:
+            return peer_address
+        if address not in settings.trusted_proxy_ips:
+            return address
+    return peer_address
+
+
+@app.middleware("http")
+async def limit_photo_requests(request: Request, call_next):
+    """Protect the model-heavy photo route from repeated requests by client IP."""
+    if request.method == "POST" and request.url.path == "/api/diagnose":
+        client_ip = rate_limit_client_ip(request)
+        if not request.app.state.rate_limiter.allow(client_ip):
+            return JSONResponse(
+                {"detail": "Too many photo requests. Please try again in a minute."},
+                status_code=429,
+                headers={"Retry-After": "60"},
+            )
+    return await call_next(request)
+
+
+# CORS is added after the rate-limit middleware so it wraps 429 responses as well.
+app.add_middleware(
+    AllowlistCORSMiddleware,
+    allow_origins=[],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+)
 
 # advice_pkg errors that mean the request itself was wrong (db/README.md "Errors").
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
@@ -50,14 +144,21 @@ DB_DOWN = "Database not reachable. Please try again."
 
 
 @app.exception_handler(oracledb.DatabaseError)
-def database_error(request: Request, error: oracledb.DatabaseError):
+# A failed host name lookup, which the driver does not wrap (see db.outage_code). This handler
+# is app-wide: any other network call added later would also answer "database not reachable"
+# when its name lookup fails, so revisit this then.
+@app.exception_handler(socket.gaierror)
+def database_error(request: Request, error: Exception):
     """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
 
-    Any other database error is a server error as before.
+    Each such outage logs one warning. Any other database error is a server error as before.
     """
-    if db.is_unreachable(error):
-        return JSONResponse({"detail": DB_DOWN}, status_code=503)
-    raise error
+    code = db.outage_code(error)
+    if code is None:
+        raise error
+    # Only the code: the driver's message can hold the DSN, host or user (A12).
+    logging.getLogger(__name__).warning("Database not reachable (%s)", code)
+    return JSONResponse({"detail": DB_DOWN}, status_code=503)
 
 
 def pool_of(request: Request):
@@ -88,12 +189,14 @@ class RecommendRequest(BaseModel):
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
-    # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
+    # The whole upload is received before this check: on the server, Caddy cuts bodies off at
+    # 9 MB (deploy/Caddyfile).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
-        raise HTTPException(413, "The photo is larger than 10 MB.")
+        limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
+        raise HTTPException(413, f"The photo is larger than {limit_mb} MB.")
     try:
-        load_photo(data)
+        load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
     return {"suggestions": diagnose(data, crop)}
@@ -104,8 +207,8 @@ def symptoms(request: SymptomsRequest, http: Request):
     pool = pool_of(http)
     if pool is None:
         if request.crop != "tomato":  # Q-19: no data for this crop yet, same as live
-            return {"matches": [], "fallback": "tap_list", "mock": True}
-        return {"matches": mocks.SYMPTOM_MATCHES, "mock": True}
+            return {"matches": [], "fallback": "tap_list", "mock": True, "demo": True}
+        return {"matches": mocks.SYMPTOM_MATCHES, "mock": True, "demo": True}
     try:
         matches = db.match_symptoms(pool, request.crop, request.text)
     except oracledb.DatabaseError as error:
@@ -122,36 +225,63 @@ def recommend(request: RecommendRequest, http: Request):
     pool = pool_of(http)
     if pool is not None:
         try:
-            # Rows are passed on as they are: amounts are not rounded and an empty waiting
+            # Values are passed on as they are: amounts are not rounded and an empty waiting
             # time stays null (D-11). No rows: the screen shows the no-pesticide advice.
             treatments, advice = db.allowed_treatments(
                 pool, request.problem_id, request.days_to_harvest, request.water_nearby,
                 request.tank_litres)
         except oracledb.DatabaseError as error:
             refuse(error, {20001, 20002, 20003, 20004})
+        treatments = [db.with_provenance(row) for row in treatments]
         return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
-        return {"treatments": [], "advice": None, "mock": True}
+        return {"treatments": [], "advice": None, "mock": True, "demo": True}
     # Another tank or waiting time would get wrong amounts and unsafe products, so refuse it.
     case = (request.problem_id, request.tank_litres, request.days_to_harvest)
     if case != mocks.CASE:
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
-    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True}
+    treatments = [db.with_provenance(row) for row in mocks.EARLY_BLIGHT]
+    return {"treatments": treatments, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
 
 
 @app.get("/api/check-product")
 def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     pool = pool_of(http)
+    rows = mocks.check_product(q) if pool is None else db.check_product(pool, q)
+    matches = [db.with_provenance(row) for row in rows]
     if pool is None:
-        return {"matches": mocks.check_product(q), "mock": True}
-    return {"matches": db.check_product(pool, q), "mock": False}
+        return {"matches": matches, "mock": True, "demo": True}
+    return {"matches": matches, "mock": False}
 
 
 @app.get("/api/health")
 def health(http: Request):
     # Always 200: "database" says whether cropdb answers, with no error text.
     return {"app": "ok", "database": db.status(pool_of(http))}
+
+
+app.include_router(farmer.router)  # POST /api/farmer/session
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest():
+    path = FRONTEND / "manifest.webmanifest"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
+    return FileResponse(path, media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    path = FRONTEND / "sw.js"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
+    return FileResponse(
+        path,
+        media_type="text/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 # Last, so the API routes win over the files.

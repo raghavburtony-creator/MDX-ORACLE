@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-  P["Farmer phone: TypeScript screens"] --> V["OCI VM: FastAPI + photo model"]
+  P["Farmer phone: installable TypeScript PWA"] --> V["OCI VM: FastAPI + photo model"]
   V --> DB["Autonomous AI Database: governed tables, views, advice_pkg, Vector Search"]
   DB --> STORE["Private Object Storage: report photos"]
   DB --> KNOW["Knowledge + read-only analytics"]
@@ -65,7 +65,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 **Screens:** (1) crop, photo or typing, and confirm; (2) three taps; (3) result; plus Check my product.
 
-**Database:** `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
+**Database:** `sources`, `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans` (see Database design). PL/SQL: `match_symptoms`, `allowed_treatments`, `dose_per_tank`, `check_product`.
 
 **Order:** timeline and roles are in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16). Feature freeze Wednesday 2 Dec.
 
@@ -94,7 +94,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 | Part | Technology | Job |
 |---|---|---|
-| Farmer web app | TypeScript, mobile first, served by the backend | The screens |
+| Farmer web app | Installable TypeScript PWA, mobile first, served by the backend | The screens, home-screen installation and an offline shell that never caches advice |
 | Backend API | Python + FastAPI + `python-oracledb` (thin mode) | Receives requests, runs the photo AI, calls the database |
 | Database | Autonomous AI Database 26ai (Serverless, Always Free) | All data and logic: tables, Vector Search, PL/SQL |
 | Text AI | Oracle's in-database ONNX model `all_MiniLM_L12_v2`, loaded with `DBMS_VECTOR.LOAD_ONNX_MODEL` and called with `VECTOR_EMBEDDING` (English) | Matches typed symptoms and, separately, approved knowledge chunks |

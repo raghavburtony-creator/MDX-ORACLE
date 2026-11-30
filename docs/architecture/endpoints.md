@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend, and the health check (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. One more URL says whether the app and the database answer.
+- **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -18,6 +18,8 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
+  K["Phone key (screens: planned)"] --> F["POST /api/farmer/session"]
+  F --> TK["FARMER token"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
 ```
@@ -31,7 +33,16 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
-**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP. Before upload, the frontend sends files unchanged only when both dimensions are at most 1024 px and the file is at most 500 KB. Otherwise it resizes the whole image to a longest side of at most 1024 px, preserves aspect ratio, and encodes JPEG at quality 0.85 (reducing dimensions further if needed to stay under 500 KB). If the browser cannot decode or encode the image, it sends the original for normal server validation.
+The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
+`GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
+the generated HTML, CSS, JavaScript and app icons. Requests at `/api` or below `/api/` always go
+to the network and are never read from or written to a cache.
+The frontend also sends every API fetch with `cache: "no-store"`, including the GET product
+check, so the browser's own HTTP cache cannot supply an old legal or treatment answer.
+Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
+server error.
+
+**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 8 MB, **415** if it is unreadable or not JPEG, PNG or WebP ([A12](security.md)). The route accepts at most 30 requests per client IP in each 60-second window by default; the 31st receives **429** with `Retry-After: 60`. Before upload, the frontend sends files unchanged only when both dimensions are at most 1024 px and the file is at most 500 KB. Otherwise it resizes the whole image to a longest side of at most 1024 px, preserves aspect ratio, and encodes JPEG at quality 0.85 (reducing dimensions further if needed to stay under 500 KB). If the browser cannot decode or encode the image, it sends the original for normal server validation.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
@@ -42,7 +53,26 @@ flowchart LR
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 
+- **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
+  - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
+  - `verification`: the row's status; a missing or unexpected value is `UNKNOWN`, so a database without the new columns never reads as checked.
+  - `verification_label`: `Checked` (only `VERIFIED`), `Not yet checked`, or `Status not confirmed` (verification `UNKNOWN`, and every product whose status is `UNKNOWN`). The checker's name is never sent. The screens don't show these fields yet: #72 covers the result screen, #110 Check my product.
+  - A product `status` of `RECOMMENDED` is passed on only when its verification is `VERIFIED`; otherwise the reply says `UNKNOWN` ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)). `BANNED`, `PHASE_OUT` and `RESTRICTED` are never changed. So a database without the #58 scripts shows no product as Recommended.
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
+
+**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
+
+| Request | Request body | Reply |
+|---|---|---|
+| `POST /api/farmer/session` | JSON `{"key"}`: the phone's 128-bit random key as 32 characters, `0`-`9` and `a`-`f` | `{"token", "expires_in"}`: a FARMER token and its lifetime in seconds (86400, 24 hours), sent with `Cache-Control: no-store` |
+
+- Farmer routes take the token in the header `Authorization: Bearer <token>`. **401** (with `WWW-Authenticate: Bearer`): no bearer token, or one that is changed, expired or not signed by this server; send the key again for a new one. **403**: a signed token with another role.
+- A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
+- **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
+- The session route needs no database and its reply has no `mock` flag.
+- **Not built yet:** no farmer report route exists, so no route in the app asks for the token, nothing is filtered by owner, and the screens don't create or send a key (#77 parts 2 and 3).
+
+**Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
 ### Platform routes planned by A21
 
@@ -61,7 +91,7 @@ The following routes extend the four farmer-facing core requests. They are **pla
 
 Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
 
-**Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. Rows are passed on unchanged: amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
+**Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. The database's values are passed on unchanged (the source and verification fields above are added): amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
 
 | Request | Query | Database error |
 |---|---|---|
@@ -69,13 +99,17 @@ Role checks are enforced in the backend, not by hiding UI controls. Analytics us
 | `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
 
-**Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time or the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's.
+**Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42), [#55](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/55)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time, the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`) or the database host name cannot be looked up (`socket.gaierror`, which the driver does not wrap), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's. Each such 503 writes one warning to the server log, `Database not reachable (<code>)`, where the code is the `DPY-` or `ORA-` number or `name lookup failed`; the line holds no DSN, host, user, password or driver message.
 
 Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.
 
 **Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
 
-**Mock replies and environment:** with `APP_ENV=development`, no database settings may use fixed fixture replies, but every reply carries both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings or the required model stop startup; production never falls back to mock, stale or fabricated agricultural responses.
+**Mock replies and environment:** `APP_ENV` defaults to `production`. Set it to `development` explicitly to enable fixed fixture replies; each such reply carries both `"mock": true` and `"demo": true`. In production, missing or partial database settings, or missing `ml/models/crop_model.onnx` / `labels.json`, stop startup. Production never falls back to mock, stale or fabricated agricultural responses.
+
+**CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
+
+**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**

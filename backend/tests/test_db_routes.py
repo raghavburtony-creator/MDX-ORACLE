@@ -3,13 +3,16 @@
 The live check against cropdb is #34 (backend/tests/test_live_db.py).
 """
 
+import logging
+import socket
+
 import pytest
 from fastapi.testclient import TestClient
 
 from backend import db
 from backend.app import app
 from backend.tests.fake_db import (PRODUCT_COLUMNS, SYMPTOM_COLUMNS, csv_rows, driver_error,
-                                   oracle_error)
+                                   oracle_error, source_title)
 
 WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato plants"
 
@@ -17,7 +20,13 @@ WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato pl
 def legal_row(ingredient):
     row = next(r for r in csv_rows("substance_status") if r["active_ingredient"] == ingredient)
     return (row["active_ingredient"], "ingredient", row["active_ingredient"], row["status"],
-            row["list_name"])
+            row["list_name"], row["source_id"], source_title(row["source_id"]),
+            row["verification_status"])
+
+
+def answered(row):
+    """The row as the route returns it: the database columns plus the provenance fields."""
+    return db.with_provenance(dict(zip(PRODUCT_COLUMNS, row)))
 
 
 def symptom_row(rank, problem_id, distance):
@@ -34,22 +43,26 @@ def test_check_product_lindane_is_banned(live, pool):
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [legal_row("Lindane")])
     reply = live.get("/api/check-product", params={"q": "lindane"}).json()
     assert reply["mock"] is False
-    assert reply["matches"] == [dict(zip(PRODUCT_COLUMNS, legal_row("Lindane")))]
+    assert reply["matches"] == [answered(legal_row("Lindane"))]
     assert reply["matches"][0]["status"] == "BANNED"
 
 
 @pytest.mark.parametrize("typed", ["paraquat", "zzz"])
 def test_check_product_unknown_name_gives_one_unknown_row(live, pool, typed):
     # No restricted list is loaded yet, so paraquat is UNKNOWN until #18 (db/README.md).
-    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [(typed, None, None, "UNKNOWN", None)])
+    row = (typed, None, None, "UNKNOWN", None, None, None, "UNKNOWN")
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [row])
     matches = live.get("/api/check-product", params={"q": typed}).json()["matches"]
     assert matches == [{"matched_name": typed, "match_type": None, "active_ingredient": None,
-                        "status": "UNKNOWN", "list_name": None}]
+                        "status": "UNKNOWN", "list_name": None, "source_id": None,
+                        "source_title": None, "verification_status": "UNKNOWN", "source": None,
+                        "verification": "UNKNOWN", "verification_label": "Status not confirmed"}]
 
 
 def test_check_product_keeps_every_row_in_the_database_order(live, pool):
     rows = [legal_row("Lindane"), legal_row("Acetamiprid"),
-            ("Azoxystrobin", "ingredient", "Azoxystrobin", "RECOMMENDED", None)]
+            ("Azoxystrobin", "ingredient", "Azoxystrobin", "RECOMMENDED", None,
+             "FAREI_GUIDE_2019", source_title("FAREI_GUIDE_2019"), "VERIFIED")]
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, rows)
     matches = live.get("/api/check-product", params={"q": "x y z"}).json()["matches"]
     assert [m["status"] for m in matches] == ["BANNED", "PHASE_OUT", "RECOMMENDED"]
@@ -152,6 +165,72 @@ def test_is_unreachable_only_for_connection_failures():
     assert not db.is_unreachable(driver_error("DPY-2001"))
 
 
+# --- failed host name lookup and the outage log (#55) --------------------------------------
+
+# Stands in for the DSN, host, user and password a driver message could hold.
+SECRET = "secret-user/secret-password@secret-host.invalid:1522/secret_service"
+
+
+def secret_driver_error(full_code):
+    error = driver_error(full_code)
+    error.args[0].message = f"{full_code}: cannot connect to {SECRET}"
+    return error
+
+
+def secret_oracle_error(code):
+    error = oracle_error(code)
+    error.args[0].message = f"ORA-{code:05d}: cannot connect to {SECRET}"
+    return error
+
+
+def warnings_in(caplog):
+    return [record for record in caplog.records if record.levelno >= logging.WARNING]
+
+
+@pytest.mark.parametrize("route", [SYMPTOMS, RECOMMEND, CHECK])
+@pytest.mark.parametrize("error, code", [
+    (socket.gaierror(socket.EAI_NONAME, f"getaddrinfo failed for {SECRET}"),
+     "name lookup failed"),
+    (secret_driver_error("DPY-6005"), "DPY-6005"),
+    (secret_driver_error("DPY-4005"), "DPY-4005"),
+    (secret_oracle_error(12514), "ORA-12514"),
+    (secret_oracle_error(3113), "ORA-03113"),
+])
+def test_an_outage_is_503_and_logs_one_warning_with_the_code_only(live, pool, caplog, route,
+                                                                  error, code):
+    method, url, kwargs = route
+    pool.acquire_error = error
+    response = getattr(live, method)(url, **kwargs)
+    assert response.status_code == 503
+    assert response.json() == DOWN  # never mock data, nothing from the error
+    [record] = warnings_in(caplog)
+    assert record.levelno == logging.WARNING
+    assert record.getMessage() == f"Database not reachable ({code})"
+    assert record.exc_info is None and record.stack_info is None
+    assert "secret" not in caplog.text and "secret" not in response.text
+
+
+@pytest.mark.parametrize("route", [SYMPTOMS, RECOMMEND, CHECK])
+def test_a_sql_error_is_500_and_logs_no_warning(live, pool, caplog, route):
+    pool.acquire_error = oracle_error(942)
+    method, url, kwargs = route
+    assert getattr(live, method)(url, **kwargs).status_code == 500
+    assert warnings_in(caplog) == []
+
+
+def test_expected_database_errors_log_no_warning(live, pool, caplog):
+    pool.answers[db.ALLOWED_TREATMENTS] = oracle_error(20001)
+    assert live.post(RECOMMEND[1], **RECOMMEND[2]).status_code == 422
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20006)
+    assert live.post(SYMPTOMS[1], **SYMPTOMS[2]).json()["fallback"] == "tap_list"
+    assert warnings_in(caplog) == []
+
+
+def test_outage_code_is_none_for_other_errors():
+    for error in (oracle_error(942), oracle_error(20001), driver_error("DPY-2001")):
+        assert db.outage_code(error) is None
+
+
 # --- bind variables ------------------------------------------------------------------------
 
 ATTACK = "x')) UNION SELECT password FROM dba_users --"
@@ -246,7 +325,8 @@ def test_lifespan_makes_one_pool_and_closes_it(startup, monkeypatch):
     assert made_pool.closed and app.state.pool is None
 
 
-def test_lifespan_without_settings_keeps_the_mocks(startup):
+def test_lifespan_without_settings_keeps_the_mocks(startup, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
     with TestClient(app) as client:
         assert app.state.pool is None
         reply = client.get("/api/check-product", params={"q": "lindane"}).json()

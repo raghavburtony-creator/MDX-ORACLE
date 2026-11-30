@@ -46,4 +46,4 @@ flowchart LR
 
 ### Q-02 Suggested tools for the build
 
-**Status:** Decided, 29 Nov 2026 (the user). Amended by the database work: `advice_pkg` returns table rows (pipelined functions), not JSON; the backend turns the rows into JSON for the screens (call contract in `db/README.md`). Plain TypeScript built with Vite, no framework, served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.
+**Status:** Decided, 29 Nov 2026 (the user). Amended by the database work: `advice_pkg` returns table rows (pipelined functions), not JSON; the backend turns the rows into JSON for the screens (call contract in `db/README.md`). Plain TypeScript built with Vite, no framework, served by FastAPI and installable as a PWA; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.

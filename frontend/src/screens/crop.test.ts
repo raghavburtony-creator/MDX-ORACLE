@@ -1,0 +1,34 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderCropScreen, renderPhotoScreen } from "./crop";
+
+describe("PWA entry controls", () => {
+  it("shows the install hint only when install controls are supplied", () => {
+    const install = vi.fn();
+    const screen = renderCropScreen(vi.fn(), { canPrompt: true, onInstall: install });
+    expect(screen.textContent).toContain("Install the app");
+    screen.querySelector<HTMLButtonElement>("[data-install]")?.click();
+    expect(install).toHaveBeenCalledOnce();
+    expect(screen.querySelector("[data-install]")?.textContent).not.toContain("${");
+    expect(renderCropScreen(vi.fn()).querySelector("[data-install-hint]")).toBeNull();
+  });
+
+  it("keeps separate back-camera and plain-upload inputs", () => {
+    const screen = renderPhotoScreen(vi.fn(), vi.fn(), vi.fn());
+    const camera = screen.querySelector<HTMLInputElement>("[data-camera]");
+    const upload = screen.querySelector<HTMLInputElement>("[data-upload]");
+    expect(camera?.accept).toBe("image/*");
+    expect(camera?.getAttribute("capture")).toBe("environment");
+    expect(upload?.accept).toBe("image/*");
+    expect(upload?.hasAttribute("capture")).toBe(false);
+  });
+});
+
+describe("Check my product link", () => {
+  it("is offered only when a handler is supplied and calls it", () => {
+    const open = vi.fn();
+    const screen = renderCropScreen(vi.fn(), undefined, open);
+    screen.querySelector<HTMLButtonElement>("[data-check-product]")?.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(renderCropScreen(vi.fn()).querySelector("[data-check-product]")).toBeNull();
+  });
+});

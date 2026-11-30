@@ -47,7 +47,7 @@ def row(problem, ingredient):
 
 def test_csv_columns_match_the_tables():
     for table, rows in tables().items():
-        loaded = [c for c in rows[0] if c not in make_seed.NOT_LOADED]
+        loaded = [c for c in rows[0] if c not in make_seed.NOT_LOADED.get(table, set())]
         assert loaded == columns_in_sql(table), table
 
 

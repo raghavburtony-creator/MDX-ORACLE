@@ -1,16 +1,17 @@
 # Platform expansion
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A21–A21.12 · **Implements:** [D-27 to D-34](../decisions/README.md) · **Read with:** [overview.md](overview.md) (A1–A2), [database.md](database.md) (A6), [endpoints.md](endpoints.md) (A8), [dashboard.md](dashboard.md) (A10), [security.md](security.md) (A12)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A21–A21.13 · **Implements:** [D-27 to D-35](../decisions/README.md) · **Read with:** [overview.md](overview.md) (A1–A2), [user-flow.md](user-flow.md) (A3), [screens.md](screens.md) (A9), [database.md](database.md) (A6), [endpoints.md](endpoints.md) (A8), [dashboard.md](dashboard.md) (A10), [security.md](security.md) (A12)
 
 **At a glance**
 
-- **What it is:** The governed platform roadmap beyond the 4 December farmer prototype (A21).
-- **In plain words:** Oracle records where information came from, checks its status, protects farmer reports, and gives officers controlled tools to explore evidence.
-- **Related files:** [decisions](../decisions/README.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
+- **What it is:** The governed platform roadmap beyond the 4 December farmer prototype, including the farmer app and report-follow-up contract (A21).
+- **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
+- **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
 
 ```mermaid
 flowchart LR
   SRC["Sources + verification"] --> DB["Governed Oracle data"]
+  FARMER["Farmer PWA: Home / Report / My Reports / Help"] --> FARM["Owner-scoped farmer reports"]
   FARM["Farms, fields, reports"] --> DB
   GEO["Locality geography"] --> DB
   ING["Staging + validation"] --> DB
@@ -104,13 +105,23 @@ Use the application roles `FARMER`, `OFFICER`, `DATA_REVIEWER` and `ADMIN`. Offi
 
 Use signed HMAC tokens; the signing key and all credentials stay in `.env`, never in Git or logs. Keep the regular app database account separate from `analytics_ro`; the latter has SELECT on approved `v_*` views only and no INSERT, UPDATE, DELETE or DDL privileges. Store report photos through a storage interface in a private OCI Object Storage bucket, accessed by the server's instance principal; do not publish bucket objects.
 
-Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The target upload contract in #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing; until #59 is implemented, the current backend still accepts the formats and 10 MB limit documented in A12. Reject invalid or oversized files before model inference or storage.
+Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The upload contract implemented under #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing. Reject invalid or oversized files before model inference or storage.
 
 ### A21.12 Photo AI states and evaluation
 
 The target response for every photo diagnosis returns an explicit state (#60; not implemented in the current code). `UNSUPPORTED` means the image is not a leaf photo or its crop is outside the model. `SUPPORTED` requires top-1 confidence at least 0.75 and a top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS` (including when the top-1 score is also below 0.75); otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
 
 The farmer-screen contract is owned by #72: show “Possible issue” for candidate results, “Not sure” for LOW_CONFIDENCE and AMBIGUOUS, and “We can't recognise this photo” for UNSUPPORTED. The AI candidate is never labelled as an official diagnosis. Result screens show source and verification status; a farmer can send an evidence report through `/api/farmer-reports`. Evaluate on a held-out set whose image hashes do not occur in training; #60 reports top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
+
+### A21.13 Farmer app shell and report follow-up
+
+The farmer PWA has four tabs: **Home**, **Report**, **My Reports** and **Help**. The Report tab reuses the existing A3 flow; the other tabs add sourced context, report follow-up and help without adding a chemical workflow. The farmer remains the person who confirms a possible problem. Product selection, legal filtering, dose per tank and waiting times stay in the existing database-backed FAREI result.
+
+The prototype uses no farmer account, phone number or OTP. Under #77, the phone creates a 128-bit random key on first open and keeps it in IndexedDB. The backend exchanges the key for a signed FARMER token, stores only its hash for report ownership and filters farmer routes by that owner. A new phone or cleared browser data creates a new key; prior reports cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); the rest are target behaviours.
+
+A farmer may submit a farmer-confirmed report (#72). My Reports lists only the authenticated farmer's reports, shows each status timeline and officer reply, and allows a reply only while the report is NEEDS_INFO (#78, #80). Use only #65's six status values; farmer-facing wording is specified in [A9](screens.md#a9-farmer-screens). The word “Sent” is reserved for a report confirmed by the server; a locally saved draft is not sent (#81).
+
+The child tickets own the implementation: #77 device identity; #78 report list/detail/reply APIs; #79 the four-tab shell and EN/FR wording; #80 My Reports screens and update badge; #81 offline text drafts; #82 Home context and Help. Those features are planned work, not evidence of deployed functionality.
 
 **Rules that apply to every A21 workstream**
 

@@ -5,12 +5,12 @@
 **At a glance**
 
 - **What it is:** How the parts connect on Oracle Cloud, and the accounts and budget (A11).
-- **In plain words:** The plan, not yet tried: everything on Always Free, one VM with the backend behind HTTPS and one Autonomous AI Database with APEX, kept scripted so it can move to the backup account.
+- **In plain words:** The plan, tried on the VM on 30 Nov: everything on Always Free, one VM with the backend behind HTTPS and one Autonomous AI Database with APEX, kept scripted so it can move to the backup account.
 - **Related files:** [security.md (A12)](security.md) · [uml/03 deployment](../uml/03-deployment.md) · [decisions: accounts](../decisions/accounts.md) · [risks.md (A18)](risks.md)
 
 ```mermaid
 flowchart LR
-  G["GitHub repo"] --> V["Always Free VM: Caddy HTTPS -> FastAPI"]
+  G["GitHub repo"] --> V["Always Free VM: Caddy HTTPS -> FastAPI + PWA files"]
   V -->|TLS, VM IP on access list| DB["Autonomous AI Database cropdb"]
   DB --> AP["APEX"]
   B["Backup account"] -.->|rebuilt from scripts| V
@@ -19,11 +19,12 @@ flowchart LR
 ## A11 Connecting the parts on Oracle Cloud (not yet tried)
 
 1. Create an Always Free Autonomous AI Database; run the `/db` scripts in Database Actions.
-2. Create an Always Free Ubuntu VM; open ports 80 and 443 in the network security rules and in the VM's firewall.
-3. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
-4. On the VM, copy [env.example](../../env.example) to `.env` at the repo root and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). At startup the current backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`); on `dev`, missing DB settings select mock replies. That is for development only: issue #59 adds `APP_ENV`, marks development mocks with `mock: true` and `demo: true`, and makes production fail at startup without the database and model. See [A8](endpoints.md) and [A12](security.md).
-5. Copy the code and `ml/models`, run the backend as a service, put Caddy in front (needs a domain name).
-6. The 4 December prototype has its one-page APEX residue dashboard. The expanded seven-page officer app is planned in [A10](dashboard.md) and issue #73; its OFFICER, DATA_REVIEWER and ADMIN access is specified in [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) and [A12](security.md).
+2. Create an Always Free Ubuntu 24.04 VM with a public IP. In the network security rules, open TCP 80 and 443 to everyone, and 22 (SSH) only to the team's IPs.
+3. Copy the code to the VM and run `sudo bash deploy/setup.sh <vm-public-ip>` ([README, Deploy](../../README.md#deploy)). It opens 80 and 443 in the VM's firewall, installs Caddy and the Python packages, copies the backend and `ml/models` to `/opt/cropapp`, runs the backend as the systemd service `cropapp` (only on the VM, port 8000, with Uvicorn's `--no-proxy-headers` so the app's own `TRUSTED_PROXY_IPS` check sees Caddy as the peer) and puts Caddy in front at `https://<vm-ip>.sslip.io` and `https://<vm-ip>.nip.io` (some networks refuse to look up one of them), so no domain has to be bought. It serves a test page until the screens are built. Run it again to update. Tried on the VM `cropapp` on 30 Nov: HTTPS answered 200 and the app came back after a reboot.
+4. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
+5. On the VM, edit `/opt/cropapp/.env` (made from [env.example](../../env.example) by `setup.sh`) and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). Also set `TOKEN_SIGNING_KEY` (at least 32 random characters, see `env.example`); without it `POST /api/farmer/session` answers 503. At startup the backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`). Set `APP_ENV=production` on the VM (the template says `development`, so `setup.sh` first brings the app up with marked demo replies): startup refuses missing or partial DB settings and missing `ml/models/crop_model.onnx` / `labels.json`. The checked-in template selects `APP_ENV=development` for local work; fixture responses then carry both `mock: true` and `demo: true`. Set `CORS_ORIGINS` only when a browser on a different origin must call the API. The photo endpoint accepts JPEG, PNG and WebP up to 8 MB and defaults to 30 requests per client IP per minute; the in-process limiter assumes one backend worker. Uvicorn stays bound to loopback behind Caddy and the template's `TRUSTED_PROXY_IPS=127.0.0.1,::1` covers a same-VM Caddy proxy. The backend reads `X-Forwarded-For` only when the socket peer is one of those trusted IPs, then walks the forwarded chain from right to left to select the client rather than sharing one Caddy rate-limit bucket. Do not trust forwarded headers from public peers. See [A8](endpoints.md) and [A12](security.md). Then run `sudo systemctl restart cropapp`.
+6. Built screens: set any public `VITE_*` build values, build `frontend/` (Vite reads them at build time) and copy `frontend/dist` before running `setup.sh` (README, Deploy). FastAPI serves the built app plus `/manifest.webmanifest` and `/sw.js`; Caddy supplies the HTTPS required for installation and refuses request bodies over 9 MB (the photo limit is 8 MB). The service worker stores only the app shell and icons, never `/api/*` replies.
+7. The 4 December prototype has its one-page APEX residue dashboard. Its read-only SQL assets are in [apex/](../../apex/README.md) and its design is in [A10](dashboard.md). The APEX application must require sign-in and OFFICER, DATA_REVIEWER or ADMIN authorization under [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) and [A12](security.md). Use `analytics_ro`, not `CROPAPP`, as the parsing schema after #67 creates it and grants the approved views. The live app and export are not yet in the repository; do not publish an anonymous dashboard. The expanded seven-page officer app is tracked by issue #73.
 
 ### A11.1 Accounts and budget
 
@@ -46,8 +47,8 @@ Always Free limits: the database stops after 7 days without use (restart it in t
 
 **Moving to another account** (credit runs out, or the account has a problem). Code is in GitHub, so nothing is lost:
 1. New account: create Always Free database, VM and bucket (same names).
-2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs).
-3. Import the APEX app from `/apex`.
+2. Run the `/db` scripts in the order in [db/README.md](../../db/README.md#run-order) (the seed script loads the `/data` CSVs). Follow the clean-database rebuild checklist in [db/README.md](../../db/README.md#rebuilding-in-a-new-database-issue-45), then compare the row counts before switching over.
+3. Import the exported APEX app from `/apex` after it has been created and exported from the APEX workspace. The current `apex/` directory contains the query/view data sources, not a deployable application export.
 4. Export `scans` from the old database as CSV and load them (or skip if they're demo data).
 5. Run `/deploy` setup on the new VM and update `.env`.
 6. Point the domain name to the new VM's IP.

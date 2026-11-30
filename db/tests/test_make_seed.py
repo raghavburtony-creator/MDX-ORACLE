@@ -3,7 +3,8 @@ import pytest
 import make_seed
 
 SMALL = {
-    "crops": [{"crop_id": "tomato", "name_en": "Tomato", "farei_page": "425"}],
+    "sources": [{"source_id": "S1", "title": "A guide", "publication_date": ""}],
+    "crops":[{"crop_id": "tomato", "name_en": "Tomato", "farei_page": "425"}],
     "problems": [{"problem_id": "p1", "crop_id": "tomato", "name_en": "Farmer's pest"}],
     "treatments": [{"problem_id": "p1", "active_ingredient": "X", "dose_value": "0.25"}],
     "trade_names": [{"trade_name": "Brand", "active_ingredient": "X"}],
@@ -69,7 +70,26 @@ def test_insert_names_its_columns():
             "VALUES ('p1', 'X', 0.25);") in sql
 
 
-def test_source_links_stay_in_the_csv_because_the_table_has_no_column_for_them():
+def test_sources_are_updated_never_deleted_and_come_first():
+    sql = make_seed.build_sql(SMALL)
+    assert "DELETE FROM sources" not in sql
+    assert sql.index("MERGE INTO sources") < sql.index("MERGE INTO crops")
+
+
+@pytest.mark.parametrize("column", ["publication_date", "effective_from", "effective_to",
+                                    "superseded_date", "verified_at", "list_date"])
+def test_a_date_column_becomes_a_date_and_stays_empty_when_unknown(column):
+    assert make_seed.literal(column, "2026-11-30") == "DATE '2026-11-30'"
+    assert make_seed.literal(column, "") == "NULL"
+
+
+@pytest.mark.parametrize("bad", ["30/11/2026", "2026-11", "2026-02-30", "20261130", "yesterday"])
+def test_a_date_that_does_not_exist_or_is_not_year_month_day_is_refused(bad):
+    with pytest.raises(ValueError):
+        make_seed.literal("verified_at", bad)
+
+
+def test_symptom_source_links_stay_in_the_csv_because_that_table_has_no_column_for_them():
     sql = make_seed.build_sql(SMALL)
     assert "source_url" not in sql
     assert "example.org" not in sql
@@ -146,7 +166,7 @@ def test_residue_script_touches_only_the_residue_tables():
         assert table not in sql
 
 
-def test_an_empty_legal_limit_stays_null_and_the_link_is_not_loaded():
+def test_an_empty_legal_limit_stays_null_and_the_report_link_is_loaded():
     sql = make_seed.build_residue_sql(RESIDUE)
     assert "VALUES (202606001, 'X', 0.5, NULL, 'N', 'Y');" in sql
-    assert "source_url" not in sql and "example.org" not in sql
+    assert "source_url" in sql and "'https://example.org/report.pdf'" in sql

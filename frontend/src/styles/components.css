@@ -37,8 +37,12 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   padding: var(--space-4);
 }
 
-.app-header__inner { inline-size: 100%; max-inline-size: var(--content-max); margin-inline: auto; }
+.app-header__inner { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-4); inline-size: 100%; justify-content: space-between; margin-inline: auto; }
 .app-title, .section-title, .card-title, .banner-title, .state-title { line-height: var(--line-height-tight); margin-block: 0; }
+.page-header__copy { flex: 1 1 12rem; min-inline-size: 0; }
+.page-header__subtitle { margin-block: var(--space-2) 0; }
+.language-control { align-items: flex-start; display: grid; flex: 0 1 8rem; font-size: var(--font-size-small); font-weight: 700; gap: var(--space-1); }
+.language-control select { background: var(--color-background); border: var(--border-width) solid var(--color-brand-text); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: var(--touch-target-min); padding-inline: var(--space-2); }
 .app-title { font-size: var(--font-size-title); overflow-wrap: anywhere; }
 .section-title { color: var(--color-brand-text); font-size: var(--font-size-heading); }
 .section-intro, .supporting-text { color: var(--color-text-muted); }
@@ -141,3 +145,16 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .spinner { animation: none; border-color: var(--color-brand); border-inline-end-color: transparent; }
 }
+
+.plain-list { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding-inline-start: var(--space-6); }
+.hidden-products .plain-list { list-style: none; padding-inline-start: 0; }
+.wait-list { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.wait-list > div { background: var(--color-surface); border-radius: var(--radius-medium); padding: var(--space-3); }
+.wait-list dt { color: var(--color-text-muted); font-size: var(--font-size-small); font-weight: 700; }
+.wait-list dd { font-weight: 800; margin: var(--space-1) 0 0; }
+.metric-value--text { font-size: var(--font-size-body); }
+.more-options { display: grid; gap: var(--space-3); }
+.more-options > summary { cursor: pointer; justify-content: center; list-style: none; text-align: center; }
+.more-options > summary::-webkit-details-marker { display: none; }
+.more-options[open] > summary { margin-block-end: var(--space-3); }
+.safety-banner a { align-items: center; color: inherit; display: inline-flex; font-weight: 800; min-block-size: var(--touch-target-min); min-inline-size: var(--touch-target-min); justify-content: center; text-decoration: underline; }

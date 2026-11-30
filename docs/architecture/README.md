@@ -51,7 +51,7 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [advice-rules.md](advice-rules.md) | A7–A7.1 | you write `advice_pkg` (legal filter, harvest wait, water, dose, check product) |
 | [endpoints.md](endpoints.md) | A8 | you add or call a backend request |
 | [screens.md](screens.md) | A9 | you build a farmer screen |
-| [dashboard.md](dashboard.md) | A10 | you build the APEX officer dashboard |
+| [dashboard.md](dashboard.md) | A10 | you build or review the authenticated APEX officer dashboard and its first residue-monitoring page |
 | [deployment.md](deployment.md) | A11–A11.1 | you set up Oracle Cloud, accounts, budget or a move to another account |
 | [security.md](security.md) | A12 | you handle credentials, the bucket or access lists |
 | [calculation.md](calculation.md) | A13–A13.6 | you calculate amounts (per tank now, whole field later) |
@@ -62,7 +62,7 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [risks.md](risks.md) | A18–A18.1 | you check a risk, a fallback or a **[verify]** item |
 | [glossary.md](glossary.md) | A19 | you meet an unfamiliar farming term |
 | [design-language.md](design-language.md) | A20 | you build or review a farmer-facing component or screen |
-| [expansion.md](expansion.md) | A21–A21.12 | you work on provenance, farm/field data, Spatial, ingestion, knowledge, analytics, APEX roles or environmental context |
+| [expansion.md](expansion.md) | A21–A21.13 | you work on provenance, farm/field data, Spatial, ingestion, knowledge, analytics, APEX roles, environmental context or farmer report follow-up |
 
 ## Section map
 
@@ -132,3 +132,4 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A21.10 | Environmental data as context only | [expansion.md](expansion.md#a2110-environmental-data-as-context-only) |
 | A21.11 | Security, roles and production behaviour | [expansion.md](expansion.md#a2111-security-roles-and-production-behaviour) |
 | A21.12 | Photo AI states and evaluation | [expansion.md](expansion.md#a2112-photo-ai-states-and-evaluation) |
+| A21.13 | Farmer app shell and report follow-up | [expansion.md](expansion.md#a2113-farmer-app-shell-and-report-follow-up) |

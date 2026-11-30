@@ -9,6 +9,7 @@ Every query is a fixed string with bind variables; typed text only ever goes in 
 """
 
 import os
+import socket
 from pathlib import Path
 
 import oracledb
@@ -26,6 +27,38 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
 PING = "SELECT 1 FROM dual"
+
+
+# D-32: what the screens may say about a row's check. Only VERIFIED means a person checked it.
+VERIFICATION_STATUSES = ("VERIFIED", "UNDER_REVIEW", "SUPERSEDED", "UNVERIFIED", "UNKNOWN")
+# ASSUMPTION: #58 names the words "not yet checked" and "Status not confirmed"; "Checked" is
+# the screen word planned in #72.
+VERIFICATION_LABELS = {"checked": "Checked", "unchecked": "Not yet checked",
+                       "unconfirmed": "Status not confirmed"}
+
+
+def with_provenance(row):
+    """An advice_pkg row plus `source`, `verification` and `verification_label` (A8).
+
+    A missing or unexpected status is UNKNOWN, so a database without the new columns is never
+    shown as checked. A product stays RECOMMENDED only when VERIFIED (D-32, D-38), else its
+    status becomes UNKNOWN; the legal statuses are never changed. A product whose status is
+    UNKNOWN is "Status not confirmed" whatever the row behind it says. A product source has
+    no page.
+    """
+    verification = row.get("verification_status")
+    if verification not in VERIFICATION_STATUSES:
+        verification = "UNKNOWN"
+    if row.get("status") == "RECOMMENDED" and verification != "VERIFIED":
+        row = row | {"status": "UNKNOWN"}
+    if verification == "UNKNOWN" or row.get("status") == "UNKNOWN":
+        label = "unconfirmed"
+    else:
+        label = "checked" if verification == "VERIFIED" else "unchecked"
+    title = row.get("source_title")
+    source = {"title": title, "page": row.get("source_page")} if title else None
+    return row | {"source": source, "verification": verification,
+                  "verification_label": VERIFICATION_LABELS[label]}
 
 
 def load_env_file(path=ENV_FILE, environ=os.environ):
@@ -92,6 +125,24 @@ def is_unreachable(error):
     full_code = getattr(detail, "full_code", None) or ""
     return (full_code in UNREACHABLE_DPY or full_code.startswith("DPY-6")
             or error_code(error) in UNREACHABLE_ORA)
+
+
+def outage_code(error):
+    """A short code, safe to log, when cropdb cannot be reached; otherwise None.
+
+    Built from the code alone, never from the error's text, which can hold the DSN, host or
+    user (A12).
+    """
+    # python-oracledb 26.2.0 lets a failed host name lookup through unwrapped.
+    if isinstance(error, socket.gaierror):
+        return "name lookup failed"
+    if not is_unreachable(error):
+        return None
+    if error_code(error) in UNREACHABLE_ORA:
+        return f"ORA-{error_code(error):05d}"
+    # Guarded: an error here, inside the error handler, would hide the outage.
+    detail = error.args[0] if error.args else None
+    return getattr(detail, "full_code", None) or "unknown"
 
 
 def _rows(cursor):
