@@ -1,9 +1,10 @@
 # Data files
 
-Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Don't show other doses to farmers or quote them in the pitch until the checklist below is signed.
+Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Every other treatment row is `UNVERIFIED`: the app's replies label it "Not yet checked", but no screen shows that label yet (#72). Don't quote those doses in the pitch until the checklist below is signed.
 
 | File | Rows | Source |
 |---|---|---|
+| `sources.csv` | 6 (one per document) | The documents the other files are typed from; the links below |
 | `crops.csv` | 1 (tomato) | FAREI p.425 |
 | `problems.csv` | 17 | FAREI p.425-437; names from [ml/README.md](../ml/README.md) and [A6.1](../docs/architecture/database.md#a61-pest-problem-names-add-to-problems-they-use-typed-symptoms) |
 | `treatments.csv` | 91 | FAREI p.429-436 |
@@ -17,7 +18,14 @@ FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
-To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change).
+To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change). A new report also needs a row in `sources.csv`: run `db/03_seed_tomato.sql` and `db/04_embeddings.sql` before `06`, and raise the source count (6) in `db/check_seed.sql`, `db/check_rebuild.sql`, `db/check_provenance.sql` and `db/tests/test_provenance.py`.
+
+## Source and verification columns
+`problems`, `treatments`, `substance_status` and `residue_samples` name their document (`source_id`, from `sources.csv`) and a `verification_status`: `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` or `UNKNOWN` ([D-32](../docs/decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)). `residue_samples` also say where they came from (`data_source`) and whether they are demo data (`demo_flag`). `trade_names`, `symptoms`, `crops` and `residue_detections` have no status of their own.
+
+- **Only a person who compared a row with its document may mark it `VERIFIED`**, with `verified_by` and `verified_at` (YYYY-MM-DD). A check by an AI does not count.
+- **If you change a `VERIFIED` row, set it back to `UNVERIFIED`** and empty both fields until someone checks it again.
+- Unchecked never means safe, approved or recommended. The legal lists block products whatever their status.
 
 ## Checklist for the data checker
 Compare every row with the PDF page, then sign.
@@ -39,6 +47,9 @@ Compare every row with the PDF page, then sign.
 
 ### Checked so far
 - **Dhruv, 29 Nov 2026:** the 4 early blight and 11 whitefly treatment rows (product, amount, re-entry hours, harvest wait; p.430, 432, 435, 436), compared by eye with the PDF. Acetamiprid confirmed on the phase-out list. Other rows on those pages are not covered.
+- **Dhruv, 30 Nov 2026:** every column of the same 15 rows. These are the only rows marked `VERIFIED`. Dhruv compared the rows with the FAREI pages in person (p.429, 430, 432, 435, 436 and 447-449 for the chemical families, with the `*` footnote, certified organic, at the foot of the biological table on p.432). All values matched. An AI assistant also compared screenshots of those pages that day, and a second AI check from the PDF itself found no wrong value; neither counts as a person's check. Two notes:
+  - p.430 also lists **triterpene** for Neemicide, which the two ingredient columns can't hold, so it is in that row's `notes`. The three other Neemicide rows (aphid p.430, mealybug p.431, spider mites p.432) leave it out too: the AI check saw triterpene on their pages, no person has checked them.
+  - These pages state no application method for these rows: `SPRAY` is our default, not read from the page.
 - **Dhruv, 29 Nov 2026:** the 8 residue results above the legal limit (crop, place, pesticide, amount, limit), compared by eye with the reports: Oct 2025 lemon (imported); May 2026 Brede Tom Pouce at Gros Cailloux (p.6); June 2026 chilli at Calodyne (p.3), chilli at Triolet (p.5), pineapple and ladyfinger (p.6), chilli at Morc St Andre (p.9), cabbage (p.10). No difference found. Other residue rows are not covered.
 
 ## Partner products
@@ -48,9 +59,9 @@ Compare every row with the PDF page, then sign.
 | Partner product | Rows | Ingredient | FAREI page |
 |---|---|---|---|
 | Codacide oil | 4 | Canola oil (printed as "Huile de canola") | p.430-432 |
-| Complement Super | 1 | **Unchecked:** the page only calls it "an adjuvant" (a helper product) | p.436 |
+| Complement Super | 1 | **Not named, so left empty:** footnote 4 on the page says only "Un adjuvant" (a helper product) | p.436 |
 
-Read on 29 Nov 2026 by an AI from the PDF's text; not yet checked by a person.
+Read on 29 Nov 2026 by an AI from the PDF's text. On 30 Nov Dhruv confirmed the Complement Super row (p.436) and the Natrasoap row with Codacide oil (p.430). The other three Codacide oil rows are not checked by a person.
 
 ## Questions for the data checker
 1. **Cutworm, biological products:** typed as drench. FAREI's drench footnote (p.433) sits under the chemical table. Does it apply to the biological ones?
@@ -82,7 +93,7 @@ Three monthly reports of the Pesticides Regulatory Office, read on 29 Nov 2026 b
 Samples, "above the limit" and "not recommended" equal the totals printed on each report. "Nothing found" and the pesticide rows were counted from the report tables.
 
 How they are typed:
-- `sample_id` counts through a month's tables in the order printed (the reports restart numbering in each table). `source_url` stays in the CSV.
+- `sample_id` counts through a month's tables in the order printed (the reports restart numbering in each table). `source_url` is the report's link, loaded with each sample.
 - "NR" in the limit column: `mrl_mgkg` empty, `not_recommended` Y. "(Excess)" next to the amount or the limit: `above_limit` Y. Nothing else sets a flag.
 - Imported samples have no locality.
 - Crop names: capitals, spacing, accents and one spelling per crop (for example the five "Chinese white cabbage (Brede ...)" kinds), so the dashboard can group them. The June report's asterisk (analysed by an overseas laboratory) is dropped. Names that may be the same plant (Papaya and Pawpaw) stay as printed.

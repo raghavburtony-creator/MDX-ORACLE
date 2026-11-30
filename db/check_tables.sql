@@ -1,5 +1,5 @@
--- Checks the tables. Run as CROPAPP after 01_tables.sql (Run script, F5).
--- Every line should say PASS. The test rows are rolled back.
+-- Checks the tables. Run as CROPAPP after 01_tables.sql, or after 07_provenance.sql on an
+-- older database (Run script, F5). Every line should say PASS. The test rows are rolled back.
 
 SET SERVEROUTPUT ON
 
@@ -7,7 +7,7 @@ DECLARE
   found NUMBER;
 BEGIN
   FOR t IN (SELECT column_value AS name FROM TABLE(sys.odcivarchar2list(
-              'CROPS', 'PROBLEMS', 'SYMPTOMS', 'TREATMENTS', 'TRADE_NAMES',
+              'SOURCES', 'CROPS', 'PROBLEMS', 'SYMPTOMS', 'TREATMENTS', 'TRADE_NAMES',
               'SUBSTANCE_STATUS', 'RESIDUE_SAMPLES', 'RESIDUE_DETECTIONS', 'SCANS')))
   LOOP
     SELECT COUNT(*) INTO found FROM user_tables WHERE table_name = t.name;
@@ -18,6 +18,7 @@ END;
 /
 
 DECLARE
+  status_found VARCHAR2(20 CHAR);
   PROCEDURE report(passed BOOLEAN, label VARCHAR2) IS
   BEGIN
     DBMS_OUTPUT.PUT_LINE(CASE WHEN passed THEN 'PASS' ELSE 'FAIL' END || '  ' || label);
@@ -54,6 +55,33 @@ BEGIN
     report(TRUE, 'accepts a bait with only an instruction');
   EXCEPTION WHEN OTHERS THEN
     report(FALSE, 'accepts a bait with only an instruction: ' || SQLERRM);
+  END;
+  -- Provenance (D-32): nothing is verified unless someone says who checked it, and when.
+  BEGIN
+    SELECT verification_status INTO status_found FROM problems
+     WHERE problem_id = 'test_problem';
+    report(status_found = 'UNVERIFIED', 'a new row starts as UNVERIFIED');
+  EXCEPTION WHEN OTHERS THEN
+    report(FALSE, 'a new row starts as UNVERIFIED: ' || SQLERRM);
+  END;
+  BEGIN
+    UPDATE problems SET verification_status = 'APPROVED' WHERE problem_id = 'test_problem';
+    report(FALSE, 'refuses an unknown verification word');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2290, 'refuses an unknown verification word');
+  END;
+  BEGIN
+    UPDATE problems SET verification_status = 'VERIFIED' WHERE problem_id = 'test_problem';
+    report(FALSE, 'refuses VERIFIED with no checker and date');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2290, 'refuses VERIFIED with no checker and date');
+  END;
+  -- Error -2291 means the row points at a source that is not in the registry.
+  BEGIN
+    UPDATE problems SET source_id = 'no_such_source' WHERE problem_id = 'test_problem';
+    report(FALSE, 'refuses a source that is not in the registry');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2291, 'refuses a source that is not in the registry');
   END;
   ROLLBACK;
 END;

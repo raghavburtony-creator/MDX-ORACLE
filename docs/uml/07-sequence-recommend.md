@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Sequence: getting the recommendation.
-- **In plain words:** The three tap answers go to `advice_pkg`, which returns shown and hidden treatments with amounts.
+- **In plain words:** The three tap answers go to `advice_pkg`, which returns shown and hidden treatments with amounts, each with its source and verification status.
 - **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [calculation.md (A13)](../architecture/calculation.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -39,7 +39,8 @@ sequenceDiagram
     D->>D: hide banned and phased-out, flag restricted
     D->>D: hide products whose wait before harvest is longer
     D->>D: biological first if water is yes or not sure
-    D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
+    D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank, source and verification status
+    B->>B: add source, verification and label to each row
     B-->>S: allowed and hidden treatment rows
     S-->>F: show farmer-visible choices only; never count hidden rows
   end

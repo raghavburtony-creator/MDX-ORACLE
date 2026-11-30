@@ -107,8 +107,8 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 | **Banned** | On the 73-chemical banned list | Red: "Banned in Mauritius. Do not use." |
 | **Being phased out** | On the DCCB phase-out list | Orange: "Being phased out. Use this alternative instead." |
 | **Restricted** | Needs a permit (e.g. paraquat) | Orange: "Permit needed" |
-| **Recommended** | In the FAREI guide and on neither list above | Green, with the dose |
-| **Unknown** | Not in our data | Grey: "Not in our data. Ask FAREI." |
+| **Recommended** | In the FAREI guide, in a row a person has checked ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)), and on neither list above | Green, with the dose |
+| **Unknown** | Not in our data, or only in rows no person has checked | Grey: "Not in our data. Ask FAREI." (inaccurate for the second case; the wording still has to change) |
 
 **Steps**
 1. Type both lists into a `substance_status` table: active ingredient, status, list name, date.

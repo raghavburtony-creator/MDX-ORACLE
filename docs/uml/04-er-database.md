@@ -1,18 +1,24 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and the planned schema families in [A21](../architecture/expansion.md). The first diagram is the existing nine-table prototype model; the second is planned work, not yet in the database.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and the planned schema families in [A21](../architecture/expansion.md). The first diagram is the ten core tables; the second is planned work, not yet in the database.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the nine existing core tables and the separate planned A21 tables.
-- **In plain words:** The first diagram preserves the prototype's crop, symptom, treatment, legal-list, residue and scan relationships. The second shows the provenance, farm, report, spatial, ingestion, knowledge and environment families to be added.
+- **What it is:** ER diagrams for the ten core tables and the separate planned A21 tables.
+- **In plain words:** The first diagram shows the crop, symptom, treatment, legal-list, residue and scan relationships and the `sources` registry that records point at. The second shows the farm, report, spatial, ingestion, knowledge and environment families to be added.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
 - **Diagram:** two diagrams below; only the first represents the current core schema.
 
-## Existing prototype tables
+## Core tables
+
+`problems`, `treatments`, `substance_status` and `residue_samples` also hold `verification_status`, `verified_by` and `verified_at` (D-32).
 
 ```mermaid
 erDiagram
+  sources |o..o{ problems : "source of"
+  sources |o..o{ treatments : "source of"
+  sources |o..o{ substance_status : "source of"
+  sources |o..o{ residue_samples : "source of"
   crops ||--o{ problems : has
   problems ||--o{ symptoms : "described by"
   problems ||--o{ treatments : "treated by"
@@ -22,6 +28,15 @@ erDiagram
   crops ||--o{ scans : "chosen in"
   problems |o..o{ scans : "confirmed in (not enforced)"
 
+  sources {
+    text source_id PK
+    text title
+    text publisher
+    text document_type
+    text source_document
+    text version
+    text verification_status
+  }
   crops {
     text crop_id PK
     text name_en
@@ -34,6 +49,8 @@ erDiagram
     text kind
     char sprayable
     text non_chem_advice
+    text source_id FK
+    text verification_status
   }
   symptoms {
     int symptom_id PK
@@ -55,6 +72,8 @@ erDiagram
     int phi_days
     int reentry_hours
     int source_page
+    text source_id FK
+    text verification_status
   }
   trade_names {
     text trade_name PK
@@ -66,6 +85,8 @@ erDiagram
     text status PK
     text list_name
     date list_date
+    text source_id FK
+    text verification_status
   }
   residue_samples {
     int sample_id PK
@@ -73,6 +94,11 @@ erDiagram
     text sample_source
     text crop
     text locality
+    text source_url
+    text source_id FK
+    text verification_status
+    text data_source
+    char demo_flag
   }
   residue_detections {
     int sample_id PK, FK
@@ -91,6 +117,7 @@ erDiagram
     number photo_confidence
     text water_nearby
     char demo_flag
+    text data_source
   }
 ```
 
@@ -100,10 +127,6 @@ These are target tables from the expansion roadmap. They must be implemented and
 
 ```mermaid
 erDiagram
-  sources ||--o{ treatments : verifies
-  sources ||--o{ problems : verifies
-  sources ||--o{ substance_status : verifies
-  sources ||--o{ residue_samples : verifies
   farms ||--o{ fields : contains
   fields ||--o{ crop_cycles : tracks
   crop_cycles ||--o{ observations : has
@@ -118,14 +141,6 @@ erDiagram
   ingest_batches ||--o{ ingest_issues : reports
   localities ||--o{ env_observations : context_for
 
-  sources {
-    int source_id PK
-    text title
-    text publisher
-    text document_type
-    text version
-    text verification_status
-  }
   farms {
     int farm_id PK
     text owner_id
@@ -180,7 +195,7 @@ erDiagram
   }
   knowledge_documents {
     int document_id PK
-    int source_id FK
+    text source_id FK
     text version
   }
   knowledge_chunks {
@@ -191,7 +206,7 @@ erDiagram
   }
   ingest_batches {
     int batch_id PK
-    int source_id FK
+    text source_id FK
     text status
   }
   ingest_issues {
@@ -202,7 +217,7 @@ erDiagram
   env_observations {
     int observation_id PK
     int locality_id FK
-    int source_id FK
+    text source_id FK
     text metric
   }
 ```

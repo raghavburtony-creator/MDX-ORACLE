@@ -53,6 +53,11 @@ server error.
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 
+- **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
+  - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
+  - `verification`: the row's status; a missing or unexpected value is `UNKNOWN`, so a database without the new columns never reads as checked.
+  - `verification_label`: `Checked` (only `VERIFIED`), `Not yet checked`, or `Status not confirmed` (verification `UNKNOWN`, and every product whose status is `UNKNOWN`). The checker's name is never sent. The screens don't show these fields yet: #72 covers the result screen, #110 Check my product.
+  - A product `status` of `RECOMMENDED` is passed on only when its verification is `VERIFIED`; otherwise the reply says `UNKNOWN` ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)). `BANNED`, `PHASE_OUT` and `RESTRICTED` are never changed. So a database without the #58 scripts shows no product as Recommended.
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
 **Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
@@ -86,7 +91,7 @@ The following routes extend the four farmer-facing core requests. They are **pla
 
 Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
 
-**Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. Rows are passed on unchanged: amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
+**Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. The database's values are passed on unchanged (the source and verification fields above are added): amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
 
 | Request | Query | Database error |
 |---|---|---|

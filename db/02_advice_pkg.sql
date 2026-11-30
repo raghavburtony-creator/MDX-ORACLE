@@ -1,5 +1,6 @@
 -- Safety rules, amount per tank and product check. Design: docs/architecture/advice-rules.md (A7).
--- Run as CROPAPP after 01_tables.sql (Database Actions > SQL > Run script, F5). Safe to run again.
+-- Run as CROPAPP after 01_tables.sql, or after 07_provenance.sql on an older database
+-- (Database Actions > SQL > Run script, F5). Safe to run again.
 -- The last query lists compile errors: it should return no rows.
 -- match_symptoms also needs the text model: 00b_model_grants.sql, then 04_embeddings.sql.
 -- The package compiles without them; only match_symptoms refuses to answer.
@@ -37,7 +38,10 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
     amount_per_tank          NUMBER,              -- empty if hidden, bait or no tank size
     amount_unit              VARCHAR2(10 CHAR),
     partner_amount_per_tank  NUMBER,
-    partner_amount_unit      VARCHAR2(10 CHAR)
+    partner_amount_unit      VARCHAR2(10 CHAR),
+    source_id                treatments.source_id%TYPE,
+    source_title             sources.title%TYPE,
+    verification_status      treatments.verification_status%TYPE  -- only VERIFIED is checked
   );
   TYPE treatment_list IS TABLE OF treatment_row;
 
@@ -46,7 +50,10 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
     match_type         VARCHAR2(20 CHAR),    -- ingredient, trade name or product name
     active_ingredient  VARCHAR2(200 CHAR),
     status             VARCHAR2(20 CHAR),    -- BANNED, PHASE_OUT, RESTRICTED, RECOMMENDED, UNKNOWN
-    list_name          VARCHAR2(200 CHAR)
+    list_name          VARCHAR2(200 CHAR),
+    source_id          sources.source_id%TYPE,    -- of the list row or treatment behind the status
+    source_title       sources.title%TYPE,
+    verification_status  VARCHAR2(20 CHAR)  -- of that row; UNKNOWN when nothing is behind it
   );
   TYPE product_list IS TABLE OF product_row;
 
@@ -81,6 +88,8 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
   FUNCTION dose_unit_per_tank(p_treatment_id NUMBER) RETURN VARCHAR2;
 
   -- Looks up a typed brand, product or chemical name. One row per name and chemical.
+  -- A legal list wins whatever its verification. RECOMMENDED only if a VERIFIED treatment has
+  -- the chemical (D-38); an unchecked one gives UNKNOWN.
   FUNCTION check_product(p_text VARCHAR2) RETURN product_list PIPELINED;
 
   -- Up to 3 problems of a crop whose descriptions are closest in meaning to the typed text
@@ -103,6 +112,15 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
   BEGIN
     RETURN SUBSTR(p_dose_unit, 1, INSTR(p_dose_unit, '/') - 1);
   END tank_unit;
+
+  -- The title of a source; empty when the row names none.
+  FUNCTION title_of(p_source_id VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    FOR r IN (SELECT title FROM sources WHERE source_id = p_source_id) LOOP
+      RETURN r.title;
+    END LOOP;
+    RETURN NULL;
+  END title_of;
 
   FUNCTION norm_name(p_name VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
   BEGIN
@@ -195,6 +213,9 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
       item.amount_unit             := NULL;
       item.partner_amount_per_tank := NULL;
       item.partner_amount_unit     := NULL;
+      item.source_id               := r.source_id;
+      item.source_title            := title_of(r.source_id);
+      item.verification_status     := r.verification_status;
       -- A hidden product never gets an amount. FAREI gives baits no dose per litre.
       IF r.hide_reason IS NULL AND r.application_method <> 'BAIT'
          AND p_tank_litres IS NOT NULL THEN
@@ -282,11 +303,35 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
                 FROM substance_status s
                WHERE advice_pkg.norm_name(s.active_ingredient)
                      = advice_pkg.norm_name(m.ingredient)) AS list_name,
-             (SELECT COUNT(*)
+             -- The source and status of the list row shown above. If equal rows differ,
+             -- MIN picks VERIFIED (last in the alphabet) only when all of them are.
+             (SELECT MIN(s.source_id) KEEP (DENSE_RANK FIRST ORDER BY
+                       CASE s.status WHEN 'BANNED' THEN 1 WHEN 'PHASE_OUT' THEN 2 ELSE 3 END,
+                       s.list_name)
+                FROM substance_status s
+               WHERE advice_pkg.norm_name(s.active_ingredient)
+                     = advice_pkg.norm_name(m.ingredient)) AS list_source_id,
+             (SELECT MIN(s.verification_status) KEEP (DENSE_RANK FIRST ORDER BY
+                       CASE s.status WHEN 'BANNED' THEN 1 WHEN 'PHASE_OUT' THEN 2 ELSE 3 END,
+                       s.list_name)
+                FROM substance_status s
+               WHERE advice_pkg.norm_name(s.active_ingredient)
+                     = advice_pkg.norm_name(m.ingredient)) AS list_verification,
+             -- The best-checked treatment with this chemical; empty when there is none.
+             (SELECT MIN(t.verification_status) KEEP (DENSE_RANK FIRST ORDER BY
+                       DECODE(t.verification_status, 'VERIFIED', 1, 'UNDER_REVIEW', 2,
+                              'UNVERIFIED', 3, 'SUPERSEDED', 4, 5))
                 FROM treatments t
                WHERE advice_pkg.norm_name(m.ingredient) IN
                      (advice_pkg.norm_name(t.active_ingredient),
-                      advice_pkg.norm_name(t.active_ingredient_2))) AS treatment_count
+                      advice_pkg.norm_name(t.active_ingredient_2))) AS treatment_verification,
+             (SELECT MIN(t.source_id) KEEP (DENSE_RANK FIRST ORDER BY
+                       DECODE(t.verification_status, 'VERIFIED', 1, 'UNDER_REVIEW', 2,
+                              'UNVERIFIED', 3, 'SUPERSEDED', 4, 5))
+                FROM treatments t
+               WHERE advice_pkg.norm_name(m.ingredient) IN
+                     (advice_pkg.norm_name(t.active_ingredient),
+                      advice_pkg.norm_name(t.active_ingredient_2))) AS treatment_source_id
         FROM matches m
        ORDER BY legal_rank NULLS LAST, m.name, m.ingredient
     ) LOOP
@@ -294,16 +339,26 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
       item.matched_name      := r.name;
       item.match_type        := r.kind;
       item.active_ingredient := r.ingredient;
-      item.status            := COALESCE(status_name(r.legal_rank),
-                                  CASE WHEN r.treatment_count > 0 THEN 'RECOMMENDED'
-                                       ELSE 'UNKNOWN' END);
       item.list_name         := r.list_name;
+      IF r.legal_rank IS NOT NULL THEN
+        item.status              := status_name(r.legal_rank);
+        item.source_id           := r.list_source_id;
+        item.verification_status := r.list_verification;
+      ELSE
+        -- Unchecked never means recommended (D-32, D-38).
+        item.status              := CASE r.treatment_verification
+                                      WHEN 'VERIFIED' THEN 'RECOMMENDED' ELSE 'UNKNOWN' END;
+        item.source_id           := r.treatment_source_id;
+        item.verification_status := NVL(r.treatment_verification, 'UNKNOWN');
+      END IF;
+      item.source_title      := title_of(item.source_id);
       PIPE ROW (item);
     END LOOP;
 
     IF NOT any_row THEN
-      item.matched_name := typed;
-      item.status       := 'UNKNOWN';
+      item.matched_name        := typed;
+      item.status              := 'UNKNOWN';
+      item.verification_status := 'UNKNOWN';
       PIPE ROW (item);
     END IF;
     RETURN;

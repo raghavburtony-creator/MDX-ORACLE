@@ -29,7 +29,7 @@ flowchart LR
 | [architecture/user-flow.md](architecture/user-flow.md) | A3 | The official app flow (A3), four-tab shell and farmer report-follow-up loop. |
 | [architecture/photo-ai.md](architecture/photo-ai.md) | A4 | How the photo AI names the problem (A4). |
 | [architecture/text-ai.md](architecture/text-ai.md) | A5 | How typed symptoms are matched to a problem (A5). |
-| [architecture/database.md](architecture/database.md) | A6–A6.1 | The nine core tables, provenance registry and platform schema families (A6). |
+| [architecture/database.md](architecture/database.md) | A6–A6.1 | The ten core tables, including the sources registry, and platform schema families (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
 | [architecture/endpoints.md](architecture/endpoints.md) | A8 | The core farmer requests, farmer session, platform routes and health check (A8). |
 | [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, implemented four-tab shell, English/French interface boundary and planned report follow-up (A9). |
@@ -53,7 +53,7 @@ flowchart LR
 | [decisions/README.md](decisions/README.md) | index | Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc. |
 | [decisions/scope.md](decisions/scope.md) | D-01 to D-06, D-27 to D-29 | Prototype scope, platform expansion, Spatial, farm/field and environmental context. |
 | [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02, D-30, D-33 | Technology decisions, private photo storage, read-only Select AI and production mode. |
-| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, D-34 to D-35, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification, report follow-up, status wording and the recorded flow answers. |
+| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, D-34 to D-35, D-37, D-38, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification, report follow-up, status wording and the recorded flow answers. |
 | [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26, Q-21 | Account and budget decisions, network access and the laptop wallet test (Q-21). |
 | [decisions/process.md](decisions/process.md) | D-21 to D-25, Q-14 to Q-17 | How the team works: D-21 to D-25 and Q-14 to Q-17. |
 
@@ -79,7 +79,7 @@ flowchart LR
 | [uml/01-use-case.md](uml/01-use-case.md) | — | Use case diagram: who uses the app and for what. |
 | [uml/02-components.md](uml/02-components.md) | — | Component diagram: the parts of the system. |
 | [uml/03-deployment.md](uml/03-deployment.md) | — | Deployment diagram on OCI. |
-| [uml/04-er-database.md](uml/04-er-database.md) | — | Entity-relationship diagram of the nine tables. |
+| [uml/04-er-database.md](uml/04-er-database.md) | — | Entity-relationship diagram of the ten core tables and the planned ones. |
 | [uml/05-sequence-photo.md](uml/05-sequence-photo.md) | — | Sequence: a photo diagnosis. |
 | [uml/06-sequence-symptoms.md](uml/06-sequence-symptoms.md) | — | Sequence: typed symptom search. |
 | [uml/07-sequence-recommend.md](uml/07-sequence-recommend.md) | — | Sequence: getting the recommendation. |
