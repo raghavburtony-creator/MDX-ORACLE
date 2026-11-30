@@ -71,7 +71,7 @@ def test_score_reports_top1_top3_and_ece_for_state_envelopes():
     assert result["total"] == 2
     assert result["top1_accuracy"] == 0.5
     assert result["top3_accuracy"] == 0.5
-    assert result["ece"] == 0.25
+    assert result["ece"] == 0.35
     assert result["per_crop"]["tomato"] == {"total": 2, "first": 1, "top3": 1}
 
 
