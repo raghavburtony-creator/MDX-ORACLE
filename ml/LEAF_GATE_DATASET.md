@@ -1,9 +1,10 @@
-# Leaf-gate dataset
+# Leaf-gate dataset and model
 
-Issue #104 adds the data contract and inference/evaluation scaffolding. **No trained
-leaf-gate model is included yet.** Do not enable photo diagnosis through this gate
-until a reviewed dataset has been collected, the model trained, and a genuinely
-held-out evaluation reviewed.
+Issue #104 supplies the data contract and validation scaffolding. Issue #106 adds a
+frozen CLIP ViT-B/32 export path and ONNX-only inference. No trained/validated
+production gate is included yet. Do not enable photo diagnosis through this gate
+until team photos have been reviewed, the threshold has been selected on validation,
+and held-out results have been recorded.
 
 ## Accepted scope
 
@@ -12,11 +13,11 @@ currently supported crops: tomato, chilli or cabbage. Out of scope: people,
 animals, objects, scenery, food, non-leaf plant parts, and photos where no
 supported-crop leaf can be identified. Multi-subject, heavily occluded, severely
 blurred or otherwise uncertain examples should be labelled for manual review or
-excluded from the first binary training set; do not silently label them as leaves.
+excluded from the first binary evaluation set; do not silently label them as leaves.
 
-## Suggested layout
+## Dataset layout and manifest
 
-Keep original images outside Git (the existing `ml/data/` ignore rule covers them):
+Keep original images outside Git (the existing ml/data ignore rule covers them):
 
 ```
 ml/data/leaf-gate/
@@ -24,47 +25,100 @@ ml/data/leaf-gate/
   manifest.jsonl
 ```
 
-Each JSONL row records the image path, human-reviewed label (`leaf` or
-`non_leaf`), source, exact licence/permission, capture_group, split, SHA-256
-and reviewer. Example (replace every value with real evidence):
+Each JSONL row records the image path, human-reviewed label (leaf or non_leaf),
+source, exact licence/permission, capture_group, split, SHA-256 and reviewer.
+Leaf rows must also include crop (tomato, chilli or cabbage) so false rejects can
+be reported per crop. Non-leaf rows may omit crop.
 
 ```json
-{"path":"images/example.jpg","label":"leaf","source":"team capture","licence":"permission granted","capture_group":"plant-01-session-01","split":"train","sha256":"<sha256>","reviewed_by":"team reviewer"}
+{"path":"images/example.jpg","label":"leaf","crop":"tomato","source":"team capture","licence":"permission granted","capture_group":"plant-01-session-01","split":"train","sha256":"<sha256>","reviewed_by":"team reviewer"}
 ```
 
 Do not copy this example as evidence. Record the actual source and permission for
 each image. Do not include faces, personal details, or location metadata unless
 necessary and consented.
 
-## Split and leakage rules
-
-Use distinct capture groups for train, validation and held-out sets. A capture
-group should cover at least the same plant and capture session; for public data,
-group by original source/collection where possible. Exact SHA-256 duplicates are
-rejected. Near-duplicate review is still required because hashes do not detect
-resized, cropped or recompressed copies. Never tune the threshold on held-out data.
-
-Validate a manifest:
+Validate the manifest before scoring:
 
 ```bash
 python ml/leaf_gate_data.py ml/data/leaf-gate/manifest.jsonl
 ```
 
-The current validator is available as a Python function. Metrics must be computed
-on the untouched held-out set and include leaf false-reject rate and non-leaf
-false-accept rate, overall and by relevant subgroup/crop. Report counts with every
-rate; a small sample is not evidence of reliable production performance.
+The validator rejects invalid labels/splits, missing or malformed files, path
+traversal, incorrect SHA-256 values, duplicate hashes and capture groups shared
+between splits. Hashes do not detect resized, cropped or recompressed near-duplicates;
+a human must review those too.
 
-## Model/runtime contract
+## CLIP export and runtime
 
-The eventual ONNX file is `ml/models/leaf_gate.onnx`, accompanied by
-`ml/models/leaf_gate.json` containing the empirically selected `threshold`.
-The model must output two probabilities in this order:
-`[non_leaf_probability, leaf_probability]`. Input preprocessing currently matches
-the crop model's 224x224 RGB, channel-first float32 values in [0,1]. Verify this
-against the actual exported model before release.
+The exporter uses the frozen OpenAI CLIP ViT-B/32 checkpoint through
+open_clip_torch==2.32.0. It exports only the image encoder to ONNX and computes
+the text prompt embeddings in the export environment. The backend requires only
+ONNX Runtime, NumPy and Pillow; it does not load PyTorch, a tokenizer or CLIP
+weights at request time.
 
-`ml/leaf_gate.py` fails closed with `LeafGateUnavailableError` if the model or
-configuration is absent. It must never fall back to the crop classifier. The
-existing diagnosis route is intentionally not wired to this untrained gate yet;
-integration belongs with the validated model and the photo-state API contract.
+```bash
+python ml/export_leaf_gate.py --output-dir ml/models
+```
+
+The generated files are ml/models/leaf_gate.onnx and ml/models/leaf_gate.json.
+The JSON records prompts, prompt embeddings, model SHA-256, preprocessing,
+checkpoint and licence notes. The ONNX model is not committed by this script.
+If it exceeds the repository's 50 MB guideline, distribute it through the
+deployment download step with its SHA-256 pinned; never commit a large model
+artifact just to make local inference work.
+
+Preprocessing is CLIP's RGB resize-short-edge to 224 px with bicubic interpolation,
+centre crop, then channel normalisation with CLIP mean/std. Prompt embeddings are
+stored in the JSON; runtime computes cosine similarities and a two-class softmax.
+The threshold is deliberately written as null by the exporter. Inference refuses
+to run until the validation tuner writes an empirical threshold.
+
+The exporter records the open_clip code licence as MIT. The selected checkpoint's
+weight redistribution terms still need explicit confirmation before distributing
+the ONNX file. Do not treat the code licence as the weights licence.
+
+## Threshold selection and evaluation
+
+Use distinct capture groups for train, validation and held-out sets. The required
+collection target in #106 is at least 100 validation and 100 held-out leaf photos
+across the three crops, plus at least 100 validation and 100 held-out non-leaf
+photos captured by the team in Mauritius (no faces). Use team phone photos in
+real field light where possible. Record the true source, licence/permission and
+reviewer for every image.
+
+```bash
+# Select the threshold from validation only; writes it to leaf_gate.json
+python ml/tune_leaf_gate.py ml/data/leaf-gate/manifest.jsonl
+
+# After the threshold has been frozen, produce the held-out report
+python ml/tune_leaf_gate.py ml/data/leaf-gate/manifest.jsonl --evaluate-held-out
+```
+
+The current selection rule maximises balanced accuracy on validation and prefers
+the higher threshold on ties. The held-out split does not influence threshold
+selection. Run the held-out report once after the threshold has been frozen and
+retain the report with the PR. It includes leaf false-reject rate per supported
+crop, overall non-leaf false-accept rate, counts and ROC AUC. If a class or crop
+has no examples, its rate is reported as unavailable rather than zero.
+
+Do not describe 0 false accepts among 100 non-leaf examples as a zero population
+risk. At 95% confidence, the rule-of-three approximation is that the underlying
+false-accept rate is likely below 3%.
+
+## Runtime contract and remaining work
+
+The ONNX model returns an image embedding; the JSON contains normalised prompt
+embeddings for leaf and non_leaf. ml/leaf_gate.py verifies the model SHA-256,
+uses CLIP preprocessing, and fails closed if model/config/checksum/threshold is
+missing or invalid. It never falls back to the crop classifier.
+
+The route integration is intentionally not included in this foundation step:
+#106 is blocked by #60's state contract (PR #103). Once that contract is on dev,
+the backend must call the gate before diagnose(), return UNSUPPORTED for a
+rejected image without calling the crop model, and enforce D-33 behaviour:
+development may show a visibly marked demo response; production refuses startup
+when the enabled gate model is unavailable. LEAF_GATE_ENABLED defaults off.
+Model size, peak RAM and CPU latency must be measured on the actual Always Free VM
+before enabling the feature. No such measurements or held-out results are claimed
+by this change.
