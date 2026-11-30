@@ -37,16 +37,16 @@ BEGIN
   END IF;
 
   review_pkg.review_report(l_report_id, 'check_reports_test', 'OFFICER',
-                           'UNDER_REVIEW', 'Temporary valid review');
+                           'VERIFIED', 'Temporary valid review');
   SELECT status INTO l_status FROM farmer_reports WHERE report_id = l_report_id;
   SELECT COUNT(*) INTO l_reviews FROM report_reviews WHERE report_id = l_report_id;
 
-  IF l_status <> 'UNDER_REVIEW' OR l_reviews <> 1 THEN
+  IF l_status <> 'VERIFIED' OR l_reviews <> 1 THEN
     RAISE_APPLICATION_ERROR(-20012, 'FAIL: valid review was not recorded.');
   END IF;
 
   DBMS_OUTPUT.PUT_LINE('PASS: NEW to RESOLVED is refused with ORA-20002.');
-  DBMS_OUTPUT.PUT_LINE('PASS: NEW to UNDER_REVIEW records reviewer, date, decision and notes.');
+  DBMS_OUTPUT.PUT_LINE('PASS: NEW to VERIFIED records reviewer, date, decision and notes.');
   ROLLBACK;
 END;
 /
