@@ -34,6 +34,10 @@ flowchart LR
 
 **Status:** Accepted, 28 Nov 2026. No questions for a virus, a healthy plant or a problem with no FAREI treatment. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow).
 
+### D-06 Not in the prototype
+
+**Status:** Accepted, 28 Nov 2026. Amended by D-29. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check, French and Kreol remain outside the prototype. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
+
 ### D-27 The project scope expands to the A21 platform
 
 **Status:** Decided, 30 Nov 2026 (the user). Amends D-01. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
@@ -45,7 +49,3 @@ flowchart LR
 ### D-29 Farm/field and environmental data are context
 
 **Status:** Decided, 30 Nov 2026 (the user). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
-
-### D-06 Not in the prototype
-
-**Status:** Accepted, 28 Nov 2026. Amended by D-29. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check, French and Kreol remain outside the prototype. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
