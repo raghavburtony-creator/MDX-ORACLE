@@ -1,4 +1,4 @@
-"""Turn the CSV files in data/ into db/03_seed_tomato.sql and db/06_seed_residue.sql.
+"""Turn the CSV files in data/ into db/03_seed.sql and db/06_seed_residue.sql.
 
 Run from the repo root:  python db/make_seed.py
 Edit the CSV files, never the SQL.
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-OUTPUT = ROOT / "db" / "03_seed_tomato.sql"
+OUTPUT = ROOT / "db" / "03_seed.sql"
 # sources first: the other tables, and the residue samples in the other script, point at it.
 TABLES = ("sources", "crops", "problems", "treatments", "symptoms", "trade_names",
           "substance_status")
@@ -78,7 +78,7 @@ def script(statements):
     return "\n".join([
         "-- Made by db/make_seed.py from the CSV files in data/. Do not edit by hand.",
         "-- Run as CROPAPP after 01_tables.sql, or 07_provenance.sql on an older database",
-        "-- (Run script, F5). The residue script also needs 03_seed_tomato.sql first.",
+        "-- (Run script, F5). The residue script also needs 03_seed.sql first.",
         "-- Safe to run again.",
         "-- All or nothing: if any row is refused, no row is changed.",
         "SET DEFINE OFF",
@@ -91,12 +91,43 @@ def script(statements):
 
 
 def build_sql(tables):
+    """Build one repeatable seed for every crop present in crops.csv.
+
+    Parents are merged first. Child rows are replaced crop-by-crop, so loading a
+    subset (or re-running the full seed) never duplicates another crop's data.
+    Shared legal and trade-name reference lists remain full replacements.
+    """
+    crop_ids = [row["crop_id"] for row in tables["crops"]]
+    if not crop_ids:
+        raise ValueError("At least one crop is required to build the main seed.")
+    if len(crop_ids) != len(set(crop_ids)):
+        raise ValueError("crops.csv contains a duplicate crop_id.")
+
+    problem_crop = {}
+    for row in tables["problems"]:
+        crop_id = row["crop_id"]
+        if crop_id not in crop_ids:
+            raise ValueError(f"Problem {row['problem_id']} belongs to unseeded crop {crop_id}.")
+        problem_crop[row["problem_id"]] = crop_id
+
+    for table in ("treatments", "symptoms"):
+        unknown = sorted({row["problem_id"] for row in tables[table]} - set(problem_crop))
+        if unknown:
+            raise ValueError(f"{table} refers to unknown problem_id(s): {', '.join(unknown)}.")
+
     statements = [merge(table, row) for table in ("sources", "crops", "problems")
                   for row in tables[table]]
-    for table in ("treatments", "symptoms"):
-        statements.append(f"DELETE FROM {table} WHERE problem_id IN "
-                          "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
-        statements += [insert(table, row) for row in tables[table]]
+    for crop_id in crop_ids:
+        crop_value = literal("crop_id", crop_id)
+        for table in ("treatments", "symptoms"):
+            statements.append(
+                f"DELETE FROM {table} WHERE problem_id IN "
+                f"(SELECT problem_id FROM problems WHERE crop_id = {crop_value});"
+            )
+            statements += [
+                insert(table, row) for row in tables[table]
+                if problem_crop[row["problem_id"]] == crop_id
+            ]
     for table in ("trade_names", "substance_status"):
         statements.append(f"DELETE FROM {table};")
         statements += [insert(table, row) for row in tables[table]]
