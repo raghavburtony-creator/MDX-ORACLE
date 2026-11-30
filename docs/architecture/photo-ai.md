@@ -29,7 +29,7 @@ The current signature remains:
 diagnose(photo_bytes, crop) -> [{"problem_id": ..., "confidence": 0..1}]  # up to 3; no state field yet
 ```
 
-Issue #60 changes the response to include a state on every photo diagnosis. SUPPORTED requires top-1 ≥0.75 and a top-1/top-2 margin ≥0.15. AMBIGUOUS is margin <0.15 and takes precedence over LOW_CONFIDENCE when both conditions apply. LOW_CONFIDENCE is top-1 <0.75 with a margin ≥0.15. UNSUPPORTED is a non-leaf image or a crop outside the model. The thresholds are assumptions and must be evaluated, not presented as universal confidence guarantees.
+Issue #60 changes the response to include a state on every photo diagnosis. SUPPORTED requires top-1 ≥0.75 and a top-1/top-2 margin ≥0.15. AMBIGUOUS is margin <0.15 and takes precedence over LOW_CONFIDENCE when both conditions apply. LOW_CONFIDENCE is top-1 <0.75 with a margin ≥0.15. UNSUPPORTED is a non-leaf image or a crop outside the model. The thresholds are assumptions and must be evaluated, not presented as universal confidence guarantees. D-37 adds a separate leaf-photo gate before the crop model (#106): a rejected photo is UNSUPPORTED and the crop model is not called. It is off (`LEAF_GATE_ENABLED`) until its held-out results pass; its model, cut-off and results are recorded here when #106 lands.
 
 The implementation also needs a held-out evaluation with no image-hash overlap against training. Report top-1, top-3, unsupported rejection, expected calibration error (ECE) and per-crop results. Farmer-facing copy is owned by #72 and is specified in [A3](user-flow.md) and [A9](screens.md).
 
