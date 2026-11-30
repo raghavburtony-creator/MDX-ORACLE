@@ -27,7 +27,7 @@ The docs are split into small fragments, so you only load the parts a task needs
 | [uml/](uml/README.md) | Diagrams (use case, components, deployment, ER, sequences, the farmer flow) | Illustrates the specs; the specs win |
 | [organisers.md](organisers.md) | The organisers' rules, deadlines and slide structure | The competition's own rules |
 | [handover.md](handover.md) | The competition, the team, how the idea started, superseded early plans | Background only |
-| [../ml/README.md](../ml/README.md) | The photo AI: how to call it, problem names, test results, limits | The photo AI |
+| [../ml/README.md](../ml/README.md) | The photo AI: current confidence-only reply, planned states, problem names, test results, limits | The photo AI |
 
 ## Precedence
 
@@ -55,9 +55,9 @@ If two docs disagree and `decisions/` is silent, follow the precedence above, ad
 | Typing FAREI data or the legal lists | rules (D-11, D-15) | [database.md](architecture/database.md) (A6, typing rules), [recommendations.md](research/recommendations.md) (P5.1), [agriculture.md](research/agriculture.md) (P2.2, P2.4) |
 | Advice rules (`advice_pkg`) | rules (D-11 to D-18, Q-04 to Q-11) | [advice-rules.md](architecture/advice-rules.md) (A7–A7.1), [user-flow.md](architecture/user-flow.md) (A3), [calculation.md](architecture/calculation.md) (A13.1, A13.3), [uml/07](uml/07-sequence-recommend.md), [uml/09](uml/09-sequence-check-product.md), [../db/README.md](../db/README.md) |
 | Symptom search (Vector Search) | stack (D-08), rules (Q-18, Q-19) | [text-ai.md](architecture/text-ai.md) (A5), [advice-rules.md](architecture/advice-rules.md) (A7), [uml/06](uml/06-sequence-symptoms.md), [../db/README.md](../db/README.md) |
-| Photo AI | stack (D-09), rules (D-13, Q-03, Q-12) | [photo-ai.md](architecture/photo-ai.md) (A4), [../ml/README.md](../ml/README.md), [photo-models.md](research/photo-models.md) (P6), [uml/05](uml/05-sequence-photo.md) |
+| Photo AI | stack (D-09), rules (D-13, D-34, Q-03, Q-12) | [photo-ai.md](architecture/photo-ai.md) (A4), [user-flow.md](architecture/user-flow.md) (A3), [../ml/README.md](../ml/README.md), [photo-models.md](research/photo-models.md) (P6), [uml/05](uml/05-sequence-photo.md), issues #60 and #72 |
 | A backend request | stack (D-07, D-10, Q-02) | [endpoints.md](architecture/endpoints.md) (A8), [security.md](architecture/security.md) (A12), the uml sequence for that request (05, 06, 07 or 09), [../db/README.md](../db/README.md) (call contract) |
-| A farmer screen | scope (D-05), rules (D-13, D-15, D-16, Q-05 to Q-12) | [design-language.md](architecture/design-language.md) (A20), [screens.md](architecture/screens.md) (A9), [user-flow.md](architecture/user-flow.md) (A3), [endpoints.md](architecture/endpoints.md) (A8), [agriculture.md](research/agriculture.md) (P2.6 safety screen), [uml/08](uml/08-activity-farmer-flow.md) |
+| A farmer screen | scope (D-05), rules (D-13, D-15, D-16, D-34, Q-05 to Q-12) | [design-language.md](architecture/design-language.md) (A20), [screens.md](architecture/screens.md) (A9), [user-flow.md](architecture/user-flow.md) (A3), [photo-ai.md](architecture/photo-ai.md) (A4), [endpoints.md](architecture/endpoints.md) (A8), [agriculture.md](research/agriculture.md) (P2.6 safety screen), [uml/08](uml/08-activity-farmer-flow.md), issue #72 |
 | The amount per tank | rules (D-11) | [calculation.md](architecture/calculation.md) (A13), [advice-rules.md](architecture/advice-rules.md) (A7, `dose_per_tank`) |
 | APEX dashboard | stack (D-07), rules (Q-13) | [dashboard.md](architecture/dashboard.md) (A10), [database.md](architecture/database.md) (A6, residue tables), [evidence.md](research/evidence.md) (P4.1) |
 | Oracle Cloud setup and deployment | stack (D-07), accounts (D-19, D-20) | [deployment.md](architecture/deployment.md) (A11–A11.1), [security.md](architecture/security.md) (A12), [uml/03](uml/03-deployment.md) |
@@ -84,6 +84,9 @@ When you change a file in the left column, check the files on the right **in the
 | The user flow ([A3](architecture/user-flow.md)) | [uml/08](uml/08-activity-farmer-flow.md); [screens.md](architecture/screens.md) (A9); [advice-rules.md](architecture/advice-rules.md) (A7); the README "How it works" | The diagram and screens copy the flow |
 | A problem name (`ml/models/labels.json`) | [ml/README.md](../ml/README.md) problem table; [database.md](architecture/database.md) (A6.1) and the `problems` data in `data/`; the screens' example photos | `problem_id` must match everywhere |
 | Model files or accuracy (`ml/models/`, `ml/models/accuracy.txt`) | [ml/README.md](../ml/README.md) results; [photo-ai.md](architecture/photo-ai.md) (A4); [slides.md](research/slides.md) (P7.1 indicators); the README | The figures are quoted in four places |
+| A photo-state or confidence rule (D-34 or #60) | [decisions/rules.md](decisions/rules.md); [photo-ai.md](architecture/photo-ai.md) (A4); [user-flow.md](architecture/user-flow.md) (A3); [screens.md](architecture/screens.md) (A9); [testing.md](architecture/testing.md) (A14); [uml/05](uml/05-sequence-photo.md), [uml/08](uml/08-activity-farmer-flow.md); `ml/README.md` | The existing confidence-only code and the planned state contract must stay distinguishable |
+
+
 | `ml/diagnose.py` (its signature or reply) | [photo-ai.md](architecture/photo-ai.md) (A4); [endpoints.md](architecture/endpoints.md) (A8); [uml/05](uml/05-sequence-photo.md); `backend/` callers; `ml/tests/` | The backend depends on its reply |
 | A table or column ([A6](architecture/database.md)) | `db/01_tables.sql`; the headers of `data/*.csv`; [uml/04](uml/04-er-database.md); [advice-rules.md](architecture/advice-rules.md) (A7) if the rules read it | Schema, data and diagram must match |
 | A rule in [A7](architecture/advice-rules.md) or `db/02_advice_pkg.sql` | [user-flow.md](architecture/user-flow.md) (A3); [testing.md](architecture/testing.md) (A14) and the SQL tests; [uml/07](uml/07-sequence-recommend.md), [uml/09](uml/09-sequence-check-product.md); the screens' wording (A9) | The rules are tested and shown to farmers |
