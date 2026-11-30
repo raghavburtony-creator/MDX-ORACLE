@@ -29,6 +29,16 @@ Each row names where the fallback is written down. Nothing here is a new decisio
 | The main account has a problem on 4 Dec | Rebuild on the backup account from the GitHub scripts (about 1-2 hours; practise once before 2 Dec) | A11.1 |
 | Chilli scores look far better than real life | Don't quote them as real-world accuracy | A4 |
 
+**Operational risks recorded 30 Nov 2026** (current implementation and deployment gaps; these are not claims that a fix is already deployed).
+
+| Risk / evidence | Fallback | Owner / due date | Status |
+|---|---|---|---|
+| **Photo endpoint has no per-IP rate limit.** `backend/app.py` reads at most 10 MB plus one byte and returns 413 for an oversized photo, but it does not limit request frequency. | Before public exposure, keep the API behind Caddy and configure an ingress body-size cap (#19). That cap limits bytes, not request frequency. Until #59 adds a 429 rate limit, do not expose the backend directly; restrict and monitor demo access. | Roni (backend) — 2 Dec 2026 | Open; code change belongs to #59 |
+| **“Read only” is an operating rule, not a control on the prototype schema user.** D-26 says `cropapp` owns the prototype tables; that account is not a read-only account. | Do not give `cropapp` credentials to people who only need to inspect data. Use the application API for normal operations. For approved analytical reads, provision and use `analytics_ro` against allow-listed `v_*` views as specified by D-30/A21.6; until that account and grants exist, do not claim the database enforces read-only access. | Dhruv (database) — 2 Dec 2026 | Open; least-privilege provisioning is separate work |
+| **Local Vite development has no `/api` proxy, and FastAPI has no CORS middleware.** `frontend/vite.config.ts` has no `server.proxy`; `backend/app.py` does not configure CORS. A frontend opened on the Vite origin cannot assume its relative `/api` calls reach the backend. | Use the built frontend served by FastAPI (same origin) for a working local run. For hot reload, configure Vite to proxy `/api` to FastAPI; do not work around this with a wildcard CORS policy. | Shruti (frontend) — 2 Dec 2026 | Open; development proxy is not configured |
+
+The laptop-to-`cropdb` wallet question in #46 remains **unresolved**. D-26 records the server-IP access-list rule (with teammates' IPs only while needed). `backend/db.py` uses python-oracledb thin mode without a wallet for the backend process, but that is not evidence that a developer laptop can connect directly. No such laptop test or result by Dhruv is recorded here. Do not create a Q entry or claim a no-wallet laptop connection until Dhruv confirms what was tested, by whom and on what date.
+
 ### A18.1 Items marked [verify]
 
 Keep the **[verify]** marker in the text until someone has checked the item, then record the result here and in the text.
