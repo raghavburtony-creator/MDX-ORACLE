@@ -121,6 +121,26 @@ erDiagram
   }
 ```
 
+## Implemented farm and field schema (#61)
+
+The following family is created by `db/07_farm.sql`; the farm API is owner-scoped through the signed farmer token.
+
+```mermaid
+erDiagram
+  farms ||--o{ fields : contains
+  fields ||--o{ crop_cycles : tracks
+  fields ||--o{ activities : has
+  fields ||--o{ treatment_records : records
+  crop_cycles ||--o{ observations : has
+  crop_cycles ||--o{ harvests : yields
+  crops ||--o{ crop_cycles : grows
+  crops ||--o{ crop_profiles : profile
+  farms |o--o{ crop_profiles : groups
+  crop_profiles ||--o{ crop_notes : notes
+  crop_profiles |o--o{ crop_cycles : links
+  treatments ||--o{ treatment_records : referenced
+```
+
 ## Planned A21 schema families
 
 These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
@@ -148,9 +168,44 @@ erDiagram
   fields {
     int field_id PK
     int farm_id FK
-    int locality_id FK
-    geometry geom
+    text locality
     text location_precision
+  }
+  crop_profiles {
+    int profile_id PK
+    text owner_id
+    int farm_id FK
+    text crop_id FK
+  }
+  crop_notes {
+    int note_id PK
+    int profile_id FK
+    timestamp noted_at
+  }
+  crop_cycles {
+    int cycle_id PK
+    int field_id FK
+    text crop_id FK
+    int profile_id FK
+  }
+  observations {
+    int observation_id PK
+    int cycle_id FK
+  }
+  activities {
+    int activity_id PK
+    int field_id FK
+    int cycle_id FK
+  }
+  treatment_records {
+    int treatment_record_id PK
+    int field_id FK
+    int cycle_id FK
+    int treatment_id FK
+  }
+  harvests {
+    int harvest_id PK
+    int cycle_id FK
   }
   crop_cycles {
     int cycle_id PK
