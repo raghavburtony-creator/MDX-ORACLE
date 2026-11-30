@@ -1,15 +1,47 @@
 import hashlib
 import json
 
+import numpy as np
 import pytest
+from PIL import Image
 
 import leaf_gate
 from leaf_gate_data import evaluate_predictions, validate_manifest
+from tune_leaf_gate import choose_threshold, roc_auc
 
 
 def test_missing_model_fails_closed(tmp_path):
     with pytest.raises(leaf_gate.LeafGateUnavailableError):
         leaf_gate.classify_leaf(b"not used", model_dir=tmp_path)
+
+
+def test_clip_preprocessing_matches_nchw_contract():
+    tensor = leaf_gate.clip_model_input(Image.new("RGB", (400, 200), (255, 0, 0)))
+    assert tensor.shape == (1, 3, 224, 224)
+    assert tensor.dtype == np.float32
+    assert np.isfinite(tensor).all()
+
+
+def test_leaf_score_prefers_matching_leaf_prompts():
+    score = leaf_gate._leaf_score(
+        [1.0, 0.0],
+        {"leaf": [[1.0, 0.0]], "non_leaf": [[0.0, 1.0]]},
+        1.0,
+    )
+    assert score == pytest.approx(1 / (1 + np.exp(-1)))
+    assert score > 0.5
+
+
+def test_model_checksum_mismatch_fails_closed(tmp_path):
+    model = tmp_path / "leaf_gate.onnx"
+    config = tmp_path / "leaf_gate.json"
+    model.write_bytes(b"not an actual model")
+    config.write_text(json.dumps({
+        "model_sha256": "0" * 64,
+        "prompt_embeddings": {"leaf": [[1.0, 0.0]], "non_leaf": [[0.0, 1.0]]},
+    }), encoding="utf-8")
+    with pytest.raises(leaf_gate.LeafGateUnavailableError, match="checksum"):
+        leaf_gate.classify_leaf(b"unused", model_dir=tmp_path)
 
 
 def test_manifest_validates_hash_and_group_split(tmp_path):
@@ -21,6 +53,7 @@ def test_manifest_validates_hash_and_group_split(tmp_path):
         "path": "leaf.jpg", "label": "leaf", "source": "team capture",
         "licence": "permission granted", "capture_group": "plant-session-1",
         "split": "train", "sha256": digest, "reviewed_by": "reviewer-1",
+        "crop": "tomato",
     }
     manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
     result = validate_manifest(manifest)
@@ -35,6 +68,7 @@ def test_manifest_rejects_same_capture_group_across_splits(tmp_path):
     base = {
         "label": "leaf", "source": "team capture", "licence": "permission granted",
         "capture_group": "same-plant-session", "reviewed_by": "reviewer-1",
+        "crop": "chilli",
     }
     rows = []
     for name, split in (("a.jpg", "train"), ("b.jpg", "held_out")):
@@ -51,7 +85,8 @@ def test_manifest_rejects_same_capture_group_across_splits(tmp_path):
 def test_manifest_rejects_path_traversal(tmp_path):
     manifest = tmp_path / "manifest.jsonl"
     row = {"path": "../outside.jpg", "label": "leaf", "source": "x", "licence": "x",
-           "capture_group": "x", "split": "train", "sha256": "0" * 64, "reviewed_by": "x"}
+           "capture_group": "x", "split": "train", "sha256": "0" * 64, "reviewed_by": "x",
+           "crop": "tomato"}
     manifest.write_text(json.dumps(row), encoding="utf-8")
     result = validate_manifest(manifest)
     assert not result["valid"]
@@ -68,3 +103,23 @@ def test_evaluation_reports_false_accept_and_reject_rates():
     result = evaluate_predictions(records, 0.5)
     assert result["leaf_false_reject_rate"] == 0.5
     assert result["non_leaf_false_accept_rate"] == 0.5
+
+
+def test_validation_threshold_uses_only_balanced_accuracy():
+    records = [
+        {"ground_truth": "leaf", "leaf_probability": 0.9},
+        {"ground_truth": "leaf", "leaf_probability": 0.8},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.2},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.1},
+    ]
+    assert choose_threshold(records) == pytest.approx(0.8)
+
+
+def test_roc_auc_is_one_for_perfectly_separated_scores():
+    records = [
+        {"ground_truth": "leaf", "leaf_probability": 0.9},
+        {"ground_truth": "leaf", "leaf_probability": 0.8},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.2},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.1},
+    ]
+    assert roc_auc(records) == pytest.approx(1.0)
