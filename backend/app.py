@@ -22,6 +22,7 @@ from backend import db, mocks
 from backend.config import RateLimiter, get_settings
 from backend.routes import farmer
 from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
+from ml.leaf_gate import LeafGateUnavailableError, classify_leaf, validate_leaf_gate_model
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -56,6 +57,18 @@ async def lifespan(app):
         if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
             raise RuntimeError(
                 "Production startup blocked: required photo model files missing."
+            )
+
+    if settings.leaf_gate_enabled:
+        try:
+            validate_leaf_gate_model(MODEL_DIR)
+        except LeafGateUnavailableError:
+            if settings.app_env == "production":
+                raise RuntimeError(
+                    "Production startup blocked: enabled leaf-photo gate is unavailable."
+                ) from None
+            logging.getLogger(__name__).warning(
+                "Leaf gate is enabled but unavailable; photo diagnosis will be marked as demo."
             )
 
     app.state.pool = db.create_pool(database_config) if database_config else None
@@ -189,7 +202,8 @@ class RecommendRequest(BaseModel):
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
-    # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
+    # The whole upload is received before this check: on the server, Caddy cuts bodies off at
+    # 9 MB (deploy/Caddyfile).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
@@ -198,7 +212,28 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
         load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
-    return {"suggestions": diagnose(data, crop)}
+
+    settings = get_settings()
+    if settings.leaf_gate_enabled:
+        try:
+            is_leaf, _leaf_score = classify_leaf(data)
+        except Exception as error:
+            # Never run the crop classifier when the enabled gate cannot make a decision.
+            logging.getLogger(__name__).warning(
+                "Leaf gate unavailable or failed (%s); diagnosis not run.",
+                type(error).__name__,
+            )
+            if settings.app_env == "production":
+                raise HTTPException(
+                    503, "Photo checking is temporarily unavailable. Please try again later."
+                ) from None
+            return {
+                "state": "UNSUPPORTED", "suggestions": [], "mock": True, "demo": True,
+            }
+        if not is_leaf:
+            return {"state": "UNSUPPORTED", "suggestions": []}
+
+    return diagnose(data, crop)
 
 
 @app.post("/api/symptoms")
@@ -224,13 +259,14 @@ def recommend(request: RecommendRequest, http: Request):
     pool = pool_of(http)
     if pool is not None:
         try:
-            # Rows are passed on as they are: amounts are not rounded and an empty waiting
+            # Values are passed on as they are: amounts are not rounded and an empty waiting
             # time stays null (D-11). No rows: the screen shows the no-pesticide advice.
             treatments, advice = db.allowed_treatments(
                 pool, request.problem_id, request.days_to_harvest, request.water_nearby,
                 request.tank_litres)
         except oracledb.DatabaseError as error:
             refuse(error, {20001, 20002, 20003, 20004})
+        treatments = [db.with_provenance(row) for row in treatments]
         return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
         return {"treatments": [], "advice": None, "mock": True, "demo": True}
@@ -239,15 +275,18 @@ def recommend(request: RecommendRequest, http: Request):
     if case != mocks.CASE:
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
-    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
+    treatments = [db.with_provenance(row) for row in mocks.EARLY_BLIGHT]
+    return {"treatments": treatments, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
 
 
 @app.get("/api/check-product")
 def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     pool = pool_of(http)
+    rows = mocks.check_product(q) if pool is None else db.check_product(pool, q)
+    matches = [db.with_provenance(row) for row in rows]
     if pool is None:
-        return {"matches": mocks.check_product(q), "mock": True, "demo": True}
-    return {"matches": db.check_product(pool, q), "mock": False}
+        return {"matches": matches, "mock": True, "demo": True}
+    return {"matches": matches, "mock": False}
 
 
 @app.get("/api/health")
