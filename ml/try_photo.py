@@ -12,15 +12,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from diagnose import CROPS, diagnose  # noqa: E402
 
 
-def describe(suggestions):
+def describe(reply):
+    state = reply["state"]
+    suggestions = reply["suggestions"]
     if not suggestions:
-        return "No suggestion: there is no photo model for this crop."
+        return f"State: {state}\\nNo suggestion: use typed symptoms."
     names = [s["problem_id"].replace("_", " ").capitalize() for s in suggestions]
     width = max(len(name) for name in names) + 2
-    return "\n".join(
+    ranked = "\\n".join(
         f"{number}. {name:<{width}}{suggestion['confidence']:>4.0%}"
         for number, (name, suggestion) in enumerate(zip(names, suggestions), start=1)
     )
+    return f"State: {state}\\n{ranked}"
 
 
 def main():
