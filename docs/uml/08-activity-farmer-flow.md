@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** on `dev`, the existing crop/photo/typing flow is present, but the four-tab shell, device-key identity and report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the installable PWA shell from #38 and the existing crop/photo/typing flow are on `dev`. The four-tab navigation, device-key identity and report-follow-up loop remain planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's explicit states and farmer-facing copy are assigned to #60 and #72.
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,7 @@ flowchart TD
   TAB -->|Help| HELP["Verified information and support"]
   HOME -->|Report a crop problem| A
   A --> A1{Checked problem data exists?}
-  A1 -->|no| A2[Disabled: Coming soon]
+  A1 -->|no| A2["Disabled: Coming soon"]
   A1 -->|yes| B{What do you see?}
   B -->|Spots on leaves| M{Photo or typing?}
   M -->|photo| C[Take or upload a photo]
@@ -55,9 +55,14 @@ flowchart TD
   T --> A8["POST /api/recommend: problem, litres, lower harvest day, water value"]
   A8 --> K["Database checks: legal filter, harvest wait, water"]
   K -->|nothing left| X3["No safe option in our data. Contact FAREI."]
-  K -->|something left| R["Result: treatment, amount per tank, waits, safety, FAREI page"]
-  V --> R
-  R --> SEND{Send a farmer-confirmed report?}
+  K -->|something left| R["Treatment result: product, amount per tank, waits, safety, FAREI page"]
+  V1 --> OUTCOME["Result or advice"]
+  V3 --> OUTCOME
+  V4 --> OUTCOME
+  X2 --> OUTCOME
+  R --> OUTCOME
+  X3 --> OUTCOME
+  OUTCOME --> SEND{Send a farmer-confirmed report?}
   SEND -->|no| DONE["Return to the app"]
   SEND -->|yes| POST["Submit report (#72, #78)"]
   POST --> LIST
