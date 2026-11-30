@@ -64,11 +64,12 @@ def test_only_the_rows_a_person_checked_are_verified():
 def test_each_record_points_at_the_right_document():
     data = everything()
     sources = {r["source_id"]: r for r in data["sources"]}
-    assert len(sources) == len(data["sources"]) == 6
+    assert len(sources) == len(data["sources"]) == 7
     assert sources["FAREI_GUIDE_2019"]["title"] == "FAREI Guide Agricole 2019"
     for table in ("problems", "treatments"):
         assert {r["source_id"] for r in data[table]} == {"FAREI_GUIDE_2019"}
-    lists = {"BANNED": "MU_BANNED_DCCA", "PHASE_OUT": "MU_PHASEOUT_DCCB"}
+    lists = {"BANNED": "MU_BANNED_DCCA", "PHASE_OUT": "MU_PHASEOUT_DCCB",
+             "RESTRICTED": "MCAF_RESTRICTED_PRODUCTS"}
     for row in data["substance_status"]:
         assert row["source_id"] == lists[row["status"]], row
     for row in data["residue_samples"]:

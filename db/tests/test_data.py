@@ -197,6 +197,19 @@ def test_legal_lists():
     assert {"Acetamiprid", "Lufenuron", "Imidacloprid", "Fipronil"} <= phased
 
 
+def test_mcaf_paraquat_is_restricted_with_source_and_date():
+    data = tables()
+    restricted = [r for r in data["substance_status"] if r["status"] == "RESTRICTED"]
+    assert [(r["active_ingredient"], r["source_id"], r["list_date"])
+            for r in restricted] == [
+        ("Paraquat Dichloride", "MCAF_RESTRICTED_PRODUCTS", "2024-05-21")
+    ]
+    sources = {r["source_id"]: r for r in data["sources"]}
+    assert sources["MCAF_RESTRICTED_PRODUCTS"]["source_document"] == (
+        "https://mcafcoop.com/product/paraquat-276-sl/"
+    )
+
+
 def test_every_problem_except_healthy_has_a_linked_description():
     data = tables()
     expected = {r["problem_id"] for r in data["problems"]} - {"tomato_healthy"}

@@ -2,6 +2,7 @@
 expect what the typed data and D-38 give. The SQL itself only runs in Oracle (db/README.md).
 """
 import re
+import unicodedata
 
 import make_seed
 from test_data import name_key
@@ -19,17 +20,27 @@ def record_fields(record):
     return re.findall(r"^    (\w+)\s", body.group(1), re.M)
 
 
+def search_words(value):
+    """Normalize product-check text while preserving whole-word boundaries."""
+    plain = unicodedata.normalize("NFKD", value.lower()).encode("ascii", "ignore").decode()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", plain).split())
+
+
 def expected_status(typed):
-    """The status D-38 gives a typed name, worked out from data/*.csv: (status, ingredients)."""
+    """The status D-38 gives a typed name, worked out from data/*.csv."""
     data = make_seed.load()
     wanted = name_key(typed)
+    query_words = search_words(typed)
     ingredients = {r["active_ingredient"] for r in data["trade_names"]
                    if name_key(r["trade_name"]).startswith(wanted)}
     ingredients |= {r["active_ingredient"] for r in data["treatments"]
                     if name_key(r["product_name"]) == wanted}
     keys = {name_key(i) for i in ingredients} or {wanted}
-    listed = {r["status"] for r in data["substance_status"]
-              if name_key(r["active_ingredient"]) in keys}
+    listed = {
+        r["status"] for r in data["substance_status"]
+        if (name_key(r["active_ingredient"]) in keys
+            or f" {query_words} " in f" {search_words(r['active_ingredient'])} ")
+    }
     for status in ("BANNED", "PHASE_OUT", "RESTRICTED"):
         if status in listed:
             return status
@@ -56,7 +67,7 @@ def test_check_advice_expects_the_statuses_the_data_gives():
     script = sql("check_advice.sql").split("SAVEPOINT test_rows")[0]
     calls = re.findall(r"^\s*expect_product\('([^']*)', (?:'([^']*)'|NULL), '(\w+)', (\d)\);",
                        script, re.M)
-    assert len(calls) == 10
+    assert len(calls) == 11
     for typed, ingredient, status, _rows in calls:
         assert status == expected_status(ingredient or typed), typed
 
@@ -65,7 +76,7 @@ def test_check_provenance_expects_what_the_data_gives():
     script = sql("check_provenance.sql")
     calls = re.findall(r"^\s*expect_product\('([^']*)', '(\w+)', '(\w+)', (?:'(\w+)'|NULL)\);",
                        script.split("SAVEPOINT test_rows")[0], re.M)
-    assert len(calls) == 5
+    assert len(calls) == 6
     sources = {r["source_id"] for r in make_seed.load()["sources"]}
     for typed, status, verification, source in calls:
         assert status == expected_status(typed), typed

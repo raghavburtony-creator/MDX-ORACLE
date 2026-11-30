@@ -26,17 +26,17 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
-| 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (46). Its test rows are rolled back |
+| 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (47), including paraquat = RESTRICTED and lindane = BANNED. Its test rows are rolled back |
 | 8 | `00b_model_grants.sql` | `ADMIN` | Temporary: only when the model must be downloaded/loaded. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 9a | `00c_revoke_model_grants.sql` | `ADMIN` | Immediately after step 9 succeeds. Removes the temporary elevated grants from `CROPAPP` |
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6, 9 and 9a. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 4 (the samples point at its sources). Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
 | 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
-| 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (18). Its test row is rolled back |
+| 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-On our `cropdb` (30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58)): 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Upgrading a database made before #58
 
@@ -178,15 +178,15 @@ Takes a typed brand, product or chemical name (first 200 characters). The typed 
 | `match_type` | `ingredient`, `trade name`, `product name`, or empty when nothing matched |
 | `active_ingredient` | Empty when nothing matched |
 | `status` | `BANNED`, `PHASE_OUT`, `RESTRICTED`, `RECOMMENDED` or `UNKNOWN` |
-| `list_name` | The legal list, for the first three statuses |
-| `source_id`, `source_title` | The legal list for the first three statuses, otherwise the document of the best-checked treatment; empty when neither exists |
+| `list_name` | The legal list or product-page restriction source for the first three statuses |
+| `source_id`, `source_title` | The legal-list or MCAF product-page source for the first three statuses, otherwise the document of the best-checked treatment; empty when neither exists |
 | `verification_status` | Of that list row or treatment; `UNKNOWN` when neither exists |
 
 - One row per name and chemical; spellings that differ only in capitals, accents, spaces or punctuation share a row. Show every row.
 - Rows on a legal list come first (banned, then phase-out, then restricted). `RECOMMENDED` and `UNKNOWN` rows follow **in name order**. To show one overall status, apply [D-17](../docs/decisions/rules.md#d-17-check-my-product-the-legal-status-wins): Banned > Phasing out > Restricted > Recommended > Unknown.
 - Nothing matched: one row with status `UNKNOWN`. Fewer than 3 characters: no rows.
 - `RECOMMENDED` only means a `VERIFIED` treatment row (tomato) has the chemical ([D-38](../docs/decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)). A chemical found only in unchecked rows is `UNKNOWN`, with that row's status. The match is by chemical, so any brand holding a checked chemical reads `RECOMMENDED`. A legal list wins even if its row is unchecked. `UNKNOWN` does not mean safe.
-- No restricted list is loaded yet, so nothing real is `RESTRICTED` (paraquat shows `UNKNOWN`).
+- `Paraquat Dichloride` is `RESTRICTED` from the MCAF Paraquat 276 SL product page: MCAF labels the product `RESTRICTED PESTICIDE` and says an MSIRI permit is required. This product-specific source is not a complete register. The data row remains `UNVERIFIED`; the legal status still takes precedence over whether a person has verified it.
 
 ### `match_symptoms`
 
@@ -240,7 +240,7 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
 - Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
 - -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
-- The paraquat case expects `UNKNOWN`; change it when the restricted list is loaded (#18).
+- The paraquat case expects `RESTRICTED` from the MCAF product-page row after step 4; `lindane` remains `BANNED`. The live database still needs the refreshed seed and checks.
 - The database must have the #58 scripts. Against an older one, the two query tests fail because the new columns are missing.
 
 ## Symptom search results (29 Nov, tomato)

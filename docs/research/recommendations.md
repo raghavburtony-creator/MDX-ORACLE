@@ -95,7 +95,7 @@ Checking it:
 The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", methiocarb listed twice), so clean names to their correct spelling when typing them in.
 
 **Other sources**
-- **Restricted products:** the farmers' cooperative shop [MCAF](https://mcafcoop.com/product-category/pesticides/) lists about 60 pesticides sold in Mauritius with active ingredients, and marks some as restricted, e.g. [Paraquat 276 SL](https://mcafcoop.com/product/paraquat-276-sl/) needs an MSIRI permit.
+- **Restricted products:** MCAF's [pesticide catalogue](https://mcafcoop.com/product-category/pesticides/) lists about 60 products. Its [Paraquat 276 SL product page](https://mcafcoop.com/product/paraquat-276-sl/), published 21 May 2024, identifies Paraquat Dichloride 276 g/L, labels it `RESTRICTED PESTICIDE` and says an MSIRI permit is required. That product-specific page is the source for the restricted seed row; it is not a comprehensive register of restricted chemicals.
 - **Recommended uses and doses:** FAREI Guide Agricole 2019.
 - **No single official list of all registered products** was found. Registration is handled by the Dangerous Chemicals Control Board, and the Use of Pesticides Act 2018 set up a Pesticides Regulatory Office.
 - **New rules:** four regulations under the Use of Pesticides Act, including mixing and application rules and pesticide-user certification, were sent for finalisation in October 2026 and are targeted for December 2026 ([article](https://mauritiusranking.com/four-new-pesticide-regulations-introduced-to-tighten-rules-in-mauritius/)). They are not yet in force, but are useful in the pitch: "our app is ready to follow the new rules".
