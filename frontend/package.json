@@ -1,0 +1,24 @@
+{
+  "name": "mdx-oracle-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "data:generate": "node scripts/generate-problem-data.mjs",
+    "predev": "npm run data:generate",
+    "dev": "vite --host 0.0.0.0",
+    "prebuild": "npm run data:generate",
+    "build": "tsc --noEmit && vite build",
+    "lint": "tsc --noEmit",
+    "pretest": "npm run data:generate",
+    "test": "vitest run",
+    "test:design": "node test-design.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

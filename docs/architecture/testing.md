@@ -29,6 +29,7 @@ flowchart LR
 ### A14.1 Checks before submitting (from the research plan)
 
 - Open the public link on a phone using mobile data and complete one scan.
+- Open every example photo used in the confirmation screen; if Wikimedia is unavailable, use the typing path and the visible image-unavailable fallback rather than presenting a blank card.
 - Check the calculated dose by hand against the source document.
 - A second team member checks every treatment row against its PDF page.
 - Confirm the scan appears on the APEX dashboard.
