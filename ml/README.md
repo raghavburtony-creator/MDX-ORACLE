@@ -83,6 +83,16 @@ The database must use exactly these `problem_id`s. "Page" is the FAREI Guide Agr
 | cabbage_downy_mildew | Treatments | 171-172 |
 | tomato_healthy, chilli_healthy, cabbage_healthy | No spray | |
 
+### Typed-symptom pest ids (not photo-model classes)
+
+In addition to the model labels above, the database includes these pest ids from FAREI A6.1. They are selected through typed symptom search or the tap list; a photo model must not return them unless a future model explicitly adds them:
+
+- Tomato: `tomato_cutworm`, `tomato_leaf_miner`, `tomato_aphid`, `tomato_whitefly`, `tomato_thrips`, `tomato_mealybug`, `tomato_fruit_caterpillar`, `tomato_spider_mites`
+- Chilli: `chilli_fire_ant`, `chilli_leaf_miner`, `chilli_mites`, `chilli_thrips`, `chilli_aphid`
+- Cabbage: `cabbage_cutworm`, `cabbage_stem_miner`, `cabbage_leaf_miner`, `cabbage_leaf_caterpillar`, `cabbage_slugs_snails`
+
+The seed contains 35 problems total: 16 photo-model labels, 18 typed-symptom pest ids and `tomato_target_spot` (ready-made model only). The new chilli/cabbage treatment rows remain `UNVERIFIED` until a person compares them with FAREI.
+
 Never show a different problem's treatment because the real one has none. Every treatment still goes through the banned and phase-out filter.
 
 ## Photos used for training

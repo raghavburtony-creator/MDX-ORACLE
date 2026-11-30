@@ -41,7 +41,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
 | [ml/](ml/README.md) | Photo AI: `diagnose()` returns a D-34 state and up to three ranked suggestions |
-| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
+| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data for tomato, chilli and cabbage (new chilli/cabbage treatment rows still need human verification) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
 | `apex/` | Read-only residue-dashboard views and APEX region queries; the live authenticated application export is still pending #21 and #67 |

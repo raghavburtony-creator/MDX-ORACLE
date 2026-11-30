@@ -54,7 +54,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | Photo AI (`ml/`) | **Trained and working** on a laptop: 36 of 69 tomato test photos right first, 56 in top 3 |
 | App flow | Agreed version in [user-flow.md](user-flow.md) (A3) |
 | GitHub repo | Created; private for now |
-| Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (46 of 46 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |
+| Database | The repository seed now has 3 crops, 35 problems, 178 treatments and 49 symptom sentences. Only the original 15 tomato early-blight/whitefly rows are human-verified; the 87 new chilli/cabbage treatments remain `UNVERIFIED`. The recorded `cropdb` results are from the pre-#17 tomato-only load: run `03_seed.sql`, `04_embeddings.sql` and the updated checks before claiming live three-crop support ([db/README.md](../../db/README.md)). |
 | Backend (`backend/`) | Photo diagnosis works; the other three requests return made-up replies until #8 and #9 (29 Nov) |
 | Screens, server, dashboard, slides | Not in the repo yet. Tick off anything already done elsewhere |
 

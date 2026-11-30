@@ -11,7 +11,7 @@
 
 ## Core tables
 
-`problems`, `treatments`, `substance_status` and `residue_samples` also hold `verification_status`, `verified_by` and `verified_at` (D-32).
+`problems`, `treatments`, `substance_status` and `residue_samples` also hold `verification_status`, `verified_by` and `verified_at` (D-32). The crop seed contains 3 crops, 35 problems, 178 treatments and 49 symptom descriptions; only the original 15 tomato treatment rows are marked `VERIFIED`.
 
 ```mermaid
 erDiagram

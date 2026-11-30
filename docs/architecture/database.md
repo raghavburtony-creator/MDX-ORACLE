@@ -29,12 +29,12 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 
 | Table | Key columns | Filled from |
 |---|---|---|
-| `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
+| `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF (tomato p.425, chilli p.364, cabbage p.165) |
 | `sources` | source_id (text), title, publisher, document_type, source_document (link), version, publication_date, effective_from, effective_to, superseded_date, verification_status, verified_by, verified_at, notes | One row per document in `data/sources.csv`: FAREI PDF, the two legal lists, one per PRO monthly report |
-| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | FAREI crop chapters |
-| `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
-| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | FAREI tables (tomato: 91 rows) |
-| `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
+| `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | 35 rows: FAREI cabbage pp.165-173, chilli pp.364-373 and tomato pp.425-437; ids come from `ml/models/labels.json` and A6.1 |
+| `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | 49 linked sentences for all non-healthy problems across the three crops, written from university, government and agricultural fact sheets (not FAREI); embedded after every `03_seed.sql` run |
+| `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | 178 FAREI rows: tomato 91, chilli 49, cabbage 38. The 87 new chilli/cabbage rows are `UNVERIFIED` pending human PDF review |
+| `trade_names` | trade_name, active_ingredient, chemical_family | 111 rows, FAREI p.446-450 |
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date, source_id, verification_status, verified_by, verified_at | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality, locality_id, location_precision, source_id, source_url, verification_status, verified_by, verified_at, data_source, demo_flag | PRO monthly reports, one row per sample, copied from the PDFs: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
@@ -87,10 +87,10 @@ The ten core tables remain the base. The expansion adds the following governed f
 | Environment | `env_observations` | Locality weather/context with source and quality |
 | Data quality | `dq_summary`, `dq_records` | Counts and record-level drill-down |
 
-### A6.1 Pest problem names (add to `problems`; they use typed symptoms)
+### A6.1 Pest problem names (add to `problems`; these crop pests use typed symptoms)
 
 - Tomato (p.429-433): `tomato_cutworm`, `tomato_leaf_miner`, `tomato_aphid`, `tomato_whitefly`, `tomato_thrips`, `tomato_mealybug`, `tomato_fruit_caterpillar`, `tomato_spider_mites`
 - Cabbage (p.168-170): `cabbage_cutworm`, `cabbage_stem_miner`, `cabbage_leaf_miner`, `cabbage_leaf_caterpillar`, `cabbage_slugs_snails`
 - Chilli (p.367-370): `chilli_fire_ant`, `chilli_leaf_miner`, `chilli_mites`, `chilli_thrips`, `chilli_aphid`
 
-The 16 photo AI names are in `ml/README.md`. `tomato_target_spot` is also in the data: only the ready-made model in `ml/diagnose.py` returns it, so it is not in `ml/models/labels.json`. Acetamiprid and lufénuron stay in the table so the app can show them as hidden.
+Disease and healthy-plant ids for tomato, chilli and cabbage are the photo-model labels listed in [ml/README.md](../../ml/README.md#problem-names) and `ml/models/labels.json`. The five pest ids per new crop are typed-symptom choices, not photo-model classes. The database has 35 problems total: 16 model labels, 18 typed-symptom pest ids and `tomato_target_spot` (ready-made model only). Acetamiprid and lufénuron stay in the table so the app can show them as hidden.
