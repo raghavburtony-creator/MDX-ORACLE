@@ -4,14 +4,18 @@ Farmer routes are owner-bound to the signed device identity. Officer routes expo
 hash or storage object name. Every review state change goes through Oracle review_pkg.
 """
 from io import BytesIO
+import json
+import logging
+from pathlib import Path
 from typing import Literal
 
 import oracledb
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import Response
-from PIL import Image
+from PIL import Image, ImageOps
 
 from backend import auth
+from backend.config import get_settings
 from backend.storage import CONTENT_TYPES, PhotoStorage, build_storage
 from ml.diagnose import API_PHOTO_FORMATS, load_photo
 
@@ -20,6 +24,10 @@ Crop = Literal["tomato", "chilli", "cabbage"]
 PRECISION = Literal["LOCALITY", "UNKNOWN"]
 DECISIONS = {"UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"}
 MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
+LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
+with LABELS_PATH.open(encoding="utf-8") as labels_file:
+    AI_CANDIDATES = frozenset(json.load(labels_file))
+REPORT_STATUSES = ("NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED")
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -37,7 +45,9 @@ LIST_REPORTS = """
            description, locality, location_precision, submitted_at, status,
            CASE WHEN photo_object_name IS NULL THEN 'N' ELSE 'Y' END AS photo_available
       FROM farmer_reports
+     WHERE (:status IS NULL OR status = :status)
      ORDER BY submitted_at DESC, report_id DESC
+     FETCH FIRST :limit ROWS ONLY
 """
 GET_PHOTO = """
     SELECT photo_object_name, photo_content_type
@@ -70,7 +80,9 @@ def _storage(request: Request) -> PhotoStorage:
     if storage is not None:
         return storage
     try:
-        storage = build_storage(getattr(request.app.state, "config").app_env)
+        config = getattr(request.app.state, "config", None)
+        app_env = getattr(config, "app_env", None) or get_settings().app_env
+        storage = build_storage(app_env)
     except Exception:
         raise HTTPException(503, "Report photo storage is not available.") from None
     request.app.state.report_storage = storage
@@ -91,14 +103,29 @@ def _pool(request: Request):
     return pool
 
 
-def _photo_type(data: bytes) -> str:
+def _sanitize_photo(data: bytes) -> tuple[bytes, str]:
+    """Validate and re-encode the image so EXIF GPS and other metadata are not retained."""
     try:
-        with Image.open(BytesIO(data), formats=API_PHOTO_FORMATS) as image:
-            image_format = image.format
         load_photo(data, allowed_formats=API_PHOTO_FORMATS)
+        with Image.open(BytesIO(data), formats=API_PHOTO_FORMATS) as source:
+            image_format = source.format
+            image = ImageOps.exif_transpose(source)
+            if image_format == "JPEG" and image.mode not in ("RGB", "L"):
+                image = image.convert("RGB")
+            output = BytesIO()
+            image.save(output, format=image_format)
     except (ValueError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
-    return CONTENT_TYPES[image_format][0]
+    return output.getvalue(), CONTENT_TYPES[image_format][0]
+
+
+def _delete_stored_photo(storage: PhotoStorage, object_name: str | None) -> None:
+    if not object_name:
+        return
+    try:
+        storage.delete(object_name)
+    except Exception:
+        logging.getLogger(__name__).warning("Could not clean up an uncommitted report photo.")
 
 
 @router.post("/farmer-reports", status_code=201)
@@ -118,10 +145,12 @@ def submit_report(
     """Save a farmer-confirmed report and its validated photo as a private object."""
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
-    if not problem_id.startswith(f"{crop}_") or (
-        ai_candidate and not ai_candidate.startswith(f"{crop}_")
-    ):
+    if not problem_id.startswith(f"{crop}_"):
         raise HTTPException(422, "Problem ids must belong to the selected crop.")
+    if ai_candidate and ai_candidate not in AI_CANDIDATES:
+        raise HTTPException(422, "The AI candidate is not a known model label.")
+    if ai_candidate and not ai_candidate.startswith(f"{crop}_"):
+        raise HTTPException(422, "The AI candidate must belong to the selected crop.")
     if location_precision == "LOCALITY" and not (locality and locality.strip()):
         raise HTTPException(422, "A locality is required for LOCALITY precision.")
     if location_precision == "UNKNOWN" and locality:
@@ -130,7 +159,7 @@ def submit_report(
     data = photo.file.read(MAX_REPORT_PHOTO_BYTES + 1)
     if len(data) > MAX_REPORT_PHOTO_BYTES:
         raise HTTPException(413, "The photo is larger than 8 MB.")
-    content_type = _photo_type(data)
+    data, content_type = _sanitize_photo(data)
     storage = _storage(request)
     object_name = None
     try:
@@ -154,31 +183,26 @@ def submit_report(
             connection.commit()
             report_id = int(new_id.getvalue()[0])
     except HTTPException:
-        if object_name:
-            try:
-                storage.delete(object_name)
-            except Exception:
-                pass
+        _delete_stored_photo(storage, object_name)
         raise
     except Exception:
-        if object_name:
-            try:
-                storage.delete(object_name)
-            except Exception:
-                pass
+        _delete_stored_photo(storage, object_name)
         # Do not log driver text, which can contain connection details or identifiers.
-        import logging
         logging.getLogger(__name__).warning("Could not save farmer report.")
         raise HTTPException(503, "The report could not be saved. Please try again.") from None
     return {"report_id": report_id, "status": "NEW", "message": "Awaiting verification"}
 
 
 @router.get("/officer/farmer-reports")
-def list_reports(request: Request,
-                 claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
-    """Officer queue; never returns the farmer owner hash or private object name."""
+def list_reports(
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=500),
+    status: str | None = Query(default=None, pattern="^(NEW|UNDER_REVIEW|NEEDS_INFO|VERIFIED|REJECTED|RESOLVED)$"),
+    claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN")),
+):
+    """Paginated officer queue; never returns the owner hash or private object name."""
     del claims
-    return {"reports": _query(_pool(request), LIST_REPORTS, {})}
+    return {"reports": _query(_pool(request), LIST_REPORTS, {"limit": limit, "status": status})}
 
 
 @router.get("/officer/farmer-reports/{report_id}/photo")
@@ -228,8 +252,10 @@ def review_report(
         code = getattr(error.args[0], "code", None) if error.args else None
         if code == 20001:
             raise HTTPException(404, "Farmer report not found.") from None
-        if code in (20002, 20003):
+        if code == 20002:
             raise HTTPException(409, "That report status change is not allowed.") from None
+        if code == 20003:
+            raise HTTPException(422, "The reviewer or decision input is invalid.") from None
         raise
     report = _query(pool, GET_REPORT, {"report_id": report_id})
     reviews = _query(pool, LIST_REVIEWS, {"report_id": report_id})
