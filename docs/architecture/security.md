@@ -5,12 +5,12 @@
 **At a glance**
 
 - **What it is:** Security, access, privacy and production behaviour (A12).
-- **In plain words:** Credentials stay out of Git, farmer and officer data are separated, analytics is read-only, photos stay private, and production never serves demo answers.
+- **In plain words:** Credentials stay out of Git, farmer and officer data are separated, analytics is read-only, photos stay private, and planned production hardening prevents demo answers from being served.
 - **Related files:** [deployment.md (A11)](deployment.md) · [endpoints.md (A8)](endpoints.md) · [expansion.md (A21)](expansion.md) · [decisions](../decisions/README.md)
 
 ```mermaid
 flowchart LR
-  U["Validated upload, <= 8 MB"] --> API["FastAPI"]
+  U["Prototype upload, <= 10 MB"] --> API["FastAPI"]
   ENV[".env + APP_ENV"] --> API
   API --> DB["cropdb: app account"]
   API --> OBJ["Private Object Storage"]
@@ -25,7 +25,7 @@ flowchart LR
 ### Secrets and environment
 
 - Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` lists variable names only; it never contains values.
-- Keep `APP_ENV` explicit: `development` or `production`. In development, mock replies must carry both `mock: true` and `demo: true`. Production fails at startup if database settings or the required model are missing; it never silently falls back to mock agricultural answers.
+- The target deployment uses explicit `APP_ENV=development` or `production`: development mock replies carry both `mock: true` and `demo: true`; production fails at startup if database settings or the required model are missing and never falls back to mock agricultural answers. This hardening is assigned to #59; the current backend on `dev` has not yet added this setting.
 - If only some database settings are present, fail startup rather than running with a partial configuration. Never print secrets or connection details in errors or logs.
 
 ### Authentication and database access
@@ -39,7 +39,8 @@ flowchart LR
 ### Photos and uploads
 
 - Store report photos through the backend storage interface in a private OCI Object Storage bucket. The server uses its instance principal; do not place OCI keys in the VM, expose public object URLs or commit private photos to Git.
-- Accept JPEG, PNG and WebP only, with a maximum size of 8 MB. Do not trust the filename or declared content type: decode the image with Pillow before processing. Oversized uploads return 413; invalid or unsupported images return 415. Reject both before model inference or storage.
+- **Current prototype on `dev`:** `backend/app.py` limits uploads to 10 MB; `ml/diagnose.py` currently allows JPEG, PNG, WEBP, GIF and BMP if Pillow can decode them.
+- **Planned under #59:** restrict uploads to JPEG, PNG and WebP, maximum 8 MB, decode with Pillow before processing, return 413 for oversize and 415 for invalid/unsupported images. Reject before model inference or storage.
 - Apply the documented photo/report retention policy when implemented; do not retain photo bytes in unrelated local or browser storage.
 
 ### Network, privacy and location
@@ -48,7 +49,8 @@ flowchart LR
 - Keep the database access list restricted to the server IP, plus teammates' IPs only while required ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
 - Use locality-level location by default. Do not collect GPS by default. EXACT precision is permitted only for measured coordinates; never infer coordinates from a locality name.
 - Public geographic views expose locality aggregates only and no farmer identity. Never put a farmer's identity or exact location on the APEX map.
-- Collect only the personal information needed to submit and follow a report. Never place a farmer's identity, report photo or raw location in public views or logs.
+- **4 December prototype:** no farmer account or report identity is collected.
+- **Platform work:** #67 introduces farmer identity/authentication and #72 introduces voluntary reports. Collect only the information needed to submit and follow a report; owner-scope records and never expose a farmer's identity, report photo or raw location in public views, maps or logs.
 
 ### Availability and demo integrity
 
