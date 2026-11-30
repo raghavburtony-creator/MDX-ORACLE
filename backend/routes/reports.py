@@ -14,6 +14,7 @@ import oracledb
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import Response
 from PIL import Image
+from PIL import Image, ImageOps
 
 from backend import auth
 from backend.config import get_settings
@@ -30,6 +31,13 @@ LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.js
 with DATA_PROBLEMS_PATH.open(encoding="utf-8", newline="") as _problems_file:
     SUPPORTED_PROBLEM_IDS = frozenset(row["problem_id"] for row in DictReader(_problems_file))
 AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) & SUPPORTED_PROBLEM_IDS
+Crop = Literal["tomato", "chilli", "cabbage"]
+PRECISION = Literal["LOCALITY", "UNKNOWN"]
+DECISIONS = {"UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"}
+MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
+LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
+with LABELS_PATH.open(encoding="utf-8") as labels_file:
+    AI_CANDIDATES = frozenset(json.load(labels_file))
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -50,6 +58,7 @@ LIST_REPORTS = """
      WHERE (:status IS NULL OR status = :status)
      ORDER BY submitted_at DESC, report_id DESC
      FETCH FIRST :row_limit ROWS ONLY
+     FETCH FIRST :limit ROWS ONLY
 """
 GET_PHOTO = """
     SELECT photo_object_name, photo_content_type
@@ -83,6 +92,9 @@ def _storage(request: Request) -> PhotoStorage:
         return storage
     try:
         storage = build_storage(get_settings().app_env)
+        config = getattr(request.app.state, "config", None)
+        app_env = getattr(config, "app_env", None) or get_settings().app_env
+        storage = build_storage(app_env)
     except Exception:
         raise HTTPException(503, "Report photo storage is not available.") from None
     request.app.state.report_storage = storage
@@ -116,6 +128,29 @@ def _sanitize_photo(data: bytes) -> tuple[bytes, str]:
     except (ValueError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
     return cleaned.getvalue(), CONTENT_TYPES[image_format][0]
+    """Validate and re-encode the image so EXIF GPS and other metadata are not retained."""
+    try:
+        load_photo(data, allowed_formats=API_PHOTO_FORMATS)
+        with Image.open(BytesIO(data), formats=API_PHOTO_FORMATS) as source:
+            image_format = source.format
+            image = ImageOps.exif_transpose(source)
+            if image_format == "JPEG" and image.mode not in ("RGB", "L"):
+                image = image.convert("RGB")
+            output = BytesIO()
+            image.save(output, format=image_format)
+    except (ValueError, OSError, Image.DecompressionBombError):
+        raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
+    return output.getvalue(), CONTENT_TYPES[image_format][0]
+
+
+def _delete_stored_photo(storage: PhotoStorage, object_name: str | None) -> None:
+    if not object_name:
+        return
+    try:
+        storage.delete(object_name)
+    except Exception:
+        logging.getLogger(__name__).warning("Could not clean up an uncommitted report photo.")
+
 
 @router.post("/farmer-reports", status_code=201)
 def submit_report(
@@ -144,6 +179,12 @@ def submit_report(
         raise HTTPException(422, "Describe the reported problem.")
     if (ai_candidate is None) != (ai_confidence is None):
         raise HTTPException(422, "AI candidate and confidence must be supplied together.")
+    if problem_id not in AI_CANDIDATES or not problem_id.startswith(f"{crop}_"):
+        raise HTTPException(422, "Choose a known problem for the selected crop.")
+    if ai_candidate and ai_candidate not in AI_CANDIDATES:
+        raise HTTPException(422, "The AI candidate is not a known model label.")
+    if ai_candidate and not ai_candidate.startswith(f"{crop}_"):
+        raise HTTPException(422, "The AI candidate must belong to the selected crop.")
     if location_precision == "LOCALITY" and not (locality and locality.strip()):
         raise HTTPException(422, "A locality is required for LOCALITY precision.")
     if location_precision == "UNKNOWN" and locality:
@@ -183,6 +224,11 @@ def submit_report(
                 pass
         if isinstance(error, HTTPException):
             raise
+    except HTTPException:
+        _delete_stored_photo(storage, object_name)
+        raise
+    except Exception:
+        _delete_stored_photo(storage, object_name)
         # Do not log driver text, which can contain connection details or identifiers.
         logging.getLogger(__name__).warning("Could not save farmer report.")
         raise HTTPException(503, "The report could not be saved. Please try again.") from None
@@ -190,6 +236,7 @@ def submit_report(
 
 
 @router.get("/farmer-reports")
+@router.get("/officer/farmer-reports")
 def list_reports(
     request: Request,
     limit: int = Query(default=100, ge=1, le=500),
@@ -205,6 +252,12 @@ def list_reports(
 
 
 @router.get("/farmer-reports/{report_id}/photo")
+    """Paginated officer queue; never returns the owner hash or private object name."""
+    del claims
+    return {"reports": _query(_pool(request), LIST_REPORTS, {"limit": limit, "status": status})}
+
+
+@router.get("/officer/farmer-reports/{report_id}/photo")
 def report_photo(report_id: int, request: Request,
                  claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
     """Stream a private report photo only after an officer role check."""
@@ -226,6 +279,7 @@ def report_photo(report_id: int, request: Request,
 
 
 @router.post("/farmer-reports/{report_id}/review")
+@router.post("/officer/farmer-reports/{report_id}/review")
 def review_report(
     report_id: int,
     request: Request,
@@ -255,6 +309,7 @@ def review_report(
             raise HTTPException(409, "That report status change is not allowed.") from None
         if code == 20003:
             raise HTTPException(422, "The reviewer or decision is invalid.") from None
+            raise HTTPException(422, "The reviewer or decision input is invalid.") from None
         raise
     report = _query(pool, GET_REPORT, {"report_id": report_id})
     reviews = _query(pool, LIST_REVIEWS, {"report_id": report_id})

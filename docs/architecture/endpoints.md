@@ -24,6 +24,7 @@ flowchart LR
   F --> TK["FARMER token"]
   TK --> RP["POST /api/farmer-reports"]
   OFF["Officer token"] --> OQ["GET /api/farmer-reports"]
+  OFF["Officer token"] --> OQ["GET /api/officer/farmer-reports"]
   OQ --> RV["review_pkg"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
@@ -42,6 +43,9 @@ flowchart LR
 | `GET /api/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
 | `GET /api/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
 | `POST /api/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
+| `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
 
 The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
 `GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only

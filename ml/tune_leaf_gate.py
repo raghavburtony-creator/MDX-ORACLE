@@ -13,7 +13,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from diagnose import load_photo
+from diagnose import CROPS, load_photo
 from leaf_gate import classify_leaf
 from leaf_gate_data import validate_manifest
 
@@ -90,36 +90,50 @@ def choose_threshold(records):
 
 
 def report(records, threshold):
+    """Report overall and per-crop errors without mixing their counters."""
+    if not 0.0 < threshold < 1.0:
+        raise ValueError("threshold must be between 0 and 1")
+
     leaf = [r for r in records if r["ground_truth"] == "leaf"]
     non_leaf = [r for r in records if r["ground_truth"] == "non_leaf"]
-    accepted_leaf = sum(r["leaf_probability"] >= threshold for r in leaf)
-    accepted_non_leaf = sum(r["leaf_probability"] >= threshold for r in non_leaf)
+    total_accepted_leaf = sum(r["leaf_probability"] >= threshold for r in leaf)
+    total_accepted_non_leaf = sum(r["leaf_probability"] >= threshold for r in non_leaf)
+
+    # Always include every supported crop. A missing crop is unknown (None), not a
+    # perfect zero-error result; this makes incomplete evaluation sets visible.
     by_crop = {}
-    for crop in sorted({r.get("crop") for r in records if r.get("crop")}):
+    for crop in CROPS:
         crop_leaf = [r for r in leaf if r.get("crop") == crop]
         crop_non_leaf = [r for r in non_leaf if r.get("crop") == crop]
-        accepted_leaf = sum(r["leaf_probability"] >= threshold for r in crop_leaf)
-        accepted_non_leaf = sum(r["leaf_probability"] >= threshold for r in crop_non_leaf)
+        accepted_crop_leaf = sum(r["leaf_probability"] >= threshold for r in crop_leaf)
+        accepted_crop_non_leaf = sum(r["leaf_probability"] >= threshold for r in crop_non_leaf)
         by_crop[crop] = {
             "leaf_total": len(crop_leaf),
-            "leaf_false_rejects": len(crop_leaf) - accepted_leaf,
+            "leaf_false_rejects": len(crop_leaf) - accepted_crop_leaf,
             "leaf_false_reject_rate": (
-                (len(crop_leaf) - accepted_leaf) / len(crop_leaf) if crop_leaf else None
+                (len(crop_leaf) - accepted_crop_leaf) / len(crop_leaf)
+                if crop_leaf else None
             ),
             "non_leaf_total": len(crop_non_leaf),
-            "non_leaf_false_accepts": accepted_non_leaf,
+            "non_leaf_false_accepts": accepted_crop_non_leaf,
             "non_leaf_false_accept_rate": (
-                accepted_non_leaf / len(crop_non_leaf) if crop_non_leaf else None
+                accepted_crop_non_leaf / len(crop_non_leaf)
+                if crop_non_leaf else None
             ),
         }
+
     return {
         "threshold": threshold,
         "leaf_total": len(leaf),
         "non_leaf_total": len(non_leaf),
-        "leaf_false_rejects": len(leaf) - accepted_leaf,
-        "leaf_false_reject_rate": (len(leaf) - accepted_leaf) / len(leaf) if leaf else None,
-        "non_leaf_false_accepts": accepted_non_leaf,
-        "non_leaf_false_accept_rate": accepted_non_leaf / len(non_leaf) if non_leaf else None,
+        "leaf_false_rejects": len(leaf) - total_accepted_leaf,
+        "leaf_false_reject_rate": (
+            (len(leaf) - total_accepted_leaf) / len(leaf) if leaf else None
+        ),
+        "non_leaf_false_accepts": total_accepted_non_leaf,
+        "non_leaf_false_accept_rate": (
+            total_accepted_non_leaf / len(non_leaf) if non_leaf else None
+        ),
         "roc_auc": roc_auc(records),
         "leaf_results_by_crop": by_crop,
     }

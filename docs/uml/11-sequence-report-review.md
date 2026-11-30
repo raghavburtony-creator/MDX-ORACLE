@@ -27,6 +27,7 @@ sequenceDiagram
   B-->>P: 201 NEW, Awaiting verification
 
   O->>B: GET /api/farmer-reports with officer token
+  O->>B: GET /api/officer/farmer-reports with officer token
   B->>DB: SELECT report queue without owner hash or object name
   DB-->>B: Reports
   B-->>O: Review queue
