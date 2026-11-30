@@ -27,6 +27,15 @@ AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) 
     # The fixed ready-made tomato model can return this label too.
     "tomato_target_spot",
 }
+# A6.1 pest names are selectable typed-symptom results; the database FK remains a second check.
+TYPED_PROBLEM_IDS = frozenset({
+    "tomato_cutworm", "tomato_leaf_miner", "tomato_aphid", "tomato_whitefly",
+    "tomato_thrips", "tomato_mealybug", "tomato_fruit_caterpillar", "tomato_spider_mites",
+    "cabbage_cutworm", "cabbage_stem_miner", "cabbage_leaf_miner",
+    "cabbage_leaf_caterpillar", "cabbage_slugs_snails",
+    "chilli_fire_ant", "chilli_leaf_miner", "chilli_mites", "chilli_thrips", "chilli_aphid",
+})
+SUPPORTED_PROBLEM_IDS = AI_PROBLEM_IDS | TYPED_PROBLEM_IDS
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -125,7 +134,7 @@ def submit_report(
     """Save a farmer-confirmed report and its validated photo as a private object."""
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
-    if not problem_id.startswith(f"{crop}_") or (
+    if problem_id not in SUPPORTED_PROBLEM_IDS or not problem_id.startswith(f"{crop}_") or (
         ai_candidate and (
             not ai_candidate.startswith(f"{crop}_") or ai_candidate not in AI_PROBLEM_IDS
         )
