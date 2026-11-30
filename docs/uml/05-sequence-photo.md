@@ -19,12 +19,13 @@ sequenceDiagram
   S->>B: POST /api/diagnose (photo, crop)
   B->>B: refuse over 10 MB (413) and non-photos (415)
   B->>M: diagnose(photo_bytes, crop)
-  M-->>B: up to 3 problem_id with confidence, or empty
+  M-->>B: current: up to 3 problem_id + confidence, or empty
+  Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
   alt empty list
     B-->>S: suggestions: [] (no photo model for this crop)
     S-->>F: describe it instead
   else suggestions
     B-->>S: suggestions: [problem_id, confidence]
-    S-->>F: confirm screen, "Not sure" warning below 75%
+    S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
   end
 ```
