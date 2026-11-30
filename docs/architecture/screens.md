@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The farmer screens (A9), including the four-tab shell and existing crop-report flow.
+- **What it is:** The farmer screens (A9), including the implemented four-tab shell and existing crop-report flow.
 - **In plain words:** Report keeps the FAREI treatment flow; Home, My Reports and Help add context and report follow-up without a new chemical workflow.
 - **Related files:** [user-flow.md (A3)](user-flow.md) · [endpoints.md (A8)](endpoints.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [agriculture.md (P2.6 safety)](../research/agriculture.md) · [decisions: rules](../decisions/rules.md)
 
@@ -42,9 +42,9 @@ flowchart LR
 3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
 
-### Farmer app shell and report follow-up (D-35; planned under #77–#82)
+### Farmer app shell and report follow-up (D-35; shell in #79, report follow-up under #77–#82)
 
-The four tabs are **Home**, **Report**, **My Reports** and **Help**. They are a navigation shell around the existing A3 flow, not four different ways to choose a pesticide.
+The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports remains a placeholder until #78/#80 supply report data and actions; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
@@ -90,6 +90,6 @@ The current prototype screens use the 75% “Not sure” warning and do not rece
 
 These are target behaviours owned by #72, not claims about the current prototype.
 
-Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. English only.
+Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The shell provides English and first-pass French interface labels; safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it (D-36). Kreol is not in the prototype.
 
 Example photos must be our own or openly licensed with credit, never FAREI's.
