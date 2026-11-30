@@ -91,6 +91,11 @@ def _write(pool, sql: str, binds: dict, returning: str | None = None):
         return result
 
 
+def _set(changes: dict) -> str:
+    # Column names come from the pydantic model, never from the client; values stay bound.
+    return ", ".join(f"{column} = :{column}" for column in changes)
+
+
 def _one(rows):
     if not rows:
         raise HTTPException(404, "Farm or field not found.")
@@ -132,11 +137,11 @@ def get_farm(farm_id: int, request: Request, claims: dict = Depends(auth.require
 def update_farm(farm_id: int, body: FarmInput, request: Request,
                 claims: dict = Depends(auth.require_farmer)):
     pool = _pool(request)
-    changed = _write(pool, """
-        UPDATE farms SET name = :name, locality = :locality, notes = :notes,
-                         updated_at = SYSTIMESTAMP
+    changes = body.model_dump(exclude_unset=True)  # only what the client sent
+    changed = _write(pool, f"""
+        UPDATE farms SET {_set(changes)}, updated_at = SYSTIMESTAMP
         WHERE farm_id = :farm_id AND owner_id = :owner_id
-    """, {"farm_id": farm_id, "owner_id": claims["sub"], **body.model_dump()})
+    """, {"farm_id": farm_id, "owner_id": claims["sub"], **changes})
     if not changed:
         raise HTTPException(404, "Farm not found.")
     return get_farm(farm_id, request, claims)
@@ -194,13 +199,12 @@ def get_field(field_id: int, request: Request, claims: dict = Depends(auth.requi
 def update_field(field_id: int, body: FieldInput, request: Request,
                  claims: dict = Depends(auth.require_farmer)):
     pool = _pool(request)
-    changed = _write(pool, """
-        UPDATE fields f SET name = :name, locality = :locality,
-               location_precision = :location_precision, notes = :notes,
-               updated_at = SYSTIMESTAMP
+    changes = body.model_dump(exclude_unset=True)  # only what the client sent
+    changed = _write(pool, f"""
+        UPDATE fields f SET {_set(changes)}, updated_at = SYSTIMESTAMP
         WHERE field_id = :field_id AND EXISTS
           (SELECT 1 FROM farms a WHERE a.farm_id = f.farm_id AND a.owner_id = :owner_id)
-    """, {"field_id": field_id, "owner_id": claims["sub"], **body.model_dump()})
+    """, {"field_id": field_id, "owner_id": claims["sub"], **changes})
     if not changed:
         raise HTTPException(404, "Field not found.")
     return get_field(field_id, request, claims)

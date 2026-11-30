@@ -42,7 +42,7 @@ class FakeCursor:
             self.rows = [(1, "A farm", "Vacoas", None)] if binds["owner_id"] == auth.owner_id(KEY_A) else []
         else:
             self.rows = []
-        self.rowcount = 0
+        self.rowcount = 1 if sql.lstrip().startswith("UPDATE") else 0
 
     def fetchall(self):
         return self.rows
@@ -140,3 +140,12 @@ def test_deleting_a_farm_with_history_is_a_conflict(setup):
     setup.blocked_delete = True
     response = TestClient(app).delete("/api/farms/1", headers={"Authorization": f"Bearer {token(KEY_A)}"})
     assert response.status_code == 409
+
+
+def test_patch_changes_only_the_fields_sent(setup):
+    response = TestClient(app).patch("/api/farms/1", json={"name": "Renamed"},
+                                     headers={"Authorization": f"Bearer {token(KEY_A)}"})
+    assert response.status_code == 200
+    sql, binds = next(call for call in setup.calls if call[0].lstrip().startswith("UPDATE"))
+    assert "locality" not in sql and "notes" not in sql
+    assert binds["name"] == "Renamed"
