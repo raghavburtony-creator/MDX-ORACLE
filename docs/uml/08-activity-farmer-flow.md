@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** the four-tab shell (#79), the result screen (#98/#11) and Check my product (#12) are in this branch; device-key identity and the report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11) and Check my product (#12) are on `dev`; device-key identity and the report-follow-up loop remain planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
   HOME -->|Report a crop problem| A
   A -->|Check my product| CP["Check my product: type a product name, see its legal status. Back returns to the crop list"]
   A --> A1{Checked problem data exists?}
-  A1 -->|no| A2[Disabled: Coming soon]
+  A1 -->|no| A2["Disabled: Coming soon"]
   A1 -->|yes| B{What do you see?}
   B -->|Spots on leaves| M{Photo or typing?}
   M -->|photo| C[Take or upload a photo]
@@ -57,9 +57,16 @@ flowchart TD
   A8 --> K["Database checks: legal filter, harvest wait, water"]
   K -->|no rows| X4["No-pesticide advice"]
   K -->|all rows hidden| X3["No safe option in our data. Contact FAREI."]
-  K -->|something left| R["Result: one product, More options, hidden reasons, amount per tank, waits (empty = unknown), safety, FAREI page"]
-  V --> R
-  R --> SEND{Send a farmer-confirmed report?}
+  K -->|something left| R["Treatment result: one product, More options, hidden reasons, amount per tank, waits (empty = unknown), safety, FAREI page"]
+  X --> OUTCOME["Result or advice"]
+  V1 --> OUTCOME
+  V3 --> OUTCOME
+  V4 --> OUTCOME
+  X2 --> OUTCOME
+  X4 --> OUTCOME
+  R --> OUTCOME
+  X3 --> OUTCOME
+  OUTCOME --> SEND{Send a farmer-confirmed report?}
   SEND -->|no| DONE["Return to the app"]
   SEND -->|yes| POST["Submit report (#72, #78)"]
   POST --> LIST
