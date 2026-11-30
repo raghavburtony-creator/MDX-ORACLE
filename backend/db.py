@@ -29,6 +29,34 @@ PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :probl
 PING = "SELECT 1 FROM dual"
 
 
+# D-32: what the screens may say about a row's check. Only VERIFIED means a person checked it.
+VERIFICATION_STATUSES = ("VERIFIED", "UNDER_REVIEW", "SUPERSEDED", "UNVERIFIED", "UNKNOWN")
+# ASSUMPTION: #58 names the words "not yet checked" and "Status not confirmed"; "Checked" is
+# the screen word planned in #72.
+VERIFICATION_LABELS = {"checked": "Checked", "unchecked": "Not yet checked",
+                       "unconfirmed": "Status not confirmed"}
+
+
+def with_provenance(row):
+    """An advice_pkg row plus `source`, `verification` and `verification_label` (A8).
+
+    A missing or unexpected status is UNKNOWN, so a database without the new columns is never
+    shown as checked. A product whose status is UNKNOWN is "Status not confirmed" whatever
+    the row behind it says. A product source has no page.
+    """
+    verification = row.get("verification_status")
+    if verification not in VERIFICATION_STATUSES:
+        verification = "UNKNOWN"
+    if verification == "UNKNOWN" or row.get("status") == "UNKNOWN":
+        label = "unconfirmed"
+    else:
+        label = "checked" if verification == "VERIFIED" else "unchecked"
+    title = row.get("source_title")
+    source = {"title": title, "page": row.get("source_page")} if title else None
+    return row | {"source": source, "verification": verification,
+                  "verification_label": VERIFICATION_LABELS[label]}
+
+
 def load_env_file(path=ENV_FILE, environ=os.environ):
     """Copy KEY=VALUE lines from .env into the environment, never over a value already set.
 
