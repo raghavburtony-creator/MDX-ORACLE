@@ -59,7 +59,7 @@ Tests for the code: `python -m pytest ml/tests`
 
 The backend returns one envelope: `{"state": "...", "suggestions": [...]}`. Each suggestion still contains the raw model confidence; scores are not rescaled after crop filtering (Q-03). The 0.75 confidence and 0.15 margin thresholds are project assumptions, not universal guarantees.
 
-The evaluator requires separate training, labelled held-out and known non-leaf / unsupported image folders. It aborts if a SHA-256 image hash appears in both training and either evaluation set, or if the two evaluation sets overlap. Do not put private farmer photos in Git. Run the command above after downloading and preparing the datasets with `ml/train.py`.
+The evaluator requires separate training and labelled held-out folders; a known non-leaf / unsupported folder is optional. When supplied, it aborts if a SHA-256 image hash appears in both training and either evaluation set, or if the two evaluation sets overlap. The unsupported rejection figure is the current classifier's measured state output on those photos, not proof of leaf detection. Without `--unsupported-dir`, the report explicitly says NOT MEASURED. Do not put private farmer photos in Git. Run the command above after downloading and preparing the datasets with `ml/train.py`.
 
 **Known limitation:** there is no dedicated leaf-vs-non-leaf detector in this model. The state machine can reject a crop outside the model or an empty model result, but it cannot reliably recognise an unrelated image as non-leaf. The non-leaf rejection score therefore measures the current limitation; do not claim non-leaf detection is solved. A separate detector and a curated non-leaf set are still needed for that acceptance criterion.
 
