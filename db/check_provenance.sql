@@ -39,7 +39,7 @@ DECLARE
   END;
 BEGIN
   SELECT COUNT(*) INTO found FROM sources;
-  report(found = 6, 'sources loaded = ' || found || ', expected 6');
+  report(found = 7, 'sources loaded = ' || found || ', expected 7');
   no_source('problems');
   no_source('treatments');
   no_source('substance_status');
@@ -82,6 +82,7 @@ BEGIN
   expect_product('xyz123', 'UNKNOWN', 'UNKNOWN', NULL);
   expect_product('Lindane', 'BANNED', 'UNVERIFIED', 'MU_BANNED_DCCA');
   expect_product('Acetamiprid', 'PHASE_OUT', 'UNVERIFIED', 'MU_PHASEOUT_DCCB');
+  expect_product('paraquat', 'RESTRICTED', 'UNVERIFIED', 'MCAF_RESTRICTED_PRODUCTS');
 
   -- The rule follows the status of the row, using a test row that is rolled back.
   SAVEPOINT test_rows;
