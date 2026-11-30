@@ -16,14 +16,14 @@ def describe(reply):
     state = reply["state"]
     suggestions = reply["suggestions"]
     if not suggestions:
-        return f"State: {state}\\nNo suggestion: use typed symptoms."
+        return f"State: {state}\nNo suggestion: use typed symptoms."
     names = [s["problem_id"].replace("_", " ").capitalize() for s in suggestions]
     width = max(len(name) for name in names) + 2
-    ranked = "\\n".join(
+    ranked = "\n".join(
         f"{number}. {name:<{width}}{suggestion['confidence']:>4.0%}"
         for number, (name, suggestion) in enumerate(zip(names, suggestions), start=1)
     )
-    return f"State: {state}\\n{ranked}"
+    return f"State: {state}\n{ranked}"
 
 
 def main():
