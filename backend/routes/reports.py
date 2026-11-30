@@ -14,7 +14,6 @@ import oracledb
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import Response
 from PIL import Image
-from PIL import Image, ImageOps
 
 from backend import auth
 from backend.config import get_settings
@@ -31,13 +30,6 @@ LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.js
 with DATA_PROBLEMS_PATH.open(encoding="utf-8", newline="") as _problems_file:
     SUPPORTED_PROBLEM_IDS = frozenset(row["problem_id"] for row in DictReader(_problems_file))
 AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) & SUPPORTED_PROBLEM_IDS
-Crop = Literal["tomato", "chilli", "cabbage"]
-PRECISION = Literal["LOCALITY", "UNKNOWN"]
-DECISIONS = {"UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"}
-MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
-LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
-with LABELS_PATH.open(encoding="utf-8") as labels_file:
-    AI_CANDIDATES = frozenset(json.load(labels_file))
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -58,7 +50,6 @@ LIST_REPORTS = """
      WHERE (:status IS NULL OR status = :status)
      ORDER BY submitted_at DESC, report_id DESC
      FETCH FIRST :row_limit ROWS ONLY
-     FETCH FIRST :limit ROWS ONLY
 """
 GET_PHOTO = """
     SELECT photo_object_name, photo_content_type
@@ -128,19 +119,6 @@ def _sanitize_photo(data: bytes) -> tuple[bytes, str]:
     except (ValueError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
     return cleaned.getvalue(), CONTENT_TYPES[image_format][0]
-    """Validate and re-encode the image so EXIF GPS and other metadata are not retained."""
-    try:
-        load_photo(data, allowed_formats=API_PHOTO_FORMATS)
-        with Image.open(BytesIO(data), formats=API_PHOTO_FORMATS) as source:
-            image_format = source.format
-            image = ImageOps.exif_transpose(source)
-            if image_format == "JPEG" and image.mode not in ("RGB", "L"):
-                image = image.convert("RGB")
-            output = BytesIO()
-            image.save(output, format=image_format)
-    except (ValueError, OSError, Image.DecompressionBombError):
-        raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
-    return output.getvalue(), CONTENT_TYPES[image_format][0]
 
 
 def _delete_stored_photo(storage: PhotoStorage, object_name: str | None) -> None:
@@ -216,14 +194,6 @@ def submit_report(
             })
             connection.commit()
             report_id = int(new_id.getvalue()[0])
-    except Exception as error:
-        if object_name:
-            try:
-                storage.delete(object_name)
-            except Exception:
-                pass
-        if isinstance(error, HTTPException):
-            raise
     except HTTPException:
         _delete_stored_photo(storage, object_name)
         raise
@@ -309,7 +279,6 @@ def review_report(
             raise HTTPException(409, "That report status change is not allowed.") from None
         if code == 20003:
             raise HTTPException(422, "The reviewer or decision is invalid.") from None
-            raise HTTPException(422, "The reviewer or decision input is invalid.") from None
         raise
     report = _query(pool, GET_REPORT, {"report_id": report_id})
     reviews = _query(pool, LIST_REVIEWS, {"report_id": report_id})
