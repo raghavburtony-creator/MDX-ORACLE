@@ -40,6 +40,8 @@ Each row names where the fallback is written down. Nothing here is a new decisio
 
 A developer laptop can connect to `cropdb` without a wallet when mTLS is not required and the laptop's IP is on the access list (Q-21, tested 29 Nov 2026). D-26 still controls network access.
 
+**Farmer report operational boundary (#65):** report photos are private objects, not Oracle BLOBs or public URLs. Development uses local disk; production requires a separately provisioned private OCI bucket and instance-principal access. The repository migration does not create cloud resources. Until the bucket and instance-principal policy are configured and a live upload/retrieval is tested, production photo storage is implemented in code but not operationally verified.
+
 ### A18.1 Items marked [verify]
 
 Keep the **[verify]** marker in the text until someone has checked the item, then record the result here and in the text.
