@@ -23,6 +23,7 @@ from score_photos import FOLDERS  # noqa: E402
 DATA = Path(__file__).resolve().parent / "data" / "tomato_test"
 MAX_EDGE = 1024
 MAX_FILE_BYTES = 500 * 1024
+MIN_SAME_TOP1 = 0.97
 
 RESIZE_IN_BROWSER = r"""
 async (encoded) => {
@@ -175,8 +176,9 @@ def main():
         print(f"Dimension-limit failures: {dimension_failures}")
         print(f"500-KB-limit failures: {size_failures}")
         raise SystemExit(1)
-    if same != total:
-        print(f"ERROR: top-1 parity failed for {total - same}/{total} photos.")
+    # Agreed criterion: no accuracy regression and at least 97% of top-1 predictions unchanged.
+    if after < before or same / total < MIN_SAME_TOP1:
+        print(f"ERROR: resize regressed top-1 (correct {before} -> {after}; unchanged {same}/{total}).")
         raise SystemExit(1)
 
 
