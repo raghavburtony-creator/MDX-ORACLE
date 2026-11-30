@@ -1,5 +1,5 @@
 # Caddy in front of the app: HTTPS with an automatic certificate (A11).
-# deploy/setup.sh replaces __DOMAIN__ with <vm-ip>.sslip.io. Never commit a real IP.
+# deploy/setup.sh replaces __DOMAIN__ with <vm-ip>.sslip.io, <vm-ip>.nip.io. Never commit a real IP.
 {
 	# Only TCP 80 and 443 are open, so don't offer HTTP/3 (UDP).
 	servers {

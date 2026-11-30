@@ -79,7 +79,7 @@ Needs an Ubuntu 24.04 VM with a public IP and ports 80 and 443 open ([A11](docs/
 git archive HEAD backend ml/diagnose.py ml/models deploy env.example |
   ssh ubuntu@<vm-ip> 'rm -rf cropapp-src && mkdir cropapp-src && tar -x -C cropapp-src'
 ssh -t ubuntu@<vm-ip> 'sudo bash cropapp-src/deploy/setup.sh <vm-ip>'
-curl -I https://<vm-ip>.sslip.io   # expect 200
+curl -I https://<vm-ip>.sslip.io   # expect 200; https://<vm-ip>.nip.io works too
 ```
 
 Built screens in `frontend/dist` are not committed: before the second command, run `ssh ubuntu@<vm-ip> mkdir -p cropapp-src/frontend` and `scp -r frontend/dist ubuntu@<vm-ip>:cropapp-src/frontend/`. Database settings: A11, steps 4 and 5. Logs on the VM: `journalctl -u cropapp`.

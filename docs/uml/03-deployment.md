@@ -20,7 +20,7 @@ flowchart LR
     copy["Same setup, rebuilt from GitHub scripts"]
   end
   gh[(GitHub repo)]
-  phone([Phone]) -->|"HTTPS, vm-ip.sslip.io"| vm
+  phone([Phone]) -->|"HTTPS, vm-ip.sslip.io or vm-ip.nip.io"| vm
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
   gh -->|deploy/ scripts, db/ scripts, data/ CSVs, apex/ export| main

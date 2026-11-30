@@ -14,7 +14,8 @@ if [[ $EUID -ne 0 ]]; then
   exit 1
 fi
 
-domain=$ip.sslip.io
+# Two names for this VM: some networks refuse to look up one of them.
+domain="$ip.sslip.io, $ip.nip.io"
 src=$(cd "$(dirname "$0")/.." && pwd)
 app=/opt/cropapp
 caddy_version=2.11.9
@@ -110,4 +111,4 @@ if ! curl -fsS -o /dev/null http://127.0.0.1:8000/; then
   journalctl -u cropapp -n 30 --no-pager >&2
   exit 1
 fi
-echo "The app is running. From another machine, check: curl -I https://$domain"
+echo "The app is running. From another machine, check: curl -I https://$ip.sslip.io (or $ip.nip.io)"
