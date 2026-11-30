@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from diagnose import diagnose  # noqa: E402
 
 FOLDERS = {
+    # PlantDoc class folders, retained for the standalone tomato test download.
     "Tomato Early blight leaf": "tomato_early_blight",
     "Tomato Septoria leaf spot": "tomato_septoria_leaf_spot",
     "Tomato leaf": "tomato_healthy",
@@ -23,6 +24,23 @@ FOLDERS = {
     "Tomato leaf mosaic virus": "tomato_mosaic_virus",
     "Tomato leaf yellow virus": "tomato_yellow_leaf_curl_virus",
     "Tomato mold leaf": "tomato_leaf_mold",
+    # train.py's unified held-out split uses problem_id folder names for all crops.
+    "tomato_early_blight": "tomato_early_blight",
+    "tomato_septoria_leaf_spot": "tomato_septoria_leaf_spot",
+    "tomato_healthy": "tomato_healthy",
+    "tomato_bacterial_spot": "tomato_bacterial_spot",
+    "tomato_late_blight": "tomato_late_blight",
+    "tomato_mosaic_virus": "tomato_mosaic_virus",
+    "tomato_yellow_leaf_curl_virus": "tomato_yellow_leaf_curl_virus",
+    "tomato_leaf_mold": "tomato_leaf_mold",
+    "chilli_anthracnose": "chilli_anthracnose",
+    "chilli_cercospora_leaf_spot": "chilli_cercospora_leaf_spot",
+    "chilli_healthy": "chilli_healthy",
+    "chilli_leaf_curl_virus": "chilli_leaf_curl_virus",
+    "cabbage_alternaria_leaf_spot": "cabbage_alternaria_leaf_spot",
+    "cabbage_black_rot": "cabbage_black_rot",
+    "cabbage_downy_mildew": "cabbage_downy_mildew",
+    "cabbage_healthy": "cabbage_healthy",
 }
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 ECE_BINS = 10
@@ -48,9 +66,13 @@ def image_hashes(root):
 
 
 def assert_no_training_overlap(evaluation_dir, training_dir):
-    """Fail closed if any evaluation image is also present in training."""
+    """Fail closed if an evaluation image overlaps training or the set is empty."""
     evaluation = image_hashes(evaluation_dir)
     training = image_hashes(training_dir)
+    if not evaluation:
+        raise ValueError(f"No evaluation images found in {evaluation_dir}")
+    if not training:
+        raise ValueError(f"No training images found in {training_dir}")
     overlap = sorted(set(evaluation) & set(training))
     if overlap:
         examples = [str(evaluation[digest]) for digest in overlap[:3]]
