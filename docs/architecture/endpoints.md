@@ -1,12 +1,12 @@
 # Requests between screens and backend
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md), [Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 10](../uml/README.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md), [Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 11](../uml/README.md)
 
 **At a glance**
 
-- **What it is:** The five farmer-facing requests, farmer session, health check and two root PWA files (A8).
-- **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 10](../uml/README.md)
+- **What it is:** The core farmer requests, farmer session, health check and two root PWA files (A8).
+- **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone swaps its random key for a farmer token. Farmers can submit a confirmed report with a validated photo; officers can view the queue, retrieve a photo through an authenticated route and review status through `review_pkg` (#65). One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 11](../uml/README.md)
 
 ```mermaid
 flowchart LR
@@ -20,8 +20,11 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
-  K["Phone key (screens: planned)"] --> F["POST /api/farmer/session"]
+  K["Phone key"] --> F["POST /api/farmer/session"]
   F --> TK["FARMER token"]
+  TK --> RP["POST /api/farmer-reports"]
+  OFF["Officer token"] --> OQ["GET /api/officer/farmer-reports"]
+  OQ --> RV["review_pkg"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
 ```
@@ -35,6 +38,10 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
+| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |
+| `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
+| `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
 
 The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
 `GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
@@ -76,7 +83,9 @@ server error.
 - A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
 - **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
 - The session route needs no database and its reply has no `mock` flag.
-- **Not built yet:** no farmer report route exists, so no route in the app asks for the token, nothing is filtered by owner, and the screens don't create or send a key (#77 parts 2 and 3).
+- **Farmer report submission (#65):** `POST /api/farmer-reports` requires a FARMER token and a farmer-confirmed problem. The multipart photo is revalidated as JPEG, PNG or WebP up to 8 MB, then stored through the private storage interface; only its opaque object name and content type are kept in Oracle. The report starts as `NEW` and the reply says `Awaiting verification`. Location precision is `LOCALITY` or `UNKNOWN`; no GPS coordinates are accepted. The route stores the token's owner hash and never accepts an owner id from the client.
+
+**Officer review (#65):** the queue and photo route require OFFICER, DATA_REVIEWER or ADMIN. The queue omits owner hashes and object names. Review decisions call `review_pkg`; invalid transitions return 409 and missing reports return 404. The package writes reviewer id, role, timestamp, previous status, decision and notes in `report_reviews`. Allowed transitions: NEW → UNDER_REVIEW / NEEDS_INFO / VERIFIED / REJECTED; UNDER_REVIEW → NEEDS_INFO / VERIFIED / REJECTED; NEEDS_INFO → UNDER_REVIEW / VERIFIED / REJECTED; VERIFIED → RESOLVED. REJECTED and RESOLVED are terminal. `RESOLVED` cannot be applied directly to NEW. Farmer list/detail/reply routes remain #78.
 
 **Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
@@ -86,8 +95,6 @@ The following routes extend the five farmer-facing core requests. They are **pla
 
 | Route | Access | Purpose |
 |---|---|---|
-| `POST /api/farmer-reports` | FARMER | Submit a report with farmer-confirmed problem, evidence and locality-level location |
-| `GET /api/farmer-reports` | OFFICER / DATA_REVIEWER / ADMIN | List reports for review; permitted transitions go through `review_pkg` |
 | `GET /api/farms`, `GET /api/fields` | FARMER (owner-scoped) | Read a farmer's own farms and fields; write operations follow the #61 contract |
 | `GET /api/data-quality` | OFFICER / DATA_REVIEWER / ADMIN | Read `dq_summary` and drill-down records |
 | `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
