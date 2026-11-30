@@ -1,6 +1,6 @@
 # Platform expansion
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A21–A21.12 · **Implements:** [D-27 to D-33](../decisions/README.md) · **Read with:** [overview.md](overview.md) (A1–A2), [database.md](database.md) (A6), [endpoints.md](endpoints.md) (A8), [dashboard.md](dashboard.md) (A10), [security.md](security.md) (A12)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A21–A21.12 · **Implements:** [D-27 to D-34](../decisions/README.md) · **Read with:** [overview.md](overview.md) (A1–A2), [database.md](database.md) (A6), [endpoints.md](endpoints.md) (A8), [dashboard.md](dashboard.md) (A10), [security.md](security.md) (A12)
 
 **At a glance**
 
@@ -85,10 +85,11 @@ The expanded APEX application has seven pages:
 3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
 4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
 
-The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
 5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
 6. **Data Quality** — governed metrics with record-level drill-down.
 7. **Source Registry** — source title, publisher, document/version, dates and verification status.
+
+The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
 
 Every metric links to an Interactive Report filtered to the records it counts. Label demo rows visibly. Map locality aggregates only; never expose a farmer's exact location or identity on the map. Pages read from governed `v_*` and `dq_*` views and use `review_pkg` for permitted review transitions; do not reproduce database logic in APEX.
 
@@ -104,13 +105,13 @@ Use the application roles `FARMER`, `OFFICER`, `DATA_REVIEWER` and `ADMIN`. Offi
 
 Use signed HMAC tokens; the signing key and all credentials stay in `.env`, never in Git or logs. Keep the regular app database account separate from `analytics_ro`; the latter has SELECT on approved `v_*` views only and no INSERT, UPDATE, DELETE or DDL privileges. Store report photos through a storage interface in a private OCI Object Storage bucket, accessed by the server's instance principal; do not publish bucket objects.
 
-Set `APP_ENV=development` or `production`. Development mocks must be marked `mock: true` and `demo: true`. Production must fail at startup when database settings or the required model are missing; it must never silently fall back to mocks. Restrict CORS to configured origins, apply an in-process per-IP rate limit and return 429 when the limit is exceeded. Accept only JPEG, PNG or WebP uploads, at most 8 MB, and decode/validate the image before processing. Reject oversized and invalid files before model inference or storage.
+Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The target upload contract in #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing; until #59 is implemented, the current backend still accepts the formats and 10 MB limit documented in A12. Reject invalid or oversized files before model inference or storage.
 
 ### A21.12 Photo AI states and evaluation
 
-Every photo diagnosis returns an explicit state. `UNSUPPORTED` means the image is not a supported leaf photo or its crop is outside the model. For supported inputs, `SUPPORTED` requires top-1 confidence at least 0.75 and top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS`; otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
+The target response for every photo diagnosis returns an explicit state (#60; not implemented in the current code). `UNSUPPORTED` means the image is not a leaf photo or its crop is outside the model. `SUPPORTED` requires top-1 confidence at least 0.75 and a top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS` (including when the top-1 score is also below 0.75); otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
 
-Use farmer-facing wording such as “Possible issue”. LOW_CONFIDENCE and AMBIGUOUS lead to “Not sure”; UNSUPPORTED says the photo cannot be recognised. The AI candidate is never labelled as an official diagnosis. Farmer-facing result screens show the state and confidence clearly, display the source and verification status of advice, and let the farmer send an evidence report through `/api/farmer-reports`; generated labels are never presented as verified. Evaluate on a held-out set whose image hashes do not occur in training; report top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
+The farmer-screen contract is owned by #72: show “Possible issue” for candidate results, “Not sure” for LOW_CONFIDENCE and AMBIGUOUS, and “We can't recognise this photo” for UNSUPPORTED. The AI candidate is never labelled as an official diagnosis. Result screens show source and verification status; a farmer can send an evidence report through `/api/farmer-reports`. Evaluate on a held-out set whose image hashes do not occur in training; #60 reports top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
 
 **Rules that apply to every A21 workstream**
 
