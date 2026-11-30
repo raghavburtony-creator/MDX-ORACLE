@@ -1,6 +1,6 @@
 # Verification
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.1 · **Implements:** [D-11, D-15, D-32, D-38](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.2 · **Implements:** [D-11, D-15, D-32, D-38](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
 
 **At a glance**
 
@@ -37,3 +37,58 @@ flowchart LR
 - Test an unclear photo, a banned product and "water nearby". After #60 and #72 land, also test a non-leaf/unsupported photo, a low-confidence photo, an ambiguous top-2 result, the “Possible issue”/“Not sure” wording and the report submission path.
 - Have someone outside the team follow the README and open the prototype.
 - Tick every row of the guideline check before submitting.
+
+
+### A14.2 Local laptop fallback rehearsal (#43)
+
+Use this only as a clearly labelled rehearsal fallback when the venue network, VM or database is unavailable. It is **not** the live Oracle/FAREI demo. Development mode uses fixed fixtures for symptom search, product lookup and the supported early-blight recommendation; photo diagnosis runs the committed ONNX model locally (real inference, but still an unverified demo result). The screens show a demo warning for both kinds of confirmation output, and the mock product/recommendation screens show their own warning.
+
+**Prepare while the laptop still has internet access** (Python 3.12, Node 22; from the repository root):
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+```
+
+The backend requirements already install NumPy, Pillow and ONNX Runtime. Do not install the full training stack from `ml/requirements.txt`; the local demo uses the committed ONNX file and does not need PyTorch or a model download. Keep the early-blight test photo on the laptop (not in Git).
+
+Before building, do not copy the production `.env` to this demo checkout. Vite and the backend both read the project-root `.env`; if one exists, rename it temporarily (do not open, print, delete or commit it), for example `mv .env .env.local-demo-disabled`, and keep it renamed until the rehearsal is over. This prevents private database settings from enabling live mode and prevents a stored `VITE_API_MODE=mock` from being baked into the frontend.
+
+Install frontend dependencies and build the normal same-origin HTTP client:
+
+```sh
+npm --prefix frontend ci
+env -u VITE_API_MODE npm --prefix frontend run build
+test -s ml/models/crop_model.onnx
+```
+
+**Before starting the local demo:**
+
+1. Stop any other local MDX-ORACLE server using port 8000.
+2. In the operating system, turn Wi-Fi off. The local app and its API use loopback only; the browser must be opened at `127.0.0.1`, not at the public HTTPS address.
+
+**Launch from the repository root** (in the activated virtual environment):
+
+```sh
+env -u DB_USER -u DB_PASSWORD -u DB_DSN APP_ENV=development \
+  python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/`. In a second terminal, check:
+
+```sh
+curl -fsS http://127.0.0.1:8000/api/health
+```
+
+Expected response: `{"app":"ok","database":"mock"}`. Keep the server terminal open. The built frontend is served by FastAPI; don't run Vite or use `VITE_API_MODE=mock` for this path. The frontend now allows same-origin localhost API requests even when `navigator.onLine` is false; remote deployments remain blocked by the offline screen.
+
+**Run the three fallback cases in the UI:**
+
+1. **Early-blight photo:** Report → Tomato → Spots on leaves → upload the test photo from disk. The result should show the local photo model's candidate and the banner **“Demo output. Not a verified diagnosis.”** The local model file must exist before Wi-Fi is disabled; otherwise stop rather than triggering the tomato model's online first-use download.
+2. **Typed whitefly:** Report → Tomato → Insects or holes → type a whitefly description and submit. The fixture returns Whitefly first; the confirmation screen must show the same demo-output banner.
+3. **Lindane:** use **Check my product** → enter `Lindane` → Check. Expect `BANNED` plus **“Demo data. Not real advice.”** This is an unverified demo fixture, not a live legal-list lookup.
+
+Every demo fixture is illustrative only. Never present a mock status or treatment as current legal advice, a live database result or verified FAREI guidance. For each case, check that the on-screen warning is visible. Stop the server with Ctrl+C, then restore `.env.local-demo-disabled` to `.env` if it was renamed.
+
+**Rehearsal record (30 November 2026): NOT YET RUN IN AIRPLANE MODE.** Automated tests can check the local-host routing and warning banners, but they cannot verify Wi-Fi-off operation on the team's laptop. A team member who did not write this runbook must perform all three cases with Wi-Fi disabled and add their name, date and outcome here before #43 is closed.

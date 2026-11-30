@@ -55,7 +55,7 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [deployment.md](deployment.md) | A11–A11.1 | you set up Oracle Cloud, accounts, budget or a move to another account |
 | [security.md](security.md) | A12 | you handle credentials, the bucket or access lists |
 | [calculation.md](calculation.md) | A13–A13.6 | you calculate amounts (per tank now, whole field later) |
-| [testing.md](testing.md) | A14–A14.1 | you write or run tests, or check before submitting |
+| [testing.md](testing.md) | A14–A14.2 | you write or run tests, or check before submitting |
 | [plan.md](plan.md) | A15–A15.7 | you need the timeline, where we are, or what to drop if late |
 | [roles.md](roles.md) | A16–A16.2 | you need a role's checklist |
 | [build-steps.md](build-steps.md) | A17–A17.6 | you draft GitHub issues for the build |
