@@ -118,6 +118,7 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A18 | Risks | [risks.md](risks.md#a18-risks) |
 | A18.1 | Items marked [verify] | [risks.md](risks.md#a181-items-marked-verify) |
 | A19 | Key terms | [glossary.md](glossary.md#a19-key-terms) |
+| A20 | Farmer app design language | [design-language.md](design-language.md#a20-farmer-app-design-language) |
 | A21 | Platform expansion | [expansion.md](expansion.md#a21-platform-expansion) |
 | A21.1 | Provenance and verification | [expansion.md](expansion.md#a211-provenance-and-verification) |
 | A21.2 | Farm and field model | [expansion.md](expansion.md#a212-farm-and-field-model) |
@@ -131,4 +132,3 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A21.10 | Environmental data as context only | [expansion.md](expansion.md#a2110-environmental-data-as-context-only) |
 | A21.11 | Security, roles and production behaviour | [expansion.md](expansion.md#a2111-security-roles-and-production-behaviour) |
 | A21.12 | Photo AI states and evaluation | [expansion.md](expansion.md#a2112-photo-ai-states-and-evaluation) |
-| A20 | Farmer app design language | [design-language.md](design-language.md#a20-farmer-app-design-language) |
