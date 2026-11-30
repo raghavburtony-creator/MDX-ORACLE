@@ -22,7 +22,7 @@ The docs are split into small fragments, so you only load the parts a task needs
 | Doc | Read it for | Authority |
 |---|---|---|
 | [decisions/](decisions/README.md) | Decisions (D-) and open questions (Q-): an index plus one file per topic | Highest |
-| [architecture/](architecture/README.md) | What we build, the user flow, photo and text AI, database, rules, requests, screens, design language, dashboard, deployment, calculation, tests, plan, risks (A1–A20) | Everything technical |
+| [architecture/](architecture/README.md) | What we build, the user flow, photo and text AI, database, rules, requests, screens, design language, dashboard, deployment, calculation, tests, plan, risks and platform expansion (A1–A21) | Everything technical |
 | [research/](research/README.md) | Technology check, agriculture, the Code of Practice, evidence, dose and legal data, photo models, slides, sources (P1–P8) | Background facts with sources |
 | [uml/](uml/README.md) | Diagrams (use case, components, deployment, ER, sequences, the farmer flow) | Illustrates the specs; the specs win |
 | [organisers.md](organisers.md) | The organisers' rules, deadlines and slide structure | The competition's own rules |
@@ -49,6 +49,7 @@ If two docs disagree and `decisions/` is silent, follow the precedence above, ad
 | Task | Decision topic files | Fragments (sections) |
 |---|---|---|
 | Get oriented | scope (D-01, D-02), stack (D-07, D-08) | [overview.md](architecture/overview.md) (A1–A2.2), [user-flow.md](architecture/user-flow.md) (A3), [glossary.md](architecture/glossary.md) (A19) |
+| Platform expansion and governance | scope (D-27 to D-29), stack (D-30, D-33), rules (D-31, D-32) | [expansion.md](architecture/expansion.md) (A21–A21.12), [overview.md](architecture/overview.md) (A1–A2), [database.md](architecture/database.md) (A6), [endpoints.md](architecture/endpoints.md) (A8), [dashboard.md](architecture/dashboard.md) (A10), [security.md](architecture/security.md) (A12) |
 | An unfamiliar farming term | none | [glossary.md](architecture/glossary.md) (A19), [agriculture.md](research/agriculture.md) (P2) |
 | Database tables | stack (D-08), rules (D-11) | [database.md](architecture/database.md) (A6–A6.1), [uml/04](uml/04-er-database.md), [../db/README.md](../db/README.md) |
 | Typing FAREI data or the legal lists | rules (D-11, D-15) | [database.md](architecture/database.md) (A6, typing rules), [recommendations.md](research/recommendations.md) (P5.1), [agriculture.md](research/agriculture.md) (P2.2, P2.4) |
@@ -79,6 +80,7 @@ When you change a file in the left column, check the files on the right **in the
 | Any page in `docs/` (its purpose, links or what it describes) | its **At a glance** block (what, plain words, related files, flowchart); its row in [overview.md](overview.md) | The overview and the blocks are how people and agents find pages |
 | A section heading in `docs/architecture/` or `docs/research/` | that folder's section map (README); the routing table above; the header lines that cite it; links to its anchor (grep the repo) | Anchors and section IDs are cited everywhere |
 | What we build ([A1](architecture/overview.md#a1-what-we-are-building)) | [decisions/scope.md](decisions/scope.md); [plan.md](architecture/plan.md) (A15); [build-steps.md](architecture/build-steps.md) (A17); [README.md](../README.md); [slides.md](research/slides.md) (P7) | Every doc follows A1 |
+| The platform scope ([A21](architecture/expansion.md)) | [decisions/scope.md](decisions/scope.md), [decisions/stack.md](decisions/stack.md), [decisions/rules.md](decisions/rules.md); [overview.md](architecture/overview.md) (A1–A2); [database.md](architecture/database.md) (A6); [endpoints.md](architecture/endpoints.md) (A8); [dashboard.md](architecture/dashboard.md) (A10); [security.md](architecture/security.md) (A12); [uml/01–04](uml/README.md) | The shared architecture, decision log, routes and access boundaries must agree |
 | The user flow ([A3](architecture/user-flow.md)) | [uml/08](uml/08-activity-farmer-flow.md); [screens.md](architecture/screens.md) (A9); [advice-rules.md](architecture/advice-rules.md) (A7); the README "How it works" | The diagram and screens copy the flow |
 | A problem name (`ml/models/labels.json`) | [ml/README.md](../ml/README.md) problem table; [database.md](architecture/database.md) (A6.1) and the `problems` data in `data/`; the screens' example photos | `problem_id` must match everywhere |
 | Model files or accuracy (`ml/models/`, `ml/models/accuracy.txt`) | [ml/README.md](../ml/README.md) results; [photo-ai.md](architecture/photo-ai.md) (A4); [slides.md](research/slides.md) (P7.1 indicators); the README | The figures are quoted in four places |
