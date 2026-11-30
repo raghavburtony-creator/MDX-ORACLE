@@ -17,7 +17,7 @@ flowchart LR
 
 ## A9 Farmer screens
 
-1. Choose crop; "Spots on leaves" (photo or typing) or "Insects or holes" (typing); confirm with example photos and descriptions. Photo hint: one leaf, close up, plain background.
+1. Choose crop; a crop without checked rows in `data/problems.csv` is disabled with "Coming soon". "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background. Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning. "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
 2. Three taps: tank size (16 L, 20 L, or "Other": 1 to 50 litres), days to harvest, water within 16 m.
 3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
