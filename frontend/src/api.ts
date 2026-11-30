@@ -83,12 +83,12 @@ function match(rank: number, problemId: string, sentence: string, distance: numb
 // Development-only rows (D-33). Doses, pages and waits are copied from backend/mocks.py (FAREI
 // p.435-436); the legal filter and harvest wait are applied here the way advice_pkg does.
 const MOCK_BLIGHT: Array<
-  Pick<TreatmentRow, "product_name" | "active_ingredient" | "formulation" | "product_type" | "dose_value" | "dose_unit" | "interval_min_days" | "interval_max_days" | "reentry_hours" | "phi_days" | "chemical_family" | "source_page" | "notes" | "partner_name" | "partner_dose_value" | "partner_dose_unit">
+  Pick<TreatmentRow, "product_name" | "active_ingredient" | "active_ingredient_2" | "formulation" | "product_type" | "dose_value" | "dose_unit" | "interval_min_days" | "interval_max_days" | "reentry_hours" | "phi_days" | "chemical_family" | "source_page" | "notes" | "partner_name" | "partner_dose_value" | "partner_dose_unit">
 > = [
-  { product_name: "Fungus Leaf Control", active_ingredient: "Enzymes", formulation: null, product_type: "biological", dose_value: 0.5, dose_unit: "mL/L", interval_min_days: 7, interval_max_days: 14, reentry_hours: 4, phi_days: 1, chemical_family: null, source_page: 435, notes: "Alternate with PF Control 83. Use to prevent, or at the first symptoms.", partner_name: null, partner_dose_value: null, partner_dose_unit: null },
-  { product_name: "PF Control 83", active_ingredient: "Oxymatrine", formulation: null, product_type: "biological", dose_value: 1.3, dose_unit: "mL/L", interval_min_days: 7, interval_max_days: 14, reentry_hours: 4, phi_days: 1, chemical_family: null, source_page: 435, notes: "Alternate with Fungus Leaf Control. Use to prevent, or at the first symptoms.", partner_name: null, partner_dose_value: null, partner_dose_unit: null },
-  { product_name: null, active_ingredient: "Azoxystrobin", formulation: "250 SC", product_type: "chemical", dose_value: 1.0, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 3, chemical_family: "Strobilurin", source_page: 436, notes: null, partner_name: null, partner_dose_value: null, partner_dose_unit: null },
-  { product_name: null, active_ingredient: "Difenoconazole", formulation: "250 EC", product_type: "chemical", dose_value: 0.5, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 7, chemical_family: "Triazole", source_page: 436, notes: "Complement Super is an adjuvant (a helper product).", partner_name: "Complement Super", partner_dose_value: 0.5, partner_dose_unit: "mL/L" },
+  { product_name: "Fungus Leaf Control", active_ingredient: "Enzymes", active_ingredient_2: null, formulation: null, product_type: "biological", dose_value: 0.5, dose_unit: "mL/L", interval_min_days: 7, interval_max_days: 14, reentry_hours: 4, phi_days: 1, chemical_family: null, source_page: 435, notes: "Alternate with PF Control 83. Use to prevent, or at the first symptoms.", partner_name: null, partner_dose_value: null, partner_dose_unit: null },
+  { product_name: "PF Control 83", active_ingredient: "Oxymatrine", active_ingredient_2: "Thymol", formulation: null, product_type: "biological", dose_value: 1.3, dose_unit: "mL/L", interval_min_days: 7, interval_max_days: 14, reentry_hours: 4, phi_days: 1, chemical_family: null, source_page: 435, notes: "Alternate with Fungus Leaf Control. Use to prevent, or at the first symptoms.", partner_name: null, partner_dose_value: null, partner_dose_unit: null },
+  { product_name: null, active_ingredient: "Azoxystrobin", active_ingredient_2: null, formulation: "250 SC", product_type: "chemical", dose_value: 1.0, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 3, chemical_family: "Strobilurin", source_page: 436, notes: null, partner_name: null, partner_dose_value: null, partner_dose_unit: null },
+  { product_name: null, active_ingredient: "Difenoconazole", active_ingredient_2: null, formulation: "250 EC", product_type: "chemical", dose_value: 0.5, dose_unit: "mL/L", interval_min_days: 10, interval_max_days: 10, reentry_hours: 24, phi_days: 7, chemical_family: "Triazole", source_page: 436, notes: "Complement Super is an adjuvant (a helper product).", partner_name: "Complement Super", partner_dose_value: 0.5, partner_dose_unit: "mL/L" },
 ];
 
 function mockRecommend(request: RecommendRequest): RecommendReply {
@@ -102,7 +102,6 @@ function mockRecommend(request: RecommendRequest): RecommendReply {
       ...row,
       sort_order: index + 1,
       treatment_id: index + 1,
-      active_ingredient_2: null,
       application_method: "SPRAY",
       instruction_text: null,
       legal_status: null,
