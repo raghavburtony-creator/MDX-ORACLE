@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, the implemented farm/field family and the remaining planned A21 tables.
+- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and the remaining planned A21 tables.
 - **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, and the report, spatial, ingestion, knowledge and environment families still to be added.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
 - **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned.
@@ -141,7 +141,47 @@ erDiagram
   treatments ||--o{ treatment_records : referenced
 ```
 
-## Planned A21 schema families
+## Implemented farmer report schema (#65)
+
+```mermaid
+erDiagram
+  crops ||--o{ farmer_reports : concerns
+  problems ||--o{ farmer_reports : farmer_confirms
+  farmer_reports ||--o{ report_reviews : reviewed_by
+
+  farmer_reports {
+    int report_id PK
+    text owner_hash
+    text crop_id FK
+    text problem_id FK
+    text ai_candidate
+    number ai_confidence
+    char farmer_confirmed
+    text description
+    text photo_object_name
+    text photo_content_type
+    text locality
+    text location_precision
+    timestamp submitted_at
+    text status
+    text data_source
+    char demo_flag
+  }
+  report_reviews {
+    int review_id PK
+    int report_id FK
+    text reviewer_id
+    text reviewer_role
+    timestamp reviewed_at
+    text previous_status
+    text decision
+    text notes
+  }
+```
+
+The backend returns no owner hash or object name to officers. Photo bytes remain in private storage, not Oracle. Status updates and review-history inserts are performed together by `review_pkg`.
+
+## Planned A21 schema families (excluding the implemented report tables)
 
 These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
 
@@ -149,7 +189,6 @@ These are target tables from the expansion roadmap. They must be implemented and
 erDiagram
   districts ||--o{ localities : contains
   localities ||--o{ fields : locates
-  farmer_reports ||--o{ report_reviews : reviewed_by
   sources ||--o{ knowledge_documents : sources
   knowledge_documents ||--o{ knowledge_chunks : contains
   ingest_batches ||--o{ ingest_issues : reports
@@ -163,17 +202,6 @@ erDiagram
     int locality_id PK
     int district_id FK
     geometry geom
-  }
-  farmer_reports {
-    int report_id PK
-    text farmer_id
-    text status
-    text location_precision
-  }
-  report_reviews {
-    int review_id PK
-    int report_id FK
-    text reviewer_role
   }
   knowledge_documents {
     int document_id PK
