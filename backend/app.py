@@ -6,6 +6,7 @@ Run from the repo root:  uvicorn backend.app:app --reload
 
 import logging
 import socket
+from ipaddress import ip_address
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -87,13 +88,9 @@ def rate_limit_client_ip(request: Request) -> str:
     peer = request.client.host if request.client is not None else "unknown"
     settings = get_settings()
     try:
-        peer_ip = socket.inet_pton(socket.AF_INET, peer)
-        peer_address = socket.inet_ntop(socket.AF_INET, peer_ip)
-    except OSError:
-        try:
-            peer_address = str(__import__("ipaddress").ip_address(peer))
-        except ValueError:
-            return peer
+        peer_address = ip_address(peer).compressed
+    except ValueError:
+        return peer
 
     if peer_address not in settings.trusted_proxy_ips:
         return peer_address
@@ -104,7 +101,7 @@ def rate_limit_client_ip(request: Request) -> str:
 
     for value in reversed(forwarded.split(",")):
         try:
-            address = str(__import__("ipaddress").ip_address(value.strip()))
+            address = ip_address(value.strip()).compressed
         except ValueError:
             return peer_address
         if address not in settings.trusted_proxy_ips:
