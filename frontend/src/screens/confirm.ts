@@ -142,7 +142,7 @@ export function renderTapList(
     button.addEventListener("click", () => onChoose(problem));
     list?.append(button);
   }
-  section.append(actionButton("Not sure — contact FAREI", "button button--secondary", onNotSure));
+  section.append(actionButton(t("confirm.notSure"), "button button--secondary", onNotSure));
   section.querySelector<HTMLButtonElement>("[data-back]")?.addEventListener("click", onBack);
   return section;
 }
