@@ -34,6 +34,8 @@ class Cursor:
         self.pool.calls.append((sql, dict(binds)))
         self.rows = []
         if sql == INSERT_REPORT:
+            if self.pool.fail_insert:
+                raise RuntimeError("simulated database failure")
             self.pool.inserted = dict(binds)
         elif sql == LIST_REPORTS:
             self.description = [(name.upper(),) for name in (
@@ -91,6 +93,7 @@ class Pool:
         self.inserted = None
         self.reviewed = None
         self.commits = 0
+        self.fail_insert = False
 
     def acquire(self):
         return Connection(self)
@@ -173,6 +176,7 @@ def test_problem_ids_and_locality_precision_are_validated(client):
     http, pool, root = client
     assert post_report(http, data=form_data() | {"problem_id": "chilli_mites"}).status_code == 422
     assert post_report(http, data=form_data() | {"locality": "", "location_precision": "LOCALITY"}).status_code == 422
+    assert post_report(http, data=form_data() | {"ai_candidate": "tomato_fake"}).status_code == 422
     assert pool.inserted is None
     assert list(root.iterdir()) == []
 
@@ -234,3 +238,10 @@ def test_invalid_review_decision_is_rejected_before_database_call(client):
     )
     assert response.status_code == 422
     assert pool.reviewed is None
+
+def test_failed_database_insert_removes_the_uploaded_photo(client):
+    http, pool, root = client
+    pool.fail_insert = True
+    response = post_report(http)
+    assert response.status_code == 503
+    assert list(root.iterdir()) == []
