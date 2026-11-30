@@ -82,7 +82,7 @@ The additive `db/08_reports.sql` migration creates `farmer_reports` and `report_
 | `farmer_reports` | report_id, owner_hash, crop_id, problem_id, ai_candidate, ai_confidence, farmer_confirmed, description, photo_object_name, photo_content_type, locality, location_precision, submitted_at, status, data_source, demo_flag | crop/problem FKs; owner hash comes from signed FARMER token; photo object name is private |
 | `report_reviews` | review_id, report_id, reviewer_id, reviewer_role, reviewed_at, previous_status, decision, notes | FK to report; immutable review history with actor, time, decision and notes |
 
-Status values are `NEW`, `UNDER_REVIEW`, `NEEDS_INFO`, `VERIFIED`, `REJECTED` and `RESOLVED`. Only `review_pkg.review_report` may change a status. It locks the report row, checks the transition, inserts the review history row and updates the report in one transaction. The package rejects NEW → RESOLVED with ORA-20002. `db/check_reports.sql` tests the refused and allowed transition and rolls back its fixture. Run `08_reports.sql` after the #58 provenance and #61 farm migrations; see [db/README.md](../../db/README.md#farmer-reports-65).
+Status values are `NEW`, `UNDER_REVIEW`, `NEEDS_INFO`, `VERIFIED`, `REJECTED` and `RESOLVED`. Only `review_pkg.review_report` may change a status. It locks the report row, checks the transition, inserts the review history row and updates the report in one transaction. The package rejects NEW → RESOLVED with ORA-20002. `db/check_reports.sql` tests the refused and allowed transition and rolls back its fixture. Run `08_reports.sql` after the #58 provenance and #61 farm migrations; see [db/README.md](../../db/README.md#farmer-reports).
 
 ### Platform expansion schema families (details in [A21](expansion.md))
 
