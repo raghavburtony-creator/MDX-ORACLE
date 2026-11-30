@@ -1,6 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
-import { createApiClient } from "./api";
+import { createApiClient, createReportsClient } from "./api";
+import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
@@ -22,7 +23,10 @@ import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender"
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
-import { createRouter, type TabRoute } from "./app/router";
+import { createRouter, subPathFromHash, type TabRoute } from "./app/router";
+import { anyUpdate, markSeen } from "./app/seen-reports";
+import { renderReportDetailScreen } from "./screens/report-detail";
+import { renderReportListScreen } from "./screens/report-list";
 import type {
   CropId,
   ProblemRecord,
@@ -45,6 +49,9 @@ const headerMount: HTMLElement = headerElement;
 const navMount: HTMLElement = navElement;
 
 const api = createApiClient();
+// Farmer routes (#77, #78): the signed-in fetch adds the token. No mock rows (#80).
+const reports = createReportsClient(createFarmerFetch());
+let reportsBadge = false;
 let crop: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
@@ -103,7 +110,9 @@ function renderHeader(): void {
 }
 
 function renderNavigation(): void {
-  navMount.replaceChildren(renderBottomNav(activeRoute, (route) => router?.navigate(route)));
+  navMount.replaceChildren(
+    renderBottomNav(activeRoute, (route) => router?.navigate(route), { reportsBadge }),
+  );
 }
 
 function renderOfficerLink(): void {
@@ -123,21 +132,51 @@ function showHome(): void {
   show(() => renderHomeScreen(() => router?.navigate("report")));
 }
 
+function setReportsBadge(next: boolean): void {
+  if (next === reportsBadge) return;
+  reportsBadge = next;
+  renderNavigation();
+}
+
+// A failed check just shows no dot: the badge is a hint, never an error.
+let badgeChecks = 0;
+function refreshReportsBadge(): void {
+  const mine = ++badgeChecks; // an older reply must not overwrite a newer one
+  void reports.list().then(
+    (reply) => {
+      if (mine === badgeChecks) setReportsBadge(anyUpdate(reply.reports));
+    },
+    () => undefined,
+  );
+}
+
 function showMyReports(): void {
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.setAttribute("aria-labelledby", "my-reports-title");
-    const heading = document.createElement("h2");
-    heading.id = "my-reports-title";
-    heading.className = "section-title";
-    heading.textContent = t("myReports.title");
-    section.append(heading, renderEmptyState({
-      title: t("myReports.title"),
-      description: t("myReports.placeholder"),
-    }));
-    return section;
-  });
+  const ref = subPathFromHash(window.location.hash);
+  if (ref) return showReport(ref);
+  show(() =>
+    renderReportListScreen({
+      load: () => reports.list(),
+      onOpen: (opened) => {
+        window.location.hash = `#/my-reports/${encodeURIComponent(opened)}`;
+      },
+      onLoaded: (rows) => setReportsBadge(anyUpdate(rows)),
+    }),
+  );
+}
+
+function showReport(ref: string): void {
+  show(() =>
+    renderReportDetailScreen({
+      load: () => reports.detail(ref),
+      send: (body) => reports.reply(ref, body),
+      onBack: () => router?.navigate("my-reports"),
+      // May run after the farmer has left the screen: it then only marks the report as seen.
+      onOpened: (opened, lastUpdate) => {
+        markSeen(opened, lastUpdate);
+        refreshReportsBadge();
+      },
+    }),
+  );
 }
 
 function showHelp(): void {
@@ -404,6 +443,7 @@ function onRouteChange(route: TabRoute): void {
   else if (route === "report") showCrop();
   else if (route === "my-reports") showMyReports();
   else showHelp();
+  if (route !== "my-reports") refreshReportsBadge();
 }
 
 renderHeader();

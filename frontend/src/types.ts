@@ -40,6 +40,52 @@ export interface SaveScanRequest {
   water_nearby: "yes" | "no" | "not_sure" | null;
 }
 
+// Report follow-up (#78, A8). Only the #65 status names exist; anything else is "not confirmed".
+export const REPORT_STATUSES = ["NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export interface ReportListItem {
+  ref: string;
+  crop: string;
+  created_at: string;
+  description: string;
+  status: string;
+  last_update: string;
+}
+
+export interface ReportListReply {
+  reports: ReportListItem[];
+  mock?: boolean;
+}
+
+export interface TimelineEvent {
+  kind: "submitted" | "review" | "reply";
+  at: string;
+  status?: string | null;
+  note?: string | null;
+  body?: string | null;
+}
+
+export interface ReportDetail {
+  ref: string;
+  crop: string;
+  problem_id: string;
+  description: string;
+  locality: string | null;
+  created_at: string;
+  status: string;
+  timeline: TimelineEvent[];
+  officer_reply: { at: string; status: string | null; note: string | null } | null;
+  open_request: { at: string; note: string | null } | null;
+  mock?: boolean;
+}
+
+export interface ReportsClient {
+  list(): Promise<ReportListReply>;
+  detail(ref: string): Promise<ReportDetail>;
+  reply(ref: string, body: string): Promise<ReportDetail>;
+}
+
 export interface SaveScanReply {
   saved: boolean;
   mock: boolean;
