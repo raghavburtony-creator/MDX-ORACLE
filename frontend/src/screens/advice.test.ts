@@ -9,7 +9,7 @@ import {
 
 function getProblem(problemId: string) {
   const problem = problemById(problemId);
-  if (!problem) throw new Error(\`Missing test problem \${problemId}.\`);
+  if (!problem) throw new Error(`Missing test problem ${problemId}.`);
   return problem;
 }
 
