@@ -3,6 +3,8 @@
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
+import logging
+import socket
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -50,14 +52,21 @@ DB_DOWN = "Database not reachable. Please try again."
 
 
 @app.exception_handler(oracledb.DatabaseError)
-def database_error(request: Request, error: oracledb.DatabaseError):
+# A failed host name lookup, which the driver does not wrap (see db.outage_code). This handler
+# is app-wide: any other network call added later would also answer "database not reachable"
+# when its name lookup fails, so revisit this then.
+@app.exception_handler(socket.gaierror)
+def database_error(request: Request, error: Exception):
     """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
 
-    Any other database error is a server error as before.
+    Each such outage logs one warning. Any other database error is a server error as before.
     """
-    if db.is_unreachable(error):
-        return JSONResponse({"detail": DB_DOWN}, status_code=503)
-    raise error
+    code = db.outage_code(error)
+    if code is None:
+        raise error
+    # Only the code: the driver's message can hold the DSN, host or user (A12).
+    logging.getLogger(__name__).warning("Database not reachable (%s)", code)
+    return JSONResponse({"detail": DB_DOWN}, status_code=503)
 
 
 def pool_of(request: Request):
