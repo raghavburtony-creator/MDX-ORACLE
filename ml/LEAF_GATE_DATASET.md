@@ -59,10 +59,13 @@ ONNX Runtime, NumPy and Pillow; it does not load PyTorch, a tokenizer or CLIP
 weights at request time.
 
 ```bash
-python ml/export_leaf_gate.py --output-dir ml/models
+python ml/export_leaf_gate.py --output-dir ml/models --int8
 ```
 
 The generated files are ml/models/leaf_gate.onnx and ml/models/leaf_gate.json.
+The --int8 option attempts ONNX Runtime dynamic int8 weight quantisation; compare
+the quantised and FP32 variants on the VM rather than assuming the smaller model
+is accurate or fast enough.
 The JSON records prompts, prompt embeddings, model SHA-256, preprocessing,
 checkpoint and licence notes. The ONNX model is not committed by this script.
 If it exceeds the repository's 50 MB guideline, distribute it through the
