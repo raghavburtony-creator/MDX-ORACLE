@@ -3,13 +3,15 @@
 Farmer routes are owner-bound to the signed device identity. Officer routes expose no owner
 hash or storage object name. Every review state change goes through Oracle review_pkg.
 """
+from csv import DictReader
 from io import BytesIO
 import json
+import logging
 from pathlib import Path
 from typing import Literal
 
 import oracledb
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import Response
 from PIL import Image
 
@@ -19,24 +21,15 @@ from backend.storage import CONTENT_TYPES, PhotoStorage, build_storage
 from ml.diagnose import API_PHOTO_FORMATS, load_photo
 
 router = APIRouter(prefix="/api", tags=["farmer reports"])
-Crop = Literal["tomato", "chilli", "cabbage"]
+Crop = Literal["tomato"]
 PRECISION = Literal["LOCALITY", "UNKNOWN"]
 DECISIONS = {"UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"}
 MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
+DATA_PROBLEMS_PATH = Path(__file__).resolve().parents[2] / "data" / "problems.csv"
 LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
-AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) | {
-    # The fixed ready-made tomato model can return this label too.
-    "tomato_target_spot",
-}
-# A6.1 pest names are selectable typed-symptom results; the database FK remains a second check.
-TYPED_PROBLEM_IDS = frozenset({
-    "tomato_cutworm", "tomato_leaf_miner", "tomato_aphid", "tomato_whitefly",
-    "tomato_thrips", "tomato_mealybug", "tomato_fruit_caterpillar", "tomato_spider_mites",
-    "cabbage_cutworm", "cabbage_stem_miner", "cabbage_leaf_miner",
-    "cabbage_leaf_caterpillar", "cabbage_slugs_snails",
-    "chilli_fire_ant", "chilli_leaf_miner", "chilli_mites", "chilli_thrips", "chilli_aphid",
-})
-SUPPORTED_PROBLEM_IDS = AI_PROBLEM_IDS | TYPED_PROBLEM_IDS
+with DATA_PROBLEMS_PATH.open(encoding="utf-8", newline="") as _problems_file:
+    SUPPORTED_PROBLEM_IDS = frozenset(row["problem_id"] for row in DictReader(_problems_file))
+AI_PROBLEM_IDS = frozenset(json.loads(LABELS_PATH.read_text(encoding="utf-8"))) & SUPPORTED_PROBLEM_IDS
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -54,7 +47,9 @@ LIST_REPORTS = """
            description, locality, location_precision, submitted_at, status,
            CASE WHEN photo_object_name IS NULL THEN 'N' ELSE 'Y' END AS photo_available
       FROM farmer_reports
+     WHERE (:status IS NULL OR status = :status)
      ORDER BY submitted_at DESC, report_id DESC
+     FETCH FIRST :row_limit ROWS ONLY
 """
 GET_PHOTO = """
     SELECT photo_object_name, photo_content_type
@@ -108,15 +103,19 @@ def _pool(request: Request):
     return pool
 
 
-def _photo_type(data: bytes) -> str:
+def _sanitize_photo(data: bytes) -> tuple[bytes, str]:
+    """Validate and re-encode the image so uploaded EXIF metadata (including GPS) is dropped."""
     try:
         with Image.open(BytesIO(data), formats=API_PHOTO_FORMATS) as image:
             image_format = image.format
-        load_photo(data, allowed_formats=API_PHOTO_FORMATS)
+            image.load()
+            cleaned = BytesIO()
+            image.save(cleaned, format=image_format)
+        # Keep the diagnosis loader's stricter image checks as a second validation step.
+        load_photo(cleaned.getvalue(), allowed_formats=API_PHOTO_FORMATS)
     except (ValueError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, "The file is not a readable JPEG, PNG or WebP photo.") from None
-    return CONTENT_TYPES[image_format][0]
-
+    return cleaned.getvalue(), CONTENT_TYPES[image_format][0]
 
 @router.post("/farmer-reports", status_code=201)
 def submit_report(
@@ -153,7 +152,7 @@ def submit_report(
     data = photo.file.read(MAX_REPORT_PHOTO_BYTES + 1)
     if len(data) > MAX_REPORT_PHOTO_BYTES:
         raise HTTPException(413, "The photo is larger than 8 MB.")
-    content_type = _photo_type(data)
+    data, content_type = _sanitize_photo(data)
     storage = _storage(request)
     object_name = None
     try:
@@ -176,32 +175,33 @@ def submit_report(
             })
             connection.commit()
             report_id = int(new_id.getvalue()[0])
-    except HTTPException:
+    except Exception as error:
         if object_name:
             try:
                 storage.delete(object_name)
             except Exception:
                 pass
-        raise
-    except Exception:
-        if object_name:
-            try:
-                storage.delete(object_name)
-            except Exception:
-                pass
+        if isinstance(error, HTTPException):
+            raise
         # Do not log driver text, which can contain connection details or identifiers.
-        import logging
         logging.getLogger(__name__).warning("Could not save farmer report.")
         raise HTTPException(503, "The report could not be saved. Please try again.") from None
     return {"report_id": report_id, "status": "NEW", "message": "Awaiting verification"}
 
 
 @router.get("/farmer-reports")
-def list_reports(request: Request,
-                 claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN"))):
-    """Officer queue; never returns the farmer owner hash or private object name."""
+def list_reports(
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=500),
+    status: Literal["NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"] | None = Query(default=None),
+    claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN")),
+):
+    """Bounded, optionally filtered officer queue; never exposes owner hashes or object names."""
     del claims
-    return {"reports": _query(_pool(request), LIST_REPORTS, {})}
+    return {"reports": _query(_pool(request), LIST_REPORTS, {
+        "status": status,
+        "row_limit": limit,
+    })}
 
 
 @router.get("/farmer-reports/{report_id}/photo")
@@ -251,8 +251,10 @@ def review_report(
         code = getattr(error.args[0], "code", None) if error.args else None
         if code == 20001:
             raise HTTPException(404, "Farmer report not found.") from None
-        if code in (20002, 20003):
+        if code == 20002:
             raise HTTPException(409, "That report status change is not allowed.") from None
+        if code == 20003:
+            raise HTTPException(422, "The reviewer or decision is invalid.") from None
         raise
     report = _query(pool, GET_REPORT, {"report_id": report_id})
     reviews = _query(pool, LIST_REVIEWS, {"report_id": report_id})
