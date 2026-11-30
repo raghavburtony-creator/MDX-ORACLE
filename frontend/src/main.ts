@@ -13,9 +13,12 @@ import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
 import { renderCropScreen, renderPhotoScreen, renderProblemTypeScreen, renderTypingScreen } from "./screens/crop";
 import { renderHomeScreen } from "./screens/home";
+import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
 import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
+import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
+import { createRequestGuard } from "./app/request-guard";
 import { createRouter, type TabRoute } from "./app/router";
 import type {
   CropId,
@@ -26,12 +29,16 @@ import type {
   TapAnswers,
 } from "./types";
 
-const app = document.querySelector<HTMLElement>("#app");
-const headerMount = document.querySelector<HTMLElement>("#app-header");
-const navMount = document.querySelector<HTMLElement>("#bottom-nav");
+const appElement = document.querySelector<HTMLElement>("#app");
+const headerElement = document.querySelector<HTMLElement>("#app-header");
+const navElement = document.querySelector<HTMLElement>("#bottom-nav");
 const officerFooter = document.querySelector<HTMLElement>("[data-officer-footer]");
 const skipLink = document.querySelector<HTMLAnchorElement>(".skip-link");
-if (!app || !headerMount || !navMount) throw new Error("The app shell is incomplete.");
+if (!appElement || !headerElement || !navElement) throw new Error("The app shell is incomplete.");
+// Typed constants keep the narrowing inside the function declarations below.
+const app: HTMLElement = appElement;
+const headerMount: HTMLElement = headerElement;
+const navMount: HTMLElement = navElement;
 
 const api = createApiClient();
 let crop: CropId | null = null;
@@ -39,12 +46,30 @@ let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
 let currentRenderer: (() => HTMLElement) | null = null;
 let router: ReturnType<typeof createRouter> | null = null;
+const requests = createRequestGuard();
+let offlineRetry: (() => void) | null = null;
 
-function show(renderer: () => HTMLElement): void {
+function show(renderer: () => HTMLElement, options: { keepPosition?: boolean } = {}): void {
   currentRenderer = renderer;
+  offlineRetry = null;
   app.replaceChildren(renderer());
+  if (options.keepPosition) return;
   app.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function rerenderForLanguage(): void {
+  const before = captureTyped(app);
+  const retry = offlineRetry;
+  renderHeader();
+  renderNavigation();
+  renderOfficerLink();
+  if (currentRenderer) {
+    show(currentRenderer, { keepPosition: true });
+    offlineRetry = retry;
+    restoreTyped(app, before);
+  }
+  focusLanguageSelect(headerMount);
 }
 
 function renderHeader(): void {
@@ -110,6 +135,7 @@ function showHelp(): void {
 }
 
 function showCrop(): void {
+  requests.invalidate();
   if (!navigator.onLine) return showOffline(showCrop);
   const install = isInstalled()
     ? undefined
@@ -117,10 +143,22 @@ function showCrop(): void {
         canPrompt: canPromptInstall(),
         onInstall: () => void promptInstall(),
       };
-  show(() => renderCropScreen((chosen) => {
-    crop = chosen;
-    showProblemType();
-  }, install));
+  show(() =>
+    renderCropScreen((chosen) => {
+      crop = chosen;
+      showProblemType();
+    }, install, showCheckProduct),
+  );
+}
+
+function showCheckProduct(): void {
+  requests.invalidate();
+  if (activeRoute !== "report") {
+    activeRoute = "report";
+    renderNavigation();
+  }
+  if (!navigator.onLine) return showOffline(showCheckProduct);
+  show(() => renderCheckProductScreen((query) => api.checkProduct(query), showCrop));
 }
 
 function showProblemType(): void {
@@ -135,14 +173,16 @@ function showPhoto(): void {
 
 async function analysePhoto(file: File): Promise<void> {
   if (!crop) return showCrop();
+  const ticket = requests.begin();
   showLoading("loading.photo");
   try {
     const reply = await api.diagnose(file, crop);
+    if (!requests.isCurrent(ticket)) return;
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
     showConfirmation(suggestions, "photo");
   } catch (error) {
-    showError(error, showPhoto);
+    if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
 }
 
@@ -152,13 +192,15 @@ function showTyping(): void {
 
 async function searchSymptoms(text: string): Promise<void> {
   if (!crop) return showCrop();
+  const ticket = requests.begin();
   showLoading("loading.symptoms");
   try {
     const reply = await api.symptoms(crop, text);
+    if (!requests.isCurrent(ticket)) return;
     if (reply.fallback === "tap_list" || reply.matches.length === 0) return showTapList();
     showConfirmation(typedSuggestions(reply.matches), "typing");
   } catch (error) {
-    showError(error, showTyping);
+    if (requests.isCurrent(ticket)) showError(error, showTyping);
   }
 }
 
@@ -210,12 +252,14 @@ function showTaps(problem: ProblemRecord): void {
 }
 
 async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers): Promise<void> {
+  const ticket = requests.begin();
   showLoading("loading.treatments");
   try {
     const reply = await api.recommend({ problem_id: problem.id, ...answers });
+    if (!requests.isCurrent(ticket)) return;
     showResult(problem, reply, answers);
   } catch (error) {
-    showError(error, () => showTaps(problem));
+    if (requests.isCurrent(ticket)) showError(error, () => showTaps(problem));
   }
 }
 
@@ -224,14 +268,15 @@ function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapA
 }
 
 async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
+  const ticket = requests.begin();
   showLoading("loading.advice");
   try {
     // Virus advice is authoritative FAREI text from problems.non_chem_advice (Q-20).
     // Neutral required fields are sent only for this lookup, never to calculate a treatment.
     const reply = await api.recommend(requestWithoutTaps(problem.id));
-    showAdviceOnly(problem, reply.advice);
+    if (requests.isCurrent(ticket)) showAdviceOnly(problem, reply.advice);
   } catch {
-    showAdviceOnly(problem, null);
+    if (requests.isCurrent(ticket)) showAdviceOnly(problem, null);
   }
 }
 
@@ -287,13 +332,16 @@ function showError(error: unknown, retry: () => void): void {
 }
 
 function showOffline(retry: () => void): void {
-  show(() => renderOfflineScreen(() => {
+  const onRetry = () => {
     if (navigator.onLine) retry();
     else window.location.reload();
-  }));
+  };
+  show(() => renderOfflineScreen(onRetry));
+  offlineRetry = retry;
 }
 
 function onRouteChange(route: TabRoute): void {
+  requests.invalidate();
   activeRoute = route;
   renderNavigation();
   if (route === "home") showHome();
@@ -308,10 +356,7 @@ initializePwa();
 router = createRouter(onRouteChange);
 
 window.addEventListener("language-change", () => {
-  renderHeader();
-  renderNavigation();
-  renderOfficerLink();
-  if (currentRenderer) show(currentRenderer);
+  rerenderForLanguage();
 });
 
 window.addEventListener("pwa-install-state", () => {
@@ -324,6 +369,6 @@ window.addEventListener("offline", () => {
   else if (activeRoute === "home") showHome();
 });
 window.addEventListener("online", () => {
-  if (activeRoute === "report") showCrop();
-  else if (currentRenderer) show(currentRenderer);
+  // Only the offline screen is replaced; a screen mid-flow is left alone.
+  if (offlineRetry) offlineRetry();
 });

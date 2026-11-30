@@ -1,8 +1,11 @@
-"""The web API: the four requests and the health check of docs/architecture/endpoints.md (A8).
+"""The web API: the four requests, the farmer session and the health check of
+docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
+import logging
+import socket
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -14,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend import db, mocks
+from backend.routes import farmer
 from ml.diagnose import CROPS, diagnose, load_photo
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -50,14 +54,21 @@ DB_DOWN = "Database not reachable. Please try again."
 
 
 @app.exception_handler(oracledb.DatabaseError)
-def database_error(request: Request, error: oracledb.DatabaseError):
+# A failed host name lookup, which the driver does not wrap (see db.outage_code). This handler
+# is app-wide: any other network call added later would also answer "database not reachable"
+# when its name lookup fails, so revisit this then.
+@app.exception_handler(socket.gaierror)
+def database_error(request: Request, error: Exception):
     """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
 
-    Any other database error is a server error as before.
+    Each such outage logs one warning. Any other database error is a server error as before.
     """
-    if db.is_unreachable(error):
-        return JSONResponse({"detail": DB_DOWN}, status_code=503)
-    raise error
+    code = db.outage_code(error)
+    if code is None:
+        raise error
+    # Only the code: the driver's message can hold the DSN, host or user (A12).
+    logging.getLogger(__name__).warning("Database not reachable (%s)", code)
+    return JSONResponse({"detail": DB_DOWN}, status_code=503)
 
 
 def pool_of(request: Request):
@@ -152,6 +163,9 @@ def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
 def health(http: Request):
     # Always 200: "database" says whether cropdb answers, with no error text.
     return {"app": "ok", "database": db.status(pool_of(http))}
+
+
+app.include_router(farmer.router)  # POST /api/farmer/session
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)

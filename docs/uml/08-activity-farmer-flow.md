@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** on `dev`, the existing crop/photo/typing flow is present, but the four-tab shell, device-key identity and report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the four-tab shell (#79), the result screen (#98/#11) and Check my product (#12) are in this branch; device-key identity and the report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
 
 ```mermaid
 flowchart TD
@@ -19,6 +19,7 @@ flowchart TD
   TAB -->|My Reports| LIST["List this farmer reports"]
   TAB -->|Help| HELP["Verified information and support"]
   HOME -->|Report a crop problem| A
+  A -->|Check my product| CP["Check my product: type a product name, see its legal status. Back returns to the crop list"]
   A --> A1{Checked problem data exists?}
   A1 -->|no| A2[Disabled: Coming soon]
   A1 -->|yes| B{What do you see?}
@@ -54,8 +55,9 @@ flowchart TD
   H -->|yes| T["Three taps: tank, harvest range, water"]
   T --> A8["POST /api/recommend: problem, litres, lower harvest day, water value"]
   A8 --> K["Database checks: legal filter, harvest wait, water"]
-  K -->|nothing left| X3["No safe option in our data. Contact FAREI."]
-  K -->|something left| R["Result: treatment, amount per tank, waits, safety, FAREI page"]
+  K -->|no rows| X4["No-pesticide advice"]
+  K -->|all rows hidden| X3["No safe option in our data. Contact FAREI."]
+  K -->|something left| R["Result: one product, More options, hidden reasons, amount per tank, waits (empty = unknown), safety, FAREI page"]
   V --> R
   R --> SEND{Send a farmer-confirmed report?}
   SEND -->|no| DONE["Return to the app"]

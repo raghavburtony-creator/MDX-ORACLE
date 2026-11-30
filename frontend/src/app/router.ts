@@ -13,7 +13,7 @@ export function createRouter(onRoute: (route: TabRoute) => void): {
 } {
   const readRoute = () => onRoute(routeFromHash(window.location.hash));
   window.addEventListener("hashchange", readRoute);
-  if (!window.location.hash || routeFromHash(window.location.hash) === "home" && window.location.hash !== "#/home") {
+  if (!window.location.hash || (routeFromHash(window.location.hash) === "home" && window.location.hash !== "#/home")) {
     window.location.hash = "#/home";
   }
   readRoute();

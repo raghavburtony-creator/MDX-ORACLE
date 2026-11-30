@@ -91,8 +91,6 @@ export const en = {
   "taps.no": "No",
   "taps.notSure": "Not sure",
   "taps.submit": "Check treatments",
-  "advice.ready": "Advice ready",
-  "advice.readyMessage": "Your answers are ready for the result screen.",
   "advice.only": "Advice only. No spray.",
   "advice.healthy": "No spray needed.",
   "advice.virusFallback": "Contact FAREI for non-chemical steps.",
@@ -108,8 +106,7 @@ export const en = {
   "error.title": "Something went wrong",
   "error.generic": "Please try again.",
   "offline.title": "No signal",
-  "offline.body": "Advice needs the internet so it is always up to date."
-
+  "offline.body": "Advice needs the internet so it is always up to date.",
   "result.title": "Result",
   "result.hiddenTitle": "Hidden products: do not use",
   "result.amountForTank": "Amount for one {litres} L tank",

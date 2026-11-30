@@ -8,6 +8,7 @@ describe("PWA entry controls", () => {
     expect(screen.textContent).toContain("Install the app");
     screen.querySelector<HTMLButtonElement>("[data-install]")?.click();
     expect(install).toHaveBeenCalledOnce();
+    expect(screen.querySelector("[data-install]")?.textContent).not.toContain("${");
     expect(renderCropScreen(vi.fn()).querySelector("[data-install-hint]")).toBeNull();
   });
 
@@ -19,5 +20,15 @@ describe("PWA entry controls", () => {
     expect(camera?.getAttribute("capture")).toBe("environment");
     expect(upload?.accept).toBe("image/*");
     expect(upload?.hasAttribute("capture")).toBe(false);
+  });
+});
+
+describe("Check my product link", () => {
+  it("is offered only when a handler is supplied and calls it", () => {
+    const open = vi.fn();
+    const screen = renderCropScreen(vi.fn(), undefined, open);
+    screen.querySelector<HTMLButtonElement>("[data-check-product]")?.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(renderCropScreen(vi.fn()).querySelector("[data-check-product]")).toBeNull();
   });
 });

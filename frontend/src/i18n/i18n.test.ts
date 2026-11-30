@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { en } from "./en";
+import { en, type MessageKey } from "./en";
 import { fr } from "./fr";
 import { isFrenchReviewed, language, setLanguage, t } from "./index";
 
@@ -38,5 +38,17 @@ describe("farmer app wording", () => {
   it("interpolates parameters in translated labels", () => {
     setLanguage("fr");
     expect(t("confirm.photoMatch", { score: 82 })).toBe("Correspondance photo : 82 %");
+  });
+
+  const SAFETY_KEYS = (Object.keys(en) as MessageKey[]).filter(
+    (key) =>
+      /^result\.(hidden|safety|emergency|demoData|restricted|water|noSafeOption|harvestFirst|sourceLine|amountForTank|chemicalFamily)/.test(key) ||
+      ["taps.waterQuestion", "taps.waterHelp", "confirm.lowTitle", "confirm.lowBody"].includes(key),
+  );
+
+  it.each(SAFETY_KEYS)("keeps safety and dose wording %s in English until reviewed", (key) => {
+    expect(fr[key]).toBeNull();
+    setLanguage("fr");
+    expect(t(key, { litres: "{litres}", family: "{family}", days: "{days}", unit: "{unit}", first: "{first}", second: "{second}" })).toBe(en[key]);
   });
 });
