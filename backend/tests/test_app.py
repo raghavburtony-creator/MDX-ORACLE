@@ -70,7 +70,11 @@ def test_a_huge_pixel_count_is_refused(monkeypatch):
 @pytest.mark.parametrize("size, status", [(9 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
                                           (MAX_PHOTO_BYTES, 415)])
 def test_the_size_limit_is_eight_megabytes(size, status):
-    assert upload(b"0" * size).status_code == status
+    response = upload(b"0" * size)
+    assert response.status_code == status
+    if status == 413:
+        limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
+        assert response.json()["detail"] == f"The photo is larger than {limit_mb} MB."
 
 
 def test_an_unknown_crop_or_a_missing_photo_is_refused():
@@ -225,7 +229,19 @@ def test_production_refuses_to_start_without_database_settings(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("APP_ENV", "production")
 
-    with pytest.raises(RuntimeError, match="Database settings missing"):
+    with pytest.raises(RuntimeError, match="Production startup blocked: database settings missing or incomplete"):
+        with TestClient(app):
+            pass
+
+
+def test_production_refuses_to_start_with_partial_database_settings(monkeypatch):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DB_USER", "configured-user")
+    monkeypatch.delenv("DB_PASSWORD", raising=False)
+    monkeypatch.delenv("DB_DSN", raising=False)
+
+    with pytest.raises(RuntimeError, match="Production startup blocked: database settings missing or incomplete"):
         with TestClient(app):
             pass
 
@@ -240,7 +256,7 @@ def test_production_refuses_to_start_without_model_files(monkeypatch, tmp_path):
         lambda config: pytest.fail("The pool must not be created without model files"),
     )
 
-    with pytest.raises(RuntimeError, match="Photo model files missing"):
+    with pytest.raises(RuntimeError, match="Production startup blocked: required photo model files missing"):
         with TestClient(app):
             pass
 
@@ -268,16 +284,71 @@ def test_cors_allows_only_configured_origins(monkeypatch):
     assert denied.status_code == 400
 
 
-def test_photo_endpoint_limits_each_ip_to_30_requests_per_minute(monkeypatch):
+def test_photo_endpoint_limits_each_ip_to_30_requests_per_minute_and_keeps_cors(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://farmer.example")
     monkeypatch.setattr(app_module, "diagnose", lambda data, crop: [])
     monkeypatch.setattr(app.state, "rate_limiter", app_module.RateLimiter(30), raising=False)
 
     for _ in range(30):
-        assert upload(photo()).status_code == 200
+        response = client.post(
+            "/api/diagnose",
+            files={"photo": ("leaf.jpg", photo())},
+            data={"crop": "tomato"},
+            headers={"Origin": "https://farmer.example"},
+        )
+        assert response.status_code == 200
 
-    response = upload(photo())
+    response = client.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"Origin": "https://farmer.example"},
+    )
     assert response.status_code == 429
     assert response.headers["retry-after"] == "60"
+    assert response.headers["access-control-allow-origin"] == "https://farmer.example"
+
+
+def test_photo_rate_limit_uses_forwarded_ip_only_from_trusted_proxy(monkeypatch):
+    monkeypatch.setenv("TRUSTED_PROXY_IPS", "127.0.0.1,::1")
+    monkeypatch.setattr(app_module, "diagnose", lambda data, crop: [])
+    monkeypatch.setattr(app.state, "rate_limiter", app_module.RateLimiter(1), raising=False)
+    proxy = TestClient(app, client=("127.0.0.1", 8080))
+
+    def proxy_upload(forwarded_for):
+        return proxy.post(
+            "/api/diagnose",
+            files={"photo": ("leaf.jpg", photo())},
+            data={"crop": "tomato"},
+            headers={"X-Forwarded-For": forwarded_for},
+        )
+
+    assert proxy_upload("198.51.100.10").status_code == 200
+    assert proxy_upload("198.51.100.11").status_code == 200
+    assert proxy_upload("198.51.100.10").status_code == 429
+
+    # A direct, untrusted peer cannot choose its rate-limit key via a forged header.
+    direct = TestClient(app, client=("203.0.113.9", 8080))
+    assert direct.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"X-Forwarded-For": "198.51.100.99"},
+    ).status_code == 200
+    assert direct.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"X-Forwarded-For": "198.51.100.98"},
+    ).status_code == 429
+
+
+def test_trusted_proxy_settings_require_exact_ip_addresses():
+    settings = app_module.get_settings({"TRUSTED_PROXY_IPS": "127.0.0.1, ::1"})
+    assert settings.trusted_proxy_ips == frozenset({"127.0.0.1", "::1"})
+
+    with pytest.raises(RuntimeError, match="TRUSTED_PROXY_IPS must contain exact IP addresses"):
+        app_module.get_settings({"TRUSTED_PROXY_IPS": "localhost"})
 
 
 
