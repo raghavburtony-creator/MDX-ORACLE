@@ -34,7 +34,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (18). Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-On our `cropdb` (29 November, the scripts before #58): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. The #58 scripts have run on the [spare database](#upgrade-test-30-november-2026-58) only. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58)): 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Upgrading a database made before #58
 
@@ -324,7 +324,7 @@ One run, into an empty Always Free database (`cropdbscratch`) in the same accoun
 
 Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
 
-**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has the [#58 upgrade](#upgrade-test-30-november-2026-58), which `cropdb` does not have yet, so "Check my product" answers differently on the two. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has had the same [#58 upgrade](#upgrade-test-30-november-2026-58) as `cropdb`. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
 
 ### Upgrade test (30 November 2026, #58)
 
@@ -340,4 +340,21 @@ The [upgrade steps](#upgrading-a-database-made-before-58) run on `cropdbscratch`
 | `check_symptoms.sql` | 18 of 20 in the top 3, the same two missed |
 | `check_residue.sql`, `check_provenance.sql`, `check_rebuild.sql` | 9 of 9, 18 of 18, 9 of 9 PASS |
 
-Not covered: `cropdb`, the case where #20 has removed rights, and the backend connected to an upgraded database. A fresh build from `01_tables.sql` with the new columns has not been run in Oracle.
+This test did not cover `cropdb`, which was [upgraded later the same day](#upgrade-of-cropdb-30-november-2026-58).
+
+### Upgrade of `cropdb` (30 November 2026, #58)
+
+Run in Database Actions as `CROPAPP`, from about 20:30 Mauritius time, in the order of the [upgrade steps](#upgrading-a-database-made-before-58). Before it, the row counts of the eight loaded tables matched the 30 November load, and `scans` was empty.
+
+| Script | Result |
+|---|---|
+| `07_provenance.sql`, once | Added the table, the columns and the four `VERIFIED` rules |
+| `03_seed_tomato.sql`, `06_seed_residue.sql` | Completed with no error |
+| `04_embeddings.sql` | Model already loaded; 33 of 33 embeddings; no `DBMS_CLOUD` error |
+| `02_advice_pkg.sql` | Compiled, no errors |
+| `check_tables.sql`, `check_seed.sql`, `check_advice.sql` | 18 of 18, 12 of 12, 46 of 46 PASS |
+| `check_symptoms.sql` | 18 of 20 in the top 3, the same two missed |
+| `check_residue.sql`, `check_provenance.sql`, `check_rebuild.sql` | 9 of 9, 18 of 18, 9 of 9 PASS |
+| [Live smoke test](#live-smoke-test), from a laptop after the upgrade | 9 of 9 passed. Before the upgrade, its two column tests failed |
+
+**Still untested:** a fresh build from `01_tables.sql` with the new columns, and `04_embeddings.sql` on a database where #20 has removed the model rights. The app on the server was not part of this check.
