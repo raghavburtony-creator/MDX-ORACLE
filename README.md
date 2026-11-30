@@ -8,7 +8,7 @@ A crop and pesticide decision-support app for the Island Innovation Challenge 20
 
 1. **Choose a crop:** tomato, chilli or cabbage.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
-3. **Confirm:** pick one of up to 3 suggestions. The current code warns "Not sure" below 75%. Explicit SUPPORTED / LOW_CONFIDENCE / AMBIGUOUS / UNSUPPORTED states are planned in #60; the screen wording is planned in #72.
+3. **Confirm:** pick one of up to 3 possible suggestions. The API returns SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED; #72 owns the farmer-facing wording.
 4. **Three taps:** tank size, days to harvest, water within 16 m.
 5. **Safety checks in the database:** banned and phased-out products are hidden, with the reason; products needing a longer wait before harvest are hidden; near water, natural products come first.
 6. **Result:** FAREI's treatment, the amount per tank, the waiting times, safety steps and the FAREI page number.
@@ -33,14 +33,14 @@ More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/res
 
 ## Photo AI results
 
-Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. The current API returns confidence scores only; explicit photo states and held-out evaluation are planned in #60, with farmer-facing wording in #72. Details and limits: [ml/README.md](ml/README.md).
+Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
 
 ## Repo map
 
 | Path | What |
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
-| [ml/](ml/README.md) | Photo AI: `diagnose()` currently returns ranked confidence scores; state field is planned in #60 |
+| [ml/](ml/README.md) | Photo AI: `diagnose()` returns a D-34 state and up to three ranked suggestions |
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
