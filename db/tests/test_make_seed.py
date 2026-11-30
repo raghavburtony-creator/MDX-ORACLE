@@ -50,12 +50,34 @@ def test_crops_and_problems_are_updated_never_deleted():
         assert f"DELETE FROM {table}" not in sql
 
 
-def test_only_tomato_treatments_are_replaced():
-    sql = make_seed.build_sql(SMALL)
-    delete = ("DELETE FROM treatments WHERE problem_id IN "
-              "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
-    assert delete in sql
-    assert sql.index(delete) < sql.index("INSERT INTO treatments")
+def test_each_supplied_crop_has_its_own_child_delete_and_insert():
+    sql = make_seed.build_sql(MULTI)
+    for crop_id in ("tomato", "chilli"):
+        for table in ("treatments", "symptoms"):
+            delete = ("DELETE FROM " + table + " WHERE problem_id IN "
+                      "(SELECT problem_id FROM problems WHERE crop_id = '" + crop_id + "');")
+            assert delete in sql
+    assert sql.index("DELETE FROM treatments WHERE") < sql.index("INSERT INTO treatments")
+    assert "VALUES ('p1', 'X', 0.25);" in sql
+    assert "VALUES ('p2', 'Y', 0.5);" in sql
+    assert "DELETE FROM treatments;" not in sql
+
+
+def test_child_rows_for_an_unseeded_crop_are_refused():
+    subset = {**SMALL, "crops": [SMALL["crops"][0]],
+              "problems": SMALL["problems"] + [
+                  {"problem_id": "p2", "crop_id": "chilli", "name_en": "Chilli pest"}
+              ]}
+    with pytest.raises(ValueError, match="unseeded crop"):
+        make_seed.build_sql(subset)
+
+
+def test_child_rows_with_unknown_problem_ids_are_refused():
+    subset = {**SMALL, "treatments": SMALL["treatments"] + [
+        {"problem_id": "missing", "active_ingredient": "X", "dose_value": "0.5"}
+    ]}
+    with pytest.raises(ValueError, match="unknown problem_id"):
+        make_seed.build_sql(subset)
 
 
 def test_shared_lists_are_replaced_completely():
@@ -97,12 +119,14 @@ def test_symptom_source_links_stay_in_the_csv_because_that_table_has_no_column_f
             "VALUES ('p1', 'Holes in leaves.');") in sql
 
 
-def test_tomato_symptoms_are_replaced_not_added_again():
-    sql = make_seed.build_sql(SMALL)
-    delete = ("DELETE FROM symptoms WHERE problem_id IN "
-              "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
-    assert delete in sql
-    assert sql.index(delete) < sql.index("INSERT INTO symptoms")
+def test_symptoms_are_replaced_per_crop_not_added_again():
+    sql = make_seed.build_sql(MULTI)
+    tomato_delete = ("DELETE FROM symptoms WHERE problem_id IN "
+                     "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
+    chilli_delete = ("DELETE FROM symptoms WHERE problem_id IN "
+                     "(SELECT problem_id FROM problems WHERE crop_id = 'chilli');")
+    assert tomato_delete in sql and chilli_delete in sql
+    assert sql.index(tomato_delete) < sql.index("INSERT INTO symptoms")
 
 
 RESIDUE = {

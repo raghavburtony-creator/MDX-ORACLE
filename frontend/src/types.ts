@@ -1,5 +1,5 @@
 export type CropId = "tomato" | "chilli" | "cabbage";
-export type ProblemKind = "fungus" | "bacteria" | "virus" | "healthy" | "insect" | "mite";
+export type ProblemKind = "fungus" | "bacteria" | "virus" | "healthy" | "insect" | "mite" | "mollusc";
 export type SuggestionOrigin = "photo" | "typing";
 
 export interface ProblemRecord {
