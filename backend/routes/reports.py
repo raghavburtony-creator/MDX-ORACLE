@@ -27,7 +27,6 @@ MAX_REPORT_PHOTO_BYTES = 8 * 1024 * 1024
 LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.json"
 with LABELS_PATH.open(encoding="utf-8") as labels_file:
     AI_CANDIDATES = frozenset(json.load(labels_file))
-REPORT_STATUSES = ("NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED")
 
 INSERT_REPORT = """
     INSERT INTO farmer_reports
@@ -197,7 +196,7 @@ def submit_report(
 def list_reports(
     request: Request,
     limit: int = Query(default=100, ge=1, le=500),
-    status: str | None = Query(default=None, pattern="^(NEW|UNDER_REVIEW|NEEDS_INFO|VERIFIED|REJECTED|RESOLVED)$"),
+    status: Literal["NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"] | None = Query(default=None),
     claims: dict = Depends(auth.require_role("OFFICER", "DATA_REVIEWER", "ADMIN")),
 ):
     """Paginated officer queue; never returns the owner hash or private object name."""
