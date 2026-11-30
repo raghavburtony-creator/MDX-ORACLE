@@ -84,6 +84,8 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | Thu 3 | **Email slides by midday** (deadline 23:00); backup video, rehearsal |
 | Fri 4 | Arrive 08:00; pitch |
 
+**Laptop fallback (#43):** the local runbook is in [A14.2](testing.md#a142-local-laptop-fallback-rehearsal-43). Build and install dependencies before switching Wi-Fi off; use the localhost backend in development mode, never as live FAREI/Oracle data. The independent airplane-mode rehearsal is still pending.
+
 ### A15.6 If we run late, drop in this order
 1. Photos for chilli and cabbage (use typed symptoms)
 2. Chilli and cabbage altogether

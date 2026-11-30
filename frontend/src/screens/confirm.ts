@@ -22,6 +22,7 @@ export function renderConfirmScreen(
     onRetryPhoto: () => void;
     onType: () => void;
   },
+  demo = false,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -33,6 +34,18 @@ export function renderConfirmScreen(
       <p class="section-intro">${t("confirm.intro")}</p>
     </div>
   `;
+
+  if (demo) {
+    const banner = document.createElement("div");
+    banner.className = "safety-banner safety-banner--warning";
+    banner.setAttribute("role", "note");
+    banner.setAttribute("data-demo", "");
+    banner.innerHTML = `
+      <span class="safety-banner__icon" aria-hidden="true">!</span>
+      <div class="safety-banner__content"><p><strong>Demo output. Not a verified diagnosis.</strong></p></div>
+    `;
+    section.append(banner);
+  }
 
   if (needsLowConfidenceWarning(suggestions)) {
     const warning = document.createElement("div");

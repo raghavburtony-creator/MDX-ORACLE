@@ -116,6 +116,8 @@ Six pull requests were open at this snapshot: #48, #49, #53, #54, #83 and #84. O
 
 Before using the full phone flow, confirm the frontend is merged and deployed, GET /api/health reports `database: ok`, and each live API response carries `mock: false`. Confirm the early-blight photo, whitefly phrase, Lindane lookup and 16 L / 3-day recommendation against the actual database. If any response is mock or the UI/deployment is not available, do not present it as a live end-to-end farmer app.
 
+For rehearsal only, #43 also has a laptop fallback at `http://127.0.0.1:8000/` with Wi-Fi off and `APP_ENV=development`; state clearly that typed symptoms and Lindane are fixtures and the photo is local model inference, not live Oracle/FAREI data (steps in [A14.2](../architecture/testing.md#a142-local-laptop-fallback-rehearsal-43)). This does not replace the required live phone demo.
+
 Record the backup only after that exact app flow works. Suggested 2:30 sequence: crop choice and leaf photo; candidate list and farmer confirmation; tank, harvest and water choices; allowed product, amount and hidden-product reason; typed whitefly symptoms; Lindane status. Export an H.264 MP4, play it with Wi-Fi disabled, and keep a second local/USB copy. Keep credentials, private farmer data and .env out of the recording.
 
 #### Judge questions to rehearse

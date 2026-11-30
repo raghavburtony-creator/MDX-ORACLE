@@ -63,13 +63,15 @@ def test_non_leaf_is_unsupported_and_crop_model_is_not_called(monkeypatch):
     response = post_photo(monkeypatch)
 
     assert response.status_code == 200
-    assert response.json() == {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
+    assert response.json() == {
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None, "demo": True,
+    }
 
 
 def test_leaf_photo_passes_to_four_state_crop_diagnosis(monkeypatch):
     expected = {"state": "SUPPORTED", "suggestions": [
         {"problem_id": "tomato_early_blight", "confidence": 0.9}
-    ]}
+    ], "demo": True}
     monkeypatch.setattr(app_module, "get_settings", lambda: settings(enabled=True))
     monkeypatch.setattr(app_module, "classify_leaf", lambda data: (True, 0.97))
     monkeypatch.setattr(app_module, "diagnose", lambda data, crop: expected)
@@ -101,7 +103,7 @@ def test_missing_gate_in_development_returns_marked_demo_without_crop_model(monk
 
 
 def test_gate_disabled_preserves_current_four_state_flow(monkeypatch):
-    expected = {"state": "LOW_CONFIDENCE", "suggestions": []}
+    expected = {"state": "LOW_CONFIDENCE", "suggestions": [], "demo": True}
     monkeypatch.setattr(app_module, "get_settings", lambda: settings(enabled=False))
     monkeypatch.setattr(
         app_module, "classify_leaf",

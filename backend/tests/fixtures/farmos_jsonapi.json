@@ -1,0 +1,42 @@
+{
+  "jsonapi": {"version": "1.0"},
+  "data": [
+    {
+      "type": "asset--land",
+      "id": "farm-001",
+      "attributes": {"name": "Example farm", "locality": "Vacoas"}
+    },
+    {
+      "type": "asset--land",
+      "id": "field-001",
+      "attributes": {"name": "North field", "locality": "Vacoas", "notes": "Fixture only"},
+      "relationships": {"parent": {"data": {"type": "asset--land", "id": "farm-001"}}}
+    },
+    {
+      "type": "asset--plant",
+      "id": "plant-001",
+      "attributes": {"name": "Tomato crop", "started_on": "2026-10-01"},
+      "relationships": {
+        "location": {"data": {"type": "asset--land", "id": "field-001"}},
+        "plant_type": {"data": {"type": "taxonomy_term--plant_type", "id": "crop-tomato"}}
+      }
+    },
+    {
+      "type": "log--observation",
+      "id": "observation-001",
+      "attributes": {
+        "name": "Leaf observation",
+        "notes": "Example leaf spots recorded for adapter testing",
+        "timestamp": "2026-10-12T09:30:00+04:00"
+      },
+      "relationships": {"asset": {"data": {"type": "asset--plant", "id": "plant-001"}}}
+    }
+  ],
+  "included": [
+    {
+      "type": "taxonomy_term--plant_type",
+      "id": "crop-tomato",
+      "attributes": {"name": "Tomato"}
+    }
+  ]
+}
