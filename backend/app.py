@@ -12,15 +12,17 @@ from typing import Literal
 
 import oracledb
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend import db, mocks
+from backend.config import RateLimiter, get_settings
 from backend.routes import farmer
-from ml.diagnose import CROPS, diagnose, load_photo
+from ml.diagnose import CROPS, MODEL_DIR, diagnose, load_photo
 
-MAX_PHOTO_BYTES = 10 * 1024 * 1024
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 Crop = Literal[CROPS]
@@ -28,10 +30,20 @@ Crop = Literal[CROPS]
 
 @asynccontextmanager
 async def lifespan(app):
-    """One connection pool for the app's life; none (mock replies) without DB_* settings."""
+    """Load runtime configuration, then create one pool for the app's life."""
     db.load_env_file()
-    config = db.settings()
-    app.state.pool = db.create_pool(config) if config else None
+    settings = get_settings()
+    app.state.config = settings
+    app.state.rate_limiter = RateLimiter(settings.rate_limit_per_minute)
+
+    database_config = db.settings()
+    if settings.app_env == "production":
+        if database_config is None:
+            raise RuntimeError("Database settings missing")
+        if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
+            raise RuntimeError("Photo model files missing.")
+
+    app.state.pool = db.create_pool(database_config) if database_config else None
     try:
         yield
     finally:
@@ -41,8 +53,42 @@ async def lifespan(app):
 
 
 # ASSUMPTION: A8 names no fields. Request fields and the reply keys (suggestions, matches,
-# treatments, advice, mock, fallback) were chosen here; docs/architecture/endpoints.md lists them.
+# treatments, advice, mock, demo, fallback) were chosen here; docs/architecture/endpoints.md lists them.
+class AllowlistCORSMiddleware(CORSMiddleware):
+    """Read the exact-origin allow-list after the .env file has been loaded at startup."""
+
+    def is_allowed_origin(self, origin: str) -> bool:
+        return origin in get_settings().cors_origins
+
+
 app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
+app.state.rate_limiter = RateLimiter()
+
+
+app.add_middleware(
+    AllowlistCORSMiddleware,
+    allow_origins=[],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+)
+
+
+@app.middleware("http")
+async def limit_photo_requests(request: Request, call_next):
+    """Protect the model-heavy photo route from repeated requests by one client IP."""
+    if request.method == "POST" and request.url.path == "/api/diagnose":
+        limiter = getattr(request.app.state, "rate_limiter", None)
+        if limiter is None:
+            limiter = RateLimiter(get_settings().rate_limit_per_minute)
+            request.app.state.rate_limiter = limiter
+        client_ip = request.client.host if request.client is not None else "unknown"
+        if not limiter.allow(client_ip):
+            return JSONResponse(
+                {"detail": "Too many photo requests. Please try again in a minute."},
+                status_code=429,
+                headers={"Retry-After": "60"},
+            )
+    return await call_next(request)
 
 # advice_pkg errors that mean the request itself was wrong (db/README.md "Errors").
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
@@ -115,8 +161,8 @@ def symptoms(request: SymptomsRequest, http: Request):
     pool = pool_of(http)
     if pool is None:
         if request.crop != "tomato":  # Q-19: no data for this crop yet, same as live
-            return {"matches": [], "fallback": "tap_list", "mock": True}
-        return {"matches": mocks.SYMPTOM_MATCHES, "mock": True}
+            return {"matches": [], "fallback": "tap_list", "mock": True, "demo": True}
+        return {"matches": mocks.SYMPTOM_MATCHES, "mock": True, "demo": True}
     try:
         matches = db.match_symptoms(pool, request.crop, request.text)
     except oracledb.DatabaseError as error:
@@ -142,20 +188,20 @@ def recommend(request: RecommendRequest, http: Request):
             refuse(error, {20001, 20002, 20003, 20004})
         return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
-        return {"treatments": [], "advice": None, "mock": True}
+        return {"treatments": [], "advice": None, "mock": True, "demo": True}
     # Another tank or waiting time would get wrong amounts and unsafe products, so refuse it.
     case = (request.problem_id, request.tank_litres, request.days_to_harvest)
     if case != mocks.CASE:
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
-    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True}
+    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
 
 
 @app.get("/api/check-product")
 def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     pool = pool_of(http)
     if pool is None:
-        return {"matches": mocks.check_product(q), "mock": True}
+        return {"matches": mocks.check_product(q), "mock": True, "demo": True}
     return {"matches": db.check_product(pool, q), "mock": False}
 
 
