@@ -1,13 +1,13 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and the planned schema families in [A21](../architecture/expansion.md). The first diagram is the ten core tables; the second is planned work, not yet in the database.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first diagram is the ten core tables, the second is the implemented farm/field family (#61), and the third is still-planned work.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables and the separate planned A21 tables.
-- **In plain words:** The first diagram shows the crop, symptom, treatment, legal-list, residue and scan relationships and the `sources` registry that records point at. The second shows the farm, report, spatial, ingestion, knowledge and environment families to be added.
+- **What it is:** ER diagrams for the ten core tables, the implemented farm/field family and the remaining planned A21 tables.
+- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, and the report, spatial, ingestion, knowledge and environment families still to be added.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
-- **Diagram:** two diagrams below; only the first represents the current core schema.
+- **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned.
 
 ## Core tables
 
@@ -121,9 +121,9 @@ erDiagram
   }
 ```
 
-## Planned A21 schema families
+## Implemented farm and field schema (#61)
 
-These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
+The following family is created by `db/07_farm.sql`; the farm API is owner-scoped through the signed farmer token.
 
 ```mermaid
 erDiagram
@@ -131,8 +131,22 @@ erDiagram
   fields ||--o{ crop_cycles : tracks
   crop_cycles ||--o{ observations : has
   fields ||--o{ activities : has
-  fields ||--o{ treatment_records : has
-  fields ||--o{ harvests : has
+  fields ||--o{ treatment_records : records
+  crop_cycles ||--o{ harvests : yields
+  crops ||--o{ crop_cycles : grows
+  crops ||--o{ crop_profiles : profile
+  farms |o--o{ crop_profiles : groups
+  crop_profiles ||--o{ crop_notes : notes
+  crop_profiles |o--o{ crop_cycles : links
+  treatments ||--o{ treatment_records : referenced
+```
+
+## Planned A21 schema families
+
+These are target tables from the expansion roadmap. They must be implemented and tested by their child issues before being treated as part of the live schema.
+
+```mermaid
+erDiagram
   districts ||--o{ localities : contains
   localities ||--o{ fields : locates
   farmer_reports ||--o{ report_reviews : reviewed_by
@@ -141,38 +155,6 @@ erDiagram
   ingest_batches ||--o{ ingest_issues : reports
   localities ||--o{ env_observations : context_for
 
-  farms {
-    int farm_id PK
-    text owner_id
-  }
-  fields {
-    int field_id PK
-    int farm_id FK
-    int locality_id FK
-    geometry geom
-    text location_precision
-  }
-  crop_cycles {
-    int cycle_id PK
-    int field_id FK
-    text crop_id
-  }
-  observations {
-    int observation_id PK
-    int cycle_id FK
-  }
-  activities {
-    int activity_id PK
-    int field_id FK
-  }
-  treatment_records {
-    int treatment_record_id PK
-    int field_id FK
-  }
-  harvests {
-    int harvest_id PK
-    int field_id FK
-  }
   districts {
     int district_id PK
     geometry geom

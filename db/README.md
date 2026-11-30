@@ -23,6 +23,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3 | `check_tables.sql` | `CROPAPP` | After step 2. Every line should say PASS (18) |
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
+| 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |

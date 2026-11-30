@@ -114,3 +114,26 @@ Any other database error returns **500**. A request the screens validate (crop, 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
+
+
+## Farmer-owned farm and field API (Issue #61)
+
+These routes require `Authorization: Bearer <FARMER token>`. The owner id is taken only from the signed token; clients cannot submit or override it. A farm or field belonging to another farmer returns **404**, avoiding disclosure that the record exists. When the database pool is absent, these routes return **503** rather than demo or mock records.
+
+| Method and path | Request | Reply |
+|---|---|---|
+| `GET /api/farms` | — | `{"farms":[...]}`, current farmer's farms only |
+| `POST /api/farms` | `{"name","locality?","notes?"}` | **201**, created farm |
+| `GET /api/farms/{farm_id}` | — | owned farm or **404** |
+| `PATCH /api/farms/{farm_id}` | same farm fields | updated farm or **404** |
+| `DELETE /api/farms/{farm_id}` | — | **204** or **404**; FK constraints prevent deleting a farm with dependent records |
+| `GET /api/fields` | — | all fields in the current farmer's farms |
+| `POST /api/fields` | `{"farm_id","name","locality?","location_precision?","notes?"}` | **201**, only when the farmer owns the farm |
+| `GET /api/farms/{farm_id}/fields` | — | fields in an owned farm |
+| `POST /api/farms/{farm_id}/fields` | `{"name","locality?","location_precision?","notes?"}` | **201**, created field |
+| `GET /api/fields/{field_id}` | — | owned field or **404** |
+| `PATCH /api/fields/{field_id}` | same field fields | updated field or **404** |
+| `DELETE /api/fields/{field_id}` | — | **204** or **404** |
+| `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
+
+Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. #62 owns sourced locality geometry and the broader precision model. The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.

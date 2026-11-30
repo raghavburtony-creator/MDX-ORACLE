@@ -54,6 +54,24 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 
 **Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and `location_precision` are not built yet (#62). A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
 
+### Farm and field model (Issue #61, A21.2)
+
+The additive migration `db/07_farm.sql` creates the farm-history family. `farms.owner_id` stores the SHA-256 farmer owner id from the signed FARMER token; every field belongs to a farm, and every history row is linked by a foreign key to its field, crop cycle, crop profile or treatment. The API filters farms by `owner_id` and reaches fields/history only through an owned farm. Crop profiles and dated notes are included for the farmer's later My crops screen (#82). No GPS coordinates are accepted; fields store a locality label and `LOCALITY` or `UNKNOWN` precision until the sourced spatial work in #62.
+
+| Table | Key columns | Ownership / relationship |
+|---|---|---|
+| `farms` | farm_id, owner_id, name, locality | Owner-scoped root |
+| `fields` | field_id, farm_id, name, locality, location_precision | FK to farms |
+| `crop_profiles` | profile_id, owner_id, farm_id, crop_id, nickname, locality, date_added | Owner-scoped; optional farm and crop FK |
+| `crop_notes` | note_id, profile_id, note_text, noted_at | FK to crop_profiles |
+| `crop_cycles` | cycle_id, field_id, crop_id, profile_id, started_on, ended_on, status | FKs to fields, crops and optional profile |
+| `observations` | observation_id, cycle_id, observed_at, observation_type, description | FK to crop_cycles |
+| `activities` | activity_id, field_id, cycle_id, activity_type, activity_date | FKs to fields and optional cycle |
+| `treatment_records` | treatment_record_id, field_id, cycle_id, treatment_id, recorded_at | FKs to fields, optional cycle and treatments |
+| `harvests` | harvest_id, cycle_id, harvested_at, quantity, unit | FK to crop_cycles |
+
+Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
+
 ### Platform expansion schema families (details in [A21](expansion.md))
 
 The ten core tables remain the base. The expansion adds the following governed families; child issues define their DDL and API contracts:
