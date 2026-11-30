@@ -71,9 +71,9 @@ assert.match(appStyles, /\.bottom-nav\s*\{[^}]*position:\s*fixed/s);
 assert.match(appStyles, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 assert.match(appStyles, /env\(safe-area-inset-bottom\)/);
 assert.match(navigation, /"home".*"report".*"my-reports".*"help"/s);
-assert.match(wording, /"nav\\.home"/);
+assert.ok(wording.includes('"nav.home"'));
 assert.match(frenchWording, /TO REVIEW/);
-assert.match(frenchWording, /"advice\\.only": null/);
+assert.ok(frenchWording.includes('"advice.only": null'));
 
 for (const text of [
   "Banned",
