@@ -58,8 +58,8 @@ class Cursor:
                           "VERIFIED", "Y")]
         elif sql == LIST_REVIEWS:
             self.description = [(name.upper(),) for name in (
-                "reviewer_role", "reviewed_at", "previous_status", "decision", "notes")]
-            self.rows = [("OFFICER", "2026-11-30", "UNDER_REVIEW", "VERIFIED", "Checked")]
+                "reviewer_id", "reviewer_role", "reviewed_at", "previous_status", "decision", "notes")]
+            self.rows = [("officer-123", "OFFICER", "2026-11-30", "UNDER_REVIEW", "VERIFIED", "Checked")]
     
     def fetchall(self):
         return self.rows
