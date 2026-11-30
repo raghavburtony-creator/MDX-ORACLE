@@ -1,9 +1,11 @@
 """Farmer report submission and officer review tests (Issue #65)."""
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
+import oracledb
 
 from backend import auth
 from backend.config import RateLimiter
@@ -39,6 +41,7 @@ class Cursor:
                 raise RuntimeError("simulated database failure")
             self.pool.inserted = dict(binds)
         elif sql == LIST_REPORTS:
+            self.pool.list_binds = dict(binds)
             self.description = [(name.upper(),) for name in (
                 "report_id", "crop_id", "problem_id", "ai_candidate", "ai_confidence",
                 "description", "locality", "location_precision", "submitted_at", "status",
@@ -50,6 +53,8 @@ class Cursor:
             self.description = [("PHOTO_OBJECT_NAME",), ("PHOTO_CONTENT_TYPE",)]
             self.rows = [(self.pool.inserted["photo_object_name"], "image/png")]
         elif sql == REVIEW_REPORT:
+            if self.pool.review_error is not None:
+                raise self.pool.review_error
             self.pool.reviewed = dict(binds)
         elif sql == GET_REPORT:
             self.description = [(name.upper(),) for name in (
@@ -95,6 +100,8 @@ class Pool:
         self.reviewed = None
         self.commits = 0
         self.fail_insert = False
+        self.review_error = None
+        self.list_binds = None
 
     def acquire(self):
         return Connection(self)
@@ -178,7 +185,8 @@ def test_invalid_photo_and_unconfirmed_report_are_refused_before_storage(client)
 def test_problem_ids_and_locality_precision_are_validated(client):
     http, pool, root = client
     assert post_report(http, data=form_data() | {"problem_id": "tomato_unknown_problem"}).status_code == 422
-    assert post_report(http, data=form_data() | {"problem_id": "chilli_mites"}).status_code == 422
+    assert post_report(http, data=form_data() | {"crop": "tomato", "problem_id": "chilli_mites"}).status_code == 422
+    assert post_report(http, data=form_data() | {"crop": "chilli", "problem_id": "chilli_mites"}).status_code == 422
     assert post_report(http, data=form_data() | {"locality": "", "location_precision": "LOCALITY"}).status_code == 422
     assert post_report(http, data=form_data() | {"ai_candidate": "tomato_fake"}).status_code == 422
     assert pool.inserted is None
@@ -194,6 +202,11 @@ def test_officer_queue_is_role_protected_and_does_not_expose_owner_hash(client):
     assert report["report_id"] == 42
     assert "owner_hash" not in report
     assert "photo_object_name" not in report
+    assert pool.list_binds == {"status": None, "row_limit": 100}
+    filtered = http.get("/api/farmer-reports", headers=bearer("OFFICER"), params={"status": "NEW", "limit": 25})
+    assert filtered.status_code == 200
+    assert pool.list_binds == {"status": "NEW", "row_limit": 25}
+    assert http.get("/api/farmer-reports", headers=bearer("OFFICER"), params={"limit": 0}).status_code == 422
 
 
 def test_officer_can_view_photo_but_farmer_cannot(client):
@@ -248,4 +261,30 @@ def test_failed_database_insert_removes_the_uploaded_photo(client):
     pool.fail_insert = True
     response = post_report(http)
     assert response.status_code == 503
+    assert list(root.iterdir()) == []
+
+
+def oracle_error(code):
+    detail = SimpleNamespace(code=code, message=f"ORA-{code:05d}: raised by the test")
+    return oracledb.DatabaseError(detail)
+
+
+@pytest.mark.parametrize(("code", "expected_status"), [(20002, 409), (20001, 404), (20003, 422)])
+def test_review_oracle_errors_are_mapped_to_http_statuses(client, code, expected_status):
+    http, pool, _ = client
+    pool.review_error = oracle_error(code)
+    response = http.post(
+        "/api/farmer-reports/42/review",
+        headers=bearer("OFFICER"),
+        data={"decision": "RESOLVED"},
+    )
+    assert response.status_code == expected_status
+    assert pool.reviewed is None
+
+
+def test_photo_larger_than_8_mb_returns_413_before_storage(client):
+    http, pool, root = client
+    response = post_report(http, photo=b"x" * (8 * 1024 * 1024 + 1))
+    assert response.status_code == 413
+    assert pool.inserted is None
     assert list(root.iterdir()) == []
