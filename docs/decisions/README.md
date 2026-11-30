@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-35 and Q-21 (30 Nov 2026).
+- **Next free:** D-36 and Q-21 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -60,7 +60,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
 | D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
-
+| D-35 | Farmer app adds report follow-up, not a new chemical workflow | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-35-farmer-app-adds-report-follow-up-not-a-new-chemical-workflow) |
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |

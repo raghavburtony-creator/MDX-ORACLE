@@ -1,18 +1,22 @@
 # Farmer screens
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05](../decisions/scope.md), [D-13, D-16, D-34](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05](../decisions/scope.md), [D-13, D-16, D-34, D-35](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
-- **What it is:** The farmer screens (A9).
-- **In plain words:** Four phone-first prototype screens; confidence-state, source-verification and report changes are planned in #72.
+- **What it is:** The farmer screens (A9), including the planned four-tab shell and report-follow-up screens.
+- **In plain words:** Report keeps the FAREI treatment flow; Home, My Reports and Help add sourced context and report follow-up without a new chemical workflow.
 - **Related files:** [user-flow.md (A3)](user-flow.md) · [endpoints.md (A8)](endpoints.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [agriculture.md (P2.6 safety)](../research/agriculture.md) · [decisions: rules](../decisions/rules.md)
 
 ```mermaid
 flowchart LR
-  S1["1 Crop and problem"] --> S2["2 Three taps"]
-  S2 --> S3["3 Result: product, amount, waits, safety, source"]
-  S4["4 Check my product"]
+  TABS["Home · Report · My Reports · Help"] --> REPORT["Report: crop to FAREI result"]
+  TABS --> HOME["Home: latest report and context"]
+  TABS --> MINE["My Reports: status and timeline"]
+  TABS --> HELP["Help: verified information"]
+  REPORT --> MINE
+  MINE -->|NEEDS_INFO| REPLY["Reply on same report"]
+  REPLY --> MINE
 ```
 
 ## A9 Farmer screens
@@ -30,6 +34,34 @@ flowchart LR
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
 3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
+
+### Farmer app shell and report follow-up (D-35; planned under #77–#82)
+
+The four tabs are **Home**, **Report**, **My Reports** and **Help**. They are a navigation shell around the existing A3 flow, not four different ways to choose a pesticide.
+
+| Tab | Farmer-facing purpose | Ticket |
+|---|---|---|
+| Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
+| Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
+| My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
+| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
+
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. This is planned, not yet implemented on dev.
+
+**Only #65 report statuses are used.** Display the status as text (not colour alone):
+
+| Stored status | Farmer wording |
+|---|---|
+| NEW | Sent |
+| UNDER_REVIEW | An officer is looking at it |
+| NEEDS_INFO | The officer needs more details |
+| VERIFIED | Checked by an officer |
+| REJECTED | Not confirmed |
+| RESOLVED | Closed |
+
+“Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
+
+The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
 
 ### Planned trust-state and report changes (#60 and #72)
 

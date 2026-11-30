@@ -1,20 +1,21 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-34, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [expansion.md](../architecture/expansion.md) (A21)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
-- **What it is:** App rules D-11 to D-18 and D-31 to D-34, plus the flow answers and source/verification guardrails.
-- **In plain words:** Doses still come only from FAREI and AI never chooses treatment; planned photo states distinguish a weak score, close competing scores and an unsupported image.
+- **What it is:** App rules D-11 to D-18 and D-31 to D-35, plus farmer-flow, identity, report-status and source/verification guardrails.
+- **In plain words:** Doses still come only from FAREI and AI never chooses treatment; the farmer app adds four tabs and report follow-up without changing the treatment flow.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, D-31 to D-34, Q-03 to Q-13"] --> A3["A3 flow"]
+  D["D-11 to D-18, D-31 to D-35, Q-03 to Q-13"] --> A3["A3 flow"]
   D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
   D --> A4["A4 photo AI"]
+  D --> A12["A12 identity and privacy"]
   D --> A13["A13 dose"]
 ```
 
@@ -111,6 +112,10 @@ flowchart LR
 - `UNSUPPORTED`: the image is not a leaf photo or its crop is outside the model.
 
 The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. #60 owns the model/API state and held-out evaluation; #72 owns farmer-facing state wording. Until those issues are implemented, the current code still returns ranked suggestions with confidence only and applies the existing 75% warning. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai), [A9](../architecture/screens.md#a9-farmer-screens), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
+
+### D-35 Farmer app adds report follow-up, not a new chemical workflow
+
+**Status:** Decided, 30 Nov 2026 (repo owner). The farmer app has four tabs: Home, Report, My Reports and Help. Report reuses A3's existing crop → problem → confirmation → three taps (only when a FAREI spray treatment exists) → result/advice flow. The other tabs add context, help and report follow-up only; they never add another pesticide, dose, mixing or application workflow. The existing A7 amount-per-tank result remains exactly as A1 and A7 specify. The prototype uses no accounts or phone-number sign-in. Under #77, the phone creates a 128-bit random key on first open, keeps it in IndexedDB and exchanges it for a FARMER token; report ownership is stored as a hash. Raw keys and tokens are never logged. A new phone or cleared browser data creates a new key; reports are not recoverable in the prototype. Use only #65's statuses and the farmer wording in A9; “Checked by an officer” is reserved for VERIFIED. A reply is allowed only while a report is NEEDS_INFO and stays on the same report (#78). “Sent” appears only after the server confirms the report, never for a local draft (#81). Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A9](../architecture/screens.md#a9-farmer-screens), [A12](../architecture/security.md#a12-security-and-privacy), [A21.13](../architecture/expansion.md#a2113-farmer-app-shell-and-report-follow-up).
 
 ### Q-18 Where the symptom sentences come from
 

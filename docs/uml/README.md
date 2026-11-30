@@ -18,7 +18,7 @@ Mermaid diagrams of the app. They **illustrate** the specs; the specs win if the
 | [05-sequence-photo.md](05-sequence-photo.md) | photo diagnosis | A3, A4, A8 |
 | [06-sequence-symptoms.md](06-sequence-symptoms.md) | symptom search | A5, A7, A8 |
 | [07-sequence-recommend.md](07-sequence-recommend.md) | three taps to result | A3, A7, A8, A13 |
-| [08-activity-farmer-flow.md](08-activity-farmer-flow.md) | the whole farmer flow | A3 |
+| [08-activity-farmer-flow.md](08-activity-farmer-flow.md) | four-tab shell, farmer flow and report follow-up | A3, D-35 |
 | [09-sequence-check-product.md](09-sequence-check-product.md) | Check my product | A7, A8 |
 
 **Mermaid rules:** no `;` inside a sequence message, note or `alt` label; quote labels that contain `(`, `)`, `:` or `%`.
