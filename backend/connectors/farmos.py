@@ -128,36 +128,46 @@ class FarmOSConnector:
         field_source_ids: set[str] = set()
         warnings: list[str] = []
 
-        # farmOS land assets form a hierarchy: a root asset is treated as a farm,
-        # and a child asset with a parent land asset is treated as a field.
+        # Resolve roots first so mapping does not depend on JSON:API resource order.
         for source_id, resource in land_assets.items():
+            if _relationship_id(resource, "parent") is not None:
+                continue
             attributes = _attributes(resource)
             name = _optional_text(attributes.get("name"))
             if name is None:
                 warnings.append("A land asset without a name was skipped.")
                 continue
+            farms.append({
+                "source_id": source_id,
+                "name": name,
+                "locality": _optional_text(attributes.get("locality")),
+                "notes": _optional_text(attributes.get("notes")),
+            })
+            farm_source_ids.add(source_id)
+
+        # A child land asset is a field only when its parent resolved to a mapped farm.
+        for source_id, resource in land_assets.items():
             parent_id = _relationship_id(resource, "parent")
-            locality = _optional_text(attributes.get("locality"))
             if parent_id is None:
-                farms.append({
-                    "source_id": source_id,
-                    "name": name,
-                    "locality": locality,
-                    "notes": _optional_text(attributes.get("notes")),
-                })
-                farm_source_ids.add(source_id)
-            elif parent_id in land_assets and parent_id in farm_source_ids:
-                fields.append({
-                    "source_id": source_id,
-                    "farm_source_id": parent_id,
-                    "name": name,
-                    "locality": locality,
-                    "location_precision": "LOCALITY" if locality else "UNKNOWN",
-                    "notes": _optional_text(attributes.get("notes")),
-                })
-                field_source_ids.add(source_id)
-            else:
+                continue
+            if parent_id not in farm_source_ids:
                 warnings.append("A land asset with an unresolved farm parent was skipped.")
+                continue
+            attributes = _attributes(resource)
+            name = _optional_text(attributes.get("name"))
+            if name is None:
+                warnings.append("A land asset without a name was skipped.")
+                continue
+            locality = _optional_text(attributes.get("locality"))
+            fields.append({
+                "source_id": source_id,
+                "farm_source_id": parent_id,
+                "name": name,
+                "locality": locality,
+                "location_precision": "LOCALITY" if locality else "UNKNOWN",
+                "notes": _optional_text(attributes.get("notes")),
+            })
+            field_source_ids.add(source_id)
 
         crop_cycles: list[dict[str, Any]] = []
         cycle_by_plant_id: dict[str, dict[str, Any]] = {}
