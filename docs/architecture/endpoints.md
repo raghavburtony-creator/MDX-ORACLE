@@ -100,7 +100,7 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
 
-**Mock replies and environment:** `APP_ENV` defaults to `production`; set it to `development` explicitly to enable fixed fixture replies and carry both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings, or missing `ml/models/crop_model.onnx` / `labels.json`, stop startup. Production never falls back to mock, stale or fabricated agricultural responses.
+**Mock replies and environment:** `APP_ENV` defaults to `production`. Set it to `development` explicitly to enable fixed fixture replies; each such reply carries both `"mock": true` and `"demo": true`. In production, missing or partial database settings, or missing `ml/models/crop_model.onnx` / `labels.json`, stop startup. Production never falls back to mock, stale or fabricated agricultural responses.
 
 **CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
 
