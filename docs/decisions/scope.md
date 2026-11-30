@@ -1,11 +1,11 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06 · **Details in:** [overview.md](../architecture/overview.md) (A1), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06: what we build and what we leave out.
-- **In plain words:** Three crops, three taps, no crop age question, no GPS, and a list of things not in the prototype.
+- **What it is:** Scope decisions D-01 to D-06 and D-27 to D-29: the prototype and expanded platform boundary.
+- **In plain words:** The 4 December prototype stays bounded, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
 ```mermaid
@@ -16,7 +16,7 @@ flowchart LR
 
 ### D-01 What we build, and what we don't
 
-**Status:** Accepted, 28 Nov 2026 (team). Every other document follows the list in [A1](../architecture/overview.md#a1-what-we-are-building): choose a crop; show the problem (photo or typing); confirm one of up to 3 suggestions; no spray for a virus or a healthy plant; three taps; safety checks; result; Check my product; officer dashboard in APEX.
+**Status:** Accepted, 28 Nov 2026 (team). Amended by D-27. Every other document follows the list in [A1](../architecture/overview.md#a1-what-we-are-building): choose a crop; show the problem (photo or typing); confirm one of up to 3 suggestions; no spray for a virus or a healthy plant; three taps; safety checks; result; Check my product; officer dashboard in APEX. The expanded platform scope is in [A21](../architecture/expansion.md#a21-platform-expansion).
 
 ### D-02 Prototype crops: tomato, chilli and cabbage
 
@@ -28,12 +28,24 @@ flowchart LR
 
 ### D-04 No Spatial or GPS: the app asks about water
 
-**Status:** Accepted. The app asks "Is there a river, stream, pond or drain within 16 m?" instead of using a location. The 16 m is D-18. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow).
+**Status:** Accepted. Superseded by D-28. The farmer still answers "Is there a river, stream, pond or drain within 16 m?" (D-18); the expanded platform also uses sourced district/locality geometry and explicit location precision for aggregation. Spatial is not a legal buffer or a reason to collect GPS by default. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
 
 ### D-05 Three taps: tank size, days to harvest, water within 16 m
 
 **Status:** Accepted, 28 Nov 2026. No questions for a virus, a healthy plant or a problem with no FAREI treatment. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow).
 
+### D-27 The project scope expands to the A21 platform
+
+**Status:** Decided, 30 Nov 2026 (the user). Amends D-01. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
+
+### D-28 Oracle Spatial is in scope; the 16 m question stays
+
+**Status:** Decided, 30 Nov 2026 (the user). Supersedes D-04. Use cited district and locality boundaries with explicit location precision for geographic aggregation. EXACT locations require measured coordinates; do not invent coordinates. The farmer's 16 m water question remains a separate answer and is not replaced by GPS or treated as a legal buffer. Detail: [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
+
+### D-29 Farm/field and environmental data are context
+
+**Status:** Decided, 30 Nov 2026 (the user). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
+
 ### D-06 Not in the prototype
 
-**Status:** Accepted, 28 Nov 2026. Spray diary, whole-field amounts, bee and weather reminders, the "don't repeat the same chemical family" check, French and Kreol. They are next steps. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
+**Status:** Accepted, 28 Nov 2026. Amended by D-29. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check, French and Kreol remain outside the prototype. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
