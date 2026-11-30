@@ -30,6 +30,8 @@ describe("advice-only outcomes (#90)", () => {
     expect(problem.sprayable).toBe(false);
     expect(needsAdviceLookup(problem)).toBe(false);
     expect(adviceMessage(problem)).toBe("No FAREI treatment listed. Contact FAREI.");
+    const screen = renderAdviceScreen(problem, null, vi.fn());
+    expect(screen.textContent).toContain("No FAREI treatment listed. Contact FAREI.");
   });
 
   it("uses database-provided non-chemical advice for a virus", () => {
