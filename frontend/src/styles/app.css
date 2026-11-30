@@ -18,6 +18,16 @@
 .field-label { font-weight: 800; }
 textarea { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: 8rem; padding: var(--space-3); resize: vertical; }
 .supporting-text { margin: 0; }
+.question-group { border: 0; display: grid; gap: var(--space-3); margin: 0; min-inline-size: 0; padding: 0; }
+.question-group legend { color: var(--color-brand-text); font-size: 1.125rem; font-weight: 800; line-height: var(--line-height-tight); margin-block-end: var(--space-2); padding: 0; }
+.choice-grid--compact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.other-tank { display: grid; gap: var(--space-2); }
+.other-tank[hidden] { display: none; }
+.other-tank input { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: var(--touch-target-min); padding: var(--space-3); }
+.other-tank input[aria-invalid="true"] { border-color: var(--color-danger-border); box-shadow: inset 0 0 0 0.0625rem var(--color-danger-border); }
+.field-error { color: var(--color-danger-text); font-weight: 700; margin: 0; }
+.field-error[hidden] { display: none; }
+.taps-form { gap: var(--space-8); }
 .suggestion-card { display: grid; gap: var(--space-4); padding: 0; overflow: hidden; }
 .suggestion-card__media { background: var(--color-surface); min-block-size: 10rem; }
 .suggestion-card__media img { aspect-ratio: 16 / 9; block-size: auto; display: block; inline-size: 100%; object-fit: cover; }

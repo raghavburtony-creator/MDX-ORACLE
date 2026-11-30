@@ -36,6 +36,16 @@ describe("HTTP API client", () => {
       body: JSON.stringify({ crop: "tomato", text: "brown spots" }),
     });
     expect(fetchMock.mock.calls[2]?.[0]).toBe("/api/recommend");
+    expect(fetchMock.mock.calls[2]?.[1]).toMatchObject({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        problem_id: "tomato_early_blight",
+        tank_litres: 16,
+        days_to_harvest: 7,
+        water_nearby: "no",
+      }),
+    });
     expect(fetchMock.mock.calls[3]?.[0]).toBe("/api/check-product?q=A%2BB");
   });
 });
