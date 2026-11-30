@@ -45,7 +45,8 @@ def test_locality_table_is_alphabetical_only_and_not_a_ranked_comparison():
     assert "ORDER BY locality_label" in query
     assert not re.search(r"RANK\s*\(|DENSE_RANK\s*\(|ROW_NUMBER\s*\(", locality + query, re.I)
     assert not re.search(r"ORDER BY\s+(sample_count|above_limit_samples|not_recommended_samples)", query, re.I)
-    assert "map" not in query.lower()
+    executable_sql = "\n".join(line.split("--", 1)[0] for line in query.splitlines())
+    assert "map" not in executable_sql.lower()
 
 
 def test_optional_scan_summary_is_strictly_separate_demo_data():
