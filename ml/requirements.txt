@@ -1,4 +1,4 @@
-# Runtime dependencies for photo diagnosis and the backend ML gate
+# Needed by diagnose.py and the ONNX Runtime leaf-gate inference path
 numpy
 Pillow
 onnxruntime
@@ -6,6 +6,7 @@ onnxruntime
 # Export/training only; never install these in backend/requirements.txt
 torch
 torchvision
+transformers>=4.44
 open_clip_torch==2.32.0
 onnx
 pytest
