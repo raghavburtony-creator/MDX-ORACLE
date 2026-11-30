@@ -20,6 +20,7 @@ import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
 import { createRequestGuard } from "./app/request-guard";
+import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
 import { createRouter, type TabRoute } from "./app/router";
 import type {
@@ -183,7 +184,7 @@ async function analysePhoto(file: File): Promise<void> {
     if (!requests.isCurrent(ticket)) return;
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
-    showConfirmation(suggestions, "photo", reply.demo === true);
+    showConfirmation(suggestions, "photo", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
@@ -201,7 +202,7 @@ async function searchSymptoms(text: string): Promise<void> {
     const reply = await api.symptoms(crop, text);
     if (!requests.isCurrent(ticket)) return;
     if (reply.fallback === "tap_list" || reply.matches.length === 0) return showTapList();
-    showConfirmation(typedSuggestions(reply.matches), "typing", reply.demo === true);
+    showConfirmation(typedSuggestions(reply.matches), "typing", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showTyping);
   }
