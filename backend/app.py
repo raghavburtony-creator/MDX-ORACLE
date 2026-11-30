@@ -198,7 +198,7 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
         load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
-    return {"suggestions": diagnose(data, crop)}
+    return diagnose(data, crop)
 
 
 @app.post("/api/symptoms")
