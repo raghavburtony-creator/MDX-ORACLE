@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** Where each part runs: the VM, the Autonomous AI Database and APEX, all Always Free.
+- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and authenticated APEX app run.
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -13,8 +13,8 @@
 flowchart LR
   subgraph main["Main account, London (Always Free)"]
     vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + ml/models"]
-    db["Autonomous AI Database, cropdb<br/>access list: VM IP + team IPs"]
-    bucket["Object Storage, private<br/>(only if time allows)"]
+    db["Autonomous AI Database, cropdb<br/>governed tables + read-only views"]
+    bucket["Object Storage, private report-photo bucket"]
   end
   subgraph backup["Backup account, London"]
     copy["Same setup, rebuilt from GitHub scripts"]
@@ -22,6 +22,7 @@ flowchart LR
   gh[(GitHub repo)]
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
+  db -->|analytics_ro: SELECT on allow-listed views| db
   gh -->|deploy/ scripts, db/ scripts, data/ CSVs, apex/ export| main
   gh -.->|"move accounts (1-2 hours)"| backup
 ```
