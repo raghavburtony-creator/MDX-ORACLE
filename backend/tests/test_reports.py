@@ -179,8 +179,8 @@ def test_problem_ids_and_locality_precision_are_validated(client):
 
 def test_officer_queue_is_role_protected_and_does_not_expose_owner_hash(client):
     http, _, _ = client
-    assert http.get("/api/officer/farmer-reports", headers=bearer()).status_code == 403
-    response = http.get("/api/officer/farmer-reports", headers=bearer("OFFICER"))
+    assert http.get("/api/farmer-reports", headers=bearer()).status_code == 403
+    response = http.get("/api/farmer-reports", headers=bearer("OFFICER"))
     assert response.status_code == 200
     report = response.json()["reports"][0]
     assert report["report_id"] == 42
@@ -191,8 +191,8 @@ def test_officer_queue_is_role_protected_and_does_not_expose_owner_hash(client):
 def test_officer_can_view_photo_but_farmer_cannot(client):
     http, _, _ = client
     post_report(http)
-    assert http.get("/api/officer/farmer-reports/42/photo", headers=bearer()).status_code == 403
-    response = http.get("/api/officer/farmer-reports/42/photo", headers=bearer("OFFICER"))
+    assert http.get("/api/farmer-reports/42/photo", headers=bearer()).status_code == 403
+    response = http.get("/api/farmer-reports/42/photo", headers=bearer("OFFICER"))
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/png"
     assert response.headers["cache-control"] == "private, no-store"
@@ -202,7 +202,7 @@ def test_officer_can_view_photo_but_farmer_cannot(client):
 def test_review_is_recorded_through_review_pkg(client):
     http, pool, _ = client
     response = http.post(
-        "/api/officer/farmer-reports/42/review",
+        "/api/farmer-reports/42/review",
         headers=bearer("OFFICER"),
         data={"decision": "VERIFIED", "notes": "Checked against the submitted evidence"},
     )
@@ -214,10 +214,21 @@ def test_review_is_recorded_through_review_pkg(client):
     assert response.json()["reviews"][0]["notes"] == "Checked"
 
 
+def test_farmer_token_cannot_review_a_report(client):
+    http, pool, _ = client
+    response = http.post(
+        "/api/farmer-reports/42/review",
+        headers=bearer("FARMER"),
+        data={"decision": "VERIFIED"},
+    )
+    assert response.status_code == 403
+    assert pool.reviewed is None
+
+
 def test_invalid_review_decision_is_rejected_before_database_call(client):
     http, pool, _ = client
     response = http.post(
-        "/api/officer/farmer-reports/42/review",
+        "/api/farmer-reports/42/review",
         headers=bearer("OFFICER"),
         data={"decision": "APPROVED"},
     )
