@@ -15,6 +15,8 @@ A crop and pesticide decision-support app for the Island Innovation Challenge 20
 
 Also: **Check my product** (banned, phasing out, restricted, recommended or unknown) and the **officer dashboard** in APEX. The full flow: [user-flow.md](docs/architecture/user-flow.md) (A3) and [the diagram](docs/uml/08-activity-farmer-flow.md).
 
+**Planned farmer-app shell (D-35, #77–#82):** Home, Report, My Reports and Help. Report keeps the flow above unchanged. My Reports lets a farmer follow their own report and reply only when an officer requests more information. The prototype uses a random key on the phone rather than an account; these additions are planned work, not claims about the current build.
+
 **AI only names the problem.** Every product, dose and waiting time comes from rows typed from the FAREI Guide Agricole 2019 PDF, each with its page number.
 
 ## Oracle technology

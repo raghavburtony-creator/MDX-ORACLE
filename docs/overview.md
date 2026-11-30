@@ -26,13 +26,13 @@ flowchart LR
 |---|---|---|
 | [architecture/README.md](architecture/README.md) | index | Index of the architecture spec: every A-section and the fragment that holds it. |
 | [architecture/overview.md](architecture/overview.md) | A1–A2.2 | What we build (A1) and how the parts fit together (A2). |
-| [architecture/user-flow.md](architecture/user-flow.md) | A3 | The official app flow (A3): from choosing a crop to the treatment result, with its rules. |
+| [architecture/user-flow.md](architecture/user-flow.md) | A3 | The official app flow (A3), four-tab shell and farmer report-follow-up loop. |
 | [architecture/photo-ai.md](architecture/photo-ai.md) | A4 | How the photo AI names the problem (A4). |
 | [architecture/text-ai.md](architecture/text-ai.md) | A5 | How typed symptoms are matched to a problem (A5). |
 | [architecture/database.md](architecture/database.md) | A6–A6.1 | The nine core tables, provenance registry and platform schema families (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
 | [architecture/endpoints.md](architecture/endpoints.md) | A8 | The core farmer requests, platform routes and health check (A8). |
-| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens (A9). |
+| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, four tabs, report statuses and follow-up wording (A9). |
 | [architecture/dashboard.md](architecture/dashboard.md) | A10 | The authenticated seven-page officer application in APEX (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
 | [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
@@ -43,7 +43,7 @@ flowchart LR
 | [architecture/build-steps.md](architecture/build-steps.md) | A17–A17.6 | The build split into steps, one GitHub issue each (A17). |
 | [architecture/risks.md](architecture/risks.md) | A18–A18.1 | Risks and the register of items still marked [verify] (A18). |
 | [architecture/glossary.md](architecture/glossary.md) | A19 | Key terms used across the docs (A19). |
-| [architecture/expansion.md](architecture/expansion.md) | A21–A21.12 | The governed platform expansion: provenance, farm/field, Spatial, knowledge, ingestion, data quality, APEX, environment and roles. |
+| [architecture/expansion.md](architecture/expansion.md) | A21–A21.13 | The governed platform expansion, including the farmer app shell and report-follow-up contract. |
 | [architecture/design-language.md](architecture/design-language.md) | A20 | Visual and interaction rules for accessible, phone-first farmer screens (A20). |
 
 ## Decisions (win over every other doc)
@@ -53,7 +53,7 @@ flowchart LR
 | [decisions/README.md](decisions/README.md) | index | Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc. |
 | [decisions/scope.md](decisions/scope.md) | D-01 to D-06, D-27 to D-29 | Prototype scope, platform expansion, Spatial, farm/field and environmental context. |
 | [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02, D-30, D-33 | Technology decisions, private photo storage, read-only Select AI and production mode. |
-| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification and the recorded flow answers. |
+| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, D-34 to D-35, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification, report follow-up, status wording and the recorded flow answers. |
 | [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26, Q-21 | Account and budget decisions, network access and the laptop wallet test (Q-21). |
 | [decisions/process.md](decisions/process.md) | D-21 to D-25, Q-14 to Q-17 | How the team works: D-21 to D-25 and Q-14 to Q-17. |
 
