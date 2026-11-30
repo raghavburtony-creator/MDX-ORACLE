@@ -151,5 +151,167 @@
     "sprayable": true,
     "description": "Tiny pale dots speckled on the leaves, which may turn bronze or yellow and drop.",
     "photoModel": false
+  },
+  {
+    "id": "chilli_fire_ant",
+    "cropId": "chilli",
+    "name": "Fire ant",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Large groups of red ants gather in a mound near the crop, and worker ants move along trails around the plant base.",
+    "photoModel": false
+  },
+  {
+    "id": "chilli_leaf_miner",
+    "cropId": "chilli",
+    "name": "Leaf miner",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Pale winding tunnels run inside the leaves as small larvae feed between the upper and lower leaf surfaces.",
+    "photoModel": false
+  },
+  {
+    "id": "chilli_mites",
+    "cropId": "chilli",
+    "name": "Mites",
+    "kind": "mite",
+    "sprayable": true,
+    "description": "Leaves develop tiny pale speckles, then bronze or yellow patches; badly affected leaves may dry and fall.",
+    "photoModel": false
+  },
+  {
+    "id": "chilli_thrips",
+    "cropId": "chilli",
+    "name": "Thrips",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Young leaves become distorted with silvery feeding scars and tiny dark specks on the leaf surface.",
+    "photoModel": false
+  },
+  {
+    "id": "chilli_aphid",
+    "cropId": "chilli",
+    "name": "Aphids",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Clusters of small soft-bodied insects gather on new shoots and the underside of leaves, often leaving sticky honeydew.",
+    "photoModel": false
+  },
+  {
+    "id": "chilli_anthracnose",
+    "cropId": "chilli",
+    "name": "Anthracnose",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Sunken dark lesions develop on chilli fruits; diseased fruits stop growing and may drop prematurely.",
+    "photoModel": true
+  },
+  {
+    "id": "chilli_cercospora_leaf_spot",
+    "cropId": "chilli",
+    "name": "Cercospora leaf spot",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Small round or oblong spots begin water-soaked, then turn tan or brown with a dark margin; centres may dry and fall out.",
+    "photoModel": true
+  },
+  {
+    "id": "chilli_leaf_curl_virus",
+    "cropId": "chilli",
+    "name": "Leaf curl virus",
+    "kind": "virus",
+    "sprayable": false,
+    "description": "Leaves may curl, become distorted or show a light-and-dark mosaic; plants can remain stunted and fruit may be misshapen.",
+    "photoModel": true
+  },
+  {
+    "id": "chilli_healthy",
+    "cropId": "chilli",
+    "name": "Healthy plant",
+    "kind": "healthy",
+    "sprayable": false,
+    "description": "No description is available yet.",
+    "photoModel": true
+  },
+  {
+    "id": "cabbage_cutworm",
+    "cropId": "cabbage",
+    "name": "Cutworm",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Young seedlings are clipped at or just below soil level; cutworm caterpillars hide near the soil during the day.",
+    "photoModel": false
+  },
+  {
+    "id": "cabbage_stem_miner",
+    "cropId": "cabbage",
+    "name": "Stem miner",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Larvae tunnel inside young stems or leaf stalks, leaving damaged tissue and weakened or wilting growth.",
+    "photoModel": false
+  },
+  {
+    "id": "cabbage_leaf_miner",
+    "cropId": "cabbage",
+    "name": "Leaf miner",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Pale winding tunnels or blotches appear inside leaves as larvae feed between the upper and lower leaf surfaces.",
+    "photoModel": false
+  },
+  {
+    "id": "cabbage_leaf_caterpillar",
+    "cropId": "cabbage",
+    "name": "Leaf caterpillar",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Caterpillars chew irregular holes in cabbage leaves and leave dark droppings among the damaged foliage.",
+    "photoModel": false
+  },
+  {
+    "id": "cabbage_slugs_snails",
+    "cropId": "cabbage",
+    "name": "Slugs and snails",
+    "kind": "mollusc",
+    "sprayable": true,
+    "description": "Irregular holes are eaten in leaves and shiny slime trails are left on the leaves or nearby soil.",
+    "photoModel": false
+  },
+  {
+    "id": "cabbage_alternaria_leaf_spot",
+    "cropId": "cabbage",
+    "name": "Alternaria leaf spot",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Small dark spots enlarge into tan or black leaf lesions with concentric rings, often starting on older lower leaves.",
+    "photoModel": true
+  },
+  {
+    "id": "cabbage_black_rot",
+    "cropId": "cabbage",
+    "name": "Black rot",
+    "kind": "bacteria",
+    "sprayable": true,
+    "description": "Yellow V-shaped lesions start at leaf margins and move inward; dark veins appear in the affected leaf tissue.",
+    "photoModel": true
+  },
+  {
+    "id": "cabbage_downy_mildew",
+    "cropId": "cabbage",
+    "name": "Downy mildew",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Angular pale or gray leaf spots are bounded by veins, with fuzzy gray growth underneath in cool wet weather.",
+    "photoModel": true
+  },
+  {
+    "id": "cabbage_healthy",
+    "cropId": "cabbage",
+    "name": "Healthy plant",
+    "kind": "healthy",
+    "sprayable": false,
+    "description": "No description is available yet.",
+    "photoModel": true
   }
 ]
