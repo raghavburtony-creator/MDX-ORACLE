@@ -84,7 +84,6 @@ The expanded APEX application has seven pages:
 2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
 3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
 4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
-
 5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
 6. **Data Quality** — governed metrics with record-level drill-down.
 7. **Source Registry** — source title, publisher, document/version, dates and verification status.
