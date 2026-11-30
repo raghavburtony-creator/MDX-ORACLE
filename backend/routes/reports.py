@@ -6,12 +6,14 @@ hash or storage object name. Every review state change goes through Oracle revie
 from io import BytesIO
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Literal
 
 import oracledb
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import Response
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, Field
 from PIL import Image, ImageOps
 
 from backend import auth
@@ -32,12 +34,58 @@ INSERT_REPORT = """
     INSERT INTO farmer_reports
       (owner_hash, crop_id, problem_id, ai_candidate, ai_confidence,
        farmer_confirmed, description, photo_object_name, photo_content_type,
-       locality, location_precision, data_source, demo_flag)
+       locality, location_precision, data_source, demo_flag, client_submission_id)
     VALUES
       (:owner_hash, :crop_id, :problem_id, :ai_candidate, :ai_confidence,
        'Y', :description, :photo_object_name, :photo_content_type,
-       :locality, :location_precision, 'APP', 'N')
-    RETURNING report_id INTO :new_id
+       :locality, :location_precision, 'APP', 'N', :client_submission_id)
+    RETURNING report_id, EXTRACT(YEAR FROM submitted_at) INTO :new_id, :new_year
+"""
+# Issue #78: a repeated Idempotency-Key from the same farmer finds the first report.
+FIND_BY_KEY = """
+    SELECT report_id, EXTRACT(YEAR FROM submitted_at) AS ref_year, status
+      FROM farmer_reports
+     WHERE owner_hash = :owner_hash AND client_submission_id = :client_submission_id
+"""
+# Issue #78: the farmer's own reports. Every query filters by owner_hash from the token.
+MY_REPORTS = """
+    SELECT r.report_id, EXTRACT(YEAR FROM r.submitted_at) AS ref_year, r.crop_id,
+           r.submitted_at, SUBSTR(r.description, 1, 80) AS description, r.status,
+           GREATEST(
+             r.submitted_at,
+             NVL((SELECT MAX(v.reviewed_at) FROM report_reviews v
+                   WHERE v.report_id = r.report_id), r.submitted_at),
+             NVL((SELECT MAX(p.created_at) FROM report_replies p
+                   WHERE p.report_id = r.report_id), r.submitted_at)
+           ) AS last_update
+      FROM farmer_reports r
+     WHERE r.owner_hash = :owner_hash
+     ORDER BY r.submitted_at DESC, r.report_id DESC
+     FETCH FIRST 100 ROWS ONLY
+"""
+MY_REPORT = """
+    SELECT report_id, EXTRACT(YEAR FROM submitted_at) AS ref_year, crop_id, problem_id,
+           description, locality, location_precision, submitted_at, status
+      FROM farmer_reports
+     WHERE report_id = :report_id AND owner_hash = :owner_hash
+"""
+# reviewer_id is never selected: the farmer sees the decision, date and note only.
+MY_REVIEWS = """
+    SELECT reviewed_at, decision, notes
+      FROM report_reviews WHERE report_id = :report_id
+     ORDER BY reviewed_at, review_id
+"""
+MY_REPLIES = """
+    SELECT created_at, body
+      FROM report_replies WHERE report_id = :report_id
+     ORDER BY created_at, reply_id
+"""
+# The status test is part of the INSERT, so a status change cannot slip in between a check
+# and the write.
+INSERT_REPLY = """
+    INSERT INTO report_replies (report_id, body)
+    SELECT report_id, :body FROM farmer_reports
+     WHERE report_id = :report_id AND owner_hash = :owner_hash AND status = 'NEEDS_INFO'
 """
 LIST_REPORTS = """
     SELECT report_id, crop_id, problem_id, ai_candidate, ai_confidence,
@@ -127,6 +175,33 @@ def _delete_stored_photo(storage: PhotoStorage, object_name: str | None) -> None
         logging.getLogger(__name__).warning("Could not clean up an uncommitted report photo.")
 
 
+# ASSUMPTION: the farmer-facing reference is R-<year>-<report number, 6 digits>, worked out
+# from the report, not stored. A reference that does not match a report of the caller is 404.
+REF_PATTERN = re.compile(r"^R-(\d{4})-(\d{6})$")
+# ASSUMPTION: the phone's submission id is 8-64 letters, digits or hyphens (a UUID fits).
+KEY_PATTERN = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+MOCK_REF = "R-2026-000001"
+
+
+def make_ref(year, report_id) -> str:
+    return f"R-{int(year):04d}-{int(report_id):06d}"
+
+
+def _db_error_code(error):
+    return getattr(error.args[0], "code", None) if error.args else None
+
+
+def _find_by_key(pool, owner_hash: str, key: str):
+    rows = _query(pool, FIND_BY_KEY, {"owner_hash": owner_hash, "client_submission_id": key})
+    return rows[0] if rows else None
+
+
+def _already_received(row):
+    return JSONResponse({"report_id": int(row["report_id"]),
+                         "ref": make_ref(row["ref_year"], row["report_id"]),
+                         "status": row["status"], "message": "Already received"}, 200)
+
+
 @router.post("/farmer-reports", status_code=201)
 def submit_report(
     request: Request,
@@ -139,9 +214,16 @@ def submit_report(
     ai_confidence: float | None = Form(default=None, ge=0, le=1),
     locality: str | None = Form(default=None, max_length=120),
     location_precision: PRECISION = Form(default="UNKNOWN"),
+    idempotency_key: str | None = Header(default=None),
     claims: dict = Depends(auth.require_farmer),
 ):
-    """Save a farmer-confirmed report and its validated photo as a private object."""
+    """Save a farmer-confirmed report and its validated photo as a private object.
+
+    With an Idempotency-Key header (the phone's submission id), a repeat from the same farmer
+    returns the first report (200, same ref) and writes nothing (Issue #78).
+    """
+    if idempotency_key is not None and not KEY_PATTERN.fullmatch(idempotency_key):
+        raise HTTPException(422, "Idempotency-Key must be 8 to 64 letters, digits or hyphens.")
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
     if problem_id not in AI_CANDIDATES or not problem_id.startswith(f"{crop}_"):
@@ -155,6 +237,12 @@ def submit_report(
     if location_precision == "UNKNOWN" and locality:
         raise HTTPException(422, "Do not send a locality when location precision is UNKNOWN.")
 
+    if idempotency_key:
+        # Before reading the photo or touching storage: a retry costs nothing.
+        first = _find_by_key(_pool(request), claims["sub"], idempotency_key)
+        if first:
+            return _already_received(first)
+
     data = photo.file.read(MAX_REPORT_PHOTO_BYTES + 1)
     if len(data) > MAX_REPORT_PHOTO_BYTES:
         raise HTTPException(413, "The photo is larger than 8 MB.")
@@ -166,6 +254,7 @@ def submit_report(
         pool = _pool(request)
         with pool.acquire() as connection, connection.cursor() as cursor:
             new_id = cursor.var(oracledb.NUMBER)
+            new_year = cursor.var(oracledb.NUMBER)
             cursor.execute(INSERT_REPORT, {
                 "owner_hash": claims["sub"],
                 "crop_id": crop,
@@ -177,19 +266,31 @@ def submit_report(
                 "photo_content_type": content_type,
                 "locality": locality.strip() if locality else None,
                 "location_precision": location_precision,
+                "client_submission_id": idempotency_key or None,
                 "new_id": new_id,
+                "new_year": new_year,
             })
             connection.commit()
             report_id = int(new_id.getvalue()[0])
+            ref = make_ref(new_year.getvalue()[0], report_id)
     except HTTPException:
         _delete_stored_photo(storage, object_name)
         raise
+    except oracledb.DatabaseError as error:
+        _delete_stored_photo(storage, object_name)
+        # ORA-00001: two sends with the same key raced; the other one won, so answer with it.
+        if idempotency_key and _db_error_code(error) == 1:
+            first = _find_by_key(_pool(request), claims["sub"], idempotency_key)
+            if first:
+                return _already_received(first)
+        logging.getLogger(__name__).warning("Could not save farmer report.")
+        raise HTTPException(503, "The report could not be saved. Please try again.") from None
     except Exception:
         _delete_stored_photo(storage, object_name)
         # Do not log driver text, which can contain connection details or identifiers.
         logging.getLogger(__name__).warning("Could not save farmer report.")
         raise HTTPException(503, "The report could not be saved. Please try again.") from None
-    return {"report_id": report_id, "status": "NEW", "message": "Awaiting verification"}
+    return {"report_id": report_id, "ref": ref, "status": "NEW", "message": "Awaiting verification"}
 
 
 @router.get("/officer/farmer-reports")
@@ -261,3 +362,131 @@ def review_report(
     if not report:
         raise HTTPException(404, "Farmer report not found.")
     return {"report": report[0], "reviews": reviews}
+
+
+# --- My Reports (Issue #78): the farmer's own reports, timeline and reply -----------------
+
+MOCK_SUBMITTED_AT = "2026-11-30T08:00:00+04:00"
+MOCK_ASKED_AT = "2026-11-30T14:00:00+04:00"
+# Shown only when no database is connected, and always flagged `mock: true`. Not a real report.
+MOCK_DETAIL = {
+    "ref": MOCK_REF, "crop": "tomato", "problem_id": "tomato_early_blight",
+    "description": "Brown spots on lower leaves (sample, not a real report)",
+    "locality": None, "location_precision": "UNKNOWN", "created_at": MOCK_SUBMITTED_AT,
+    "status": "NEEDS_INFO",
+    "timeline": [
+        {"kind": "submitted", "at": MOCK_SUBMITTED_AT, "status": "NEW", "note": None},
+        {"kind": "review", "at": MOCK_ASKED_AT, "status": "NEEDS_INFO",
+         "note": "Please send a photo of the underside of the leaf."},
+    ],
+    "officer_reply": {"at": MOCK_ASKED_AT, "status": "NEEDS_INFO",
+                      "note": "Please send a photo of the underside of the leaf."},
+    "open_request": {"at": MOCK_ASKED_AT,
+                     "note": "Please send a photo of the underside of the leaf."},
+}
+
+
+class ReplyRequest(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+
+def _mock_list():
+    return {"reports": [{
+        "ref": MOCK_REF, "crop": MOCK_DETAIL["crop"], "created_at": MOCK_SUBMITTED_AT,
+        "description": MOCK_DETAIL["description"][:80], "status": "NEEDS_INFO",
+        "last_update": MOCK_ASKED_AT}], "mock": True}
+
+
+def _own_report(pool, ref: str, owner_hash: str):
+    """The caller's report for this reference, else 404 (never 403: existence is not leaked)."""
+    match = REF_PATTERN.fullmatch(ref)
+    rows = _query(pool, MY_REPORT, {"report_id": int(match.group(2)), "owner_hash": owner_hash}) \
+        if match else []
+    if not rows or int(rows[0]["ref_year"]) != int(match.group(1)):
+        raise HTTPException(404, "Report not found.")
+    return rows[0]
+
+
+def _detail(pool, report: dict) -> dict:
+    """The report, its timeline and the officer's last words. Never reviewer ids or owner hash."""
+    reviews = _query(pool, MY_REVIEWS, {"report_id": report["report_id"]})
+    replies = _query(pool, MY_REPLIES, {"report_id": report["report_id"]})
+    events = [{"kind": "submitted", "at": report["submitted_at"], "status": "NEW", "note": None}]
+    events += [{"kind": "review", "at": row["reviewed_at"], "status": row["decision"],
+                "note": row["notes"]} for row in reviews]
+    events += [{"kind": "reply", "at": row["created_at"], "status": None, "body": row["body"]}
+               for row in replies]
+    # sorted() is stable: events at the same instant keep submitted, reviews, replies order.
+    events.sort(key=lambda event: event["at"])
+    noted = [event for event in events if event["kind"] == "review" and event["note"]]
+    asked = [event for event in events
+             if event["kind"] == "review" and event["status"] == "NEEDS_INFO"]
+    return {
+        "ref": make_ref(report["ref_year"], report["report_id"]),
+        "crop": report["crop_id"], "problem_id": report["problem_id"],
+        "description": report["description"], "locality": report["locality"],
+        "location_precision": report["location_precision"],
+        "created_at": report["submitted_at"], "status": report["status"],
+        "timeline": events,
+        "officer_reply": ({"at": noted[-1]["at"], "status": noted[-1]["status"],
+                           "note": noted[-1]["note"]} if noted else None),
+        # Only while the officer is still waiting for the farmer's answer.
+        "open_request": ({"at": asked[-1]["at"], "note": asked[-1]["note"]}
+                         if report["status"] == "NEEDS_INFO" and asked else None),
+    }
+
+
+# `mine` is declared before `{ref}` so that it is not read as a reference.
+@router.get("/farmer-reports/mine")
+def my_reports(request: Request, claims: dict = Depends(auth.require_farmer)):
+    """The caller's own reports, newest first. Another farmer's report never appears."""
+    pool = getattr(request.app.state, "pool", None)
+    if pool is None:
+        return _mock_list()
+    rows = _query(pool, MY_REPORTS, {"owner_hash": claims["sub"]})
+    return {"reports": [{
+        "ref": make_ref(row["ref_year"], row["report_id"]), "crop": row["crop_id"],
+        "created_at": row["submitted_at"], "description": row["description"],
+        "status": row["status"], "last_update": row["last_update"]} for row in rows],
+        "mock": False}
+
+
+@router.get("/farmer-reports/{ref}")
+def my_report(ref: str, request: Request, claims: dict = Depends(auth.require_farmer)):
+    pool = getattr(request.app.state, "pool", None)
+    if pool is None:
+        if ref != MOCK_REF:
+            raise HTTPException(404, "Report not found.")
+        return MOCK_DETAIL | {"mock": True}
+    return _detail(pool, _own_report(pool, ref, claims["sub"])) | {"mock": False}
+
+
+@router.post("/farmer-reports/{ref}/reply", status_code=201)
+def reply_to_officer(ref: str, reply: ReplyRequest, request: Request,
+                     claims: dict = Depends(auth.require_farmer)):
+    """The farmer's answer to a NEEDS_INFO request. Never changes the status (review_pkg does)."""
+    body = reply.body.strip()
+    if not body:
+        raise HTTPException(422, "Write your answer before sending.")
+    pool = getattr(request.app.state, "pool", None)
+    if pool is None:
+        if ref != MOCK_REF:
+            raise HTTPException(404, "Report not found.")
+        return MOCK_DETAIL | {"mock": True}  # nothing is written without a database
+    report = _own_report(pool, ref, claims["sub"])
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(INSERT_REPLY, {"report_id": report["report_id"], "body": body,
+                                          "owner_hash": claims["sub"]})
+            written = cursor.rowcount
+            connection.commit()
+    except Exception as error:
+        # Only the type and the Oracle number: never the answer, which is the farmer's text.
+        code = _db_error_code(error) if isinstance(error, oracledb.DatabaseError) else None
+        logging.getLogger(__name__).warning(
+            "Could not save farmer reply (%s, code=%s)", type(error).__name__,
+            code if code is not None else "none")
+        raise HTTPException(503, "Your answer could not be saved. Please try again.") from None
+    if not written:
+        raise HTTPException(409, "The officer is not waiting for an answer on this report.")
+    return _detail(pool, _own_report(pool, ref, claims["sub"])) | {"mock": False}
