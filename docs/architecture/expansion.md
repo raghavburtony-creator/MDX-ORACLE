@@ -32,7 +32,7 @@ flowchart LR
 
 Create a `sources` registry with a stable `source_id`, title, publisher, document type, source document, version, publication/effective dates, supersession details, verification status, verifier, verification time and notes. Link every authoritative row in `treatments`, `substance_status`, `problems` and `residue_samples` to its source and verification metadata. Residue records also retain their source URL. Scans and residue samples carry `data_source` and `demo_flag`, so demonstration data cannot be mistaken for official records.
 
-Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a person who checked a row against its source may mark it VERIFIED. An UNVERIFIED or UNKNOWN record is not safe, approved or recommended; never imply otherwise. A source change or replacement remains traceable. Seed sources include the FAREI Guide Agricole 2019 PDF, the DCC Act banned list, the DCCB phase-out list and each Ministry Pesticides Regulatory Office residue report.
+Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a person who checked a row against its source may mark it VERIFIED. An UNVERIFIED or UNKNOWN record is not safe, approved or recommended; never imply otherwise. A source change or replacement remains traceable. Seed sources include the FAREI Guide Agricole 2019 PDF, the DCC Act banned list, the DCCB phase-out list and each Ministry Pesticides Regulatory Office residue report. Establish the first verified examples for tomato early blight and whitefly against their cited source pages; do not extend VERIFIED status to unreviewed rows.
 
 ### A21.2 Farm and field model
 
@@ -78,12 +78,14 @@ Every summary count must equal the matching records available for drill-down. Ma
 
 ### A21.9 APEX officer application
 
-Replace the single public dashboard with an authenticated seven-page officer application:
+The expanded APEX application has seven pages:
 
 1. **National Overview** — national indicators and links to the records behind every metric.
 2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
 3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
 4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
+
+The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
 5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
 6. **Data Quality** — governed metrics with record-level drill-down.
 7. **Source Registry** — source title, publisher, document/version, dates and verification status.
@@ -108,7 +110,7 @@ Set `APP_ENV=development` or `production`. Development mocks must be marked `moc
 
 Every photo diagnosis returns an explicit state. `UNSUPPORTED` means the image is not a supported leaf photo or its crop is outside the model. For supported inputs, `SUPPORTED` requires top-1 confidence at least 0.75 and top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS`; otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
 
-Use farmer-facing wording such as “Possible issue”. LOW_CONFIDENCE and AMBIGUOUS lead to “Not sure”; UNSUPPORTED says the photo cannot be recognised. The AI candidate is never labelled as an official diagnosis. Evaluate on a held-out set whose image hashes do not occur in training; report top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
+Use farmer-facing wording such as “Possible issue”. LOW_CONFIDENCE and AMBIGUOUS lead to “Not sure”; UNSUPPORTED says the photo cannot be recognised. The AI candidate is never labelled as an official diagnosis. Farmer-facing result screens show the state and confidence clearly, display the source and verification status of advice, and let the farmer send an evidence report through `/api/farmer-reports`; generated labels are never presented as verified. Evaluate on a held-out set whose image hashes do not occur in training; report top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
 
 **Rules that apply to every A21 workstream**
 
