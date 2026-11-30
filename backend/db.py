@@ -9,6 +9,7 @@ Every query is a fixed string with bind variables; typed text only ever goes in 
 """
 
 import os
+import socket
 from pathlib import Path
 
 import oracledb
@@ -92,6 +93,22 @@ def is_unreachable(error):
     full_code = getattr(detail, "full_code", None) or ""
     return (full_code in UNREACHABLE_DPY or full_code.startswith("DPY-6")
             or error_code(error) in UNREACHABLE_ORA)
+
+
+def outage_code(error):
+    """A short code, safe to log, when cropdb cannot be reached; otherwise None.
+
+    Built from the code alone, never from the error's text, which can hold the DSN, host or
+    user (A12).
+    """
+    # python-oracledb 26.2.0 lets a failed host name lookup through unwrapped.
+    if isinstance(error, socket.gaierror):
+        return "name lookup failed"
+    if not is_unreachable(error):
+        return None
+    if error_code(error) in UNREACHABLE_ORA:
+        return f"ORA-{error_code(error):05d}"
+    return error.args[0].full_code
 
 
 def _rows(cursor):
