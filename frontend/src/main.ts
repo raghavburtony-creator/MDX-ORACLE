@@ -10,8 +10,15 @@ import {
   renderProblemTypeScreen,
   renderTypingScreen,
 } from "./screens/crop";
-import { renderTapsScreen, shouldSkipTaps } from "./screens/taps";
-import type { CropId, ProblemRecord, Suggestion, SuggestionOrigin, TapAnswers } from "./types";
+import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
+import type {
+  CropId,
+  ProblemRecord,
+  RecommendReply,
+  Suggestion,
+  SuggestionOrigin,
+  TapAnswers,
+} from "./types";
 
 const appElement = document.querySelector<HTMLElement>("#app");
 if (!appElement) throw new Error("The app container is missing.");
@@ -104,7 +111,10 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 
 function showHandoff(suggestion: Suggestion): void {
   const problem = problemById(suggestion.problemId);
-  if (!problem || shouldSkipTaps(problem)) return showAdviceOnly(problem ?? suggestion);
+  if (!problem || shouldSkipTaps(problem)) {
+    void requestAdviceOnly(problem ?? suggestion, suggestion.problemId);
+    return;
+  }
   showTaps(problem);
 }
 
@@ -121,21 +131,26 @@ function showTaps(problem: ProblemRecord): void {
 async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers): Promise<void> {
   showLoading("Checking suitable treatments");
   try {
-    await api.recommend({ problem_id: problem.id, ...answers });
-    showRecommendationReady(problem);
+    const reply = await api.recommend({ problem_id: problem.id, ...answers });
+    showRecommendationReady(problem, reply);
   } catch (error) {
     showError(error, () => showTaps(problem));
   }
 }
 
-function showRecommendationReady(problem: ProblemRecord): void {
+function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply): void {
+  // ASSUMPTION: issue #11 will replace this acknowledgement with the full result screen.
+  // Until then, use only response metadata and do not invent or partially render treatment facts.
+  const responseNote = reply.mock
+    ? "Demo treatment data is ready for the result screen."
+    : `${reply.treatments.length} treatment option${reply.treatments.length === 1 ? "" : "s"} returned for the result screen.`;
   const section = document.createElement("section");
   section.className = "screen stack";
   section.innerHTML = `
     <div class="state-card" role="status">
       <h2 class="state-title">Advice ready</h2>
       <p><strong>${escapeHtml(problem.name)}</strong></p>
-      <p>The database has checked your three answers. The treatment details open on the result screen.</p>
+      <p>${escapeHtml(responseNote)}</p>
     </div>
     <button type="button" class="button button--secondary">Start again</button>
   `;
@@ -143,14 +158,27 @@ function showRecommendationReady(problem: ProblemRecord): void {
   show(section);
 }
 
-function showAdviceOnly(problem: { name: string; kind: string }): void {
+async function requestAdviceOnly(
+  problem: { name: string; kind: string },
+  problemId: string,
+): Promise<void> {
+  showLoading("Loading non-pesticide advice");
+  try {
+    // Non-sprayable problems cannot return treatment rows. The required A8 fields are neutral
+    // placeholders used only so /api/recommend can return problems.non_chem_advice (Q-20).
+    const reply = await api.recommend(requestWithoutTaps(problemId));
+    showAdviceOnly(problem, reply);
+  } catch (error) {
+    showError(error, () => void requestAdviceOnly(problem, problemId));
+  }
+}
+
+function showAdviceOnly(problem: { name: string; kind: string }, reply: RecommendReply): void {
   const healthy = problem.kind === "healthy";
-  const virus = problem.kind === "virus";
-  const message = healthy
+  const fallback = healthy
     ? "No spray needed."
-    : virus
-      ? "Advice only — no spray. Contact FAREI for the non-chemical steps for this confirmed problem."
-      : "No FAREI treatment listed. Contact FAREI.";
+    : "No pesticide advice is available in this demo. Contact FAREI for non-chemical steps.";
+  const message = reply.advice?.trim() || fallback;
   const section = document.createElement("section");
   section.className = "screen stack";
   section.innerHTML = `
@@ -158,6 +186,7 @@ function showAdviceOnly(problem: { name: string; kind: string }): void {
       <span class="safety-banner__icon" aria-hidden="true">i</span>
       <div class="safety-banner__content">
         <h2 class="banner-title">${escapeHtml(problem.name)}</h2>
+        <p><strong>Advice only. No spray.</strong></p>
         <p>${escapeHtml(message)}</p>
         <p>The three treatment questions were skipped because there is no pesticide amount to calculate.</p>
       </div>

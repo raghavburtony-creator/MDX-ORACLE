@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { problemById } from "../data";
-import { parseOtherTank, renderTapsScreen, shouldSkipTaps } from "./taps";
+import { parseOtherTank, renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./taps";
 
 function click(element: Element | null): void {
   if (!(element instanceof HTMLButtonElement)) throw new Error("Expected a button.");
@@ -14,6 +14,12 @@ function submit(element: HTMLElement): void {
 }
 
 describe("three-tap screen", () => {
+  it("uses the A3 step number", () => {
+    const element = renderTapsScreen("Early blight", vi.fn(), vi.fn());
+    expect(element.textContent).toContain("Step 2");
+    expect(element.textContent).not.toContain("Step 4");
+  });
+
   it("maps the harvest ranges and water answer to the A8 request values", () => {
     const onSubmit = vi.fn();
     const element = renderTapsScreen("Early blight", onSubmit, vi.fn());
@@ -93,6 +99,15 @@ describe("Other tank validation", () => {
 });
 
 describe("no-treatment routing", () => {
+  it("builds the neutral A8 request used only to fetch database advice", () => {
+    expect(requestWithoutTaps("tomato_mosaic_virus")).toEqual({
+      problem_id: "tomato_mosaic_virus",
+      tank_litres: 16,
+      days_to_harvest: 0,
+      water_nearby: "not_sure",
+    });
+  });
+
   it.each(["tomato_mosaic_virus", "tomato_healthy", "tomato_leaf_mold"])(
     "skips all three taps for %s",
     (problemId) => {

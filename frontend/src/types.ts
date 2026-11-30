@@ -48,9 +48,15 @@ export interface RecommendRequest {
 
 export type TapAnswers = Omit<RecommendRequest, "problem_id">;
 
+export interface RecommendReply {
+  treatments: unknown[];
+  advice: string | null;
+  mock: boolean;
+}
+
 export interface ApiClient {
   diagnose(photo: File, crop: CropId): Promise<DiagnoseReply>;
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
-  recommend(request: RecommendRequest): Promise<unknown>;
+  recommend(request: RecommendRequest): Promise<RecommendReply>;
   checkProduct(query: string): Promise<unknown>;
 }

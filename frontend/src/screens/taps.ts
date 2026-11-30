@@ -29,6 +29,15 @@ export function shouldSkipTaps(problem: Pick<ProblemRecord, "sprayable">): boole
   return !problem.sprayable;
 }
 
+export function requestWithoutTaps(problemId: string): RecommendRequest {
+  return {
+    problem_id: problemId,
+    tank_litres: 16,
+    days_to_harvest: 0,
+    water_nearby: "not_sure",
+  };
+}
+
 export function renderTapsScreen(
   problemName: string,
   onSubmit: (answers: TapAnswers) => void,
@@ -40,7 +49,7 @@ export function renderTapsScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 4 · ${escapeHtml(problemName)}</p>
+      <p class="step-label">Step 2 · ${escapeHtml(problemName)}</p>
       <h2 id="taps-title" class="section-title">Three quick questions</h2>
       <p class="section-intro">The database uses these answers to check suitable treatments and the amount for one tank.</p>
     </div>
