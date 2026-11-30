@@ -1,6 +1,6 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-37, D-38, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-37 to D-39, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, D-31 to D-35, D-37, D-38, Q-03 to Q-13"] --> A3["A3 flow"]
+  D["D-11 to D-18, D-31 to D-35, D-37 to D-39, Q-03 to Q-13"] --> A3["A3 flow"]
   D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
@@ -97,7 +97,7 @@ flowchart LR
 
 ### D-31 Authenticated officer roles replace the public APEX page
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. Amended by D-39: the one-page residue dashboard (#21) is public; everything else here still applies. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
 
 ### D-32 Every authoritative record has provenance and verification
 
@@ -124,6 +124,10 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 ### D-38 Check my product recommends only checked rows
 
 **Status:** Decided, 30 Nov 2026 (Bhantoo). Amends D-17. "Check my product" answers "Recommended" only when a treatment row marked VERIFIED has the chemical; a chemical found only in unchecked rows answers "Unknown", with that row's verification status. The legal lists win as before and block **whatever their own verification status**. Treatment advice still shows unchecked rows, each carrying its status ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58)). The match is by chemical, so a brand holding a checked chemical reads "Recommended" although `trade_names` rows have no status of their own. Detail: [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov), [A21.1](../architecture/expansion.md#a211-provenance-and-verification).
+
+### D-39 The one-page residue dashboard is public
+
+**Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. D-31 still applies to the seven-page officer app (#73), the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
 
 ### Q-18 Where the symptom sentences come from
 
