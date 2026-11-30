@@ -2,6 +2,7 @@
 
 from collections import deque
 from dataclasses import dataclass
+from ipaddress import ip_address
 import os
 from threading import Lock
 from time import monotonic
@@ -16,6 +17,7 @@ class Settings:
     app_env: str
     cors_origins: tuple[str, ...]
     rate_limit_per_minute: int
+    trusted_proxy_ips: frozenset[str]
 
 
 def get_settings(environ=None):
@@ -68,10 +70,21 @@ def get_settings(environ=None):
     if rate_limit < 1:
         raise RuntimeError("RATE_LIMIT_PER_MINUTE must be a positive integer.")
 
+    trusted_proxy_ips = set()
+    for value in environ.get("TRUSTED_PROXY_IPS", "").split(","):
+        value = value.strip()
+        if not value:
+            continue
+        try:
+            trusted_proxy_ips.add(ip_address(value).compressed)
+        except ValueError as error:
+            raise RuntimeError("TRUSTED_PROXY_IPS must contain exact IP addresses.") from error
+
     return Settings(
         app_env=app_env,
         cors_origins=tuple(origins),
         rate_limit_per_minute=rate_limit,
+        trusted_proxy_ips=frozenset(trusted_proxy_ips),
     )
 
 
@@ -85,6 +98,14 @@ class RateLimiter:
         self.window_seconds = window_seconds
         self._requests = {}
         self._lock = Lock()
+
+    def set_limit(self, limit):
+        """Update the configured limit without replacing the shared limiter instance."""
+        if limit < 1:
+            raise ValueError("The rate limit must be positive.")
+        with self._lock:
+            self.limit = limit
+            self._requests.clear()
 
     def allow(self, key):
         now = monotonic()
