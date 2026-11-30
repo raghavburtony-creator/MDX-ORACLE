@@ -42,3 +42,10 @@ Logic sits in the database so the backend stays thin, the APEX app can reuse it,
 | "14+" days to harvest | Counts as 14, so products with a longer wait before harvest are hidden | [D-14](../decisions/rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | One product shown | `allowed_treatments` returns every allowed product in order; the screen shows the first and puts the rest behind "More options". The order is `sort_order` from `allowed_treatments` ([Q-04](../decisions/rules.md#q-04-how-the-best-product-is-chosen)) | [D-16](../decisions/rules.md#d-16-show-one-product-the-rest-behind-more-options) |
 | Check my product | When a name matches more than one status, the legal status wins: Banned > Phasing out > Restricted > Recommended > Unknown | [D-17](../decisions/rules.md#d-17-check-my-product-the-legal-status-wins) |
+
+
+### Result-screen display rules (#11)
+
+The result screen preserves the row order returned by `allowed_treatments`: the first available row is expanded and later available rows sit behind **More options**. Rows with `hide_reason` are never shown as treatment options. A `HARVEST_WAIT` row says **“Hidden: needs N days before harvest”** using its FAREI `phi_days`; a `PHASE_OUT` row says **“Being phased out”**, never “banned”. A `BANNED` row is hidden with a generic restriction explanation. A restricted row stays available but carries the permit warning.
+
+Amounts, partner-product amounts, intervals, notes, re-entry hours, pre-harvest days and printed source pages are displayed only when present in the returned database row. A missing waiting-time value is **“Unknown — not given by FAREI”**, never zero. The frontend does not calculate doses; the database's `amount_per_tank` and `partner_amount_per_tank` are the display values. Mock API replies are marked as demonstration-only and must not be used for real spraying.
