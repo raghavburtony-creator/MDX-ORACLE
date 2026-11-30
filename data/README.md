@@ -1,15 +1,15 @@
 # Data files
 
-Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Every other treatment row is `UNVERIFIED`: the app's replies label it "Not yet checked", but no screen shows that label yet (#72). Don't quote those doses in the pitch until the checklist below is signed.
+Updated 30 Nov 2026 for Issue #17 (residue results: see [below](#residue-results)). The original 15 tomato early-blight and whitefly rows checked by Dhruv remain the only treatment rows marked `VERIFIED`. All 87 newly added chilli and cabbage treatment rows are `UNVERIFIED` until a person compares every column with its printed FAREI page. Do not present their doses as verified advice or quote them in the pitch until the checklist below is signed.
 
 | File | Rows | Source |
 |---|---|---|
 | `sources.csv` | 7 (one per document or product page) | FAREI, the two SAPReF legal-list copies, three residue reports and the MCAF Paraquat 276 SL product page |
-| `crops.csv` | 1 (tomato) | FAREI p.425 |
-| `problems.csv` | 17 | FAREI p.425-437; names from [ml/README.md](../ml/README.md) and [A6.1](../docs/architecture/database.md#a61-pest-problem-names-add-to-problems-they-use-typed-symptoms) |
-| `treatments.csv` | 91 | FAREI p.429-436 |
-| `symptoms.csv` | 33 | University, government and Pacific island fact sheets, one link per row (not FAREI) |
-| `trade_names.csv` | 89 | FAREI p.446-450 (products with a tomato chemical, plus "Match 240 EC") |
+| `crops.csv` | 3 (tomato, chilli, cabbage) | FAREI p.425, 364 and 165 |
+| `problems.csv` | 35 (17 tomato, 9 chilli, 9 cabbage) | FAREI crop chapters; ids from [ml/README.md](../ml/README.md) and [A6.1](../docs/architecture/database.md#a61-pest-problem-names-add-to-problems-they-use-typed-symptoms) |
+| `treatments.csv` | 178 (91 tomato, 49 chilli, 38 cabbage) | FAREI p.168-172, 367-372 and 429-436 |
+| `symptoms.csv` | 49 | University, government and agricultural fact sheets, one linked symptom sentence per non-healthy problem; not FAREI |
+| `trade_names.csv` | 111 | FAREI p.446-450; additional active ingredients and product examples needed by chilli and cabbage treatments |
 | `substance_status.csv` | 73 printed banned entries (74 chemicals: two entries name two each, one is listed twice), 25 phase-out chemicals, 10 other spellings and 1 MCAF restricted entry (110 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies; MCAF [Paraquat 276 SL product page](https://mcafcoop.com/product/paraquat-276-sl/) (21 May 2024) |
 | `residue_samples.csv` | 107 (one per sample, with or without a pesticide) | Pesticides Regulatory Office reports: [Oct 2025](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202025/Website%20%20REPORT%20PRA%20results%20OCT%202025.pdf), [May 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May%202026_updated_08_09_2026.pdf), [June 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf) |
 | `residue_detections.csv` | 133 (one per pesticide found) | Same reports |
@@ -20,7 +20,7 @@ The MCAF record is deliberately narrow: the Paraquat 276 SL page identifies its 
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
-To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change). A new report also needs a row in `sources.csv`: run `db/03_seed_tomato.sql` and `db/04_embeddings.sql` before `06`, and raise the source count (7) in `db/check_seed.sql`, `db/check_rebuild.sql`, `db/check_provenance.sql` and `db/tests/test_provenance.py`.
+To change crop data: edit the CSV, run `python db/make_seed.py`, then `python -m pytest db/tests`. In Oracle, run `db/03_seed.sql` and immediately `db/04_embeddings.sql`; each seed reload clears all symptom embeddings for all crops. Update `db/check_seed.sql` and `db/check_rebuild.sql` whenever row counts change. For residue files, run `db/06_seed_residue.sql` and update `db/check_residue.sql` (and `db/check_rebuild.sql` if counts change). A new source also needs the source count updated in `db/check_seed.sql`, `db/check_rebuild.sql`, `db/check_provenance.sql` and `db/tests/test_provenance.py`.
 
 ## Source and verification columns
 `problems`, `treatments`, `substance_status` and `residue_samples` name their document (`source_id`, from `sources.csv`) and a `verification_status`: `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` or `UNKNOWN` ([D-32](../docs/decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)). `residue_samples` also say where they came from (`data_source`) and whether they are demo data (`demo_flag`). `trade_names`, `symptoms`, `crops` and `residue_detections` have no status of their own.
@@ -34,15 +34,21 @@ Compare every row with the PDF page, then sign.
 
 | Page | What to compare | Rows | Checked by | Date |
 |---|---|---|---|---|
+| 165-167 | Cabbage chapter and problem names | 9 problem records | | |
+| 168-170 | Cabbage pest treatment rows, product labels and bait instructions | 28 treatment rows | | |
+| 171-172 | Cabbage disease treatments, advice and waiting times | 10 treatment rows | | |
+| 364-366 | Chilli chapter and problem names | 9 problem records | | |
+| 367-369 | Chilli pest treatments, product labels, intervals and waiting times | 40 treatment rows | | |
+| 370-372 | Chilli disease treatments, advice and waiting times | 9 treatment rows | | |
 | 429 | Biological pest products | 9 | | |
 | 430 | Biological pest products | 19 | | |
 | 431 | Biological pest products | 17 | | |
 | 432 | Biological (mites) and chemical pest products | 20 | | |
 | 433 | Chemical pest products | 16 | | |
 | 434-436 | Disease products and advice | 10 | | |
-| 446-450 | Trade names and chemical families | 89 | | |
+| 446-450 | Trade names and chemical families | 111 | | |
 | Legal lists + MCAF | Every name and status; the restricted entry is product-specific | 110 | | |
-| Symptoms | Each sentence against its link in `symptoms.csv` | 33 | | |
+| Symptoms | Each sentence against its link in `symptoms.csv` | 49 | | |
 | Residue Oct 2025 | Every sample and pesticide against the report | 29 + 14 | | |
 | Residue May 2026 | Every sample and pesticide against the report | 34 + 53 | | |
 | Residue June 2026 | Every sample and pesticide against the report | 44 + 66 | | |
@@ -60,8 +66,8 @@ Compare every row with the PDF page, then sign.
 
 | Partner product | Rows | Ingredient | FAREI page |
 |---|---|---|---|
-| Codacide oil | 4 | Canola oil (printed as "Huile de canola") | p.430-432 |
-| Complement Super | 1 | **Not named, so left empty:** footnote 4 on the page says only "Un adjuvant" (a helper product) | p.436 |
+| Codacide oil | 6 | Canola oil (printed as "Huile de canola") | p.368, 430-432 |
+| Complement Super | 3 | **Not named, so left empty:** FAREI describes it as an adjuvant, without naming its ingredient | p.172, 372 and 436 |
 
 Read on 29 Nov 2026 by an AI from the PDF's text. On 30 Nov Dhruv confirmed the Complement Super row (p.436) and the Natrasoap row with Codacide oil (p.430). The other three Codacide oil rows are not checked by a person.
 
@@ -73,10 +79,10 @@ Read on 29 Nov 2026 by an AI from the PDF's text. On 30 Nov Dhruv confirmed the 
 5. **Thiodicarb:** the phase-out list says "375 g/L". It is loaded as all thiodicarb.
 
 ## Symptom sentences
-FAREI p.451-473 has only photo captions, so these sentences are our own words from the pages linked in `symptoms.csv`. The links are not loaded into the database. The sentences say what a farmer sees; no dose or treatment comes from these pages. `tomato_healthy` has none.
+FAREI p.451-473 has only photo captions, so these sentences are our own words from the pages linked in `symptoms.csv`. The links are not loaded into the database. The sentences say what a farmer sees; no dose or treatment comes from these pages. Healthy plant records have no symptom sentence.
 
 Points for the checker:
-- The pages come from the USA, the Pacific islands and Europe, not Mauritius.
+- The pages come from the USA, the Pacific islands and Europe, not Mauritius. The new chilli and cabbage descriptions also use university and national agricultural extension fact sheets; they describe visible signs, not FAREI treatment rules.
 - Pages that did not load were replaced: early blight and bacterial spot (University of Wisconsin), target spot and fruit caterpillar (Pacific Pests, Pathogens & Weeds), mosaic virus (Cornell), spider mites (UC IPM).
 - Species may differ from FAREI's. The mealybug page does not name the species, the spider mite page is not about tomato, the aphid page covers tomato aphids in general (FAREI names the potato aphid), and the leaf miner page names two *Liriomyza* species.
 - Thrips: the first sentence comes from a page about western flower and onion thrips, not FAREI's *Ceratothripoides brunneus*; the second comes from a page that covers it.
