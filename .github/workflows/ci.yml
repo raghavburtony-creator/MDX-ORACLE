@@ -68,7 +68,7 @@ jobs:
       - run: pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0 playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
       - run: python -m pytest ml/tests -q
-      - run: python ml/compare_photo_resize.py
+      - run: python ml/probe_photo_resize.py
 
   db:
     name: db tests
