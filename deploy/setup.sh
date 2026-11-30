@@ -85,15 +85,34 @@ chmod -R a+rX "$app/backend" "$app/ml" "$app/frontend"
 [[ -x $app/.venv/bin/pip ]] || python3 -m venv "$app/.venv"
 "$app/.venv/bin/pip" install --quiet -r "$app/backend/requirements.txt"
 
-# Empty settings mean mock replies. Fill them in on the VM (A11); readable by the app only.
+# The checked-in template is for local development. A deployed VM must fail closed:
+# never start the service in fixture/mock mode, and keep credentials only on this VM.
 [[ -f $app/.env ]] || cp "$src/env.example" "$app/.env"
+if grep -q '^APP_ENV=' "$app/.env"; then
+  sed -i 's/^APP_ENV=.*/APP_ENV=production/' "$app/.env"
+else
+  printf '\nAPP_ENV=production\n' >> "$app/.env"
+fi
 chown root:cropapp "$app/.env"
 chmod 640 "$app/.env"
 
 install -m 644 "$src/deploy/cropapp.service" /etc/systemd/system/cropapp.service
 systemctl daemon-reload
-systemctl enable cropapp
-systemctl restart cropapp
+
+has_env_value() {
+  grep -Eq "^$1=[^[:space:]]" "$app/.env"
+}
+database_configured=false
+if has_env_value DB_USER && has_env_value DB_PASSWORD && has_env_value DB_DSN; then
+  systemctl enable cropapp
+  systemctl restart cropapp
+  database_configured=true
+else
+  # A failed/missing database configuration must not expose fixture advice on the VM.
+  systemctl disable --now cropapp >/dev/null 2>&1 || true
+  echo "Backend installed but not started: set DB_USER, DB_PASSWORD and DB_DSN in /opt/cropapp/.env." >&2
+  echo "Then run: sudo systemctl enable --now cropapp" >&2
+fi
 
 new_caddyfile=$(mktemp)
 sed "s/__DOMAIN__/$domain/" "$src/deploy/Caddyfile" >"$new_caddyfile"
@@ -103,12 +122,16 @@ rm "$new_caddyfile"
 systemctl enable caddy
 systemctl reload-or-restart caddy
 
-for _ in $(seq 30); do
-  curl -fsS -o /dev/null http://127.0.0.1:8000/ 2>/dev/null && break
-  sleep 1
-done
-if ! curl -fsS -o /dev/null http://127.0.0.1:8000/; then
-  journalctl -u cropapp -n 30 --no-pager >&2
-  exit 1
+if [[ $database_configured == true ]]; then
+  for _ in $(seq 30); do
+    curl -fsS -o /dev/null http://127.0.0.1:8000/ 2>/dev/null && break
+    sleep 1
+  done
+  if ! curl -fsS -o /dev/null http://127.0.0.1:8000/; then
+    journalctl -u cropapp -n 30 --no-pager >&2
+    exit 1
+  fi
+  echo "The app is running. From another machine, check: curl -I https://$ip.sslip.io (or $ip.nip.io)"
+else
+  echo "Caddy is ready; the backend stays disabled until production database settings are supplied."
 fi
-echo "The app is running. From another machine, check: curl -I https://$ip.sslip.io (or $ip.nip.io)"
