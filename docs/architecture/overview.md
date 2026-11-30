@@ -31,7 +31,7 @@ Agreed 28 Nov 2026. Every other document follows this list.
 6. Safety checks: hide banned and phased-out products, and products needing a longer wait before harvest. Near water: natural products first, with a warning.
 7. Result: FAREI treatment, amount per tank, waiting times, safety steps, FAREI page number. With every amount: "Spray until the leaves are evenly wet; stop before they drip" (p.35) and "For a bigger field, refill and add the same amount each time" (mix only what you need, p.29).
 8. Check my product: type a product name and see whether it is banned, being phased out, restricted, recommended or unknown.
-9. Officer dashboard (Oracle APEX): the Ministry's pesticide test results.
+9. Residue dashboard (Oracle APEX), public with no sign-in ([D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public)): the Ministry's pesticide test results.
 
 **Not building now (next steps)**
 - Chilli and cabbage (shown as "Coming soon", D-40)
@@ -60,7 +60,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 | Questions | Tank size, days to harvest, water within 16 m |
 | Result | As in Final user flow |
 | Check my product | One small page |
-| Officer dashboard | One APEX page: 2 charts and a table from 3 months of PRO residue reports. Optional chart of problems reported through the app, labelled demo data |
+| Residue dashboard | One public APEX page ([D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public)): 2 charts and a table from 3 months of PRO residue reports. Problems reported through the app (demo data) are not on it |
 | Deployment | One Always Free database and one VM, HTTPS link, GitHub repo, README |
 
 **Screens:** (1) crop, photo or typing, and confirm; (2) three taps; (3) result; plus Check my product.
@@ -82,7 +82,7 @@ We only need a **working prototype** that judges can open and that meets the gui
                                          │ SQL (python-oracledb)
                           ┌──────────────▼───────────────┐
  ┌──────────────┐  HTTPS  │ Autonomous AI Database       │
- │ Officer      │────────▶│  tables, text AI + Vector    │
+ │ Anyone       │────────▶│  tables, text AI + Vector    │
  │ (browser)    │  APEX   │  Search, PL/SQL legal filter │
  └──────────────┘         │  and dose, APEX dashboard    │
                           └──────────────────────────────┘
@@ -101,7 +101,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 | Photo AI | `ml/diagnose.py` with `onnxruntime` | Suggests leaf problems from a photo |
 | Photo storage | OCI Object Storage, private bucket | Stores report photos through the backend storage interface; no public objects |
 | Hosting | One Compute VM (Ubuntu, Always Free), Caddy for HTTPS | Public link for judges |
-| Officer dashboard | Oracle APEX in the same database | Residue results |
+| Residue dashboard | Oracle APEX in the same database | Residue results |
 | Code | GitHub repo | Required for submission |
 
 TypeScript screens and a Python backend are expected; confirm with whoever builds them.

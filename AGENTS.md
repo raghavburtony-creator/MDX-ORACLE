@@ -2,7 +2,7 @@
 
 Instructions for every coding agent in this repo, **Claude Code and Codex**. Edit this file, not `CLAUDE.md` (which imports it). Codex reads only this file.
 
-Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, taps three answers, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's residue test results on an Oracle APEX dashboard. Team of 5 in Mauritius. **In-person pitch: Friday 4 December 2026.** We only need a **working prototype**.
+Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, taps three answers, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. A public Oracle APEX page shows the Ministry's residue test results. Team of 5 in Mauritius. **In-person pitch: Friday 4 December 2026.** We only need a **working prototype**.
 
 ## Read these first
 
@@ -47,7 +47,7 @@ Files depend on each other. **When you change a file, check and update its relat
 - **Q-01 superseded by D-30:** report photos use a private Object Storage bucket; Select AI is limited to approved read-only `v_*` views.
 - **D-32:** every authoritative record carries provenance and a verification state; UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
 - **D-33:** production fails closed without DB settings or the required photo model; mock answers are development-only and visibly marked as demo data.
-- Officer/APEX data are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes.
+- Officer data and the seven-page officer app are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes. The one-page residue dashboard is public (D-39).
 - Evidence: the Ministry's Pesticides Regulatory Office residue reports. In May-June 2026, 7 of 78 samples were above the legal limit and 34 had pesticides not recommended for that crop. The main problem is **wrong crop or too high a dose**, not banned products.
 - **Don't claim pesticides cause the rise in cancer in Mauritius** (not proven). Cite IARC classifications instead (e.g. lindane Group 1).
 - Arpent = 4,220.87 m²; perche = 42.2087 m² (FAREI p.viii).
