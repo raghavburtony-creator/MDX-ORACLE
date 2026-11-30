@@ -15,3 +15,6 @@ __pycache__/
 # Frontend build output and installed packages
 frontend/node_modules/
 frontend/dist/
+
+# Private local report photos (development only)
+backend/.private-report-photos/
