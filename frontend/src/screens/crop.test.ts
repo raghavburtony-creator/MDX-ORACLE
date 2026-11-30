@@ -8,6 +8,7 @@ describe("PWA entry controls", () => {
     expect(screen.textContent).toContain("Install the app");
     screen.querySelector<HTMLButtonElement>("[data-install]")?.click();
     expect(install).toHaveBeenCalledOnce();
+    expect(screen.querySelector("[data-install]")?.textContent).not.toContain("${");
     expect(renderCropScreen(vi.fn()).querySelector("[data-install-hint]")).toBeNull();
   });
 

@@ -132,7 +132,7 @@ docs/       decisions/ (index + topic files), architecture/ (A1–A21, including
 ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
 db/ data/   SQL scripts, loader and tests; FAREI data and legal lists (db/README.md) (Bhantoo)
 backend/    FastAPI, the four requests (mock replies without DB settings)            (Roni, Ismail)
-frontend/   to come: TypeScript screens                                             (Shruti)
+frontend/   TypeScript farmer screens, PWA shell, four-tab navigation and i18n     (Shruti)
 apex/ deploy/  to come: the exported APEX app; Caddy, service file, setup script    (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
 .github/    CODEOWNERS, issue and PR templates, CI

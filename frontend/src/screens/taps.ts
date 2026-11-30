@@ -1,4 +1,5 @@
 import { escapeHtml } from "../html";
+import { t } from "../i18n";
 import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
 
 type DaysToHarvest = RecommendRequest["days_to_harvest"];
@@ -12,10 +13,10 @@ const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
   { label: "14+", value: 14 },
 ];
 
-const WATER_CHOICES: ReadonlyArray<{ label: string; value: WaterNearby }> = [
-  { label: "Yes", value: "yes" },
-  { label: "No", value: "no" },
-  { label: "Not sure", value: "not_sure" },
+const WATER_CHOICES: ReadonlyArray<{ key: "taps.yes" | "taps.no" | "taps.notSure"; value: WaterNearby }> = [
+  { key: "taps.yes", value: "yes" },
+  { key: "taps.no", value: "no" },
+  { key: "taps.notSure", value: "not_sure" },
 ];
 
 export function parseOtherTank(value: string): number | null {
@@ -47,42 +48,42 @@ export function renderTapsScreen(
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "taps-title");
   section.innerHTML = `
-    <button type="button" class="back-button" data-back>← Back</button>
+    <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">Step 2 · ${escapeHtml(problemName)}</p>
-      <h2 id="taps-title" class="section-title">Three quick questions</h2>
-      <p class="section-intro">The database uses these answers to check suitable treatments and the amount for one tank.</p>
+      <p class="step-label">${t("common.stepTwo")} · ${escapeHtml(problemName)}</p>
+      <h2 id="taps-title" class="section-title">${t("taps.title")}</h2>
+      <p class="section-intro">${t("taps.intro")}</p>
     </div>
     <form class="stack taps-form" data-form novalidate>
       <fieldset class="question-group">
-        <legend>What size is your spray tank?</legend>
+        <legend>${t("taps.tankQuestion")}</legend>
         <div class="choice-grid choice-grid--compact" data-tank-choices>
-          <button type="button" class="choice-card" data-tank="16" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">16 L</span></button>
-          <button type="button" class="choice-card" data-tank="20" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">20 L</span></button>
-          <button type="button" class="choice-card" data-tank="other" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">Other</span></button>
+          <button type="button" class="choice-card" data-tank="16" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank16")}</span></button>
+          <button type="button" class="choice-card" data-tank="20" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank20")}</span></button>
+          <button type="button" class="choice-card" data-tank="other" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tankOther")}</span></button>
         </div>
         <div class="other-tank" data-other-field hidden>
-          <label class="field-label" for="other-tank">Tank size in litres</label>
+          <label class="field-label" for="other-tank">${t("taps.tankLitres")}</label>
           <input id="other-tank" name="other-tank" type="text" inputmode="numeric" autocomplete="off" aria-describedby="other-tank-help other-tank-error" />
-          <p id="other-tank-help" class="supporting-text">Enter a whole number from 1 to 50.</p>
-          <p id="other-tank-error" class="field-error" role="alert" hidden>Enter a whole number from 1 to 50.</p>
+          <p id="other-tank-help" class="supporting-text">${t("taps.tankHelp")}</p>
+          <p id="other-tank-error" class="field-error" role="alert" hidden>${t("taps.tankError")}</p>
         </div>
       </fieldset>
 
       <fieldset class="question-group">
-        <legend>How many days until harvest?</legend>
-        <p class="supporting-text">Choose the range that includes your planned harvest day.</p>
+        <legend>${t("taps.daysQuestion")}</legend>
+        <p class="supporting-text">${t("taps.daysHelp")}</p>
         <div class="choice-grid choice-grid--compact" data-days-choices></div>
       </fieldset>
 
       <fieldset class="question-group">
-        <legend>Is there water within 16 m (about 20 steps)?</legend>
-        <p class="supporting-text">This is a cautious safety check, not a legal spraying distance.</p>
+        <legend>${t("taps.waterQuestion")}</legend>
+        <p class="supporting-text">${t("taps.waterHelp")}</p>
         <div class="choice-grid choice-grid--compact" data-water-choices></div>
       </fieldset>
 
       <div class="primary-action-area">
-        <button class="button button--primary" type="submit" disabled>Check treatments</button>
+        <button class="button button--primary" type="submit" disabled>${t("taps.submit")}</button>
       </div>
     </form>
   `;
@@ -151,7 +152,7 @@ export function renderTapsScreen(
 
   const waterContainer = section.querySelector<HTMLElement>("[data-water-choices]");
   for (const choice of WATER_CHOICES) {
-    const button = choiceButton(choice.label, `water-${choice.value}`);
+    const button = choiceButton(t(choice.key), `water-${choice.value}`);
     button.addEventListener("click", () => {
       if (waterContainer) selectButton(waterContainer, button);
       waterNearby = choice.value;

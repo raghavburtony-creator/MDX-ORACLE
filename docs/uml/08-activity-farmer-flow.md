@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** on `dev`, the existing crop/photo/typing flow is present, but the four-tab shell, device-key identity and report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the four-tab shell (#79), the result screen (#98/#11) and Check my product (#12) are in this branch; device-key identity and the report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
 
 ```mermaid
 flowchart TD
@@ -19,6 +19,7 @@ flowchart TD
   TAB -->|My Reports| LIST["List this farmer reports"]
   TAB -->|Help| HELP["Verified information and support"]
   HOME -->|Report a crop problem| A
+  A -->|Check my product| CP["Check my product: type a product name, see its legal status. Back returns to the crop list"]
   A --> A1{Checked problem data exists?}
   A1 -->|no| A2[Disabled: Coming soon]
   A1 -->|yes| B{What do you see?}

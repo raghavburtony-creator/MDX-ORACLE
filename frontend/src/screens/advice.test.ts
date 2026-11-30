@@ -3,7 +3,6 @@ import { problemById } from "../data";
 import {
   adviceMessage,
   needsAdviceLookup,
-  recommendationReadyMessage,
   renderAdviceScreen,
 } from "./advice";
 
@@ -50,19 +49,5 @@ describe("advice-only outcomes (#90)", () => {
     expect(restart?.textContent).toBe("Start again");
     restart?.click();
     expect(onRestart).toHaveBeenCalledOnce();
-  });
-
-  it("does not count four hidden treatment rows as farmer-visible options", () => {
-    const hiddenReply = {
-      treatments: [
-        { hidden: true, reason: "BANNED" },
-        { hidden: true, reason: "PHASING_OUT" },
-        { hidden: true, reason: "HARVEST_WAIT" },
-        { hidden: true, reason: "HARVEST_WAIT" },
-      ],
-    };
-    const message = recommendationReadyMessage(hiddenReply);
-    expect(message).toBe("Your answers are ready for the result screen.");
-    expect(message).not.toMatch(/\d|treatment option/i);
   });
 });

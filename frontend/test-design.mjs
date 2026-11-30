@@ -6,6 +6,10 @@ import { dirname, join } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const tokens = readFileSync(join(here, "src/styles/tokens.css"), "utf8");
 const components = readFileSync(join(here, "src/styles/components.css"), "utf8");
+const appStyles = readFileSync(join(here, "src/styles/app.css"), "utf8");
+const navigation = readFileSync(join(here, "src/components/bottom-nav.ts"), "utf8");
+const wording = readFileSync(join(here, "src/i18n/en.ts"), "utf8");
+const frenchWording = readFileSync(join(here, "src/i18n/fr.ts"), "utf8");
 const html = readFileSync(join(here, "design.html"), "utf8");
 
 const tokenValues = new Map(
@@ -61,6 +65,15 @@ assert.match(tokens, /--font-size-metric:\s*1\.5rem;/);
 assert.match(tokens, /prefers-reduced-motion:\s*reduce/);
 assert.match(components, /min-block-size:\s*var\(--touch-target-min\)/);
 assert.match(components, /gap:\s*var\(--touch-target-gap\)/);
+
+
+assert.match(appStyles, /\.bottom-nav\s*\{[^}]*position:\s*fixed/s);
+assert.match(appStyles, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+assert.match(appStyles, /env\(safe-area-inset-bottom\)/);
+assert.match(navigation, /"home".*"report".*"my-reports".*"help"/s);
+assert.ok(wording.includes('"nav.home"'));
+assert.match(frenchWording, /TO REVIEW/);
+assert.ok(frenchWording.includes('"advice.only": null'));
 
 for (const text of [
   "Banned",

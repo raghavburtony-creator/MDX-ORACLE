@@ -37,8 +37,12 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   padding: var(--space-4);
 }
 
-.app-header__inner { inline-size: 100%; max-inline-size: var(--content-max); margin-inline: auto; }
+.app-header__inner { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-4); inline-size: 100%; justify-content: space-between; margin-inline: auto; }
 .app-title, .section-title, .card-title, .banner-title, .state-title { line-height: var(--line-height-tight); margin-block: 0; }
+.page-header__copy { flex: 1 1 12rem; min-inline-size: 0; }
+.page-header__subtitle { margin-block: var(--space-2) 0; }
+.language-control { align-items: flex-start; display: grid; flex: 0 1 8rem; font-size: var(--font-size-small); font-weight: 700; gap: var(--space-1); }
+.language-control select { background: var(--color-background); border: var(--border-width) solid var(--color-brand-text); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: var(--touch-target-min); padding-inline: var(--space-2); }
 .app-title { font-size: var(--font-size-title); overflow-wrap: anywhere; }
 .section-title { color: var(--color-brand-text); font-size: var(--font-size-heading); }
 .section-intro, .supporting-text { color: var(--color-text-muted); }

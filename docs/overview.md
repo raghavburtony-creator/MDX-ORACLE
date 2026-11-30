@@ -32,7 +32,7 @@ flowchart LR
 | [architecture/database.md](architecture/database.md) | A6–A6.1 | The nine core tables, provenance registry and platform schema families (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
 | [architecture/endpoints.md](architecture/endpoints.md) | A8 | The core farmer requests, farmer session, platform routes and health check (A8). |
-| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, four tabs, report statuses and follow-up wording (A9). |
+| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, implemented four-tab shell, English/French interface boundary and planned report follow-up (A9). |
 | [architecture/dashboard.md](architecture/dashboard.md) | A10 | The authenticated seven-page officer application in APEX (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
 | [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
