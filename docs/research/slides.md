@@ -65,8 +65,8 @@ These numbers are for this product only. Every product has its own dose in the d
 | Autonomous AI Database | All data and rules | Managed, one place for the web app and the dashboard |
 | AI Vector Search with in-database embedding model | Matches typed symptoms by meaning | No separate vector store or outside AI service |
 | PL/SQL | Legal filter and dose | Same rules for every app that uses the database |
-| APEX | Officer dashboard | Dashboard on the same data without writing a second app |
-| OCI Compute | Hosts app and photo AI | Public link, Always Free |
+| APEX | Planned officer dashboard | Not ready for the current live demo; show only after deployment and data checks |
+| OCI Compute | Intended app host for the backend and photo AI | Deployment PR #48 was open on 30 Nov 2026; verify the public HTTPS link before claiming it is live |
 
 **Indicators** (targets are proposals; report only measured results)
 - Photo AI: right answer in the top 3 for 56 of 69 tomato test photos (measured on a laptop).
