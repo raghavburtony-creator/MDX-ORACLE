@@ -157,12 +157,6 @@ def submit_report(
         raise HTTPException(422, "Describe the reported problem.")
     if (ai_candidate is None) != (ai_confidence is None):
         raise HTTPException(422, "AI candidate and confidence must be supplied together.")
-    if problem_id not in AI_CANDIDATES or not problem_id.startswith(f"{crop}_"):
-        raise HTTPException(422, "Choose a known problem for the selected crop.")
-    if ai_candidate and ai_candidate not in AI_CANDIDATES:
-        raise HTTPException(422, "The AI candidate is not a known model label.")
-    if ai_candidate and not ai_candidate.startswith(f"{crop}_"):
-        raise HTTPException(422, "The AI candidate must belong to the selected crop.")
     if location_precision == "LOCALITY" and not (locality and locality.strip()):
         raise HTTPException(422, "A locality is required for LOCALITY precision.")
     if location_precision == "UNKNOWN" and locality:
@@ -219,12 +213,6 @@ def list_reports(
         "status": status,
         "row_limit": limit,
     })}
-
-
-@router.get("/farmer-reports/{report_id}/photo")
-    """Paginated officer queue; never returns the owner hash or private object name."""
-    del claims
-    return {"reports": _query(_pool(request), LIST_REPORTS, {"limit": limit, "status": status})}
 
 
 @router.get("/officer/farmer-reports/{report_id}/photo")
