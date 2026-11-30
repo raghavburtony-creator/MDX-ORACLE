@@ -119,7 +119,7 @@ def test_our_model_is_loaded_from_disk_and_filtered_by_crop(tmp_path):
 
     result = d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path)
 
-    assert result["state"] == "LOW_CONFIDENCE"
+    assert result["state"] == "AMBIGUOUS"
     assert [r["problem_id"] for r in result["suggestions"]] == ["chilli_anthracnose", "chilli_healthy"]
     assert result["suggestions"][0]["confidence"] == pytest.approx(0.3)
 
