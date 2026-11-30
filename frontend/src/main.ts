@@ -158,14 +158,14 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
   showLoading("Checking suitable treatments");
   try {
     const reply = await api.recommend({ problem_id: problem.id, ...answers });
-    showRecommendationReady(problem, reply);
+    showRecommendationReady(problem, reply, answers);
   } catch (error) {
     showError(error, () => showTaps(problem));
   }
 }
 
-function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply): void {
-  show(renderResultScreen(problem, reply, showCrop));
+function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
+  show(renderResultScreen(problem, reply, showCrop, answers.water_nearby !== "no"));
 }
 
 async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
