@@ -79,6 +79,21 @@ def error_code(error):
     return getattr(detail, "code", None)
 
 
+# ASSUMPTION: the codes that mean "cropdb cannot be reached", as against a SQL error from
+# advice_pkg. DPY-4005 pool wait timed out, DPY-4011 connection closed, any DPY-6xxx cannot
+# connect; the ORA numbers are instance down or shutting down and network/listener failures.
+UNREACHABLE_DPY = {"DPY-4005", "DPY-4011"}
+UNREACHABLE_ORA = {1033, 1034, 3113, 3114, 3135, 12153, 12170, 12203, 12514, 12541}
+
+
+def is_unreachable(error):
+    """True when a DatabaseError means cropdb cannot be reached, so the farmer can retry."""
+    detail = error.args[0] if error.args else None
+    full_code = getattr(detail, "full_code", None) or ""
+    return (full_code in UNREACHABLE_DPY or full_code.startswith("DPY-6")
+            or error_code(error) in UNREACHABLE_ORA)
+
+
 def _rows(cursor):
     names = [column[0].lower() for column in cursor.description]
     return [dict(zip(names, row)) for row in cursor.fetchall()]

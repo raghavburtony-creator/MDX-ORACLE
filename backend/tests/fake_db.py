@@ -43,6 +43,12 @@ def oracle_error(code):
     return oracledb.DatabaseError(detail)
 
 
+def driver_error(full_code):
+    """A DatabaseError shaped like a python-oracledb driver error, e.g. DPY-4005 (pool timeout)."""
+    detail = SimpleNamespace(code=0, full_code=full_code, message=f"{full_code}: raised by the fake")
+    return oracledb.DatabaseError(detail)
+
+
 def _value(column, text):
     if text == "":
         return None  # an empty FAREI value stays empty, never 0

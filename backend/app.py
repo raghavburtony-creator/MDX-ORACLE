@@ -9,6 +9,7 @@ from typing import Literal
 
 import oracledb
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -43,6 +44,20 @@ app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
                20003: "Water nearby must be yes, no or not_sure.",
                20004: "Tank size must be more than 0 litres."}
+
+
+DB_DOWN = "Database not reachable. Please try again."
+
+
+@app.exception_handler(oracledb.DatabaseError)
+def database_error(request: Request, error: oracledb.DatabaseError):
+    """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
+
+    Any other database error is a server error as before.
+    """
+    if db.is_unreachable(error):
+        return JSONResponse({"detail": DB_DOWN}, status_code=503)
+    raise error
 
 
 def pool_of(request: Request):
