@@ -167,11 +167,14 @@ class FakeConnection:
     def cursor(self):
         return FakeCursor(self.pool)
 
+    def commit(self):
+        self.pool.commits += 1
+
 
 class FakePool:
     def __init__(self):
         self.calls = []
-        self.acquired = self.released = 0
+        self.acquired = self.released = self.commits = 0
         self.closed = False
         self.acquire_error = None  # set to an exception: no connection can be borrowed
         self.answers = {
@@ -181,6 +184,7 @@ class FakePool:
                                                    problem_advice(problem_id)),
             db.CHECK_PRODUCT: (PRODUCT_COLUMNS, []),
             db.MATCH_SYMPTOMS: (SYMPTOM_COLUMNS, []),
+            db.INSERT_SCAN: ((), []),
             db.PING: (("1",), [(1,)]),
         }
 

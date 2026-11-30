@@ -25,6 +25,22 @@ export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNS
 export interface DiagnoseReply {
   state: DiagnosisState;
   suggestions: Array<{ problem_id: string; confidence: number }>;
+  /** The exact vision model that produced the suggestions, or null if none did. */
+  model_name?: string | null;
+}
+
+export interface SaveScanRequest {
+  crop: CropId;
+  chosen_problem_id: string | null;
+  model_name: string | null;
+  photo_guess: string | null;
+  photo_confidence: number | null;
+  water_nearby: "yes" | "no" | "not_sure" | null;
+}
+
+export interface SaveScanReply {
+  saved: boolean;
+  mock: boolean;
 }
 
 export interface SymptomMatch {
@@ -117,4 +133,5 @@ export interface ApiClient {
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
   recommend(request: RecommendRequest): Promise<RecommendReply>;
   checkProduct(query: string): Promise<CheckProductReply>;
+  saveScan(request: SaveScanRequest): Promise<SaveScanReply>;
 }

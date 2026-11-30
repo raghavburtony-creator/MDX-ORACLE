@@ -21,7 +21,8 @@ flowchart LR
 ```
 diagnose(photo_bytes, crop) -> {
   "state": "SUPPORTED | LOW_CONFIDENCE | AMBIGUOUS | UNSUPPORTED",
-  "suggestions": [{"problem_id": ..., "confidence": 0..1}]  # up to 3
+  "suggestions": [{"problem_id": ..., "confidence": 0..1}],  # up to 3
+  "model_name": "crop_model.onnx" or "model identifier@revision" or null
 }
 ```
 
@@ -34,7 +35,7 @@ The evaluator reports top-1, top-3, unsupported rejection, expected calibration 
 Our own model: **MobileNetV3-Large**, transfer learning from ImageNet, 16 classes for tomato, chilli and cabbage, trained in Google Colab on 28 Nov 2026 with `ml/train.py`, exported to ONNX (`ml/models/`, about 17 MB). Details, problem names, data credits and limits are in `ml/README.md`.
 
 ```
-diagnose(photo_bytes, crop) -> {"state": "...", "suggestions": [...]}  # up to 3
+diagnose(photo_bytes, crop) -> {"state": "...", "suggestions": [...], "model_name": "... or null"}  # up to 3
 ```
 
 | Test (laptop, 69 PlantDoc tomato photos not trained on) | Result |

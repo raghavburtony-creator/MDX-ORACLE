@@ -26,6 +26,12 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
+# Q-08: metadata only. photo_object_name is deliberately never populated or stored.
+INSERT_SCAN = (
+    "INSERT INTO scans (crop_id, chosen_problem_id, model_name, photo_guess, "
+    "photo_confidence, water_nearby, demo_flag) VALUES (:crop_id, :chosen_problem_id, "
+    ":model_name, :photo_guess, :photo_confidence, :water_nearby, :demo_flag)"
+)
 PING = "SELECT 1 FROM dual"
 
 
@@ -190,3 +196,20 @@ def allowed_treatments(pool, problem_id, days, water, litres):
         cursor.execute(PROBLEM_ADVICE, {"problem_id": problem_id})
         advice = cursor.fetchone()
     return treatments, (advice[0] if advice else None)
+
+
+def save_scan(pool, crop_id, chosen_problem_id, model_name, photo_guess,
+              photo_confidence, water_nearby):
+    """Insert one demo scan with bind variables and commit it (Q-08)."""
+    binds = {
+        "crop_id": crop_id,
+        "chosen_problem_id": chosen_problem_id,
+        "model_name": model_name,
+        "photo_guess": photo_guess,
+        "photo_confidence": photo_confidence,
+        "water_nearby": water_nearby,
+        "demo_flag": "Y",
+    }
+    with pool.acquire() as connection, connection.cursor() as cursor:
+        cursor.execute(INSERT_SCAN, binds)
+        connection.commit()

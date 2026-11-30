@@ -60,11 +60,12 @@ def test_mock_mode_replies_for_the_chosen_crop_without_any_model(crop):
     assert 1 <= len(result["suggestions"]) <= 3
     assert all(r["problem_id"].startswith(crop + "_") for r in result["suggestions"])
     assert all(0 <= r["confidence"] <= 1 for r in result["suggestions"])
+    assert result["model_name"] == "mock"
 
 
 def test_crop_outside_the_model_is_unsupported():
     assert d.diagnose(photo_bytes(), "lettuce", mock=True) == {
-        "state": "UNSUPPORTED", "suggestions": []
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None
     }
 
 
@@ -95,7 +96,7 @@ def test_to_model_input_is_a_batch_of_one_scaled_to_0_1():
 
 def test_chilli_gives_no_suggestion_while_our_model_does_not_exist(tmp_path):
     assert d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path) == {
-        "state": "UNSUPPORTED", "suggestions": []
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None
     }
 
 
@@ -120,6 +121,7 @@ def test_our_model_is_loaded_from_disk_and_filtered_by_crop(tmp_path):
     result = d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path)
 
     assert result["state"] == "AMBIGUOUS"
+    assert result["model_name"] == "crop_model.onnx"
     assert [r["problem_id"] for r in result["suggestions"]] == ["chilli_anthracnose", "chilli_healthy"]
     assert result["suggestions"][0]["confidence"] == pytest.approx(0.3)
 
@@ -156,6 +158,7 @@ def test_ready_tomato_model_is_used_when_ours_has_no_tomato(tmp_path, monkeypatc
     assert result == {
         "state": "SUPPORTED",
         "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.9}],
+        "model_name": f"{d.TOMATO_MODEL}@{d.TOMATO_REVISION}",
     }
 
 

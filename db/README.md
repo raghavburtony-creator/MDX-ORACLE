@@ -264,10 +264,12 @@ It suggests something even for unrelated text, so always offer "None of these". 
 
 ### Saving a scan (`scans` table)
 
-- `scan_id` and `created_at` fill themselves.
-- Set `demo_flag = 'Y'` yourself: there is no default ([Q-08](../docs/decisions/rules.md#q-08-when-a-scan-is-saved)).
-- `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` are not checked against `problems`.
-- `water_nearby` takes any text up to 10 characters: use `yes`, `no`, `not_sure`.
+- The app calls `POST /api/scans` once after the farmer's photo choice: "This one", "None of these" or "Not sure" ([Q-08](../docs/decisions/rules.md#q-08-when-a-scan-is-saved)).
+- `scan_id` and `created_at` fill themselves. The backend explicitly sets `demo_flag = 'Y'`; the table has no default.
+- `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` are not checked against `problems`. "None of these" and "Not sure" store a null `chosen_problem_id`.
+- `model_name`, `photo_guess` and `photo_confidence` describe the model's output. `water_nearby` is null at this choice point because the farmer answers the water question later.
+- The insert uses bind variables and does not include `photo_object_name`; photo bytes or a photo URL are never stored. An insert failure is logged without database details and returns a non-blocking `saved: false` response.
+- In mock mode, the endpoint returns `{"saved": false, "mock": true}` and writes no database row.
 
 ### Live smoke test
 

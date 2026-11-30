@@ -31,7 +31,7 @@ flowchart LR
 | [architecture/text-ai.md](architecture/text-ai.md) | A5 | How typed symptoms are matched to a problem (A5). |
 | [architecture/database.md](architecture/database.md) | A6–A6.1 | The ten core tables, including the sources registry, and platform schema families (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
-| [architecture/endpoints.md](architecture/endpoints.md) | A8 | The core farmer requests, farmer session, platform routes and health check (A8). |
+| [architecture/endpoints.md](architecture/endpoints.md) | A8 | The five farmer-facing requests, farmer session, platform routes and health check (A8). |
 | [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, implemented four-tab shell, English/French interface boundary and planned report follow-up (A9). |
 | [architecture/dashboard.md](architecture/dashboard.md) | A10 | The authenticated APEX officer target and first residue-monitoring data-source slice (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
@@ -85,6 +85,7 @@ flowchart LR
 | [uml/07-sequence-recommend.md](uml/07-sequence-recommend.md) | — | Sequence: getting the recommendation. |
 | [uml/08-activity-farmer-flow.md](uml/08-activity-farmer-flow.md) | — | Activity diagram: the whole farmer flow. |
 | [uml/09-sequence-check-product.md](uml/09-sequence-check-product.md) | — | Sequence: Check my product. |
+| [uml/10-sequence-save-scan.md](uml/10-sequence-save-scan.md) | — | Sequence: best-effort scan persistence after the farmer's choice. |
 
 ## Event and background
 
