@@ -1,6 +1,7 @@
 """Farm and field API ownership tests (Issue #61)."""
 import os
 
+import oracledb
 import pytest
 from fastapi.testclient import TestClient
 
@@ -26,12 +27,17 @@ class FakeCursor:
 
     def execute(self, sql, binds):
         self.pool.calls.append((sql, binds))
+        if sql.lstrip().startswith("DELETE") and self.pool.blocked_delete:
+            raise oracledb.IntegrityError("ORA-02292: child record found")
         self.description = [("FARM_ID",), ("NAME",), ("LOCALITY",), ("NOTES",)]
         if "FROM farms WHERE owner_id" in sql and "farm_id = :farm_id" not in sql:
             self.rows = [(1, "A farm", "Vacoas", None)] if binds["owner_id"] == auth.owner_id(KEY_A) else []
         elif "SELECT farm_id FROM farms" in sql:
             self.rows = [(1,)] if binds["owner_id"] == auth.owner_id(KEY_A) else []
             self.description = [("FARM_ID",)]
+        elif "FROM fields f JOIN farms" in sql:
+            self.description = [("FIELD_ID",), ("FARM_ID",), ("NAME",)]
+            self.rows = [(7, 1, "North")] if binds["owner_id"] == auth.owner_id(KEY_A) else []
         elif "FROM farms WHERE farm_id" in sql:
             self.rows = [(1, "A farm", "Vacoas", None)] if binds["owner_id"] == auth.owner_id(KEY_A) else []
         else:
@@ -44,7 +50,7 @@ class FakeCursor:
     def var(self, _type):
         class Out:
             def getvalue(self):
-                return 1
+                return [1]
         return Out()
 
 
@@ -68,6 +74,7 @@ class FakeConnection:
 class FakePool:
     def __init__(self):
         self.calls = []
+        self.blocked_delete = False
 
     def acquire(self):
         return FakeConnection(self)
@@ -113,3 +120,23 @@ def test_fields_and_history_are_checked_against_farm_owner(setup):
     assert response.status_code == 404
     assert all("owner_id" in sql or "owner_id" in str(binds)
                for sql, binds in setup.calls)
+
+
+def test_created_farm_reads_back_the_same(setup):
+    client = TestClient(app)
+    headers = {"Authorization": f"Bearer {token(KEY_A)}"}
+    created = client.post("/api/farms", json={"name": "A farm", "locality": "Vacoas"}, headers=headers)
+    assert created.status_code == 201
+    assert client.get(f"/api/farms/{created.json()['farm_id']}", headers=headers).json() == created.json()
+
+
+def test_foreign_field_is_not_found_but_own_field_is_returned(setup):
+    client = TestClient(app)
+    assert client.get("/api/fields/7", headers={"Authorization": f"Bearer {token(KEY_B)}"}).status_code == 404
+    assert client.get("/api/fields/7", headers={"Authorization": f"Bearer {token(KEY_A)}"}).json()["field_id"] == 7
+
+
+def test_deleting_a_farm_with_history_is_a_conflict(setup):
+    setup.blocked_delete = True
+    response = TestClient(app).delete("/api/farms/1", headers={"Authorization": f"Bearer {token(KEY_A)}"})
+    assert response.status_code == 409

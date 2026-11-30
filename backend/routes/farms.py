@@ -81,8 +81,12 @@ def _write(pool, sql: str, binds: dict, returning: str | None = None):
         values = dict(binds)
         if out is not None:
             values["new_id"] = out
-        cursor.execute(sql, values)
-        result = out.getvalue() if out is not None else cursor.rowcount
+        try:
+            cursor.execute(sql, values)
+        except oracledb.IntegrityError:
+            raise HTTPException(409, "This record still has dependent records.")
+        # DML RETURNING gives a list of values, one per affected row.
+        result = out.getvalue()[0] if out is not None else cursor.rowcount
         connection.commit()
         return result
 

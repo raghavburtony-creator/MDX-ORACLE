@@ -70,7 +70,7 @@ The additive migration `db/07_farm.sql` creates the farm-history family. `farms.
 | `treatment_records` | treatment_record_id, field_id, cycle_id, treatment_id, recorded_at | FKs to fields, optional cycle and treatments |
 | `harvests` | harvest_id, cycle_id, harvested_at, quantity, unit | FK to crop_cycles |
 
-Run `db/07_farm.sql` once as `CROPAPP` after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
+Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
 
 ### Platform expansion schema families (details in [A21](expansion.md))
 

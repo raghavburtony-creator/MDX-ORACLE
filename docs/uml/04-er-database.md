@@ -127,6 +127,10 @@ The following family is created by `db/07_farm.sql`; the farm API is owner-scope
 
 ```mermaid
 erDiagram
+  farms ||--o{ fields : contains
+  fields ||--o{ crop_cycles : tracks
+  crop_cycles ||--o{ observations : has
+  fields ||--o{ activities : has
   fields ||--o{ treatment_records : records
   crop_cycles ||--o{ harvests : yields
   crops ||--o{ crop_cycles : grows
@@ -143,10 +147,6 @@ These are target tables from the expansion roadmap. They must be implemented and
 
 ```mermaid
 erDiagram
-  farms ||--o{ fields : contains
-  fields ||--o{ crop_cycles : tracks
-  crop_cycles ||--o{ observations : has
-  fields ||--o{ activities : has
   districts ||--o{ localities : contains
   localities ||--o{ fields : locates
   farmer_reports ||--o{ report_reviews : reviewed_by
