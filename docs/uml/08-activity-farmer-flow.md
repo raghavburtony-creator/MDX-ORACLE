@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** on `dev`, the existing crop/photo/typing flow is present, but the four-tab shell, device-key identity and report-follow-up loop are planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the crop/photo/typing flow, three-tap handoff and treatment result screen (#11) are implemented on this branch. The four-tab shell, device-key identity and report-follow-up loop remain planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
 
 ```mermaid
 flowchart TD
