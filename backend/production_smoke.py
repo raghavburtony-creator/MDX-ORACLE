@@ -99,12 +99,18 @@ def verify_cropdb(base_url: str = DEFAULT_BASE_URL, opener=urlopen) -> dict[str,
         )
 
     matches = product.get("matches")
-    if not isinstance(matches, list) or not any(
-        isinstance(match, dict) and match.get("status") == "BANNED"
+    lindane_is_banned = isinstance(matches, list) and any(
+        isinstance(match, dict)
+        and match.get("status") == "BANNED"
+        and any(
+            isinstance(name, str) and name.strip().casefold() == "lindane"
+            for name in (match.get("matched_name"), match.get("active_ingredient"))
+        )
         for match in matches
-    ):
+    )
+    if not lindane_is_banned:
         raise SmokeCheckError(
-            "/api/check-product?q=lindane did not return a BANNED match."
+            "/api/check-product?q=lindane did not return a BANNED Lindane match."
         )
 
     return {"database": "ok", "lindane": "BANNED"}

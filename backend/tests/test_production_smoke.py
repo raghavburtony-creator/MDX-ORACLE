@@ -107,7 +107,7 @@ def test_smoke_check_requires_a_banned_match(matches):
         FakeResponse({"matches": matches, "mock": False}),
     ])
 
-    with pytest.raises(SmokeCheckError, match="did not return a BANNED match"):
+    with pytest.raises(SmokeCheckError, match="did not return a BANNED Lindane match"):
         verify_cropdb(opener=opener)
 
 
