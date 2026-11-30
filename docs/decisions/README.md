@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-34 and Q-21 (30 Nov 2026).
+- **Next free:** D-35 and Q-21 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -39,26 +39,28 @@ Load this index first (it is short), then only the topic files your task touches
 
 | ID | Entry | Status | File |
 |---|---|---|---|
-| D-01 | What we build, and what we don't | Accepted, 28 Nov 2026 (team) | [scope](scope.md#d-01-what-we-build-and-what-we-dont) |
+| D-01 | What we build, and what we don't | Accepted, 28 Nov 2026 (team); amended by D-27 | [scope](scope.md#d-01-what-we-build-and-what-we-dont) |
 | D-02 | Prototype crops: tomato, chilli and cabbage | Accepted, 28 Nov 2026 | [scope](scope.md#d-02-prototype-crops-tomato-chilli-and-cabbage) |
 | D-03 | No crop age question | Accepted, 28 Nov 2026 | [scope](scope.md#d-03-no-crop-age-question) |
-| D-04 | No Spatial or GPS: the app asks about water | Accepted | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
+| D-04 | No Spatial or GPS: the app asks about water | Superseded by D-28, 30 Nov 2026 | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
 | D-05 | Three taps: tank size, days to harvest, water within 16 m | Accepted, 28 Nov 2026 | [scope](scope.md#d-05-three-taps-tank-size-days-to-harvest-water-within-16-m) |
-| D-06 | Not in the prototype | Accepted, 28 Nov 2026 | [scope](scope.md#d-06-not-in-the-prototype) |
-| D-27 | Scope expands to the A21 platform | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-27-the-project-scope-expands-to-the-a21-platform) |
-| D-28 | Oracle Spatial is in scope; the 16 m question stays | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-28-oracle-spatial-is-in-scope-the-16-m-question-stays) |
-| D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (the user) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
+| D-06 | Not in the prototype | Accepted, 28 Nov 2026; amended by D-29 | [scope](scope.md#d-06-not-in-the-prototype) |
+| D-27 | Scope expands to the A21 platform | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-27-the-project-scope-expands-to-the-a21-platform) |
+| D-28 | Oracle Spatial is in scope; the 16 m question stays | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-28-oracle-spatial-is-in-scope-the-16-m-question-stays) |
+| D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
 | D-07 | A custom web app on an OCI VM, plus an APEX dashboard | Accepted | [stack](stack.md#d-07-a-custom-web-app-on-an-oci-vm-plus-an-apex-dashboard) |
 | D-08 | The database holds all data and logic | Accepted | [stack](stack.md#d-08-the-database-holds-all-data-and-logic) |
 | D-09 | Photo AI is core: our own model | Accepted, 28 Nov 2026 | [stack](stack.md#d-09-photo-ai-is-core-our-own-model) |
 | D-10 | TypeScript screens, Python backend | Accepted, 29 Nov 2026 (the user) | [stack](stack.md#d-10-typescript-screens-python-backend) |
-| Q-01 | Skip Object Storage and Select AI in the prototype | Accepted, 29 Nov 2026 (the user) | [stack](stack.md#q-01-skip-object-storage-and-select-ai-in-the-prototype) |
+| Q-01 | Skip Object Storage and Select AI in the prototype | Superseded by D-30, 30 Nov 2026 | [stack](stack.md#q-01-skip-object-storage-and-select-ai-in-the-prototype) |
 | Q-02 | Suggested tools for the build | Decided, 29 Nov 2026 (the user) | [stack](stack.md#q-02-suggested-tools-for-the-build) |
-| D-30 | Private photo storage and read-only Select AI are in scope | Decided, 30 Nov 2026 (the user) | [stack](stack.md#d-30-private-photo-storage-and-read-only-select-ai-are-in-scope) |
-| D-33 | Production never falls back to mocks | Decided, 30 Nov 2026 (the user) | [stack](stack.md#d-33-production-never-falls-back-to-mocks) |
+| D-30 | Private photo storage and read-only Select AI are in scope | Decided, 30 Nov 2026 (repo owner) | [stack](stack.md#d-30-private-photo-storage-and-read-only-select-ai-are-in-scope) |
+| D-33 | Production never falls back to mocks | Decided, 30 Nov 2026 (repo owner) | [stack](stack.md#d-33-production-never-falls-back-to-mocks) |
 | D-11 | Doses come only from the FAREI PDF | Accepted | [rules](rules.md#d-11-doses-come-only-from-the-farei-pdf) |
 | D-12 | AI only suggests; the farmer confirms; the database chooses | Accepted | [rules](rules.md#d-12-ai-only-suggests-the-farmer-confirms-the-database-chooses) |
-| D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
+| D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
+| D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
+
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
@@ -73,10 +75,10 @@ Load this index first (it is short), then only the topic files your task touches
 | Q-09 | What the "Restricted" warning says | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-09-what-the-restricted-warning-says) |
 | Q-10 | Show "you could use X if harvest is N days away"? | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-10-show-you-could-use-x-if-harvest-is-n-days-away) |
 | Q-11 | Spray intervals and "Alterner" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-11-spray-intervals-and-alterner) |
-| Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
-| Q-13 | How officers log in to APEX | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
-| D-31 | Authenticated officer roles replace the public APEX page | Decided, 30 Nov 2026 (the user) | [rules](rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) |
-| D-32 | Every authoritative record has provenance and verification | Decided, 30 Nov 2026 (the user) | [rules](rules.md#d-32-every-authoritative-record-has-provenance-and-verification) |
+| Q-12 | Photos that aren't leaves, and pests chosen under "Spots on leaves" | Decided, 29 Nov 2026 (the user); extended by D-34 | [rules](rules.md#q-12-photos-that-arent-leaves-and-pests-chosen-under-spots-on-leaves) |
+| Q-13 | How officers log in to APEX | Superseded by D-31, 30 Nov 2026 | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
+| D-31 | Authenticated officer roles replace the public APEX page | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) |
+| D-32 | Every authoritative record has provenance and verification | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-32-every-authoritative-record-has-provenance-and-verification) |
 | Q-18 | Where the symptom sentences come from | Decided, 29 Nov 2026 (Bhantoo) | [rules](rules.md#q-18-where-the-symptom-sentences-come-from) |
 | Q-19 | Typed symptoms for a crop with no data yet | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet) |
 | Q-20 | Where the no-pesticide advice text comes from | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-20-where-the-no-pesticide-advice-text-comes-from) |
