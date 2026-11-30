@@ -13,6 +13,8 @@ export const ERROR_MESSAGE =
   "We could not check this product. Do not assume it is safe. Try again, or ask FAREI.";
 export const UNKNOWN_LINE = "Unknown does not mean safe";
 export const RECOMMENDED_LINE = "In our tomato data";
+// Unknown, but a row in our data names it: it exists there and no person has checked it (D-38).
+export const UNCHECKED_EXPLANATION = `${UNKNOWN_LINE}. It is in our data but not yet checked by a person. Check the label and ask FAREI before use.`;
 
 interface StatusText {
   label: string;
@@ -55,21 +57,34 @@ export function normaliseStatus(value: unknown): ProductStatus {
   return ORDER.includes(value as ProductStatus) ? (value as ProductStatus) : "UNKNOWN";
 }
 
+/** The status the screen shows. Recommended needs a checked row (D-38): any other check state
+ * reads Unknown, so an old or odd reply never looks approved. No `verification` field (an older
+ * backend) leaves the status as sent. */
+export function shownStatus(match: ProductMatch): ProductStatus {
+  const status = normaliseStatus(match.status);
+  if (status === "RECOMMENDED" && match.verification !== undefined && match.verification !== "VERIFIED") {
+    return "UNKNOWN";
+  }
+  return status;
+}
+
 /** Every row, worst status first; rows with the same status keep the reply's order. */
 export function sortMatches(matches: readonly ProductMatch[]): ProductMatch[] {
   return matches
     .map((match, index) => ({ match, index }))
     .sort(
       (a, b) =>
-        ORDER.indexOf(normaliseStatus(a.match.status)) - ORDER.indexOf(normaliseStatus(b.match.status)) ||
+        ORDER.indexOf(shownStatus(a.match)) - ORDER.indexOf(shownStatus(b.match)) ||
         a.index - b.index,
     )
     .map(({ match }) => match);
 }
 
 function matchCard(match: ProductMatch): string {
-  const status = normaliseStatus(match.status);
+  const status = shownStatus(match);
   const text = STATUS_TEXT[status];
+  // Unknown with a source: never "not on our lists" (it is). Without one, the old wording stays.
+  const explanation = status === "UNKNOWN" && match.source?.title ? UNCHECKED_EXPLANATION : text.explanation;
   const name = match.matched_name?.trim() || match.active_ingredient?.trim() || "This product";
   const ingredient = match.active_ingredient?.trim();
   const details = [
@@ -85,7 +100,7 @@ function matchCard(match: ProductMatch): string {
         <h3 class="state-title">${escapeHtml(name)}</h3>
         <span class="status-chip status-chip--${text.chip}" data-status-label>${escapeHtml(text.label)}</span>
       </div>
-      <p data-explanation>${escapeHtml(text.explanation)}</p>
+      <p data-explanation>${escapeHtml(explanation)}</p>
       ${details}
     </article>`;
 }

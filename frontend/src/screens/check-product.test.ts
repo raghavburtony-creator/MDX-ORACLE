@@ -6,6 +6,7 @@ import {
   NO_MATCH_MESSAGE,
   SHORT_MESSAGE,
   EMPTY_MESSAGE,
+  UNCHECKED_EXPLANATION,
   renderCheckProductScreen,
   sortMatches,
 } from "./check-product";
@@ -165,5 +166,57 @@ describe("mock client", () => {
     const other = await client.checkProduct("paraquat");
     expect(other.matches[0]).toMatchObject({ matched_name: "paraquat", status: "UNKNOWN" });
     expect(other.mock).toBe(true);
+  });
+
+  it("#110: an unknown chemical with a source says not yet checked, never that it is missing", async () => {
+    const reply: CheckProductReply = {
+      mock: false,
+      matches: [
+        row({
+          matched_name: "Mancozeb",
+          active_ingredient: "Mancozeb",
+          source: { title: "FAREI Guide Agricole 2019", page: 430 },
+          verification: "UNVERIFIED",
+          verification_label: "Not yet checked",
+        }),
+      ],
+    };
+    const screen = await search(async () => reply, "Mancozeb");
+    const card = screen.querySelector("[data-match]");
+    expect(card?.getAttribute("data-status")).toBe("UNKNOWN");
+    expect(card?.querySelector("[data-explanation]")?.textContent).toBe(UNCHECKED_EXPLANATION);
+    expect(card?.textContent).toContain("not yet checked");
+    expect(card?.textContent).toContain("Unknown does not mean safe");
+    expect(card?.textContent).not.toMatch(/could not find|not on our lists|\bsafe to use\b|approved/i);
+  });
+
+  it("#110: an unknown name with no source keeps the old wording", async () => {
+    const screen = await search((q) => createMockClient().checkProduct(q), "Paraquat");
+    expect(screen.querySelector("[data-explanation]")?.textContent).toContain("We could not find it on our lists");
+  });
+
+  it("#110: a Recommended row that is not VERIFIED is shown as Unknown (D-38)", async () => {
+    const unchecked = row({ matched_name: "Dipel", status: "RECOMMENDED", verification: "UNVERIFIED" });
+    const checked = row({ matched_name: "Neemicide", status: "RECOMMENDED", verification: "VERIFIED" });
+    const old = row({ matched_name: "Old", status: "RECOMMENDED" });
+    const screen = await search(async () => ({ mock: false, matches: [unchecked, checked, old] }), "Match");
+    const shown = Object.fromEntries(
+      [...screen.querySelectorAll("[data-match]")].map((c) => [c.querySelector("h3")?.textContent, c.getAttribute("data-status")]),
+    );
+    expect(shown).toEqual({ Neemicide: "RECOMMENDED", Old: "RECOMMENDED", Dipel: "UNKNOWN" });
+  });
+
+  it("#110: Banned and phasing out stay as they are, whatever their check state", async () => {
+    const reply: CheckProductReply = {
+      mock: false,
+      matches: [
+        row({ matched_name: "Lindane", status: "BANNED", verification: "UNVERIFIED", source: { title: "List", page: null } }),
+        row({ matched_name: "Acetamiprid", status: "PHASE_OUT", verification: "UNVERIFIED", source: { title: "List", page: null } }),
+      ],
+    };
+    const screen = await search(async () => reply, "Match");
+    const cards = [...screen.querySelectorAll("[data-match]")];
+    expect(cards.map((c) => c.getAttribute("data-status"))).toEqual(["BANNED", "PHASE_OUT"]);
+    expect(cards.map((c) => c.textContent).join(" ")).not.toMatch(/not yet checked/i);
   });
 });
