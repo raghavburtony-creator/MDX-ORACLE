@@ -50,7 +50,7 @@ GET_REPORT = """
       FROM farmer_reports WHERE report_id = :report_id
 """
 LIST_REVIEWS = """
-    SELECT reviewer_role, reviewed_at, previous_status, decision, notes
+    SELECT reviewer_id, reviewer_role, reviewed_at, previous_status, decision, notes
       FROM report_reviews WHERE report_id = :report_id
      ORDER BY reviewed_at, review_id
 """
