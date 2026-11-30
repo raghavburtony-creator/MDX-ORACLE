@@ -11,7 +11,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from diagnose import IMAGE_SIZE, load_photo
+try:
+    from .diagnose import IMAGE_SIZE, load_photo
+except ImportError:  # Support the standalone ml/tests and script invocation layout.
+    from diagnose import IMAGE_SIZE, load_photo
 
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 CLIP_MEAN = np.asarray((0.48145466, 0.4578275, 0.40821073), dtype=np.float32)
