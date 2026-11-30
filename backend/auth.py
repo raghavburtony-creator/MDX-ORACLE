@@ -69,9 +69,14 @@ def read_token(token, now=None):
     # The encoded signature is compared, so no other spelling of it passes.
     if not hmac.compare_digest(signature, _sign(body, key)):
         return None
-    # Signed by us, so the body is the JSON that make_token wrote.
-    claims = json.loads(base64.urlsafe_b64decode(body + b"=" * (-len(body) % 4)))
-    if claims["exp"] <= (time.time() if now is None else now):
+    # A signed body of another shape is refused too, not a server error: another token maker
+    # (#67) could write one.
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(body + b"=" * (-len(body) % 4)))
+        _, role, expires = claims["sub"], claims["role"], claims["exp"]
+        if not isinstance(role, str) or expires <= (time.time() if now is None else now):
+            return None
+    except (ValueError, KeyError, TypeError):
         return None
     return claims
 

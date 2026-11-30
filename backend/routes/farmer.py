@@ -3,7 +3,7 @@
 No accounts: whoever holds the key is that farmer. The key is not stored and not logged.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
@@ -39,6 +39,7 @@ class SessionRequest(BaseModel):
 
 # The key goes in the body only: a URL would end up in the server's access log.
 @router.post("/api/farmer/session")
-def farmer_session(request: SessionRequest):
+def farmer_session(request: SessionRequest, response: Response):
+    response.headers["Cache-Control"] = "no-store"  # the reply holds a token: don't keep it
     return {"token": auth.make_token(auth.owner_id(request.key), "FARMER"),
             "expires_in": auth.LIFETIME_SECONDS}

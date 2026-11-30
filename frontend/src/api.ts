@@ -34,13 +34,14 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       form.append("photo", photo);
       form.append("crop", crop);
       return parseResponse<DiagnoseReply>(
-        await fetch(`${baseUrl}/api/diagnose`, { method: "POST", body: form }),
+        await fetch(`${baseUrl}/api/diagnose`, { method: "POST", body: form, cache: "no-store" }),
       );
     },
     async symptoms(crop, text) {
       return parseResponse<SymptomsReply>(
         await fetch(`${baseUrl}/api/symptoms`, {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ crop, text }),
         }),
@@ -50,6 +51,7 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       return parseResponse<RecommendReply>(
         await fetch(`${baseUrl}/api/recommend`, {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(request),
         }),
@@ -57,7 +59,9 @@ export function createHttpClient(baseUrl = ""): ApiClient {
     },
     async checkProduct(query) {
       return parseResponse<unknown>(
-        await fetch(`${baseUrl}/api/check-product?q=${encodeURIComponent(query)}`),
+        await fetch(`${baseUrl}/api/check-product?q=${encodeURIComponent(query)}`, {
+          cache: "no-store",
+        }),
       );
     },
   };

@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend, the farmer session and the health check (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer.
+- **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -33,6 +33,15 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
+The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
+`GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
+the generated HTML, CSS, JavaScript and app icons. Requests at `/api` or below `/api/` always go
+to the network and are never read from or written to a cache.
+The frontend also sends every API fetch with `cache: "no-store"`, including the GET product
+check, so the browser's own HTTP cache cannot supply an old legal or treatment answer.
+Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
+server error.
+
 **Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
@@ -50,13 +59,15 @@ flowchart LR
 
 | Request | Request body | Reply |
 |---|---|---|
-| `POST /api/farmer/session` | JSON `{"key"}`: the phone's 128-bit random key as 32 characters, `0`-`9` and `a`-`f` | `{"token", "expires_in"}`: a FARMER token and its lifetime in seconds (86400, 24 hours) |
+| `POST /api/farmer/session` | JSON `{"key"}`: the phone's 128-bit random key as 32 characters, `0`-`9` and `a`-`f` | `{"token", "expires_in"}`: a FARMER token and its lifetime in seconds (86400, 24 hours), sent with `Cache-Control: no-store` |
 
 - Farmer routes take the token in the header `Authorization: Bearer <token>`. **401** (with `WWW-Authenticate: Bearer`): no bearer token, or one that is changed, expired or not signed by this server; send the key again for a new one. **403**: a signed token with another role.
 - A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
 - **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
 - The session route needs no database and its reply has no `mock` flag.
 - **Not built yet:** no farmer report route exists, so no route in the app asks for the token, nothing is filtered by owner, and the screens don't create or send a key (#77 parts 2 and 3).
+
+**Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
 ### Platform routes planned by A21
 

@@ -58,6 +58,7 @@ def test_the_real_app_gives_a_token_that_opens_a_farmer_route():
     assert response.status_code == 200
     assert set(response.json()) == {"token", "expires_in"}
     assert response.json()["expires_in"] == 24 * 60 * 60
+    assert response.headers["cache-control"] == "no-store"
     opened = get(f"Bearer {response.json()['token']}")
     assert opened.status_code == 200
     assert opened.json() == {"owner": auth.owner_id(KEY)}
@@ -122,6 +123,19 @@ def test_a_token_expires_after_its_lifetime():
     assert auth.read_token(old, now=end - 1)["sub"] == "someone"
     assert auth.read_token(old, now=end) is None
     assert get(f"Bearer {old}").status_code == 401
+
+
+@pytest.mark.parametrize("body", [
+    b"not json", b"\xff", b"[]", b'"text"', b"{}",
+    b'{"role": "FARMER", "exp": 9999999999}',
+    b'{"sub": "s", "exp": 9999999999}',
+    b'{"sub": "s", "role": "FARMER"}',
+    b'{"sub": "s", "role": ["FARMER"], "exp": 9999999999}',
+    b'{"sub": "s", "role": "FARMER", "exp": "later"}'])
+def test_a_signed_body_of_another_shape_is_401(body):
+    encoded = base64.urlsafe_b64encode(body).rstrip(b"=")
+    signature = auth._sign(encoded, TEST_SIGNING_KEY.encode())
+    assert get(f"Bearer {(encoded + b'.' + signature).decode()}").status_code == 401
 
 
 def test_a_signed_token_for_another_role_is_403():

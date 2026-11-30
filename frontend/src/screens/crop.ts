@@ -2,7 +2,15 @@ import { CROPS, cropHasCheckedData } from "../data";
 import { escapeHtml } from "../html";
 import type { CropId } from "../types";
 
-export function renderCropScreen(onChoose: (cropId: CropId) => void): HTMLElement {
+export interface InstallControls {
+  canPrompt: boolean;
+  onInstall: () => void;
+}
+
+export function renderCropScreen(
+  onChoose: (cropId: CropId) => void,
+  install?: InstallControls,
+): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "crop-title");
@@ -12,11 +20,26 @@ export function renderCropScreen(onChoose: (cropId: CropId) => void): HTMLElemen
       <h2 id="crop-title" class="section-title">Choose your crop</h2>
       <p class="section-intro">Choose the plant you want to check.</p>
     </div>
+    ${
+      install
+        ? `<aside class="install-hint" aria-labelledby="install-title" data-install-hint>
+      <div>
+        <h3 id="install-title" class="state-title">Install the app</h3>
+        <p>Keep Crop Helper on your home screen. On iPhone, use Share → Add to Home Screen.</p>
+      </div>
+      ${install.canPrompt ? '<button type="button" class="button button--secondary" data-install>Install</button>' : ""}
+    </aside>`
+        : ""
+    }
     <div class="choice-grid" data-crop-list></div>
   `;
 
   const list = section.querySelector<HTMLElement>("[data-crop-list]");
   if (!list) throw new Error("Crop list container is missing.");
+
+  section.querySelector<HTMLButtonElement>("[data-install]")?.addEventListener("click", () =>
+    install?.onInstall(),
+  );
 
   for (const crop of CROPS) {
     const available = cropHasCheckedData(crop.id);
