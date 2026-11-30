@@ -9,14 +9,19 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
+> **Current versus planned:** on `dev`, the photo response has confidence scores only and uses the 75% warning. The state labels in this flow are D-34's target, implemented by #60; farmer-facing copy is owned by #72.
+
 ```mermaid
 flowchart TD
   A[Choose crop: tomato, chilli, cabbage] --> B{What do you see?}
   B -->|Spots on leaves| C[Take or upload a photo, or type]
   B -->|Insects or holes| D[Type what you see]
-  C --> E{"At least 75% sure?"}
-  E -->|yes| G
-  E -->|no| N["Not sure warning"]
+  C --> E{"Current: top-1 at least 75%? Target #60: D-34 state + margin"}
+  E -->|yes / SUPPORTED target| G
+  E -->|no / LOW_CONFIDENCE or AMBIGUOUS target| N["Not sure warning"]
+  C --> U["UNSUPPORTED target (#60)"]
+  U --> U1["We can't recognise this photo (#72)"]
+  U1 --> D
   N -->|Try another photo| C
   N -->|Describe it instead| D
   N -->|compare the suggestions| G
