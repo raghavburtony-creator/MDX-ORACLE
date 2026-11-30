@@ -236,6 +236,14 @@ export function renderResultScreen(
       <button type="button" class="button button--secondary" data-restart>Start again</button>`;
   }
 
+  if (reply.mock) {
+    const notice = document.createElement("div");
+    notice.className = "safety-banner safety-banner--warning";
+    notice.setAttribute("role", "alert");
+    notice.innerHTML = '<span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><strong>Demonstration data — not for real spraying</strong><p>This is a mock response. Do not apply a pesticide based on it. Confirm all advice with FAREI and the product label.</p></div>';
+    section.prepend(notice);
+  }
+
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);
   return section;
 }
