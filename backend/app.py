@@ -9,7 +9,7 @@ from typing import Literal
 
 import oracledb
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -152,6 +152,20 @@ def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
 def health(http: Request):
     # Always 200: "database" says whether cropdb answers, with no error text.
     return {"app": "ok", "database": db.status(pool_of(http))}
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest():
+    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    return FileResponse(
+        FRONTEND / "sw.js",
+        media_type="text/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 # Last, so the API routes win over the files.

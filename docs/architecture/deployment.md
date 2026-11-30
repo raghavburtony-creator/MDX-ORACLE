@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-  G["GitHub repo"] --> V["Always Free VM: Caddy HTTPS -> FastAPI"]
+  G["GitHub repo"] --> V["Always Free VM: Caddy HTTPS -> FastAPI + PWA files"]
   V -->|TLS, VM IP on access list| DB["Autonomous AI Database cropdb"]
   DB --> AP["APEX"]
   B["Backup account"] -.->|rebuilt from scripts| V
@@ -22,7 +22,7 @@ flowchart LR
 2. Create an Always Free Ubuntu VM; open ports 80 and 443 in the network security rules and in the VM's firewall.
 3. Add the VM's IP to the database access list and allow TLS without a wallet; copy the connection string.
 4. On the VM, copy [env.example](../../env.example) to `.env` at the repo root and fill in `DB_USER` (`cropapp`), `DB_PASSWORD` and `DB_DSN` (the TLS connection string). At startup the current backend makes one pool with `oracledb.create_pool(user=..., password=..., dsn=...)` in thin mode (`backend/db.py`); on `dev`, missing DB settings select mock replies. That is for development only: issue #59 adds `APP_ENV`, marks development mocks with `mock: true` and `demo: true`, and makes production fail at startup without the database and model. See [A8](endpoints.md) and [A12](security.md).
-5. Copy the code and `ml/models`, run the backend as a service, put Caddy in front (needs a domain name).
+5. Build `frontend/`, copy the code and `ml/models`, run the backend as a service, and put Caddy in front (needs a domain name). FastAPI serves the built app plus `/manifest.webmanifest` and `/sw.js`; Caddy supplies the HTTPS required for installation. The service worker stores only the app shell and icons, never `/api/*` replies.
 6. The 4 December prototype has its one-page APEX residue dashboard. The expanded seven-page officer app is planned in [A10](dashboard.md) and issue #73; its OFFICER, DATA_REVIEWER and ADMIN access is specified in [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) and [A12](security.md).
 
 ### A11.1 Accounts and budget

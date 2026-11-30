@@ -10,14 +10,17 @@
 
 ```mermaid
 flowchart LR
-  S1["1 Crop and problem"] --> S2["2 Three taps"]
+  I["Install hint or installed PWA"] --> S1["1 Crop and problem"]
+  S1 --> S2["2 Three taps"]
   S2 --> S3["3 Result: product, amount, waits, safety, source"]
   S4["4 Check my product"]
+  O["No signal: no advice shown"] -.-> S1
 ```
 
 ## A9 Farmer screens
 
 1. Crop and problem:
+   - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
    - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
    - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background.
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning.
@@ -30,6 +33,10 @@ flowchart LR
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
 3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
 4. Check my product.
+
+**Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
+
+**Officer link:** the footer shows **“For officers: residue results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
 ### Planned trust-state and report changes (#60 and #72)
 

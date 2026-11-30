@@ -1,8 +1,10 @@
 import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
+import { officerUrlFrom } from "./config";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
+import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
 import {
   renderCropScreen,
@@ -10,6 +12,7 @@ import {
   renderProblemTypeScreen,
   renderTypingScreen,
 } from "./screens/crop";
+import { renderOfflineScreen } from "./screens/offline";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import type {
   CropId,
@@ -35,11 +38,17 @@ function show(content: HTMLElement): void {
 }
 
 function showCrop(): void {
+  const install = isInstalled()
+    ? undefined
+    : {
+        canPrompt: canPromptInstall(),
+        onInstall: () => void promptInstall(),
+      };
   show(
     renderCropScreen((chosen) => {
       crop = chosen;
       showProblemType();
-    }),
+    }, install),
   );
 }
 
@@ -223,6 +232,10 @@ function showLoading(message: string): void {
 }
 
 function showError(error: unknown, retry: () => void): void {
+  if (!navigator.onLine) {
+    showOffline(retry);
+    return;
+  }
   const message = error instanceof Error ? error.message : "Please try again.";
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -234,4 +247,32 @@ function showError(error: unknown, retry: () => void): void {
   show(section);
 }
 
-showCrop();
+function showOffline(retry: () => void): void {
+  show(
+    renderOfflineScreen(() => {
+      if (navigator.onLine) retry();
+      else window.location.reload();
+    }),
+  );
+}
+
+function configureOfficerLink(): void {
+  const url = officerUrlFrom(import.meta.env.VITE_APEX_OFFICER_URL);
+  if (!url) return;
+  const footer = document.querySelector<HTMLElement>("[data-officer-footer]");
+  const link = footer?.querySelector<HTMLAnchorElement>("[data-officer-link]");
+  if (!footer || !link) return;
+  link.href = url;
+  footer.hidden = false;
+}
+
+initializePwa();
+configureOfficerLink();
+window.addEventListener("pwa-install-state", () => {
+  if (isInstalled()) document.querySelector("[data-install-hint]")?.remove();
+  else if (document.querySelector("[data-crop-list]")) showCrop();
+});
+window.addEventListener("offline", () => showOffline(showCrop));
+
+if (navigator.onLine) showCrop();
+else showOffline(showCrop);

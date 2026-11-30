@@ -47,6 +47,9 @@ describe("HTTP API client", () => {
       }),
     });
     expect(fetchMock.mock.calls[3]?.[0]).toBe("/api/check-product?q=A%2BB");
+    for (const call of fetchMock.mock.calls) {
+      expect(call[1]).toMatchObject({ cache: "no-store" });
+    }
   });
 });
 
