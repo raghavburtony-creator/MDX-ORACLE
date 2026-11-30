@@ -137,3 +137,18 @@ def test_leaf_gate_reports_false_accept_and_reject_by_crop():
     assert result["leaf_results_by_crop"]["tomato"]["non_leaf_false_accept_rate"] == 0
     assert result["leaf_results_by_crop"]["chilli"]["leaf_false_reject_rate"] == 1
     assert result["leaf_results_by_crop"]["chilli"]["non_leaf_false_accept_rate"] == 1
+
+
+def test_tuning_requires_at_least_100_examples_of_each_class():
+    from tune_leaf_gate import ensure_minimum_samples
+
+    rows = ([{"label": "leaf"}] * 100) + ([{"label": "non_leaf"}] * 99)
+    with pytest.raises(ValueError, match="at least 100"):
+        ensure_minimum_samples(rows, "validation")
+
+
+def test_tuning_accepts_minimum_validation_class_counts():
+    from tune_leaf_gate import ensure_minimum_samples
+
+    rows = ([{"label": "leaf"}] * 100) + ([{"label": "non_leaf"}] * 100)
+    ensure_minimum_samples(rows, "validation")
