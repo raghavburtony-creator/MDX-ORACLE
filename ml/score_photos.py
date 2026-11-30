@@ -121,7 +121,7 @@ def expected_calibration_error(records, bins=ECE_BINS):
             correct = suggestions[0]["problem_id"] == truth
             samples.append((confidence, float(correct)))
     if not samples:
-        return 0.0
+        return None
     error = 0.0
     for index in range(bins):
         lower, upper = index / bins, (index + 1) / bins
@@ -185,7 +185,10 @@ def print_report(result):
     print(f"Photos evaluated: {result['total']}")
     print(f"Top-1 accuracy: {result['top1_accuracy']:.1%}")
     print(f"Top-3 accuracy: {result['top3_accuracy']:.1%}")
-    print(f"Expected calibration error (10 bins): {result['ece']:.4f}")
+    if result["ece"] is None:
+        print("Expected calibration error (10 bins): NOT MEASURED (no predictions)")
+    else:
+        print(f"Expected calibration error (10 bins): {result['ece']:.4f}")
     if result["unsupported_rejection"] is None:
         print("Unsupported rejection: NOT MEASURED (no --unsupported-dir supplied)")
     else:
