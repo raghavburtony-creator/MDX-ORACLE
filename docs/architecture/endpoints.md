@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -42,7 +42,7 @@ check, so the browser's own HTTP cache cannot supply an old legal or treatment a
 Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
 server error.
 
-**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
+**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 8 MB, **415** if it is unreadable or not JPEG, PNG or WebP ([A12](security.md)). The route accepts at most 30 requests per client IP in each 60-second window by default; the 31st receives **429** with `Retry-After: 60`.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
@@ -100,7 +100,11 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
 
-**Mock replies and environment:** with `APP_ENV=development`, no database settings may use fixed fixture replies, but every reply carries both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings or the required model stop startup; production never falls back to mock, stale or fabricated agricultural responses.
+**Mock replies and environment:** `APP_ENV` defaults to `development`; fixed fixture replies are available only in that mode and carry both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings, or missing `ml/models/crop_model.onnx` / `labels.json`, stop startup. Production never falls back to mock, stale or fabricated agricultural responses.
+
+**CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
+
+**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. It is an in-process limit; run one backend worker for the configured per-IP guarantee.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
