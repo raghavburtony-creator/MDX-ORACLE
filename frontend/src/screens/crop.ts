@@ -1,5 +1,6 @@
 import { CROPS, cropHasCheckedData } from "../data";
 import { escapeHtml } from "../html";
+import { t } from "../i18n";
 import type { CropId } from "../types";
 
 export interface InstallControls {
@@ -16,18 +17,18 @@ export function renderCropScreen(
   section.setAttribute("aria-labelledby", "crop-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">Step 1</p>
-      <h2 id="crop-title" class="section-title">Choose your crop</h2>
-      <p class="section-intro">Choose the plant you want to check.</p>
+      <p class="step-label">${t("common.stepOne")}</p>
+      <h2 id="crop-title" class="section-title">${t("crop.title")}</h2>
+      <p class="section-intro">${t("crop.intro")}</p>
     </div>
     ${
       install
         ? `<aside class="install-hint" aria-labelledby="install-title" data-install-hint>
       <div>
-        <h3 id="install-title" class="state-title">Install the app</h3>
-        <p>Keep Crop Helper on your home screen. On iPhone, use Share → Add to Home Screen.</p>
+        <h3 id="install-title" class="state-title">${t("install.title")}</h3>
+        <p>${t("install.body")}</p>
       </div>
-      ${install.canPrompt ? '<button type="button" class="button button--secondary" data-install>Install</button>' : ""}
+      ${install.canPrompt ? '<button type="button" class="button button--secondary" data-install>${t("install.button")}</button>' : ""}
     </aside>`
         : ""
     }
@@ -51,7 +52,7 @@ export function renderCropScreen(
       <span class="choice-card__mark" aria-hidden="true">${available ? "✓" : "–"}</span>
       <span>
         <span class="choice-card__label">${escapeHtml(crop.name)}</span>
-        <span class="choice-card__detail">${escapeHtml(available ? crop.detail : "Coming soon — checked data is not ready")}</span>
+        <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.comingSoon"))}</span>
       </span>
     `;
     if (available) button.addEventListener("click", () => onChoose(crop.id));
@@ -70,20 +71,20 @@ export function renderProblemTypeScreen(
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "problem-type-title");
   section.innerHTML = `
-    <button type="button" class="back-button" data-back>← Back</button>
+    <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">Step 2 · ${escapeHtml(cropName)}</p>
-      <h2 id="problem-type-title" class="section-title">What do you see?</h2>
-      <p class="section-intro">Choose the closest option. You can correct it later.</p>
+      <p class="step-label">${t("common.stepTwo")} · ${escapeHtml(cropName)}</p>
+      <h2 id="problem-type-title" class="section-title">${t("problem.title")}</h2>
+      <p class="section-intro">${t("problem.intro")}</p>
     </div>
     <div class="choice-grid">
       <button type="button" class="choice-card" data-spots>
         <span class="choice-card__mark" aria-hidden="true">●</span>
-        <span><span class="choice-card__label">Spots on leaves</span><span class="choice-card__detail">Use a photo or describe the marks.</span></span>
+        <span><span class="choice-card__label">${t("problem.spots")}</span><span class="choice-card__detail">${t("problem.spotsHelp")}</span></span>
       </button>
       <button type="button" class="choice-card" data-insects>
         <span class="choice-card__mark" aria-hidden="true">●</span>
-        <span><span class="choice-card__label">Insects or holes</span><span class="choice-card__detail">Describe what you see.</span></span>
+        <span><span class="choice-card__label">${t("problem.insects")}</span><span class="choice-card__detail">${t("problem.insectsHelp")}</span></span>
       </button>
     </div>
   `;
@@ -104,20 +105,20 @@ export function renderPhotoScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 2</p>
-      <h2 id="photo-title" class="section-title">Show the leaf</h2>
-      <p class="section-intro">Use one leaf, close up, against a plain background.</p>
+      <p class="step-label">${t("common.stepTwo")}</p>
+      <h2 id="photo-title" class="section-title">${t("photo.title")}</h2>
+      <p class="section-intro">${t("photo.intro")}</p>
     </div>
     <div class="safety-banner safety-banner--info" role="note">
       <span class="safety-banner__icon" aria-hidden="true">i</span>
-      <div class="safety-banner__content"><p class="banner-title"><strong>Photo tip</strong></p><p>Use good light and keep the leaf in focus.</p></div>
+      <div class="safety-banner__content"><p class="banner-title"><strong>${t("photo.tipTitle")}</strong></p><p>${t("photo.tipBody")}</p></div>
     </div>
     <div class="stack">
-      <label class="button button--primary" for="camera-photo">Take a photo</label>
+      <label class="button button--primary" for="camera-photo">${t("photo.take")}</label>
       <input class="visually-hidden" id="camera-photo" data-camera type="file" accept="image/*" capture="environment" />
-      <label class="button button--secondary" for="upload-photo">Upload a photo</label>
+      <label class="button button--secondary" for="upload-photo">${t("photo.upload")}</label>
       <input class="visually-hidden" id="upload-photo" data-upload type="file" accept="image/*" />
-      <button type="button" class="button button--secondary" data-type>Describe it instead</button>
+      <button type="button" class="button button--secondary" data-type>${t("photo.describe")}</button>
     </div>
   `;
   const handle = (event: Event) => {
@@ -143,14 +144,14 @@ export function renderTypingScreen(
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
       <p class="step-label">Step 2</p>
-      <h2 id="typing-title" class="section-title">Describe what you see</h2>
-      <p class="section-intro">Include the colour, shape, and where it appears on the plant.</p>
+      <h2 id="typing-title" class="section-title">${t("typing.title")}</h2>
+      <p class="section-intro">${t("typing.intro")}</p>
     </div>
     <form class="stack" data-form>
-      <label class="field-label" for="symptoms">What is happening?</label>
+      <label class="field-label" for="symptoms">${t("typing.field")}</label>
       <textarea id="symptoms" name="symptoms" rows="5" minlength="1" maxlength="500" required aria-describedby="typing-example"></textarea>
-      <p id="typing-example" class="supporting-text">Example: small white flies come out in a cloud when I shake my tomato plants</p>
-      <button class="button button--primary" type="submit">Find possible problems</button>
+      <p id="typing-example" class="supporting-text">${t("typing.example")}</p>
+      <button class="button button--primary" type="submit">${t("typing.submit")}</button>
     </form>
   `;
   section.querySelector<HTMLFormElement>("[data-form]")?.addEventListener("submit", (event) => {
