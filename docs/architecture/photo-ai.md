@@ -49,3 +49,10 @@ diagnose(photo_bytes, crop) -> [{"problem_id": ..., "confidence": 0..1}]   # up 
 Weak on mosaic virus, bacterial spot and healthy leaves. Chilli scored 99-100% only on photos from its training collection, so don't quote it as real-world accuracy. Cabbage test sets are very small. No insects, spider mites or target spot: those use typed symptoms.
 
 The ready-made model wellCh4n is only a fallback when `ml/models` is missing; it scored 26 of 69 first time. Replacing our model means replacing the files in `ml/models`; keep a backup.
+
+
+### Leaf-vs-non-leaf gate (issue #104)
+
+A separate binary gate must run before crop diagnosis. Its inference wrapper is `ml/leaf_gate.py`; its manifest, provenance, split and evaluation contract is documented in [ml/LEAF_GATE_DATASET.md](../../ml/LEAF_GATE_DATASET.md). Missing model files raise an explicit unavailable error: the crop classifier must never be used as a substitute for leaf detection.
+
+**Status of this implementation:** the wrapper, manifest validation and false-accept/false-reject metric helpers are added, but the team-labelled images have not yet been supplied. Therefore no detector has been trained, no threshold has been selected, no held-out performance can be reported, and the live diagnosis path is not yet wired to this gate. These are required before issue #104's acceptance criteria can be marked complete.
