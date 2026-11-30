@@ -71,7 +71,7 @@ function renderOfficerLink(): void {
 }
 
 function showHome(): void {
-  show(() => renderHomeScreen(() => router.navigate("report")));
+  show(() => renderHomeScreen(() => router?.navigate("report")));
 }
 
 function showMyReports(): void {
