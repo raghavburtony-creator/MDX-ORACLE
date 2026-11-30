@@ -7,7 +7,7 @@ from PIL import Image
 
 import leaf_gate
 from leaf_gate_data import evaluate_predictions, validate_manifest
-from tune_leaf_gate import choose_threshold, roc_auc
+from tune_leaf_gate import choose_threshold, report, roc_auc
 
 
 def test_missing_model_fails_closed(tmp_path):
@@ -123,3 +123,17 @@ def test_roc_auc_is_one_for_perfectly_separated_scores():
         {"ground_truth": "non_leaf", "leaf_probability": 0.1},
     ]
     assert roc_auc(records) == pytest.approx(1.0)
+
+
+def test_leaf_gate_reports_false_accept_and_reject_by_crop():
+    records = [
+        {"ground_truth": "leaf", "leaf_probability": 0.9, "crop": "tomato"},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.2, "crop": "tomato"},
+        {"ground_truth": "leaf", "leaf_probability": 0.1, "crop": "chilli"},
+        {"ground_truth": "non_leaf", "leaf_probability": 0.8, "crop": "chilli"},
+    ]
+    result = report(records, 0.5)
+    assert result["leaf_results_by_crop"]["tomato"]["leaf_false_reject_rate"] == 0
+    assert result["leaf_results_by_crop"]["tomato"]["non_leaf_false_accept_rate"] == 0
+    assert result["leaf_results_by_crop"]["chilli"]["leaf_false_reject_rate"] == 1
+    assert result["leaf_results_by_crop"]["chilli"]["non_leaf_false_accept_rate"] == 1
