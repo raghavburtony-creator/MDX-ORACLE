@@ -9,11 +9,12 @@ import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions
 import { escapeHtml } from "./html";
 import { language, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
-import { recommendationReadyMessage, renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
+import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
 import { renderCropScreen, renderPhotoScreen, renderProblemTypeScreen, renderTypingScreen } from "./screens/crop";
 import { renderHomeScreen } from "./screens/home";
 import { renderOfflineScreen } from "./screens/offline";
+import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import { createRouter, type TabRoute } from "./app/router";
 import type {
@@ -212,30 +213,14 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
   showLoading("loading.treatments");
   try {
     const reply = await api.recommend({ problem_id: problem.id, ...answers });
-    showRecommendationReady(problem, reply);
+    showResult(problem, reply, answers);
   } catch (error) {
     showError(error, () => showTaps(problem));
   }
 }
 
-function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply): void {
-  // ASSUMPTION: issue #11 will replace this acknowledgement with the full result screen.
-  // Until then, use only response metadata and do not invent or partially render treatment facts.
-  const responseNote = recommendationReadyMessage(reply);
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.innerHTML = `
-      <div class="state-card" role="status">
-        <h2 class="state-title">${t("advice.ready")}</h2>
-        <p><strong>${escapeHtml(problem.name)}</strong></p>
-        <p>${escapeHtml(responseNote)}</p>
-      </div>
-      <button type="button" class="button button--secondary">${t("common.startAgain")}</button>
-    `;
-    section.querySelector("button")?.addEventListener("click", showCrop);
-    return section;
-  });
+function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
+  show(() => renderResultScreen(problem, reply, answers, showCrop));
 }
 
 async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
