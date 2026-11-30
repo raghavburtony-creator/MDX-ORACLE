@@ -36,18 +36,18 @@ export function renderAdviceScreen(
   section.setAttribute("aria-labelledby", "advice-title");
   const message = adviceMessage(problem, databaseAdvice);
 
-  section.innerHTML = \`
+  section.innerHTML = `
     <div class="safety-banner safety-banner--info" role="status">
       <span class="safety-banner__icon" aria-hidden="true">i</span>
       <div class="safety-banner__content">
-        <h2 id="advice-title" class="banner-title">\${escapeHtml(problem.name)}</h2>
+        <h2 id="advice-title" class="banner-title">${escapeHtml(problem.name)}</h2>
         <p><strong>Advice only. No spray.</strong></p>
-        <p data-advice-message>\${escapeHtml(message)}</p>
+        <p data-advice-message>${escapeHtml(message)}</p>
         <p>The three treatment questions were skipped because there is no pesticide amount to calculate.</p>
       </div>
     </div>
     <button type="button" class="button button--secondary" data-restart>Start again</button>
-  \`;
+  `;
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);
   return section;
 }
