@@ -4,7 +4,7 @@
         --training-dir ml/data/training/photos/train
         --unsupported-dir ml/data/eval/non_leaf
 
-The labelled held-out and curated non-leaf folders must not overlap each other or the training images.
+The labelled held-out and optional curated non-leaf folders must not overlap each other or the training images.
 """
 import argparse
 import hashlib
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from diagnose import diagnose  # noqa: E402
+from diagnose import SUPPORTED_THRESHOLD, diagnose  # noqa: E402
 
 FOLDERS = {
     # PlantDoc class folders, retained for the standalone tomato test download.
@@ -44,13 +44,14 @@ FOLDERS = {
 }
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 ECE_BINS = 10
+TOP3_PASS_SHARE = 0.8
 
 
 def _reply_parts(reply):
-    """Accept the current state envelope and legacy suggestion lists in unit tests."""
-    if isinstance(reply, dict):
-        return reply.get("suggestions", []), reply.get("state", "UNSUPPORTED")
-    return reply, "SUPPORTED" if reply else "UNSUPPORTED"
+    """Read only the current diagnosis response envelope; reject stale callers."""
+    if not isinstance(reply, dict) or "state" not in reply or "suggestions" not in reply:
+        raise TypeError("Expected a diagnosis state envelope with state and suggestions")
+    return reply["suggestions"], reply["state"]
 
 
 def image_hashes(root):
@@ -98,7 +99,7 @@ def evaluate_folder(root, predict):
 
 
 def evaluate_unsupported_folder(root, predict):
-    """Run the same model on a curated folder of known non-leaf / unsupported photos."""
+    """Run the current model on a curated folder of known non-leaf / unsupported photos."""
     records, skipped = [], []
     for path in sorted(Path(root).rglob("*")):
         if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
@@ -135,7 +136,7 @@ def expected_calibration_error(records, bins=ECE_BINS):
     return error
 
 
-def score(records, threshold=0.75, unsupported_records=None):
+def score(records, threshold=SUPPORTED_THRESHOLD, unsupported_records=None):
     """Return aggregate, per-crop, confidence and optional rejection metrics."""
     problems = {}
     totals = {"total": 0, "first": 0, "top3": 0}
@@ -155,7 +156,7 @@ def score(records, threshold=0.75, unsupported_records=None):
             confident["right"] += names[:1] == [truth]
     per_crop = {}
     for problem, row in problems.items():
-        row["passed"] = row["top3"] / row["total"] >= 0.8
+        row["passed"] = row["top3"] / row["total"] >= TOP3_PASS_SHARE
         crop = problem.split("_", 1)[0]
         bucket = per_crop.setdefault(crop, {"total": 0, "first": 0, "top3": 0})
         for key in bucket:
@@ -186,11 +187,11 @@ def print_report(result):
     print(f"Top-3 accuracy: {result['top3_accuracy']:.1%}")
     print(f"Expected calibration error (10 bins): {result['ece']:.4f}")
     if result["unsupported_rejection"] is None:
-        print("Unsupported rejection: NOT MEASURED (supply --unsupported-dir)")
+        print("Unsupported rejection: NOT MEASURED (no --unsupported-dir supplied)")
     else:
         print(
             f"Unsupported rejection: {result['unsupported_rejection']:.1%} "
-            f"({result['unsupported_total']} non-leaf / unsupported photos)"
+            f"({result['unsupported_total']} labelled non-leaf / unsupported photos)"
         )
     print("\nPer crop:")
     for crop, row in sorted(result["per_crop"].items()):
@@ -213,31 +214,33 @@ def main():
         "--training-dir", type=Path,
         default=Path(__file__).resolve().parent / "data" / "training" / "photos" / "train",
     )
-    parser.add_argument("--unsupported-dir", type=Path, required=True)
+    parser.add_argument(
+        "--unsupported-dir", type=Path,
+        help="optional curated non-leaf / unsupported photo set",
+    )
     parser.add_argument("--unsupported-crop", choices=("tomato", "chilli", "cabbage"), default="tomato")
     args = parser.parse_args()
 
     try:
-        held_out_count = assert_no_training_overlap(args.folder, args.training_dir)
-        if args.unsupported_dir:
+        assert_no_training_overlap(args.folder, args.training_dir)
+        if args.unsupported_dir is not None:
             assert_no_training_overlap(args.unsupported_dir, args.training_dir)
             assert_no_training_overlap(args.unsupported_dir, args.folder)
     except (FileNotFoundError, ValueError) as error:
         sys.exit(str(error))
-    if held_out_count == 0:
-        sys.exit(f"No held-out photos found in {args.folder}")
 
     records, skipped = evaluate_folder(
         args.folder, lambda photo, crop: diagnose(photo, crop)
     )
     unsupported_records = None
-    unsupported_records, unsupported_skipped = evaluate_unsupported_folder(
-        args.unsupported_dir,
-        lambda photo: diagnose(photo, args.unsupported_crop),
-    )
-    skipped.extend(unsupported_skipped)
-    if not unsupported_records:
-        sys.exit(f"No unsupported / non-leaf photos found in {args.unsupported_dir}")
+    if args.unsupported_dir is not None:
+        unsupported_records, unsupported_skipped = evaluate_unsupported_folder(
+            args.unsupported_dir,
+            lambda photo: diagnose(photo, args.unsupported_crop),
+        )
+        skipped.extend(unsupported_skipped)
+        if not unsupported_records:
+            sys.exit(f"No unsupported / non-leaf photos found in {args.unsupported_dir}")
     if not records:
         sys.exit(f"No labelled photos found in {args.folder}")
     result = score(records, unsupported_records=unsupported_records)
