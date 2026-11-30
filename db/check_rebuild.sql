@@ -17,11 +17,11 @@ DECLARE
   END;
 BEGIN
   count_rows('sources', 7);
-  count_rows('crops', 1);
-  count_rows('problems', 17);
-  count_rows('treatments', 91);
-  count_rows('symptoms', 33);
-  count_rows('trade_names', 89);
+  count_rows('crops', 3);
+  count_rows('problems', 35);
+  count_rows('treatments', 178);
+  count_rows('symptoms', 49);
+  count_rows('trade_names', 111);
   count_rows('substance_status', 110);
   count_rows('residue_samples', 107);
   count_rows('residue_detections', 133);

@@ -1,4 +1,4 @@
--- Checks the loaded data. Run as CROPAPP after 03_seed_tomato.sql (Run script, F5).
+-- Checks the loaded data. Run as CROPAPP after 03_seed.sql (Run script, F5).
 -- Every line should say PASS. Nothing is changed.
 -- PASS means the data loaded as typed. Whether it is right is checked against the PDF.
 
@@ -18,12 +18,16 @@ DECLARE
   END;
 BEGIN
   count_rows('sources', 7);
-  count_rows('crops', 1);
-  count_rows('problems', 17);
-  count_rows('treatments', 91);
-  count_rows('symptoms', 33);
-  count_rows('trade_names', 89);
+  count_rows('crops', 3);
+  count_rows('problems', 35);
+  count_rows('treatments', 178);
+  count_rows('symptoms', 49);
+  count_rows('trade_names', 111);
   count_rows('substance_status', 110);
+  SELECT COUNT(*) INTO found FROM problems WHERE crop_id = 'chilli';
+  report(found = 9, 'chilli: 9 problem records');
+  SELECT COUNT(*) INTO found FROM problems WHERE crop_id = 'cabbage';
+  report(found = 9, 'cabbage: 9 problem records');
   SELECT COUNT(*) INTO found FROM treatments
    WHERE problem_id = 'tomato_early_blight' AND active_ingredient = 'Azoxystrobin'
      AND dose_value = 1 AND dose_unit = 'mL/L' AND phi_days = 3;

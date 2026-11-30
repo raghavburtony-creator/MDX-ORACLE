@@ -14,10 +14,9 @@ ROOT = make_seed.ROOT
 PESTS = {
     "tomato_cutworm", "tomato_leaf_miner", "tomato_aphid", "tomato_whitefly",
     "tomato_thrips", "tomato_mealybug", "tomato_fruit_caterpillar", "tomato_spider_mites",
-}
-NO_SPRAY = {
-    "tomato_healthy", "tomato_mosaic_virus", "tomato_yellow_leaf_curl_virus",
-    "tomato_leaf_mold", "tomato_septoria_leaf_spot", "tomato_target_spot",
+    "chilli_fire_ant", "chilli_leaf_miner", "chilli_mites", "chilli_thrips", "chilli_aphid",
+    "cabbage_cutworm", "cabbage_stem_miner", "cabbage_leaf_miner",
+    "cabbage_leaf_caterpillar", "cabbage_slugs_snails",
 }
 CHEMICAL_COLUMNS = ("active_ingredient", "active_ingredient_2", "partner_active_ingredient")
 # (typed name, listed name): why they are really two different chemicals.
@@ -55,31 +54,40 @@ def test_every_cell_can_be_written_as_sql():
     make_seed.build_sql(tables())
 
 
-def test_problem_ids_are_the_agreed_tomato_names():
-    labels = json.loads((ROOT / "ml" / "models" / "labels.json").read_text(encoding="utf-8"))
-    expected = {name for name in labels if name.startswith("tomato_")}
-    expected |= PESTS | {"tomato_target_spot"}
-    ids = [r["problem_id"] for r in tables()["problems"]]
-    assert sorted(ids) == sorted(expected)
+def test_problem_ids_match_photo_labels_and_a6_1_crop_pests():
+    labels = set(json.loads((ROOT / "ml" / "models" / "labels.json").read_text(encoding="utf-8")))
+    expected = labels | PESTS | {"tomato_target_spot"}
+    ids = {r["problem_id"] for r in tables()["problems"]}
+    assert ids == expected
 
 
-def test_sprayable_problems_have_treatments_and_the_others_have_none():
+def test_sprayable_problems_have_treatments_and_non_sprayable_problems_do_not():
     data = tables()
     sprayable = {r["problem_id"] for r in data["problems"] if r["sprayable"] == "Y"}
+    not_sprayable = {r["problem_id"] for r in data["problems"] if r["sprayable"] == "N"}
     treated = {r["problem_id"] for r in data["treatments"]}
     assert treated == sprayable
-    assert not treated & NO_SPRAY
-    assert {r["problem_id"] for r in data["problems"] if r["sprayable"] == "N"} == NO_SPRAY
+    assert not treated & not_sprayable
 
 
-def test_every_treatment_is_complete():
-    for r in tables()["treatments"]:
-        for column in ("active_ingredient", "product_type", "dose_value", "dose_unit",
-                       "application_method", "reentry_hours", "phi_days", "source_page"):
+def test_every_treatment_is_complete_for_its_crop():
+    data = tables()
+    crop_for_problem = {r["problem_id"]: r["crop_id"] for r in data["problems"]}
+    page_ranges = {"tomato": (429, 436), "chilli": (367, 372), "cabbage": (168, 172)}
+    for r in data["treatments"]:
+        for column in ("active_ingredient", "product_type", "application_method", "source_page"):
             assert r[column], (r["problem_id"], r["active_ingredient"], column)
-        assert r["dose_unit"] in ("g/L", "mL/L")
         assert r["product_type"] in ("biological", "chemical")
-        assert 429 <= int(r["source_page"]) <= 436
+        if r["application_method"] == "BAIT":
+            assert r["instruction_text"], r["problem_id"]
+            assert not r["dose_value"] and not r["dose_unit"]
+            assert not r["reentry_hours"] and not r["phi_days"]
+        else:
+            for column in ("dose_value", "dose_unit", "reentry_hours", "phi_days"):
+                assert r[column], (r["problem_id"], r["active_ingredient"], column)
+            assert r["dose_unit"] in ("g/L", "mL/L")
+        low, high = page_ranges[crop_for_problem[r["problem_id"]]]
+        assert low <= int(r["source_page"]) <= high, r
         assert bool(r["partner_name"]) == bool(r["partner_dose_value"]) == bool(r["partner_dose_unit"])
 
 
@@ -210,9 +218,9 @@ def test_mcaf_paraquat_is_restricted_with_source_and_date():
     )
 
 
-def test_every_problem_except_healthy_has_a_linked_description():
+def test_every_non_healthy_problem_has_a_linked_description():
     data = tables()
-    expected = {r["problem_id"] for r in data["problems"]} - {"tomato_healthy"}
+    expected = {r["problem_id"] for r in data["problems"] if r["kind"] != "healthy"}
     assert {r["problem_id"] for r in data["symptoms"]} == expected
     for r in data["symptoms"]:
         assert r["source_url"].startswith("https://"), r["problem_id"]

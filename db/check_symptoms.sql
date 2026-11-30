@@ -1,7 +1,7 @@
 -- Checks the symptom search. Run as CROPAPP after 02_advice_pkg.sql and 04_embeddings.sql
 -- (Run script, F5). Nothing is changed.
--- The first lines should all say PASS. Then 20 sentences written like a farmer would type
--- them: each shows where the right problem came and the top 3. Target: 16 of 20.
+-- The first lines should all say PASS. Then 20 tomato sentences plus one chilli and one
+-- cabbage smoke sentence are checked against the top 3.
 -- The sentences were written by someone who had read the stored descriptions, so real
 -- farmers may do worse.
 
@@ -17,7 +17,7 @@ DECLARE
   BEGIN
     DBMS_OUTPUT.PUT_LINE(CASE WHEN passed THEN 'PASS' ELSE 'FAIL' END || '  ' || label);
   END;
-  -- Is the expected problem in the top 3 for this sentence?
+  -- Is the expected tomato problem in the top 3 for this sentence?
   PROCEDURE try_sentence(expected VARCHAR2, typed VARCHAR2) IS
     place  NUMBER;
     top3   VARCHAR2(1000);
@@ -37,27 +37,42 @@ DECLARE
            || typed || '"');
     DBMS_OUTPUT.PUT_LINE('        top 3: ' || top3);
   END;
+  -- One representative non-tomato symptom smoke test per crop.
+  PROCEDURE try_crop_sentence(crop VARCHAR2, expected VARCHAR2, typed VARCHAR2) IS
+    place NUMBER;
+    top3 VARCHAR2(1000);
+  BEGIN
+    SELECT MAX(CASE WHEN m.problem_id = expected THEN m.match_rank END),
+           LISTAGG(m.problem_id || ' ' || TO_CHAR(m.distance, 'FM0.000'), ', ')
+             WITHIN GROUP (ORDER BY m.match_rank)
+      INTO place, top3
+      FROM TABLE(advice_pkg.match_symptoms(crop, typed)) m;
+    report(place IS NOT NULL, crop || ' symptom finds ' || expected
+           || ' in the top 3 (place ' || NVL(TO_CHAR(place), '-') || ')');
+    DBMS_OUTPUT.PUT_LINE('        top 3: ' || top3);
+  END;
 BEGIN
   SELECT COUNT(*) INTO found FROM user_mining_models WHERE model_name = 'ALL_MINILM_L12_V2';
   report(found = 1, 'the text model is loaded');
   SELECT COUNT(*), COUNT(CASE WHEN embedding IS NOT NULL THEN 1 END) INTO total, found FROM symptoms;
-  report(total = 33 AND found = 33, 'descriptions with an embedding: ' || found || ' of ' || total);
+  report(total = 49 AND found = 49, 'descriptions with an embedding: ' || found || ' of ' || total);
 
   -- A stored description, typed word for word, finds its own problem first.
   total := 0;
   found := 0;
-  FOR s IN (SELECT problem_id, description_en FROM symptoms) LOOP
+  FOR s IN (SELECT p.crop_id, s.problem_id, s.description_en
+              FROM symptoms s JOIN problems p ON p.problem_id = s.problem_id) LOOP
     DECLARE
       first_place NUMBER;
     BEGIN
       SELECT COUNT(*) INTO first_place
-        FROM TABLE(advice_pkg.match_symptoms('tomato', s.description_en))
+        FROM TABLE(advice_pkg.match_symptoms(s.crop_id, s.description_en))
        WHERE match_rank = 1 AND problem_id = s.problem_id;
       total := total + 1;
       found := found + first_place;
     END;
   END LOOP;
-  report(total = 33 AND found = 33,
+  report(total = 49 AND found = 49,
          'a description typed word for word comes first: ' || found || ' of ' || total);
 
   SELECT COUNT(*) INTO found
@@ -101,6 +116,11 @@ BEGIN
   try_sentence('tomato_septoria_leaf_spot', 'lots of small grey spots with a dark border and little black points on the lower leaves');
   try_sentence('tomato_leaf_mold', 'yellow marks on top of the leaf and olive coloured fuzz below');
 
-  report(hits >= 16, hits || ' of ' || asked || ' in the top 3 (target 16)');
+  report(hits >= 16, hits || ' of ' || asked || ' tomato sentences in the top 3 (target 16)');
+  DBMS_OUTPUT.PUT_LINE('--- Cross-crop symptom checks ---');
+  try_crop_sentence('chilli', 'chilli_cercospora_leaf_spot',
+    'small round or oblong water-soaked spots turn brown with dark margins on chilli leaves');
+  try_crop_sentence('cabbage', 'cabbage_black_rot',
+    'yellow V-shaped lesions start at the leaf edge and black veins appear');
 END;
 /
