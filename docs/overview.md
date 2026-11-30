@@ -68,7 +68,7 @@ flowchart LR
 | [research/evidence.md](research/evidence.md) | P4–P4.2 | Evidence for the problem: Ministry residue reports and what we can and can't claim (P4). |
 | [research/recommendations.md](research/recommendations.md) | P5–P5.1 | What the app recommends, and where the dose and legal data come from (P5). |
 | [research/photo-models.md](research/photo-models.md) | P6–P6.1 | Photo model options and image datasets (P6). |
-| [research/slides.md](research/slides.md) | P7–P7.1 | The draft description and the 5 slides (P7). |
+| [research/slides.md](research/slides.md) | P7–P7.2 | The draft description, 5-slide pitch, speaker notes and 2:30 backup-video script. |
 | [research/sources.md](research/sources.md) | P8–P8.2 | Every source we rely on, what is still to do, and what stays out of GitHub (P8). |
 
 ## UML diagrams
