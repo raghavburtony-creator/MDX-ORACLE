@@ -54,8 +54,9 @@ flowchart TD
   H -->|yes| T["Three taps: tank, harvest range, water"]
   T --> A8["POST /api/recommend: problem, litres, lower harvest day, water value"]
   A8 --> K["Database checks: legal filter, harvest wait, water"]
-  K -->|nothing left| X3["No safe option in our data. Contact FAREI."]
-  K -->|something left| R["Result: treatment, amount per tank, waits, safety, FAREI page"]
+  K -->|no rows| X4["No-pesticide advice"]
+  K -->|all rows hidden| X3["No safe option in our data. Contact FAREI."]
+  K -->|something left| R["Result: one product, More options, hidden reasons, amount per tank, waits (empty = unknown), safety, FAREI page"]
   V --> R
   R --> SEND{Send a farmer-confirmed report?}
   SEND -->|no| DONE["Return to the app"]

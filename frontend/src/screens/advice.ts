@@ -1,5 +1,5 @@
 import { escapeHtml } from "../html";
-import type { ProblemRecord, RecommendReply } from "../types";
+import type { ProblemRecord } from "../types";
 
 export const RECOMMENDATION_READY_MESSAGE = "Your answers are ready for the result screen.";
 
@@ -21,7 +21,7 @@ export function adviceMessage(
 
 /** Hidden rows are not treatment options available to a farmer. */
 export function recommendationReadyMessage(
-  _reply: Pick<RecommendReply, "treatments">,
+  _reply: { treatments: readonly unknown[] },
 ): string {
   return RECOMMENDATION_READY_MESSAGE;
 }

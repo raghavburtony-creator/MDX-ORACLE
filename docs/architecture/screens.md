@@ -35,7 +35,15 @@ flowchart LR
    - Days to harvest are 0, 1-2, 3-6, 7-13 or 14+. The screen sends the lower end: 0, 1, 3, 7 or 14.
    - Water within 16 m (about 20 steps) is Yes, No or Not sure. It sends `yes`, `no` or `not_sure`; the screen states that 16 m is a cautious trigger, not a legal spraying distance.
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
-3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
+3. Result (`frontend/src/screens/result.ts`, #11): built from the rows of `POST /api/recommend` in `sort_order`.
+   - **One product card** (the first shown row) with its amount per tank, its interval ("Repeat every 7-14 days") and its `notes` (products used taking turns, e.g. Fungus Leaf Control and PF Control 83, p.435). Any other shown rows sit behind "More options" (D-16).
+   - **Amount per tank** to at most 2 decimals, with the partner product's amount for mixed pairs. Under every amount: "Spray until the leaves are evenly wet; stop before they drip" and "For a bigger field, refill and add the same amount each time". A row with no amount (bait) shows FAREI's instruction text instead; the screen never calculates one.
+   - **Waiting times:** re-entry hours and days before harvest. An empty value shows "unknown", never 0.
+   - **Hidden products** are listed with the reason: "Hidden: needs N days before harvest", "Hidden: being phased out" (never "banned" or "illegal" for phase-out), "Hidden: on the banned list". A restricted row stays visible with "Restricted: a permit is needed to buy or use this. Check with FAREI before use."
+   - **Water** (yes or not sure): the unsprayed-strip line and "16 m is a cautious trigger, not a legal spraying distance".
+   - **Pests** (insect, mite): "Spray only when the pests are present. Do not repeat the same product or chemical family (FAREI p.428)."
+   - **Nothing to spray:** rows but all hidden shows "No safe option in our data. Contact FAREI." (with 0 days: "Harvest first. Nothing in our data is safe to spray this close to harvest. Contact FAREI.", Q-05); no rows shows the database's no-pesticide advice, or "No FAREI treatment listed. Contact FAREI.".
+   - **Always:** safety steps (FAREI p.29-31, [P2.6](../research/agriculture.md)), SAMU 114 or 999 (marked "still to be confirmed" until `EMERGENCY_NUMBERS_VERIFIED` is set), "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app." and the FAREI page on each card. A reply with `mock: true` shows "Demo data. Not real advice." (D-33). "None of these" and "Not sure" stay on the confirm screen and never lead here.
 4. Check my product.
 
 ### Farmer app shell and report follow-up (D-35; planned under #77–#82)
