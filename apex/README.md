@@ -1,6 +1,8 @@
-# APEX officer dashboard: data sources and build handover
+# APEX residue dashboard: data sources and build handover
 
 **Status:** query/view assets for the first residue-monitoring page are committed. A live APEX application export is **not** present yet. The application must be created and exported from the APEX workspace in `cropdb`; no workspace credentials or APEX session were available in this repository task, so no export or private-window test is claimed.
+
+**Data:** the residue results cover October 2025, May 2026 and June 2026 (107 samples, 133 results). The months are not consecutive. A person has checked only the 8 results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Security boundary
 

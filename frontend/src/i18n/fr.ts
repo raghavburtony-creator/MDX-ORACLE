@@ -32,7 +32,7 @@ export const fr: Record<MessageKey, string | null> = {
   "help.placeholder": "Les informations agricoles vérifiées et les coordonnées d’assistance apparaîtront ici.",
   "network.online": "Vous êtes connecté",
   "network.offline": "Vous êtes hors ligne",
-  "footer.officer": "Pour les agents : résultats des résidus",
+  "footer.officer": "Résultats des tests de pesticides",
   "common.back": "Retour",
   "common.stepOne": "Étape 1",
   "common.stepTwo": "Étape 2",

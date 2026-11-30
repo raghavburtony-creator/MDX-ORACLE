@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Use case diagram: who uses the app and for what.
-- **In plain words:** Farmers check a problem and a product; officers look at residue results.
+- **In plain words:** Farmers check a problem and a product; anyone can see the residue results; officers sign in to explore and review.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -15,6 +15,10 @@ flowchart LR
   officer([OFFICER])
   reviewer([DATA_REVIEWER])
   admin([ADMIN])
+  anyone([Anyone with the link])
+  subgraph publicpage["Public APEX page, no sign-in"]
+    trends[See Ministry residue results]
+  end
   subgraph app[Crop and pesticide app]
     crop[Choose a crop]
     photo[Photograph a leaf]
@@ -39,6 +43,7 @@ flowchart LR
   confirm --> taps --> result
   farmer --> check
   farmer --> report --> history
+  anyone --> trends
   officer --> residue
   officer --> review
   reviewer --> sources

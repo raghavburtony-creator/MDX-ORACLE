@@ -53,7 +53,7 @@ Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) an
 12. **Server and HTTPS link** (A11): Always Free VM, backend as a service, Caddy; scripts in `deploy/`. Before any OCI change, state the operation, compartment, region and cost.
 13. **Connect the server to the database:** VM IP on the access list, TLS without a wallet, connection in `.env`.
 14. **Residue data:** 3 months of reports into `residue_samples` and `residue_detections`.
-15. **APEX dashboard** (A10): 2 charts and a table, a demo login, export to `apex/`. Blocked by step 14.
+15. **APEX dashboard** (A10): 2 charts and a table, public with no login (D-39), export to `apex/`. Blocked by step 14.
 
 ### A17.6 Finishing
 

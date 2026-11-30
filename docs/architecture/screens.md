@@ -88,7 +88,7 @@ The service worker activates a newly built shell as soon as its files are ready 
 previous version's shell cache. An already open page remains safe because advice is never cached;
 the next navigation or app open uses the new shell.
 
-**Officer link:** the footer shows **“For officers: residue results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
+**Dashboard link:** the footer shows **“Pesticide test results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
 ### Planned trust-state and report changes (#60 and #72)
 

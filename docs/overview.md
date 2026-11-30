@@ -33,7 +33,7 @@ flowchart LR
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
 | [architecture/endpoints.md](architecture/endpoints.md) | A8 | The five farmer-facing requests, farmer session, platform routes and health check (A8). |
 | [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, implemented four-tab shell, English/French interface boundary and planned report follow-up (A9). |
-| [architecture/dashboard.md](architecture/dashboard.md) | A10 | The authenticated APEX officer target and first residue-monitoring data-source slice (A10). |
+| [architecture/dashboard.md](architecture/dashboard.md) | A10 | The public APEX residue page, the signed-in officer app target and their data sources (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
 | [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
 | [architecture/calculation.md](architecture/calculation.md) | A13–A13.6 | How the amount per sprayer tank is worked out (A13). |
