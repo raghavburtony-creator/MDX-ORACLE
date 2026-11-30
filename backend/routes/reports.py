@@ -144,8 +144,8 @@ def submit_report(
     """Save a farmer-confirmed report and its validated photo as a private object."""
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
-    if not problem_id.startswith(f"{crop}_"):
-        raise HTTPException(422, "Problem ids must belong to the selected crop.")
+    if problem_id not in AI_CANDIDATES or not problem_id.startswith(f"{crop}_"):
+        raise HTTPException(422, "Choose a known problem for the selected crop.")
     if ai_candidate and ai_candidate not in AI_CANDIDATES:
         raise HTTPException(422, "The AI candidate is not a known model label.")
     if ai_candidate and not ai_candidate.startswith(f"{crop}_"):
