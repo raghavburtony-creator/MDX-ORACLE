@@ -27,7 +27,7 @@ if [[ $src == "$app" ]]; then
   exit 1
 fi
 for file in backend/app.py backend/requirements.txt ml/diagnose.py ml/models/crop_model.onnx \
-    ml/models/labels.json env.example deploy/cropapp.service deploy/Caddyfile; do
+    ml/models/labels.json env.example deploy/cropapp.service deploy/Caddyfile deploy/verify-db.sh; do
   [[ -f $src/$file ]] || { echo "Missing in the copy: $file" >&2; exit 1; }
 done
 
@@ -85,6 +85,10 @@ chmod -R a+rX "$app/backend" "$app/ml" "$app/frontend"
 [[ -x $app/.venv/bin/pip ]] || python3 -m venv "$app/.venv"
 "$app/.venv/bin/pip" install --quiet -r "$app/backend/requirements.txt"
 
+# Install the non-secret, read-only post-deploy database verification command.
+install -d "$app/bin"
+install -m 755 "$src/deploy/verify-db.sh" "$app/bin/verify-db.sh"
+
 # The checked-in template is for local development. A deployed VM must fail closed:
 # never start the service in fixture/mock mode, and keep credentials only on this VM.
 [[ -f $app/.env ]] || cp "$src/env.example" "$app/.env"
@@ -131,7 +135,12 @@ if [[ $database_configured == true ]]; then
     journalctl -u cropapp -n 30 --no-pager >&2
     exit 1
   fi
-  echo "The app is running. From another machine, check: curl -I https://$ip.sslip.io (or $ip.nip.io)"
+  if ! "$app/bin/verify-db.sh"; then
+    echo "The app started but the live database check failed; inspect the access list and VM-only .env." >&2
+    journalctl -u cropapp -n 30 --no-pager >&2
+    exit 1
+  fi
+  echo "The app and cropdb are responding. From another machine, check: curl -I https://$ip.sslip.io (or $ip.nip.io)"
 else
   echo "Caddy is ready; the backend stays disabled until production database settings are supplied."
 fi
