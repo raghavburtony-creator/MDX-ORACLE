@@ -21,7 +21,7 @@ flowchart LR
   end
   gh[(GitHub repo)]
   phone["Farmer phone<br/>installed TypeScript PWA"]
-  phone -->|HTTPS app shell and live /api only| vm
+  phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
   db --> views["Approved v_* views"]

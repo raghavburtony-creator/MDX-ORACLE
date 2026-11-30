@@ -189,7 +189,8 @@ class RecommendRequest(BaseModel):
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
-    # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
+    # The whole upload is received before this check: on the server, Caddy cuts bodies off at
+    # 9 MB (deploy/Caddyfile).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
