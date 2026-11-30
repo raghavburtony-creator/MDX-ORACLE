@@ -31,7 +31,7 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 
-**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
+**Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP. Before upload, the frontend sends files unchanged only when both dimensions are at most 1024 px and the file is at most 500 KB. Otherwise it resizes the whole image to a longest side of at most 1024 px, preserves aspect ratio, and encodes JPEG at quality 0.85 (reducing dimensions further if needed to stay under 500 KB). If the browser cannot decode or encode the image, it sends the original for normal server validation.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 

@@ -1,6 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
+import { shrinkPhoto } from "./photo";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
@@ -57,7 +58,8 @@ async function analysePhoto(file: File): Promise<void> {
   if (!crop) return showCrop();
   showLoading("Checking the photo");
   try {
-    const reply = await api.diagnose(file, crop);
+    const upload = await shrinkPhoto(file);
+    const reply = await api.diagnose(upload, crop);
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
     showConfirmation(suggestions, "photo");
