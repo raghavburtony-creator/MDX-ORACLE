@@ -2,7 +2,7 @@
 
 The backend calls one function:
 
-    diagnose(photo_bytes, crop) -> [{"problem_id": ..., "confidence": 0..1}, ...]
+    diagnose(photo_bytes, crop) -> {"state": ..., "suggestions": [{"problem_id": ..., "confidence": 0..1}, ...]}
 
 It returns up to 3 suggestions, best first. It never chooses a pesticide or a dose:
 the farmer confirms the problem and the database does the rest.
