@@ -296,5 +296,5 @@ def test_report_photo_reencoding_removes_exif_metadata(client):
     response = post_report(http, photo=output.getvalue())
     assert response.status_code == 201
     stored_photo = next(root.iterdir()).read_bytes()
-    assert stored_photo.startswith(b"\\xff\\xd8")
+    assert stored_photo.startswith(b"\xff\xd8")
     assert b"private-camera-metadata" not in stored_photo
