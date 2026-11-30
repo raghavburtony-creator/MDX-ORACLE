@@ -20,7 +20,7 @@ sequenceDiagram
   else None of these or Not sure
     S->>B: POST /api/scans with chosen_problem_id null
   end
-  Note over S,B: One request per photo result; photo bytes are not sent
+  Note over S,B: One request per photo result, photo bytes are not sent
   B->>DB: INSERT metadata with demo_flag Y and bind variables
   Note over B,DB: photo_object_name is omitted and stays null
   alt Insert succeeds
@@ -30,5 +30,5 @@ sequenceDiagram
     B->>B: Log exception class and safe Oracle code only
     B-->>S: saved false with HTTP 200
   end
-  Note over F,S: The farmer continues either way; saving is not a gate to advice
+  Note over F,S: The farmer continues either way, saving is not a gate to advice
 ```

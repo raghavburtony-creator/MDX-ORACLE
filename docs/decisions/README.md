@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-39 and Q-22 (30 Nov 2026).
+- **Next free:** D-41 and Q-22 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -40,14 +40,15 @@ Load this index first (it is short), then only the topic files your task touches
 | ID | Entry | Status | File |
 |---|---|---|---|
 | D-01 | What we build, and what we don't | Accepted, 28 Nov 2026 (team); amended by D-27 | [scope](scope.md#d-01-what-we-build-and-what-we-dont) |
-| D-02 | Prototype crops: tomato, chilli and cabbage | Accepted, 28 Nov 2026 | [scope](scope.md#d-02-prototype-crops-tomato-chilli-and-cabbage) |
-| D-03 | No crop age question | Accepted, 28 Nov 2026 | [scope](scope.md#d-03-no-crop-age-question) |
+| D-02 | Prototype crops: tomato, chilli and cabbage | Superseded by D-40, 30 Nov 2026 | [scope](scope.md#d-02-prototype-crops-tomato-chilli-and-cabbage) |
+| D-03 | No crop age question | Accepted, 28 Nov 2026; amended by D-40 | [scope](scope.md#d-03-no-crop-age-question) |
 | D-04 | No Spatial or GPS: the app asks about water | Superseded by D-28, 30 Nov 2026 | [scope](scope.md#d-04-no-spatial-or-gps-the-app-asks-about-water) |
 | D-05 | Three taps: tank size, days to harvest, water within 16 m | Accepted, 28 Nov 2026 | [scope](scope.md#d-05-three-taps-tank-size-days-to-harvest-water-within-16-m) |
 | D-06 | Not in the prototype | Accepted, 28 Nov 2026; amended by D-29 and D-36 | [scope](scope.md#d-06-not-in-the-prototype) |
 | D-27 | Scope expands to the A21 platform | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-27-the-project-scope-expands-to-the-a21-platform) |
 | D-28 | Oracle Spatial is in scope; the 16 m question stays | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-28-oracle-spatial-is-in-scope-the-16-m-question-stays) |
 | D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
+| D-40 | The prototype supports tomato only | Decided, 30 Nov 2026 (team); supersedes D-02, amends D-03 | [scope](scope.md#d-40-the-prototype-supports-tomato-only) |
 | D-07 | A custom web app on an OCI VM, plus an APEX dashboard | Accepted | [stack](stack.md#d-07-a-custom-web-app-on-an-oci-vm-plus-an-apex-dashboard) |
 | D-08 | The database holds all data and logic | Accepted | [stack](stack.md#d-08-the-database-holds-all-data-and-logic) |
 | D-09 | Photo AI is core: our own model | Accepted, 28 Nov 2026 | [stack](stack.md#d-09-photo-ai-is-core-our-own-model) |

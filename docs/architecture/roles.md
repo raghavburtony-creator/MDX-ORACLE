@@ -25,7 +25,7 @@ flowchart TB
 
 #### 1. Photo AI, data checking and slides — name: Raghav (`@raghavburtony-creator`)
 - [x] Train the model in Colab; record the accuracy table
-- [ ] Test on fresh photos, especially chilli; one example photo per problem with credit (not FAREI's)
+- [ ] Test on fresh tomato photos; one example photo per problem with credit (not FAREI's)
 - [x] Model in `ml/models/`
 - [ ] Send `diagnose` and the model to the backend teammate
 - [ ] Check every data row typed by role 2 against the PDF
@@ -35,10 +35,10 @@ flowchart TB
 
 #### 2. Database and rules — name: Bhantoo (`@dhruv-bhantoo`)
 - [ ] Type data files with page numbers: problems, treatments, trade names (p.446-450)
-  - Tomato p.425-437, cabbage p.165-173, chilli p.364-373
-  - Tomato typed 29 Nov (not yet checked); cabbage and chilli to do
+  - Tomato p.425-437
+  - Tomato typed 29 Nov (not yet checked)
 - [x] Type the banned list (73) and phase-out list (links in [recommendations.md](../research/recommendations.md), P5.1); fix spelling mistakes and repeats (typed 29 Nov, not yet checked)
-- [ ] Add the pests (tomato first: whitefly, leaf miner, fruit caterpillar) (tomato typed 29 Nov)
+- [ ] Add the tomato pests (whitefly, leaf miner, fruit caterpillar) (typed 29 Nov)
 - [ ] Write 1-2 plain sentences per problem (shown on screen and used by text search) (tomato typed 29 Nov, not yet checked)
 - [x] Tables: `crops`, `problems`, `symptoms`, `treatments`, `trade_names`, `substance_status`, `residue_samples`, `residue_detections`, `scans`. Follow the typing rules in [database.md](database.md) (A6)
 - [ ] `treatments` also needs: application method (spray, drench, bait), second product and dose for mixed pairs, second chemical for two-chemical products. For tomato late blight, type FAREI's "en cas d'attaque déclarée" rows (p.436), not the weekly prevention schedule
@@ -61,7 +61,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 **Done when:** all four requests work against the real database.
 
 #### 4. Screens (TypeScript, phone first) — name: Shruti (`@shruti-beegoo`)
-- [ ] Screen 1: crop (tomato, chilli, cabbage; "Coming soon" only for a crop without checked data); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
+- [ ] Screen 1: crop (tomato, chilli, cabbage; chilli and cabbage show "Coming soon" and can't be chosen, D-40); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
 - [ ] Confirm: up to 3 problems with example photo and description; below 75% show "Not sure"; "This one", "None of these", "Not sure" (contact FAREI, no pesticide)
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
 - [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure

@@ -1,18 +1,18 @@
 # Team tasks and timeline
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A15–A15.7 · **Implements:** [D-02](../decisions/scope.md), [D-21](../decisions/process.md) · **Read with:** [roles.md](roles.md) (A16), [build-steps.md](build-steps.md) (A17), [../organisers.md](../organisers.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A15–A15.7 · **Implements:** [D-40](../decisions/scope.md), [D-21](../decisions/process.md) · **Read with:** [roles.md](roles.md) (A16), [build-steps.md](build-steps.md) (A17), [../organisers.md](../organisers.md)
 
 **At a glance**
 
 - **What it is:** Team tasks and the timeline to the pitch (A15).
-- **In plain words:** Tomato first end to end, then chilli, cabbage and the dashboard; features stop Wed 2 Dec. If late, drop chilli and cabbage photos first.
+- **In plain words:** Tomato end to end, then the dashboard; features stop Wed 2 Dec. If late, drop extra dashboard charts.
 - **Related files:** [roles.md (A16)](roles.md) · [build-steps.md (A17)](build-steps.md) · [organisers.md](../organisers.md) · [risks.md (A18)](risks.md)
 
 ```mermaid
 flowchart LR
   S["Sat 28: setup"] --> U["Sun 29: data + mocks"]
   U --> M["Mon 30: tomato end to end"]
-  M --> T["Tue 1: chilli, cabbage, APEX"]
+  M --> T["Tue 1: APEX"]
   T --> W["Wed 2: stop features"]
   W --> H["Thu 3: slides"]
   H --> F["Fri 4: pitch"]
@@ -45,7 +45,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 
 **Rules for everyone**
 - AI only names the problem. Treatments and doses come from the database, typed from the [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) with the page number. PDF page = printed page + 7.
-- Tomato, chilli and cabbage are all in the prototype. Build tomato end to end first. A crop shows "Coming soon" only if its data isn't checked in time. Don't hard-code tomato.
+- The prototype supports tomato only (D-40). Chilli and cabbage show "Coming soon" and can't be chosen. Don't hard-code tomato.
 - Never put in GitHub: passwords, `.env`, a picture of the organisers' submission guidelines slide, FAREI's PDF or photos.
 
 ### A15.3 Where we are
@@ -79,7 +79,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 | Sat 28 | Agree names and requests; repo, database, server; start tomato data; train model |
 | Sun 29 | Tomato data checked; tables loaded; backend and screens working with made-up answers |
 | Mon 30 | Tomato works end to end on the public link |
-| Tue 1 | Chilli and cabbage; APEX dashboard |
+| Tue 1 | APEX dashboard |
 | Wed 2 | Stop features; fix, README, finish slides |
 | Thu 3 | **Email slides by midday** (deadline 23:00); backup video, rehearsal |
 | Fri 4 | Arrive 08:00; pitch |
@@ -87,9 +87,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 **Laptop fallback (#43):** the local runbook is in [A14.2](testing.md#a142-local-laptop-fallback-rehearsal-43). Build and install dependencies before switching Wi-Fi off; use the localhost backend in development mode, never as live FAREI/Oracle data. The independent airplane-mode rehearsal is still pending.
 
 ### A15.6 If we run late, drop in this order
-1. Photos for chilli and cabbage (use typed symptoms)
-2. Chilli and cabbage altogether
-3. Extra dashboard charts (keep at least one APEX page: it's required)
+1. Extra dashboard charts (keep at least one APEX page: it's required)
 
 **Not building:** spray diary, whole-field amounts, bee and weather reminders, chemical-family check, French and Kreol.
 

@@ -27,7 +27,9 @@ flowchart LR
 
 ```
 1. CHOOSE CROP
-   [Tomato]    [Chilli]    [Cabbage]
+   [Tomato]    [Chilli]        [Cabbage]
+      |        Coming soon     Coming soon
+      +-----------------------+
                               |
 2. WHAT DO YOU SEE?           |
           +-------------------+-------------------+
