@@ -1,12 +1,12 @@
 # Description and slides
 
-> **Part of:** [Research](README.md) · **Sections:** P7–P7.1 · **Read with:** [../organisers.md](../organisers.md) (slide structure), [evidence.md](evidence.md) (P4)
+> **Part of:** [Research](README.md) · **Sections:** P7–P7.2 · **Read with:** [../organisers.md](../organisers.md) (slide structure), [evidence.md](evidence.md) (P4)
 
 **At a glance**
 
 - **What it is:** The draft description and the 5 slides (P7).
 - **In plain words:** The 200-word description and a slide-by-slide plan in the organisers' structure, using only claims we can back.
-- **Related files:** [organisers.md](../organisers.md) · [evidence.md (P4)](evidence.md) · [calculation.md (A13)](../architecture/calculation.md)
+- **Related files:** [organisers.md](../organisers.md) · [evidence.md (P4)](evidence.md) · [calculation.md (A13)](../architecture/calculation.md) · [speaker notes and 2:30 backup-video script](#p72-speaker-notes-and-backup-video-script)
 
 ```mermaid
 flowchart LR
@@ -170,3 +170,54 @@ If all 50 issues are completed, reviewed, merged, deployed and integrated, MDX-O
 **Final pitch narrative:** “MDX-ORACLE connects the farmer's first observation to a trusted, reviewable decision. AI helps identify a possible crop problem; the farmer confirms it; source-verified agricultural data and database rules govern the advice; and officers can review reports and return an accountable response. The platform is designed for the realities of island agriculture—mobile use, patchy connectivity, local rules and the need to protect both food production and public trust.”
 
 **Deck rule:** Keep the competition deck to five slides. Present the target-state journey and platform architecture only when the corresponding issues have merged and the integrated flow has been tested. Until then, label those capabilities “in development” and present only the working prototype in the live demo.
+
+
+### P7.2 Speaker notes and 2:30 backup-video script
+
+**Deck draft (30 November 2026):** a five-slide PowerPoint named `TeamName_TeamLeaderFullName.pptx` is delivered separately from the repository. It is deliberately not committed: the organisers require one team submission by email. It contains presenter notes and the evidence caveats below. The team name, team-leader name and full legal/member names still need confirmation before the file is renamed and sent.
+
+#### Seven-minute live pitch: speaker cues
+
+| Clock | Segment | Speaker cue |
+|---|---|---|
+| 0:00–0:45 | Slide 1 — overview | Open with: “A confident AI guess should never decide what a farmer sprays.” Introduce MDX-ORACLE, Middlesex University Mauritius, food security and sustainable agriculture, SDG 2 and SDG 12. Explain that AI suggests, the farmer confirms, and source-based rules govern. |
+| 0:45–1:45 | Slide 2 — problem | Explain the 78 PRO samples from May and June 2026: 34 were marked not recommended for that crop; 7 were above the legal maximum residue limit. These are distinct flags and may overlap. The two-month sample is not national prevalence. State that row-by-row human sign-off of the typed data is still outstanding. |
+| 1:45–2:45 | Slide 3 — solution and Oracle | Walk through observe → suggest → farmer confirms → Oracle data and PL/SQL govern. Explain Vector Search as meaning-based symptom retrieval, PL/SQL as the deterministic eligibility/harvest-wait/dose layer, and APEX as the officer-monitoring component still awaiting live export and verification. Do not claim the deployment or APEX app is live unless its check has passed. |
+| 2:45–5:15 | App demo — 2:30 | Follow the timed demo script below. Use the phone app directly. The laptop mock path in A14.2 is a rehearsal fallback, not a replacement for the live demo. |
+| 5:15–6:30 | Slide 4 — innovation and impact | Report the measured prototype results exactly: photo model 56/69 in the top three and 36/69 first; typed symptom search 18/20 in the top three and 11/20 first. Explain that the photo set is small and the 20 typed sentences were AI-written from stored descriptions, not collected from farmers. Say plainly that no reduction in residue levels or farmer adoption has been measured. |
+| 6:30–7:00 | Slide 5 — close | “Next we finish the trust gates, validate with FAREI and farmers, and only then adapt the approach to other island contexts.” Ask for agronomy review, farmer-pilot partners and access to trusted local data. Close with: “Source before suggestion. Farmer before action. Rules before recommendation.” |
+| 7:00–10:00 | Questions | Keep Slide 5 visible. Use the Q&A cues below; do not invent an answer if evidence is missing. |
+
+#### 2:30 backup-video script
+
+**Record only after the real phone flow passes the readiness checks.** The backup must show the live app and database, not the #43 localhost fixtures. Before recording, confirm that the frontend is merged and deployed, `GET /api/health` reports `database: ok`, and each API response used in the recording has `mock: false`. Verify the output against the cropdb result and its source page. If any condition fails, do not record a mock result as the prototype.
+
+| Video time | Picture / action | Narration / callout |
+|---|---|---|
+| 0:00–0:50 | On the phone: Report → Tomato → Spots on leaves → take/upload the early-blight test photo → show the candidates → farmer selects the correct suggestion. | “The model suggests a possible leaf problem. The farmer—not the model—confirms what they see.” |
+| 0:50–1:30 | Report → Tomato → Insects or holes → type the prepared whitefly sentence → show Whitefly first in the result list. | “Typed symptoms give farmers another route, especially for pests. Vector Search matches meaning, not just exact words.” |
+| 1:30–1:55 | Check my product → enter Lindane → show the BANNED status and its explanation. | “A product-name check makes the list status visible. Banned does not mean the same thing as phased out or restricted.” |
+| 1:55–2:25 | Return to tomato early blight → choose a 16 L tank, 3 days to harvest and water = no → show Azoxystrobine 16 mL and Difenoconazole hidden for its 7-day harvest wait. | “For this FAREI case, one millilitre per litre gives 16 millilitres in a 16-litre tank. Difenoconazole is withheld because its harvest wait is longer than the farmer has.” |
+| 2:25–2:30 | Hold on the result’s source and reason. | “The dose and waiting time come from FAREI, page 436. Check the label and ask FAREI before use.” |
+
+**Recording and offline-playback checklist**
+- [ ] The checks above pass on the same release candidate that is recorded.
+- [ ] The recording shows a real phone/app session; no browser dev tools, credentials, database connection strings, private farmer data or local `.env` values are visible.
+- [ ] Use the same approved demo cases and data that passed the live checks; do not edit a result to hide a failure.
+- [ ] Export H.264 MP4; play the complete file on the presentation laptop with Wi-Fi disabled.
+- [ ] Keep one local copy and one USB/second-device copy.
+- [ ] If any live step fails, fix and re-record; do not splice in #43 mock fixtures and call them live results.
+
+#### Three-minute judge Q&A cues
+
+| Likely question | Safe answer |
+|---|---|
+| Does AI choose the pesticide? | No. AI suggests a possible crop problem. The farmer confirms it. Source-linked records and database rules govern the treatment and amount. |
+| What does “not recommended” mean? | It means the pesticide was marked not recommended for that crop in the report. It does not automatically mean the product is banned. |
+| How accurate is the photo model? | On 69 held-out tomato test photos, it put the right problem in the top three 56 times and first 36 times. This is a small test set, not a farmer pilot or a diagnosis guarantee. |
+| Are the symptom results farmer-validated? | No. The 20 test sentences were written by the team's AI assistant from stored descriptions. Farmer-language evaluation remains a next step. |
+| Has MDX-ORACLE reduced pesticide residues? | That has not been measured. It needs a farmer pilot and longer-term comparison with official PRO reports. |
+| Is the APEX dashboard live? | Only say yes after the exported app, authentication/authorization, live database and private-window access tests have passed. Otherwise say it is in development. |
+| Does 16 m mean the legal spraying distance? | No. It is an input in this prototype flow, not a legal buffer-distance claim. |
+
+**Still to do outside this document:** confirm team name and full names; have a second person check the treatment/data rows against the FAREI pages; record the backup video; run one timed seven-minute rehearsal plus three minutes of Q&A; and send one email submission to the three addresses in the organisers' original email by the deadline. None of those human actions is marked complete here.
