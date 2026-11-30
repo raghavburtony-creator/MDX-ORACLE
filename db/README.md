@@ -40,7 +40,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 
 Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
-## Farmer reports (#65)\n\nRun `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect both PASS lines. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.\n\n<a id="upgrading-a-database-made-before-58"></a>
+## Farmer reports\n\nRun `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect both PASS lines. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.\n\n<a id="upgrading-a-database-made-before-58"></a>
 
 ## Upgrading a database made before #58
 
