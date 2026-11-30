@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ProblemRecord, RecommendReply } from "../types";
 import { renderResultScreen } from "./result";
 
-const problem: Pick<ProblemRecord, "name"> = { name: "Early blight" };
+const problem: Pick<ProblemRecord, "name" | "kind"> = { name: "Early blight", kind: "fungus" };
 
 function render(treatments: unknown[], advice: string | null = null): HTMLElement {
   return renderResultScreen(problem, { treatments, advice, mock: false }, vi.fn());
@@ -103,6 +103,20 @@ describe("FAREI result screen", () => {
     expect(element.textContent).toContain("Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.");
   });
 
+
+
+  it("adds the FAREI pest-only spraying rule for insect and mite results", () => {
+    const element = renderResultScreen(
+      { name: "Whitefly", kind: "insect" },
+      { treatments: [azoxystrobin], advice: null, mock: false },
+      vi.fn(),
+    );
+    expect(element.textContent).toContain("Spray only when pests are present");
+    expect(element.textContent).toContain("do not spray preventively");
+    expect(element.textContent).toContain("Do not repeat the same product or chemical family");
+    const fungus = render([azoxystrobin]);
+    expect(fungus.textContent).not.toContain("Spray only when pests are present");
+  });
 
   it("shows the water-protection warning and complete safety guidance when water is nearby", () => {
     const element = renderResultScreen(problem, {
