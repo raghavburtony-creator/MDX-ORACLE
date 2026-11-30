@@ -3,7 +3,7 @@
 **At a glance**
 
 - **What it is:** Index of the UML diagrams and the spec sections they illustrate.
-- **In plain words:** Ten diagrams: use case, components, deployment, tables, five sequences and the farmer flow. Update a diagram in the same PR as its spec.
+- **In plain words:** Eleven diagrams: use case, components, deployment, tables, six sequences and the farmer flow. Update a diagram in the same PR as its spec.
 - **Related files:** [docs/overview.md](../overview.md) · [Architecture](../architecture/README.md)
 - **Diagram:** this page is the diagram (below).
 
