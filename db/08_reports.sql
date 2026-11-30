@@ -100,7 +100,7 @@ CREATE OR REPLACE PACKAGE BODY review_pkg AS
 
     CASE v_status
       WHEN 'NEW' THEN
-        v_allowed := p_decision = 'UNDER_REVIEW';
+        v_allowed := p_decision IN ('UNDER_REVIEW', 'NEEDS_INFO', 'VERIFIED', 'REJECTED');
       WHEN 'UNDER_REVIEW' THEN
         v_allowed := p_decision IN ('NEEDS_INFO', 'VERIFIED', 'REJECTED');
       WHEN 'NEEDS_INFO' THEN
