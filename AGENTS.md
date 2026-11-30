@@ -156,5 +156,5 @@ The `oci-cloud` (Python SDK, prefer it) and `oci-api` (OCI CLI) MCP servers act 
 ## Secrets
 
 - Never read or commit `.env` or `.env.*` files.
-- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it).
+- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it); it may contain safe non-secret defaults, never credentials.
 - Never put a database URL, password or IP address in a committed file: they go in `.env`.
