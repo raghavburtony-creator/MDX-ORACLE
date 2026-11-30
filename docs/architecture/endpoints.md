@@ -1,12 +1,12 @@
 # Requests between screens and backend
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 09](../uml/README.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md), [Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 10](../uml/README.md)
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
+- **What it is:** The five farmer-facing requests, farmer session, health check and two root PWA files (A8).
+- **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 10](../uml/README.md)
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,8 @@ flowchart LR
   S --> Y["POST /api/symptoms"]
   S --> R["POST /api/recommend"]
   S --> C["GET /api/check-product"]
+  S --> A["POST /api/scans"]
+  A --> SC["scans table"]
   D --> M["diagnose()"]
   Y --> P["advice_pkg"]
   R --> P
@@ -32,6 +34,7 @@ flowchart LR
 | `POST /api/symptoms` | crop, text | up to 3 problems |
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
+| `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
 
 The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
 `GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
@@ -48,10 +51,11 @@ server error.
 
 | Request | Request body | Reply |
 |---|---|---|
-| `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}]}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
+| `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}], "model_name": string or null}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
 | `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20006 or -20007 also `"fallback": "tap_list"` ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
+| `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes. `chosen_problem_id` and `photo_guess` must start with the crop id, else 422 |
 
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
@@ -59,6 +63,8 @@ server error.
   - `verification_label`: `Checked` (only `VERIFIED`), `Not yet checked`, or `Status not confirmed` (verification `UNKNOWN`, and every product whose status is `UNKNOWN`). The checker's name is never sent. Check my product reads `source` and `verification` to choose its wording ([A9](screens.md)) but doesn't show `verification_label`. The result screen doesn't use these fields yet (#72).
   - A product `status` of `RECOMMENDED` is passed on only when its verification is `VERIFIED`; otherwise the reply says `UNKNOWN` ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)). `BANNED`, `PHASE_OUT` and `RESTRICTED` are never changed. So a database without the #58 scripts shows no product as Recommended.
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
+
+**Scan persistence** ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved), `backend/db.py`): the frontend calls `POST /api/scans` only after the farmer chooses "This one", "None of these" or "Not sure". The first stores the selected `chosen_problem_id`; the latter two send it as null. The model name, top photo guess and confidence describe the diagnosis. `demo_flag` is set to `Y` by the backend, and `photo_object_name` is omitted so no photo is retained. The request is best-effort: no database gives `{"saved": false, "mock": true}`; any insert or connection failure is safely logged and returns `{"saved": false, "mock": false}` with HTTP 200, so the farmer can continue. The save runs once per scan and does not delay or gate the advice flow.
 
 **Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
 
@@ -76,7 +82,7 @@ server error.
 
 ### Platform routes planned by A21
 
-The following routes extend the four farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.
+The following routes extend the five farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.
 
 | Route | Access | Purpose |
 |---|---|---|
@@ -98,6 +104,7 @@ Role checks are enforced in the backend, not by hiding UI controls. Analytics us
 | `POST /api/symptoms` | `match_symptoms(:crop_id, :typed)` | -20006 (crop not loaded; only tomato is) or -20007 (search not set up) → **200** `{"matches": [], "fallback": "tap_list", "mock": false}`: show the tap-the-problem list ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
+| `POST /api/scans` | one fixed `INSERT INTO scans` with bind variables and `demo_flag = 'Y'` | best-effort only; failures return HTTP 200 with `saved: false` and do not affect the farmer's answer |
 
 **Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42), [#55](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/55)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time, the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`) or the database host name cannot be looked up (`socket.gaierror`, which the driver does not wrap), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's. Each such 503 writes one warning to the server log, `Database not reachable (<code>)`, where the code is the `DPY-` or `ORA-` number or `name lookup failed`; the line holds no DSN, host, user, password or driver message.
 
@@ -109,8 +116,31 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
 
-**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
+**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` and `POST /api/scans` (each route counted separately) per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
+
+
+## Farmer-owned farm and field API (Issue #61)
+
+These routes require `Authorization: Bearer <FARMER token>`. The owner id is taken only from the signed token; clients cannot submit or override it. A farm or field belonging to another farmer returns **404**, avoiding disclosure that the record exists. When the database pool is absent, these routes return **503** rather than demo or mock records.
+
+| Method and path | Request | Reply |
+|---|---|---|
+| `GET /api/farms` | — | `{"farms":[...]}`, current farmer's farms only |
+| `POST /api/farms` | `{"name","locality?","notes?"}` | **201**, created farm |
+| `GET /api/farms/{farm_id}` | — | owned farm or **404** |
+| `PATCH /api/farms/{farm_id}` | same farm fields | updated farm or **404** |
+| `DELETE /api/farms/{farm_id}` | — | **204** or **404**; FK constraints prevent deleting a farm with dependent records |
+| `GET /api/fields` | — | all fields in the current farmer's farms |
+| `POST /api/fields` | `{"farm_id","name","locality?","location_precision?","notes?"}` | **201**, only when the farmer owns the farm |
+| `GET /api/farms/{farm_id}/fields` | — | fields in an owned farm |
+| `POST /api/farms/{farm_id}/fields` | `{"name","locality?","location_precision?","notes?"}` | **201**, created field |
+| `GET /api/fields/{field_id}` | — | owned field or **404** |
+| `PATCH /api/fields/{field_id}` | same field fields | updated field or **404** |
+| `DELETE /api/fields/{field_id}` | — | **204** or **404** |
+| `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
+
+Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. #62 owns sourced locality geometry and the broader precision model. The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.

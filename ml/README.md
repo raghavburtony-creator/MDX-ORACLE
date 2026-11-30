@@ -8,11 +8,11 @@ The photo model only **names the problem**. The farmer confirms it, and the data
 from ml.diagnose import diagnose
 
 diagnose(photo_bytes, "tomato")             # or "chilli", "cabbage"
-# {"state": "SUPPORTED", "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.82}, ...]}
+# {"state": "SUPPORTED", "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.82}, ...], "model_name": "crop_model.onnx"}
 diagnose(photo_bytes, "chilli", mock=True)  # made-up reply, no model needed
 ```
 
-- Every valid photo reply has `state` and `suggestions`.
+- Every valid photo reply has `state`, `suggestions` and `model_name`. The name identifies the model that actually produced a suggestion; it is null when no model returned one.
 - `UNSUPPORTED` means the crop is outside the model or no model can return suggestions; ask for typed symptoms.
 - `ValueError` means the file is not a readable photo.
 - D-34 gates: `SUPPORTED` needs top-1 ≥0.75 and top-1/top-2 margin ≥0.15; `AMBIGUOUS` wins when margin <0.15; otherwise top-1 <0.75 is `LOW_CONFIDENCE`.
@@ -57,7 +57,7 @@ Tests for the code: `python -m pytest ml/tests`
 
 ## State contract and evaluation
 
-The backend returns one envelope: `{"state": "...", "suggestions": [...]}`. Each suggestion still contains the raw model confidence; scores are not rescaled after crop filtering (Q-03). The 0.75 confidence and 0.15 margin thresholds are project assumptions, not universal guarantees.
+The backend returns one envelope: `{"state": "...", "suggestions": [...], "model_name": "... or null"}`. Each suggestion still contains the raw model confidence; scores are not rescaled after crop filtering (Q-03). The model name is the ONNX filename or the ready-made model identifier and fixed revision. The 0.75 confidence and 0.15 margin thresholds are project assumptions, not universal guarantees.
 
 The evaluator requires separate training and labelled held-out folders; a known non-leaf / unsupported folder is optional. When supplied, it aborts if a SHA-256 image hash appears in both training and either evaluation set, or if the two evaluation sets overlap. The unsupported rejection figure is the current classifier's measured state output on those photos, not proof of leaf detection. Without `--unsupported-dir`, the report explicitly says NOT MEASURED. Do not put private farmer photos in Git. Run the command above after downloading and preparing the datasets with `ml/train.py`.
 

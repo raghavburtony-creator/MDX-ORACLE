@@ -63,7 +63,9 @@ def test_non_leaf_is_unsupported_and_crop_model_is_not_called(monkeypatch):
     response = post_photo(monkeypatch)
 
     assert response.status_code == 200
-    assert response.json() == {"state": "UNSUPPORTED", "suggestions": [], "demo": True}
+    assert response.json() == {
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None, "demo": True,
+    }
 
 
 def test_leaf_photo_passes_to_four_state_crop_diagnosis(monkeypatch):
@@ -95,7 +97,8 @@ def test_missing_gate_in_development_returns_marked_demo_without_crop_model(monk
 
     assert response.status_code == 200
     assert response.json() == {
-        "state": "UNSUPPORTED", "suggestions": [], "mock": True, "demo": True,
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None,
+        "mock": True, "demo": True,
     }
 
 

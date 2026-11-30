@@ -38,7 +38,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date, source_id, verification_status, verified_by, verified_at | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality, locality_id, location_precision, source_id, source_url, verification_status, verified_by, verified_at, data_source, demo_flag | PRO monthly reports, one row per sample, copied from the PDFs: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
-| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, data_source, demo_flag (no district question in the prototype) | App |
+| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, data_source, demo_flag (no district question in the prototype) | One app row after a farmer's photo choice (Q-08); demo-only, no photo stored |
 
 **Rules for typing the data**
 - **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, accents, spaces and punctuation, not spelling.
@@ -50,9 +50,28 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **Residue flags:** copy "above the limit" and "not recommended" from the report; don't work them out from the numbers.
 - **Residue rows:** `sample_id` is typed by us as the report month plus a 3-digit number counting through that month's tables (`202606017` is the 17th sample of the June 2026 report), so ids stay the same on every reload. `report_month` is typed `YYYY-MM` and stored as the first day of that month. An empty `mrl_mgkg` stays empty. Loaded by `db/06_seed_residue.sql`, checked by `db/check_residue.sql`.
 - **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
-- **`model_name`:** which photo model answered, because the model may be replaced.
+- **`model_name`:** which photo model actually produced the suggestions, because the model may be replaced. The value is the ONNX file name or the ready-made model identifier plus its fixed revision.
+- **Saved scans (Q-08):** after a photo result, the app writes exactly one row when the farmer chooses "This one", "None of these" or "Not sure". The first records the chosen problem; the latter two leave `chosen_problem_id` null. The backend sets `demo_flag = 'Y'`, leaves `photo_object_name` null and never sends photo bytes to the insert. Saving is best-effort; a database failure does not interrupt the farmer's flow.
 
 **Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and `location_precision` are not built yet (#62). A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
+
+### Farm and field model (Issue #61, A21.2)
+
+The additive migration `db/07_farm.sql` creates the farm-history family. `farms.owner_id` stores the SHA-256 farmer owner id from the signed FARMER token; every field belongs to a farm, and every history row is linked by a foreign key to its field, crop cycle, crop profile or treatment. The API filters farms by `owner_id` and reaches fields/history only through an owned farm. Crop profiles and dated notes are included for the farmer's later My crops screen (#82). No GPS coordinates are accepted; fields store a locality label and `LOCALITY` or `UNKNOWN` precision until the sourced spatial work in #62.
+
+| Table | Key columns | Ownership / relationship |
+|---|---|---|
+| `farms` | farm_id, owner_id, name, locality | Owner-scoped root |
+| `fields` | field_id, farm_id, name, locality, location_precision | FK to farms |
+| `crop_profiles` | profile_id, owner_id, farm_id, crop_id, nickname, locality, date_added | Owner-scoped; optional farm and crop FK |
+| `crop_notes` | note_id, profile_id, note_text, noted_at | FK to crop_profiles |
+| `crop_cycles` | cycle_id, field_id, crop_id, profile_id, started_on, ended_on, status | FKs to fields, crops and optional profile |
+| `observations` | observation_id, cycle_id, observed_at, observation_type, description | FK to crop_cycles |
+| `activities` | activity_id, field_id, cycle_id, activity_type, activity_date | FKs to fields and optional cycle |
+| `treatment_records` | treatment_record_id, field_id, cycle_id, treatment_id, recorded_at | FKs to fields, optional cycle and treatments |
+| `harvests` | harvest_id, cycle_id, harvested_at, quantity, unit | FK to crop_cycles |
+
+Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
 
 ### Platform expansion schema families (details in [A21](expansion.md))
 

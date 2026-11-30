@@ -7,6 +7,8 @@ import type {
   ProductMatch,
   RecommendReply,
   RecommendRequest,
+  SaveScanReply,
+  SaveScanRequest,
   SymptomMatch,
   SymptomsReply,
   TreatmentRow,
@@ -64,6 +66,16 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       return parseResponse<CheckProductReply>(
         await fetch(`${baseUrl}/api/check-product?q=${encodeURIComponent(query)}`, {
           cache: "no-store",
+        }),
+      );
+    },
+    async saveScan(request: SaveScanRequest) {
+      return parseResponse<SaveScanReply>(
+        await fetch(`${baseUrl}/api/scans`, {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request),
         }),
       );
     },
@@ -176,6 +188,10 @@ export function createMockClient(): ApiClient {
         matches: [{ matched_name: typed, match_type: null, active_ingredient: null, status: "UNKNOWN", list_name: null }],
         mock: true,
       };
+    },
+    async saveScan(_request: SaveScanRequest) {
+      // Mock mode is deliberately read-only: do not pretend a dashboard row was persisted.
+      return { saved: false, mock: true };
     },
   };
 }
