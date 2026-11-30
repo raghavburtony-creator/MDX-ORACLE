@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend import auth
+from backend.config import RateLimiter
 from backend.app import app
 from backend.storage import LocalPhotoStorage
 from backend.routes.reports import INSERT_REPORT, LIST_REPORTS, GET_PHOTO, GET_REPORT, LIST_REVIEWS, REVIEW_REPORT
@@ -81,7 +82,7 @@ class Connection:
         return False
 
     def cursor(self):
-        return Cursor(self)
+        return Cursor(self.pool)
 
     def commit(self):
         self.pool.commits += 1
@@ -104,9 +105,11 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv(auth.SIGNING_KEY, "test-only-signing-key-not-a-real-secret")
     pool = Pool()
     app.state.pool = pool
+    app.state.rate_limiter = RateLimiter()
     app.state.report_storage = LocalPhotoStorage(tmp_path)
     yield TestClient(app), pool, tmp_path
     app.state.pool = None
+    app.state.rate_limiter = None
     app.state.report_storage = None
 
 
