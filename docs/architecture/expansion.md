@@ -115,7 +115,7 @@ The farmer-screen contract is owned by #72: show “Possible issue” for candid
 
 ### A21.13 Farmer app shell and report follow-up
 
-The farmer PWA has four tabs: **Home**, **Report**, **My Reports** and **Help**. The Report tab reuses the existing A3 flow; the other tabs add sourced context, report follow-up and help without adding a chemical workflow. The farmer remains the person who confirms a possible problem. Product selection, legal filtering, dose per tank and waiting times stay in the existing database-backed FAREI result.
+The farmer PWA has four tabs: **Home**, **Report**, **My Reports** and **Help**. The Report tab reuses the existing A3 flow; the other tabs add sourced context, report follow-up and help without adding a chemical workflow. The farmer remains the person who confirms a possible problem. Product selection, legal filtering, dose per tank and waiting times stay in the existing database-backed FAREI result. **Issue #65 implements** the report submission endpoint, private photo storage interface and officer review workflow; #72 still owns the submission screens, #73 the APEX pages and #78 farmer report list/detail/reply.
 
 The prototype uses no farmer account, phone number or OTP. Under #77, the phone creates a 128-bit random key on first open and keeps it in IndexedDB. The backend exchanges the key for a signed FARMER token, stores only its hash for report ownership and filters farmer routes by that owner. A new phone or cleared browser data creates a new key; prior reports cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); the rest are target behaviours.
 
