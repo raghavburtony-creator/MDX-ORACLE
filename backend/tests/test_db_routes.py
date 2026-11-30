@@ -47,7 +47,6 @@ def test_check_product_lindane_is_banned(live, pool):
     assert reply["matches"][0]["status"] == "BANNED"
 
 
-@pytest.mark.parametrize("typed", ["zzz"])
 def test_check_product_paraquat_is_restricted(live, pool):
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [legal_row("Paraquat Dichloride")])
     matches = live.get("/api/check-product", params={"q": "paraquat"}).json()["matches"]
@@ -55,6 +54,7 @@ def test_check_product_paraquat_is_restricted(live, pool):
     assert matches[0]["status"] == "RESTRICTED"
 
 
+@pytest.mark.parametrize("typed", ["zzz"])
 def test_check_product_unknown_name_gives_one_unknown_row(live, pool, typed):
     row = (typed, None, None, "UNKNOWN", None, None, None, "UNKNOWN")
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [row])
