@@ -35,7 +35,12 @@ flowchart LR
    - Days to harvest are 0, 1-2, 3-6, 7-13 or 14+. The screen sends the lower end: 0, 1, 3, 7 or 14.
    - Water within 16 m (about 20 steps) is Yes, No or Not sure. It sends `yes`, `no` or `not_sure`; the screen states that 16 m is a cautious trigger, not a legal spraying distance.
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
-3. Result: treatment cards (intervals and "taking turns" notes shown), hidden products with the reason ("Hidden: needs N days before harvest", "being phased out"), the restricted warning, amount per tank, "spray until evenly wet, not dripping" and "refill and add the same amount for a bigger field", waiting times, safety steps (p.29-31), source page, and "Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app."
+3. Result (implemented in #11):
+   - The first allowed treatment is shown in full; further allowed treatments are collapsed behind "More options". The database's returned ordering is preserved.
+   - Banned and phase-out rows are never treatment options. Hidden rows show their reason; phase-out wording is "Being phased out". Restricted rows remain visible with the permit warning.
+   - Amounts and partner-product amounts are displayed only from the API response, to two decimal places at most. Under every numeric amount are the two required spray instructions. Baits use the database's placement instruction instead of a made-up dose.
+   - Re-entry and pre-harvest waits are shown. Missing values say "Unknown — not given by FAREI", never zero. The result includes notes, interval/alternation text, safety steps, the FAREI source line and emergency contact wording (numbers still need local confirmation).
+   - If all returned rows are hidden, show "No safe option in our data. Contact FAREI." If no rows are returned, show database non-chemical advice or "No FAREI treatment listed. Contact FAREI."
 4. Check my product.
 
 ### Farmer app shell and report follow-up (D-35; planned under #77–#82)
