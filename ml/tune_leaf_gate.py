@@ -10,6 +10,7 @@ to change the selected threshold. Keep the held-out report with the PR.
 """
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 from diagnose import load_photo
@@ -40,6 +41,17 @@ def roc_auc(records):
     return (rank_sum - len(positives) * (len(positives) + 1) / 2) / (
         len(positives) * len(negatives)
     )
+
+
+def ensure_minimum_samples(rows, split, minimum=100):
+    counts = Counter(row["label"] for row in rows)
+    insufficient = [label for label in ("leaf", "non_leaf") if counts[label] < minimum]
+    if insufficient:
+        details = ", ".join(f"{label}={counts[label]}" for label in insufficient)
+        raise ValueError(
+            f"{split} requires at least {minimum} leaf and {minimum} non_leaf photos; "
+            f"found {details}."
+        )
 
 
 def score_split(rows, root):
@@ -125,6 +137,7 @@ def main():
             if line.strip()]
     root = args.manifest.parent
     validation_rows = [r for r in rows if r["split"] == "validation"]
+    ensure_minimum_samples(validation_rows, "validation")
     validation_records = score_split(validation_rows, root)
     threshold = choose_threshold(validation_records)
 
@@ -138,6 +151,7 @@ def main():
     result = {"validation": report(validation_records, threshold)}
     if args.evaluate_held_out:
         held_out_rows = [r for r in rows if r["split"] == "held_out"]
+        ensure_minimum_samples(held_out_rows, "held_out")
         held_out_records = score_split(held_out_rows, root)
         result["held_out"] = report(held_out_records, threshold)
     print(json.dumps(result, indent=2))
