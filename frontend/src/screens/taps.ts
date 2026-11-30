@@ -13,10 +13,10 @@ const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
   { label: "14+", value: 14 },
 ];
 
-const WATER_CHOICES: ReadonlyArray<{ label: string; value: WaterNearby }> = [
-  { label: t("taps.yes"), value: "yes" },
-  { label: t("taps.no"), value: "no" },
-  { label: t("taps.notSure"), value: "not_sure" },
+const WATER_CHOICES: ReadonlyArray<{ key: "taps.yes" | "taps.no" | "taps.notSure"; value: WaterNearby }> = [
+  { key: "taps.yes", value: "yes" },
+  { key: "taps.no", value: "no" },
+  { key: "taps.notSure", value: "not_sure" },
 ];
 
 export function parseOtherTank(value: string): number | null {
@@ -152,7 +152,7 @@ export function renderTapsScreen(
 
   const waterContainer = section.querySelector<HTMLElement>("[data-water-choices]");
   for (const choice of WATER_CHOICES) {
-    const button = choiceButton(choice.label, `water-${choice.value}`);
+    const button = choiceButton(t(choice.key), `water-${choice.value}`);
     button.addEventListener("click", () => {
       if (waterContainer) selectButton(waterContainer, button);
       waterNearby = choice.value;
