@@ -37,7 +37,7 @@ flowchart TD
   N -->|Try another photo| C
   N -->|Describe it instead| D
   N -->|compare the suggestions| G
-  D --> D1{Backend says fallback: tap_list?}
+  D --> D1{"Backend says fallback: tap_list?"}
   D1 -->|yes| L
   D1 -->|no, matches returned| G["Confirm: up to 3 problems"]
   G -->|None of these, after a photo| D
