@@ -44,6 +44,43 @@ On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-3
 
 Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect 2 PASS lines. The script was not run against `cropdb` for this PR; record the dated output here after running it. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.
 
+## Read-only dashboard account (#67)
+
+`ANALYTICS_RO` is the schema the public APEX residue page runs as ([D-39](../docs/decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public)). It can read the three Ministry `v_apex_*` views and holds nothing else. Run after `06_seed_residue.sql`, in this order:
+
+| Script | Signed in as | Expected |
+|---|---|---|
+| `12_roles.sql` | `ADMIN` | Once per database. Replace `<password>` in the worksheet only, then select the whole script. The user and three synonyms are created |
+| [`00_dashboard_views.sql`](../apex/00_dashboard_views.sql) | `CROPAPP` | Creates the views |
+| [`check_dashboard_views.sql`](../apex/check_dashboard_views.sql) | `CROPAPP` | Every query shows no rows |
+| `12b_roles_grants.sql` | `CROPAPP` | Three grants succeed |
+| `check_roles.sql` | `ADMIN` | Every line says PASS (7) |
+
+The rest of #67 (officer roles and tokens) is not built here.
+
+### Run on both databases (1 December 2026, #67)
+
+Run in Database Actions, about 02:00 to 02:50 Mauritius time, on `cropdbscratch` first and then on `cropdb`.
+
+| Check | `cropdbscratch` | `cropdb` |
+|---|---|---|
+| `12_roles.sql` | User and 3 synonyms. The first run created only the user, so the 3 synonym statements were then run on their own | User and 3 synonyms |
+| `00_dashboard_views.sql` | 4 views created | 4 views created |
+| `check_dashboard_views.sql` | 4 queries, no rows | 4 queries, no rows |
+| `v_apex_residue_monthly`, as samples / nothing found / above limit / not recommended: Oct 2025 29/21/1/4, May 2026 34/16/1/14, Jun 2026 44/15/6/20 | Matched | Matched |
+| `12b_roles_grants.sql` | 3 grants | 3 grants |
+| `check_roles.sql` | 7 of 7 PASS | 7 of 7 PASS |
+| Grants on `CROPAPP` objects to `PUBLIC` (`dba_tab_privs`, as `ADMIN`) | None | None |
+
+**APEX test, on `cropdbscratch` only** (APEX 26.1.6). In Administration Services, **Create Workspace** used the existing database user `ANALYTICS_RO` and a separate user name for the workspace administrator. The form showed no privilege option (**Advanced** holds only the workspace ID).
+
+- `check_roles.sql` run again afterwards: 7 of 7 PASS.
+- Afterwards a database user with the administrator's name existed, with no direct system privilege, role or object grant.
+- Signing in as the workspace administrator worked. In **SQL Commands**, with schema `ANALYTICS_RO`, `v_apex_residue_monthly` returned the 3 expected rows, and `SELECT COUNT(*) FROM cropapp.residue_samples` failed with ORA-00942.
+- The workspace and the administrator's database user are still on `cropdbscratch`. No script creates them.
+
+**Not tested:** a public APEX app page, and #67's test case 1 (`DELETE` refused). No APEX workspace was created on `cropdb`.
+
 ## Upgrading a database made before #58
 
 For `cropdb`, or any database that holds data without the `sources` table. Nothing is deleted by `07`, but step 4 empties and refills the tomato, trade name and legal tables, and step 11 the residue tables.
