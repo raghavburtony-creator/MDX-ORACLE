@@ -1,10 +1,10 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06 and D-27 to D-29: the prototype and expanded platform boundary.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29 and D-36: the prototype and expanded platform boundary.
 - **In plain words:** The 4 December prototype stays bounded, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ### D-06 Not in the prototype
 
-**Status:** Accepted, 28 Nov 2026. Amended by D-29. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check, French and Kreol remain outside the prototype. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
+**Status:** Accepted, 28 Nov 2026. Amended by D-29 and D-36. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check and Kreol remain outside the prototype. D-36 permits a French interface shell only; unreviewed agricultural guidance and safety instructions remain in English. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
 
 ### D-27 The project scope expands to the A21 platform
 
@@ -49,3 +49,8 @@ flowchart LR
 ### D-29 Farm/field and environmental data are context
 
 **Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
+
+
+### D-36 English and French app-shell wording
+
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06 only for the farmer app's shared interface shell: provide English and French navigation, headings, buttons and neutral interface labels, with the choice saved on the device. Kreol remains outside the prototype. First-pass French strings are explicitly marked TO REVIEW and are not approved agricultural guidance. FAREI instructions, pesticide advice, water-distance wording, emergency guidance and other safety-critical text stay in English until a fluent reviewer checks the terminology against the source. If a French string is marked for review, the app falls back to English rather than showing an unreviewed translation. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
