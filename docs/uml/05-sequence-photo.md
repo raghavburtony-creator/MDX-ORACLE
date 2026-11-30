@@ -25,14 +25,14 @@ sequenceDiagram
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
     B->>M: diagnose(photo_bytes, crop)
-  end
-  M-->>B: current: up to 3 problem_id + confidence, or empty
-  Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
-  alt empty list
-    B-->>S: suggestions: [] (no photo model for this crop)
-    S-->>F: describe it instead
-  else suggestions
-    B-->>S: suggestions: [problem_id, confidence]
-    S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
+    M-->>B: current: up to 3 problem_id + confidence, or empty
+    Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
+    alt empty list
+      B-->>S: suggestions: [] (no photo model for this crop)
+      S-->>F: describe it instead
+    else suggestions
+      B-->>S: suggestions: [problem_id, confidence]
+      S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
+    end
   end
 ```
