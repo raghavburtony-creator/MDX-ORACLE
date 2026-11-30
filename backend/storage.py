@@ -36,6 +36,10 @@ class LocalPhotoStorage(PhotoStorage):
     def __init__(self, root: str | Path):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            self.root.chmod(0o700)
+        except OSError:
+            pass
 
     def _path(self, object_name: str) -> Path:
         # Only generated UUID names are accepted; reject traversal and arbitrary paths.
