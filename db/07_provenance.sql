@@ -24,7 +24,9 @@ DECLARE
     END IF;
   END add_columns;
 
-  -- VERIFIED needs the name of who checked and the date.
+  -- The *_VERIFIED_CK rules (also on sources) refuse a VERIFIED row with no checker
+  -- (verified_by) or no date (verified_at). They do NOT check source_id: a VERIFIED row with
+  -- no source is accepted by the database. Only db/tests require a source in data/*.csv.
   PROCEDURE add_verified_rule(p_table VARCHAR2) IS
     how_many  NUMBER;
     rule_name VARCHAR2(128) := p_table || '_VERIFIED_CK';

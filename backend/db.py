@@ -41,12 +41,16 @@ def with_provenance(row):
     """An advice_pkg row plus `source`, `verification` and `verification_label` (A8).
 
     A missing or unexpected status is UNKNOWN, so a database without the new columns is never
-    shown as checked. A product whose status is UNKNOWN is "Status not confirmed" whatever
-    the row behind it says. A product source has no page.
+    shown as checked. A product stays RECOMMENDED only when VERIFIED (D-32, D-38), else its
+    status becomes UNKNOWN; the legal statuses are never changed. A product whose status is
+    UNKNOWN is "Status not confirmed" whatever the row behind it says. A product source has
+    no page.
     """
     verification = row.get("verification_status")
     if verification not in VERIFICATION_STATUSES:
         verification = "UNKNOWN"
+    if row.get("status") == "RECOMMENDED" and verification != "VERIFIED":
+        row = row | {"status": "UNKNOWN"}
     if verification == "UNKNOWN" or row.get("status") == "UNKNOWN":
         label = "unconfirmed"
     else:

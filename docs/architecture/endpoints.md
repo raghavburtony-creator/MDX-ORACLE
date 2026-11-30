@@ -56,7 +56,8 @@ server error.
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
   - `verification`: the row's status; a missing or unexpected value is `UNKNOWN`, so a database without the new columns never reads as checked.
-  - `verification_label`: `Checked` (only `VERIFIED`), `Not yet checked`, or `Status not confirmed` (verification `UNKNOWN`, and every product whose status is `UNKNOWN`). The checker's name is never sent. The screens don't show these fields yet: #72 covers the result screen, and no ticket covers Check my product.
+  - `verification_label`: `Checked` (only `VERIFIED`), `Not yet checked`, or `Status not confirmed` (verification `UNKNOWN`, and every product whose status is `UNKNOWN`). The checker's name is never sent. The screens don't show these fields yet: #72 covers the result screen, #110 Check my product.
+  - A product `status` of `RECOMMENDED` is passed on only when its verification is `VERIFIED`; otherwise the reply says `UNKNOWN` ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows)). `BANNED`, `PHASE_OUT` and `RESTRICTED` are never changed. So a database without the #58 scripts shows no product as Recommended.
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
 **Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).

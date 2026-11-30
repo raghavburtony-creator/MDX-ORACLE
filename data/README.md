@@ -1,6 +1,6 @@
 # Data files
 
-Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Don't show other doses to farmers or quote them in the pitch until the checklist below is signed.
+Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Every other treatment row is `UNVERIFIED`: the app's replies label it "Not yet checked", but no screen shows that label yet (#72). Don't quote those doses in the pitch until the checklist below is signed.
 
 | File | Rows | Source |
 |---|---|---|

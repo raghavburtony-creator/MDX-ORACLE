@@ -29,7 +29,7 @@ sequenceDiagram
     D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
     D->>D: Recommended only if a VERIFIED treatment has the chemical, otherwise Unknown
     D-->>B: one row per match with status, source and verification, or one Unknown row if nothing matches
-    B->>B: add source, verification and label to each match
+    B->>B: add source, verification and label to each match, Recommended without VERIFIED becomes Unknown
     B-->>S: matches
     S-->>F: every row, worst status first, with a plain explanation (Unknown never reads as safe)
     Note over S,F: mock: true adds the marker Demo data. Not real advice.

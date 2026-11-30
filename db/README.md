@@ -44,6 +44,7 @@ For `cropdb`, or any database that holds data without the `sources` table. Nothi
 2. The symptom search is down between steps 4 and 9.
 3. If the rights from `00b_model_grants.sql` have been removed (#20), the first block of `04_embeddings.sql` shows an error because it names `DBMS_CLOUD`. Run only its embedding block (the second), then `check_symptoms.sql`. This case has not been tested.
 4. To undo the new product-check rule, run the previous `02_advice_pkg.sql` again. The added columns can stay.
+5. **Upgrade the database no later than the backend.** The #58 backend shows no product as Recommended, and every row as "Status not confirmed", while the database lacks these scripts. For the same reason, undoing step 4 also hides every Recommended.
 
 ## If the model link stops working
 

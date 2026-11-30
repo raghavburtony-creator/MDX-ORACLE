@@ -64,6 +64,23 @@ def test_check_product_labels(live, pool, status, verification, source_id, label
     assert match["source"] == ({"title": titles()[source_id], "page": None} if source_id else None)
 
 
+@pytest.mark.parametrize("verification", [
+    "UNVERIFIED", "UNDER_REVIEW", "UNKNOWN", "SUPERSEDED", None, "", "APPROVED", "verified",
+])
+def test_recommended_without_a_verified_row_is_sent_as_unknown(live, pool, verification):
+    # D-32 and D-38: unchecked never means recommended, whatever the database says.
+    match = checked(live, pool, product("RECOMMENDED", verification, "FAREI_GUIDE_2019"))
+    assert (match["status"], match["verification_label"]) == ("UNKNOWN", "Status not confirmed")
+    assert match["source"] == {"title": FAREI, "page": None}  # the source is still shown
+
+
+@pytest.mark.parametrize("status", ["BANNED", "PHASE_OUT", "RESTRICTED"])
+@pytest.mark.parametrize("verification", ["UNVERIFIED", "UNDER_REVIEW", "UNKNOWN", None])
+def test_a_legal_status_is_never_downgraded(live, pool, status, verification):
+    match = checked(live, pool, product(status, verification, "MU_BANNED_DCCA"))
+    assert match["status"] == status
+
+
 @pytest.mark.parametrize("odd", [None, "", "APPROVED", "verified"])
 def test_a_missing_or_unexpected_status_is_unknown(live, pool, odd):
     match = checked(live, pool, product("BANNED", odd, "MU_BANNED_DCCA"))
@@ -83,6 +100,11 @@ def test_a_database_without_the_new_columns_still_answers_unknown(live, pool):
                                       [("Lindane", "ingredient", "Lindane", "BANNED", "List")])
     match = live.get("/api/check-product", params={"q": "lindane"}).json()["matches"][0]
     assert (match["status"], match["source"], match["verification"]) == ("BANNED", None, "UNKNOWN")
+    # The old package called any chemical in a treatment RECOMMENDED: not passed on.
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS[:-3],
+                                      [("Dipel", "product name", "X", "RECOMMENDED", None)])
+    match = live.get("/api/check-product", params={"q": "dipel"}).json()["matches"][0]
+    assert (match["status"], match["verification"]) == ("UNKNOWN", "UNKNOWN")
 
 
 def test_mock_replies_carry_the_same_fields_copied_from_the_data():
