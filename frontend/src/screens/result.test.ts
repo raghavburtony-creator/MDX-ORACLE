@@ -103,6 +103,21 @@ describe("FAREI result screen", () => {
     expect(element.textContent).toContain("Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.");
   });
 
+
+  it("shows the water-protection warning and complete safety guidance when water is nearby", () => {
+    const element = renderResultScreen(problem, {
+      treatments: [azoxystrobin],
+      advice: null,
+      mock: false,
+    }, vi.fn(), true);
+    expect(element.textContent).toContain("Protect nearby water");
+    expect(element.textContent).toContain("not a legal spraying distance");
+    expect(element.textContent).toContain("Wear a raincoat or protective clothing, gloves, boots, goggles and a mask.");
+    expect(element.textContent).toContain("Half-fill the sprayer with water");
+    expect(element.textContent).toContain("Triple-rinse empty containers");
+    expect(element.textContent).toContain("SAMU 114 or 999");
+  });
+
   it("renders database advice rather than pesticide cards when no treatment rows exist", () => {
     const element = render([], "Clean up the crop well before treating. (FAREI p.435)");
     expect(element.textContent).toContain("Advice only. No spray.");
