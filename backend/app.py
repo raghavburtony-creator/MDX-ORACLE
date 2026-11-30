@@ -156,13 +156,19 @@ def health(http: Request):
 
 @app.get("/manifest.webmanifest", include_in_schema=False)
 def web_manifest():
-    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json")
+    path = FRONTEND / "manifest.webmanifest"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
+    return FileResponse(path, media_type="application/manifest+json")
 
 
 @app.get("/sw.js", include_in_schema=False)
 def service_worker():
+    path = FRONTEND / "sw.js"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
     return FileResponse(
-        FRONTEND / "sw.js",
+        path,
         media_type="text/javascript",
         headers={"Cache-Control": "no-cache"},
     )

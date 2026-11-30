@@ -270,6 +270,8 @@ initializePwa();
 configureOfficerLink();
 window.addEventListener("pwa-install-state", () => {
   if (isInstalled()) document.querySelector("[data-install-hint]")?.remove();
+  // The event can arrive after beforeinstallprompt. Re-render only the crop
+  // screen so its optional Install button reflects the newly available prompt.
   else if (document.querySelector("[data-crop-list]")) showCrop();
 });
 window.addEventListener("offline", () => showOffline(showCrop));

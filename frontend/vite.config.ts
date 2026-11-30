@@ -56,6 +56,9 @@ function pwaServiceWorker(): Plugin {
 }
 
 export default defineConfig({
+  // The committed env.example lives at the repository root. Vite exposes only
+  // VITE_* names, so this lets one root .env configure both backend and build.
+  envDir: "..",
   plugins: [pwaServiceWorker()],
   build: {
     outDir: "dist",

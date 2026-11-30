@@ -204,3 +204,13 @@ def test_pwa_files_have_installable_content_types(tmp_path, monkeypatch):
     assert worker.status_code == 200
     assert worker.headers["content-type"].startswith("text/javascript")
     assert worker.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/manifest.webmanifest", "/sw.js"])
+def test_pwa_files_return_404_before_frontend_build(path, tmp_path, monkeypatch):
+    monkeypatch.setattr(app_module, "FRONTEND", tmp_path)
+
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "The frontend PWA has not been built."}

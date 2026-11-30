@@ -78,10 +78,12 @@ npm test
 npm run test:design
 ```
 
-Set `VITE_API_MODE=mock` for the frontend-only mock client. Set the optional public
-`VITE_APEX_OFFICER_URL` at build time to show the officer-dashboard footer link. After
-`npm run build`, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside
-localhost needs HTTPS.
+Set `VITE_API_MODE=mock` for the frontend-only mock client. Copy `env.example` to `.env`
+at the repository root before starting Vite or running the build. The optional public
+`VITE_APEX_OFFICER_URL` is read from that root file **at build time** to show the
+officer-dashboard footer link; changing it requires another `npm run build`. After the
+build, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside localhost
+needs HTTPS.
 
 ## Setup for coding agents
 

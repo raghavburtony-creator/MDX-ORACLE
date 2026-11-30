@@ -37,6 +37,8 @@ the generated HTML, CSS, JavaScript and app icons. Requests at `/api` or below `
 to the network and are never read from or written to a cache.
 The frontend also sends every API fetch with `cache: "no-store"`, including the GET product
 check, so the browser's own HTTP cache cannot supply an old legal or treatment answer.
+Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
+server error.
 
 **Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
 
