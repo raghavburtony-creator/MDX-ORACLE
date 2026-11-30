@@ -183,6 +183,7 @@ export function renderResultScreen(
   problem: Pick<ProblemRecord, "name">,
   reply: RecommendReply,
   onRestart: () => void,
+  waterNearby = false,
 ): HTMLElement {
   const rows = Array.isArray(reply.treatments) ? reply.treatments.filter(isRecord) : [];
   const available = rows.filter((row) => !isHidden(row));
@@ -220,7 +221,6 @@ export function renderResultScreen(
   } else {
     const first = available[0];
     const more = available.slice(1);
-    const waterNearby = false; // Water context is already reflected in the database's ordering.
     section.innerHTML = `
       <div class="result-heading">
         <p class="step-label">FAREI treatment advice</p>
