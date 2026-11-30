@@ -50,7 +50,7 @@ For `cropdb`, or any database that holds data without the `sources` table. Nothi
 
 ## If the model link stops working
 
-The normal route in `04_embeddings.sql` downloads the ONNX file directly from Oracle's public Object Storage link. If that link is unavailable on a new database, use the augmented ZIP download linked from Oracle's [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) page.
+The normal route in `04_embeddings.sql` downloads the ONNX file directly from Oracle's public Object Storage link. If that link is unavailable on a new database, use the augmented ZIP linked by Oracle's [SQL Quick Start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html). That guide explicitly says to unzip `all-MiniLM-L12-v2_augmented.zip` and shows the two archive entries. The model is also listed in Oracle's [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) catalogue (384 dimensions; 116.92 MB).
 
 1. Sign in to Database Actions as `CROPAPP` and check whether the model is already registered:
 
@@ -60,14 +60,56 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
     WHERE model_name = 'ALL_MINILM_L12_V2';
    ```
 
-2. Before running the fallback, confirm that `CROPAPP` can execute `APEX_ZIP`. Run this harmless lookup (an invalid-ZIP error from the package itself still confirms that the call is reachable):
+2. Before running the fallback, confirm that `CROPAPP` can execute the current `APEX_ZIP` directory-entry API. This in-memory round-trip creates a tiny ZIP, lists it, extracts the file, and frees the temporary LOBs; it does not download the model or change database data:
 
    ```sql
-   SELECT APEX_ZIP.GET_FILE_CONTENT(EMPTY_BLOB(), 'missing.onnx')
-     FROM dual;
+   SET SERVEROUTPUT ON
+   DECLARE
+     l_probe_content  BLOB;
+     l_zip            BLOB;
+     l_extracted      BLOB;
+     l_entries        APEX_ZIP.t_dir_entries;
+     l_payload        RAW(100) := UTL_RAW.CAST_TO_RAW('APEX_ZIP permission check');
+   BEGIN
+     DBMS_LOB.CREATETEMPORARY(l_probe_content, TRUE);
+     DBMS_LOB.WRITEAPPEND(l_probe_content, UTL_RAW.LENGTH(l_payload), l_payload);
+     DBMS_LOB.CREATETEMPORARY(l_zip, TRUE);
+
+     APEX_ZIP.ADD_FILE(
+       p_zipped_blob => l_zip,
+       p_file_name   => 'probe.txt',
+       p_content     => l_probe_content
+     );
+     APEX_ZIP.FINISH(p_zipped_blob => l_zip);
+     l_entries := APEX_ZIP.GET_DIR_ENTRIES(p_zipped_blob => l_zip);
+
+     IF NOT l_entries.EXISTS('probe.txt') THEN
+       RAISE_APPLICATION_ERROR(-20010, 'APEX_ZIP did not list the probe file.');
+     END IF;
+
+     l_extracted := APEX_ZIP.GET_FILE_CONTENT(
+       p_zipped_blob => l_zip,
+       p_dir_entry   => l_entries('probe.txt')
+     );
+     IF l_extracted IS NULL OR DBMS_LOB.GETLENGTH(l_extracted) = 0 THEN
+       RAISE_APPLICATION_ERROR(-20011, 'APEX_ZIP did not extract the probe file.');
+     END IF;
+     DBMS_OUTPUT.PUT_LINE('APEX_ZIP is callable and its current extraction API works.');
+
+     IF DBMS_LOB.ISTEMPORARY(l_extracted) = 1 THEN DBMS_LOB.FREETEMPORARY(l_extracted); END IF;
+     IF DBMS_LOB.ISTEMPORARY(l_zip) = 1 THEN DBMS_LOB.FREETEMPORARY(l_zip); END IF;
+     IF DBMS_LOB.ISTEMPORARY(l_probe_content) = 1 THEN DBMS_LOB.FREETEMPORARY(l_probe_content); END IF;
+   EXCEPTION
+     WHEN OTHERS THEN
+       IF l_extracted IS NOT NULL AND DBMS_LOB.ISTEMPORARY(l_extracted) = 1 THEN DBMS_LOB.FREETEMPORARY(l_extracted); END IF;
+       IF l_zip IS NOT NULL AND DBMS_LOB.ISTEMPORARY(l_zip) = 1 THEN DBMS_LOB.FREETEMPORARY(l_zip); END IF;
+       IF l_probe_content IS NOT NULL AND DBMS_LOB.ISTEMPORARY(l_probe_content) = 1 THEN DBMS_LOB.FREETEMPORARY(l_probe_content); END IF;
+       RAISE;
+   END;
+   /
    ```
 
-   If Oracle reports an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
+   This round-trip creates a tiny ZIP in memory; it does not download the model or change database data. If the block fails with an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
 
    ```sql
    SELECT owner
@@ -82,9 +124,9 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
 
    Have the database administrator grant `EXECUTE` on the actual APEX package to `CROPAPP` if needed, then sign out and back in and repeat the test. **This privilege has not been confirmed on `cropdb` or a second database; do not assume the fallback is ready until the test succeeds.**
 
-   In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. When using Run Script (F5), include the final `/` on its own line. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
+   In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. When using Run Script (F5), include the final `/` on its own line. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through the public pre-authenticated link exposed by the Quick Start guide, finds the root ONNX file using `APEX_ZIP.GET_DIR_ENTRIES`, extracts it with the current `GET_FILE_CONTENT(p_dir_entry => ...)` overload, and loads the BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. It does not use the deprecated `p_file_name` overload. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
 
-   Oracle's [SQL quick-start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html) lists the augmented archive contents. The BLOB overload is documented for single-file ONNX models up to 2 GB; it cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory. See the [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html).
+   Oracle's [APEX 26.1 APEX_ZIP reference](https://docs.oracle.com/en/database/oracle/apex/26.1/aeapi/APEX_ZIP.GET_DIR_ENTRIES-Function.html) documents the directory-entry API; use this instead of deprecated `GET_FILE_CONTENT(p_file_name => ...)`. The [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html) documents the BLOB overload for single-file ONNX models up to 2 GB. It cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory.
 
 3. Re-run all of `04_embeddings.sql`. Its first block detects the now-loaded model and skips the direct download; the remaining block rebuilds every `symptoms.embedding` value. Then run `check_symptoms.sql`.
 
