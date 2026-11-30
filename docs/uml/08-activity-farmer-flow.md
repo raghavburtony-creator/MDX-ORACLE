@@ -14,7 +14,7 @@
 ```mermaid
 flowchart TD
   APP["Four tabs: Home, Report, My Reports, Help"] --> TAB{Choose a tab}
-  TAB -->|Report| A["Choose crop: tomato, chilli, cabbage"]
+  TAB -->|Report| A["Choose crop: tomato (chilli and cabbage: Coming soon)"]
   TAB -->|Home| HOME["Home: report button, latest report and context"]
   TAB -->|My Reports| LIST["List this farmer reports"]
   TAB -->|Help| HELP["Verified information and support"]

@@ -6,7 +6,7 @@ A crop and pesticide decision-support app for the Island Innovation Challenge 20
 
 ## How it works
 
-1. **Choose a crop:** tomato, chilli or cabbage.
+1. **Choose a crop:** tomato. Chilli and cabbage are shown as "Coming soon" and can't be chosen yet.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
 3. **Confirm:** pick one of up to 3 possible suggestions. The API returns SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED; #72 owns the farmer-facing wording.
 4. **Three taps:** tank size, days to harvest, water within 16 m.
@@ -41,7 +41,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
 | [ml/](ml/README.md) | Photo AI: `diagnose()` returns a D-34 state and up to three ranked suggestions |
-| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
+| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato only, not yet fully checked) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
 | `apex/` | Read-only residue-dashboard views and APEX region queries; the live authenticated application export is still pending #21 and #67 |
@@ -57,7 +57,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 ```sh
 pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0
 python -m pytest ml/tests      # 36 pass, 3 skip without torch
-python ml/try_photo.py tomato  # opens a file picker; also chilli or cabbage
+python ml/try_photo.py tomato  # opens a file picker
 ```
 
 **Database:** `python -m pytest db/tests` checks the typed data and the loader. Setting up and loading the Oracle database: [db/README.md](db/README.md).

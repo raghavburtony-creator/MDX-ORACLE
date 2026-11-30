@@ -1,6 +1,6 @@
 # What we build and how it fits together
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06, D-27 to D-29](../decisions/scope.md), [D-07, D-08, D-30, D-33](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [expansion.md](expansion.md) (A21), [plan.md](plan.md) (A15)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06, D-27 to D-29, D-40](../decisions/scope.md), [D-07, D-08, D-30, D-33](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [expansion.md](expansion.md) (A21), [plan.md](plan.md) (A15)
 
 **At a glance**
 
@@ -23,7 +23,7 @@ flowchart LR
 Agreed 28 Nov 2026. Every other document follows this list.
 
 **Prototype for 4 December**
-1. Choose a crop: tomato, chilli or cabbage. A crop shows "Coming soon" only if its data isn't checked in time.
+1. Choose a crop: tomato. Chilli and cabbage are on the screen as "Coming soon" and can't be chosen (D-40).
 2. Show the problem: photograph a diseased leaf, or type what you see (insects, holes).
 3. Confirm: pick one of up to 3 suggestions. Below 75% sure, the app warns "Not sure".
 4. No spray for a virus or a healthy plant. If FAREI lists no treatment: "Contact FAREI".
@@ -34,15 +34,15 @@ Agreed 28 Nov 2026. Every other document follows this list.
 9. Officer dashboard (Oracle APEX): the Ministry's pesticide test results.
 
 **Not building now (next steps)**
+- Chilli and cabbage (shown as "Coming soon", D-40)
 - Spray diary (a record of each spraying)
 - Whole-field amounts (method in [calculation.md](calculation.md), A13)
 - Bee and weather reminders
 - "Don't repeat the same chemical family" check
 - French and Kreol
 
-**No crop age question.** FAREI's weekly schedules for tomato late blight (p.435-436) and chilli anthracnose (p.371-372) are for prevention on healthy plants. Our farmer already sees the disease, so:
+**No crop age question.** FAREI's weekly schedule for tomato late blight (p.435-436) is for prevention on healthy plants. Our farmer already sees the disease, so:
 - Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.
-- Chilli anthracnose: FAREI has no rows for a disease already there and says a visible attack is hard to control (p.372, note 2). Show its hygiene steps and "Contact FAREI".
 
 **Platform expansion:** A21 adds provenance and verification, farm/field history, locality-level Spatial analysis, farmer reports and review, a separate knowledge corpus, a cited officer assistant, constrained natural-language analytics, data-quality drill-down and weather context. These capabilities are planned in issue #56 and do not widen the 4 December prototype acceptance scope in A1.1.
 
@@ -54,8 +54,8 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 | Part | Prototype version |
 |---|---|
-| Crops | Tomato (p.425-437), chilli (p.364-373) and cabbage (p.165-173). Build tomato end to end first, then add the other two. Screens, requests and tables work for any crop |
-| Data | Tomato diseases and pests first, from the FAREI PDF, plus the banned list (73) and phase-out list |
+| Crops | Tomato (p.425-437) only (D-40). Chilli and cabbage show "Coming soon". Screens, requests and tables work for any crop |
+| Data | Tomato diseases and pests from the FAREI PDF, plus the banned list (73) and phase-out list |
 | Diagnosis | Photo AI for leaf diseases; text search for pests and as backup |
 | Questions | Tank size, days to harvest, water within 16 m |
 | Result | As in Final user flow |

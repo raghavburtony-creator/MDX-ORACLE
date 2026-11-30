@@ -6,7 +6,7 @@ Creates the app's tables in `cropdb`, loads the data and holds the rules (`advic
 
 - **`01_tables.sql` deletes all table data** if run again. Never re-run it on `cropdb`.
 - **Every run of `03_seed_tomato.sql` empties the symptom search.** Run `04_embeddings.sql` straight after it, or `match_symptoms` raises error -20007.
-- **The loader handles tomato only.** `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so chilli or cabbage rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
+- **The loader handles tomato only**, the prototype's one crop ([D-40](../docs/decisions/scope.md#d-40-the-prototype-supports-tomato-only)). `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so another crop's rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
 - `trade_names` and `substance_status` are **emptied and refilled** on every load. Rows typed straight into Oracle would be lost.
 - **Verification comes from the CSVs.** A row is `VERIFIED` only if a person checked it ([data/README.md](../data/README.md#source-and-verification-columns)); marking it in Oracle is lost at the next load.
 - Never write a password in a file in this repo.
@@ -305,7 +305,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data and the APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+The APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Rebuilding in a new database (issue #45)
 
