@@ -2,8 +2,13 @@ import diagnose as d
 import score_photos as e
 
 
-def reply(*pairs):
-    return [{"problem_id": pid, "confidence": c} for pid, c in pairs]
+def reply(*pairs, state="SUPPORTED"):
+    return {
+        "state": state,
+        "suggestions": [
+            {"problem_id": pid, "confidence": c} for pid, c in pairs
+        ],
+    }
 
 
 def test_every_test_folder_maps_to_a_problem_the_model_can_name():
@@ -57,17 +62,10 @@ def test_evaluate_folder_scores_each_photo_against_its_folder(tmp_path):
     assert [path.name for path in skipped] == ["002.jpg"]
 
 
-
 def test_score_reports_top1_top3_and_ece_for_state_envelopes():
     records = [
-        ("tomato_early_blight", {
-            "state": "SUPPORTED",
-            "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.9}],
-        }),
-        ("tomato_healthy", {
-            "state": "LOW_CONFIDENCE",
-            "suggestions": [{"problem_id": "tomato_leaf_mold", "confidence": 0.6}],
-        }),
+        ("tomato_early_blight", reply(("tomato_early_blight", 0.9))),
+        ("tomato_healthy", reply(("tomato_leaf_mold", 0.6), state="LOW_CONFIDENCE")),
     ]
     result = e.score(records)
     assert result["total"] == 2
@@ -79,12 +77,18 @@ def test_score_reports_top1_top3_and_ece_for_state_envelopes():
 
 def test_score_measures_rejection_of_unsupported_photos():
     unsupported = [
-        (None, {"state": "UNSUPPORTED", "suggestions": []}),
-        (None, {"state": "LOW_CONFIDENCE", "suggestions": []}),
+        (None, reply(state="UNSUPPORTED")),
+        (None, reply(state="LOW_CONFIDENCE")),
     ]
     result = e.score([], unsupported_records=unsupported)
     assert result["unsupported_rejection"] == 0.5
     assert result["unsupported_total"] == 2
+
+
+def test_reply_parts_rejects_legacy_list_shape():
+    import pytest
+    with pytest.raises(TypeError, match="state envelope"):
+        e._reply_parts([])
 
 
 def test_evaluation_aborts_when_a_test_image_is_in_training(tmp_path):
