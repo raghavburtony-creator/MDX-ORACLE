@@ -24,11 +24,12 @@ sequenceDiagram
     S-->>F: try again in a minute
   else within rate limit
     B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
-    Note over B,M: Target flow for #106; not wired in the current route yet
+    Note over B,M: Implemented behind LEAF_GATE_ENABLED (default off)
     B->>B: if LEAF_GATE_ENABLED, verify gate model and threshold
     alt gate enabled and model unavailable
       B-->>S: refuse (production startup is blocked by D-33)
     else gate enabled and model available
+      B->>B: verify model checksum and tuned threshold
       B->>B: CLIP leaf/non-leaf gate
       alt non-leaf rejected
         B-->>S: UNSUPPORTED; crop model is not called
