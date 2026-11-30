@@ -14,6 +14,7 @@ diagnose(photo_bytes, "chilli", mock=True)  # made-up reply, no model needed
 
 - `[]` means there is no photo model for that crop: ask for typed symptoms.
 - `ValueError` means the file is not a readable photo, or the crop is unknown.
+- The public backend upload accepts **JPEG, PNG and WebP only**, up to **8 MB**. GIF and BMP are not accepted by the API. The shared `load_photo()` default remains wider for local ML training and evaluation utilities; the backend passes its stricter allow-list explicitly.
 - Install: `pip install -r ml/requirements.txt`
 
 **Screen rules**

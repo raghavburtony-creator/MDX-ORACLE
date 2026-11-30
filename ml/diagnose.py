@@ -18,8 +18,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 CROPS = ("tomato", "chilli", "cabbage")
 IMAGE_SIZE = 224
-# Never open other formats: uploads are untrusted, and EPS for one is run by Ghostscript.
-PHOTO_FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
+# The public API accepts only these formats; the ML data pipeline keeps its wider decoder.
+API_PHOTO_FORMATS = ("JPEG", "PNG", "WEBP")
+TRAINING_PHOTO_FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 
 # Ready-made tomato model (Apache-2.0). The revision is fixed so it can't change under us.
@@ -53,10 +54,14 @@ MOCK_PROBABILITIES = {
 }
 
 
-def load_photo(photo_bytes):
-    """Open an uploaded photo, upright and in colour."""
+def load_photo(photo_bytes, allowed_formats=TRAINING_PHOTO_FORMATS):
+    """Open a photo upright and in colour.
+
+    The backend passes its strict API allow-list. The default remains wider for local
+    training and evaluation utilities that reuse this decoder.
+    """
     try:
-        image = Image.open(io.BytesIO(photo_bytes), formats=PHOTO_FORMATS)
+        image = Image.open(io.BytesIO(photo_bytes), formats=allowed_formats)
         image = ImageOps.exif_transpose(image)
         return image.convert("RGB")
     # SyntaxError: some broken PNGs. DecompressionBombError: far too many pixels.

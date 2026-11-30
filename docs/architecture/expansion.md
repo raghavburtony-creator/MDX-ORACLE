@@ -105,7 +105,7 @@ Use the application roles `FARMER`, `OFFICER`, `DATA_REVIEWER` and `ADMIN`. Offi
 
 Use signed HMAC tokens; the signing key and all credentials stay in `.env`, never in Git or logs. Keep the regular app database account separate from `analytics_ro`; the latter has SELECT on approved `v_*` views only and no INSERT, UPDATE, DELETE or DDL privileges. Store report photos through a storage interface in a private OCI Object Storage bucket, accessed by the server's instance principal; do not publish bucket objects.
 
-Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The target upload contract in #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing; until #59 is implemented, the current backend still accepts the formats and 10 MB limit documented in A12. Reject invalid or oversized files before model inference or storage.
+Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The upload contract implemented under #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing. Reject invalid or oversized files before model inference or storage.
 
 ### A21.12 Photo AI states and evaluation
 

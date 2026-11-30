@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-  U["Prototype upload, <= 10 MB"] --> API["FastAPI"]
+  U["Photo upload, <= 8 MB"] --> API["FastAPI"]
   ENV[".env + APP_ENV"] --> API
   API --> DB["cropdb: app account"]
   API --> OBJ["Private Object Storage"]
@@ -25,8 +25,8 @@ flowchart LR
 
 ### Secrets and environment
 
-- Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` lists variable names only; it never contains values.
-- The target deployment uses explicit `APP_ENV=development` or `production`: development mock replies carry both `mock: true` and `demo: true`; production fails at startup if database settings or the required model are missing and never falls back to mock agricultural answers. This hardening is assigned to #59; the current backend on `dev` has not yet added this setting.
+- Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` may list safe non-secret defaults, but never credentials or connection details.
+- The backend uses explicit `APP_ENV=development` or `production` (default: production): development fixture replies carry both `mock: true` and `demo: true`; production fails at startup if database settings or either required model file (`crop_model.onnx`, `labels.json`) is missing and never falls back to mock agricultural answers.
 - If only some database settings are present, fail startup rather than running with a partial configuration. Never print secrets or connection details in errors or logs.
 
 ### Authentication and database access
@@ -45,13 +45,12 @@ flowchart LR
 ### Photos and uploads
 
 - Store report photos through the backend storage interface in a private OCI Object Storage bucket. The server uses its instance principal; do not place OCI keys in the VM, expose public object URLs or commit private photos to Git.
-- **Current prototype on `dev`:** `backend/app.py` limits uploads to 10 MB; `ml/diagnose.py` currently allows JPEG, PNG, WEBP, GIF and BMP if Pillow can decode them.
-- **Planned under #59:** restrict uploads to JPEG, PNG and WebP, maximum 8 MB, decode with Pillow before processing, return 413 for oversize and 415 for invalid/unsupported images. Reject before model inference or storage.
+- **Implemented under #59:** `backend/app.py` accepts JPEG, PNG and WebP, limits uploads to 8 MB, and decodes them with Pillow before model inference. It returns 413 for oversize uploads and 415 for unreadable or unsupported images. The route also applies a default 30-requests-per-minute per-client-IP limit and returns 429 when exceeded.
 - Apply the documented photo/report retention policy when implemented; do not retain photo bytes in unrelated local or browser storage.
 
 ### Network, privacy and location
 
-- Restrict CORS to the configured `CORS_ORIGINS` allow-list. Apply an in-process per-IP rate limit; requests over the configured limit receive 429.
+- Restrict CORS to the exact-origin `CORS_ORIGINS` allow-list (empty means same-origin only; wildcard origins are rejected). Apply the in-process per-IP limit to `POST /api/diagnose`; `RATE_LIMIT_PER_MINUTE` defaults to 30 over 60 seconds and requests over the limit receive 429. Trust `X-Forwarded-For` only when the socket peer is an exact IP in `TRUSTED_PROXY_IPS`; traverse the proxy chain right to left and ignore forwarded headers from all other peers. For same-VM Caddy, set its loopback address(es) in that list. The limiter is process-local, so the per-IP guarantee assumes one backend worker.
 - Keep the database access list restricted to the server IP, plus teammates' IPs only while required ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
 - Use locality-level location by default. Do not collect GPS by default. EXACT precision is permitted only for measured coordinates; never infer coordinates from a locality name.
 - Public geographic views expose locality aggregates only and no farmer identity. Never put a farmer's identity or exact location on the APEX map.
@@ -60,5 +59,5 @@ flowchart LR
 
 ### Availability and demo integrity
 
-- Development mocks are clearly labelled as demo data. Production never runs without its database and required model and never returns stale or fabricated cached advice.
+- Development mocks are clearly labelled with both `mock: true` and `demo: true`. Production never starts without its database and required ONNX model files, and never returns stale or fabricated cached advice.
 - Logs may include safe error categories and database error codes, but never DSNs, hostnames, IPs, usernames, passwords, token values, farmer keys, the signing key or photo contents.
