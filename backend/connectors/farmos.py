@@ -54,6 +54,19 @@ def _optional_text(value: Any) -> str | None:
     return value or None
 
 
+def _bounded_text(
+    value: Any, limit: int, field_name: str, warnings: list[str]
+) -> str | None:
+    """Normalise text and cap it to the corresponding Oracle CHAR column width."""
+    text = _optional_text(value)
+    if text is not None and len(text) > limit:
+        warnings.append(
+            f"{field_name} exceeded {limit} characters and was truncated."
+        )
+        return text[:limit]
+    return text
+
+
 def _date_value(value: Any) -> str | None:
     """Keep a source date only when it is a valid ISO date or datetime."""
     if not isinstance(value, str) or not value.strip():
@@ -67,6 +80,16 @@ def _date_value(value: Any) -> str | None:
     try:
         datetime.fromisoformat(value.replace("Z", "+00:00"))
         return value
+    except ValueError:
+        return None
+
+
+def _date_for_comparison(value: str | None) -> date | None:
+    """Compare calendar dates consistently for ISO date and datetime values."""
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(value[:10])
     except ValueError:
         return None
 
@@ -133,15 +156,15 @@ class FarmOSConnector:
             if _relationship_id(resource, "parent") is not None:
                 continue
             attributes = _attributes(resource)
-            name = _optional_text(attributes.get("name"))
+            name = _bounded_text(attributes.get("name"), 120, "Farm name", warnings)
             if name is None:
                 warnings.append("A land asset without a name was skipped.")
                 continue
             farms.append({
                 "source_id": source_id,
                 "name": name,
-                "locality": _optional_text(attributes.get("locality")),
-                "notes": _optional_text(attributes.get("notes")),
+                "locality": _bounded_text(attributes.get("locality"), 120, "Farm locality", warnings),
+                "notes": _bounded_text(attributes.get("notes"), 1000, "Farm notes", warnings),
             })
             farm_source_ids.add(source_id)
 
@@ -154,18 +177,18 @@ class FarmOSConnector:
                 warnings.append("A land asset with an unresolved farm parent was skipped.")
                 continue
             attributes = _attributes(resource)
-            name = _optional_text(attributes.get("name"))
+            name = _bounded_text(attributes.get("name"), 120, "Field name", warnings)
             if name is None:
                 warnings.append("A land asset without a name was skipped.")
                 continue
-            locality = _optional_text(attributes.get("locality"))
+            locality = _bounded_text(attributes.get("locality"), 120, "Field locality", warnings)
             fields.append({
                 "source_id": source_id,
                 "farm_source_id": parent_id,
                 "name": name,
                 "locality": locality,
                 "location_precision": "LOCALITY" if locality else "UNKNOWN",
-                "notes": _optional_text(attributes.get("notes")),
+                "notes": _bounded_text(attributes.get("notes"), 1000, "Field notes", warnings),
             })
             field_source_ids.add(source_id)
 
@@ -188,12 +211,21 @@ class FarmOSConnector:
             if attributes.get("ended_on") or attributes.get("end_date"):
                 if ended_on is None:
                     warnings.append("A crop cycle with an invalid end date was kept open.")
+            start_date = _date_for_comparison(started_on)
+            end_date = _date_for_comparison(ended_on)
+            if start_date is not None and end_date is not None and end_date < start_date:
+                ended_on = None
+                warnings.append(
+                    f"Crop cycle {source_id} had an end date before its start date; "
+                    "the end date was cleared."
+                )
             row = {
                 "source_id": source_id,
                 "field_source_id": field_source_id,
                 "crop_id": crop_id,
                 "started_on": started_on,
                 "ended_on": ended_on,
+                "status": "COMPLETED" if ended_on else "ACTIVE",
             }
             crop_cycles.append(row)
             cycle_by_plant_id[source_id] = row
@@ -209,23 +241,29 @@ class FarmOSConnector:
                 continue
             attributes = _attributes(resource)
             description = (
-                _optional_text(attributes.get("notes"))
-                or _optional_text(attributes.get("description"))
-                or _optional_text(attributes.get("name"))
+                _bounded_text(attributes.get("notes"), 2000, "Observation description", warnings)
+                or _bounded_text(attributes.get("description"), 2000, "Observation description", warnings)
+                or _bounded_text(attributes.get("name"), 2000, "Observation description", warnings)
             )
             if description is None:
                 warnings.append("An observation without descriptive text was skipped.")
                 continue
             observed_at = _date_value(attributes.get("observed_at") or attributes.get("timestamp"))
-            row = {
+            if observed_at is None:
+                warnings.append(
+                    f"Observation {source_id} had no valid timestamp and was skipped."
+                )
+                continue
+            observation_type = _bounded_text(
+                attributes.get("observation_type"), 30, "Observation type", warnings
+            ) or "OBSERVATION"
+            observations.append({
                 "source_id": source_id,
                 "cycle_source_id": cycle["source_id"],
-                "observation_type": _optional_text(attributes.get("observation_type")) or "OBSERVATION",
+                "observation_type": observation_type,
                 "description": description,
-            }
-            if observed_at is not None:
-                row["observed_at"] = observed_at
-            observations.append(row)
+                "observed_at": observed_at,
+            })
 
         return MappedFarmData(
             farms=tuple(farms),
