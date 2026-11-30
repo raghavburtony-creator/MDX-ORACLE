@@ -96,36 +96,24 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 
 ### Farmer app shell and report follow-up (D-35; target in #77–#82)
 
-The planned farmer PWA has four bottom tabs:
+Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
 
-- **Home:** a report action, latest report or empty state, and slots for weather and notices.
-- **Report:** the existing flow below, unchanged. The farmer confirms the problem before any optional report is submitted.
-- **My Reports:** the farmer's own reports, with status history and an officer reply; a reply form appears only while the status is NEEDS_INFO.
-- **Help:** verified crop information, approved documents, FAQs and support. UNKNOWN or UNVERIFIED material is never presented as official.
+No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. This is planned, not yet implemented on dev.
 
-The prototype has no account, phone number or OTP sign-in. Issue #77 creates a 128-bit random key on first open, stores it in IndexedDB and exchanges it for a FARMER token. The backend stores an owner hash and filters farmer records by that identity. A new phone or cleared browser data creates a new key; reports from the old key cannot be recovered in this prototype. This is a planned contract, not a claim that #77 is already implemented.
-
-The report loop is: farmer-confirmed report submission (#72) → owner-scoped list and detail with a status timeline (#78) → reply on that same report only when NEEDS_INFO → officer review continues under #65 and #73. The status names and farmer-facing wording are fixed in [A9](screens.md#a9-farmer-screens). The app says “Sent” only after the server confirms creation; a local draft is not a sent report (#81).
+The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65, #73). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 
 **Gap analysis: farmer-app plan to tickets**
 
 | Plan capability | Existing issue or child ticket |
 |---|---|
-| Report screen, AI state/source wording and optional report submission | #72; it uses the report schema and review flow in #65, with saved scans from #13 |
-| Installable PWA, camera and network/offline shell | #38 |
-| Photo upload compression | #40 |
-| Report records, status transitions and officer review | #65 |
-| Device-held farmer identity and owner-scoped access | #77 |
-| Idempotent report creation, My Reports list/detail, timeline and reply API | #78 |
-| Four-tab shell, Home entry point and EN/FR wording files | #79 |
-| My Reports list/detail, NEEDS_INFO reply form, update badge and optional web-push note | #80 |
-| Offline text drafts and send-when-ready queue | #81 |
-| Home context, notices, Help, My crops and dated notes | #82, reusing weather #70, sources/knowledge #58 and #64, and crop profiles/fields #61 |
-| Locality views and map | #62 |
-| Officer report-review pages | #73 |
-| End-to-end integration tests | #74 |
-
-These tickets describe the planned build order and ownership; they do not mean those features are already deployed. The farmer-app additions add no new chemical workflow: product choice, legal filtering, dose per tank and waiting times stay in the existing FAREI result flow (D-11, D-12, D-35).
+| Report submission, records, status review and officer pages | #13, #65, #72, #73 |
+| PWA, camera, photo compression and offline drafts | #38, #40, #81 |
+| Farmer key, session and owner scoping | #77 |
+| Idempotent report APIs, list/detail, timeline and reply | #78 |
+| Four-tab shell, Home entry point and EN/FR wording | #79 |
+| My Reports screens, update badge and optional push | #80 |
+| Home/Help, weather, notices, My crops and notes | #82; #70, #58, #64, #61 |
+| Locality map and end-to-end integration tests | #62, #74 |
 
 ### Photo-state extension (planned under #60 and #72; not in the current code)
 
