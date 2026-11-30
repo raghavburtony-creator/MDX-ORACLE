@@ -36,14 +36,14 @@ SELECT 'UNEXPECTED_VIEW_ROW' AS issue, v.report_month
 
 -- Pesticide/crop detections must equal the rows stored in residue_detections.
 WITH expected AS (
-  SELECT s.crop, d.pesticide,
+  SELECT s.crop, NVL(d.pesticide, 'Not recorded') AS pesticide,
          COUNT(*) AS detection_count,
          COUNT(DISTINCT s.sample_id) AS sample_count,
          SUM(CASE WHEN d.above_limit = 'Y' THEN 1 ELSE 0 END) AS above_limit_detections,
          SUM(CASE WHEN d.not_recommended = 'Y' THEN 1 ELSE 0 END) AS not_recommended_detections
     FROM residue_samples s
     JOIN residue_detections d ON d.sample_id = s.sample_id
-   GROUP BY s.crop, d.pesticide
+   GROUP BY s.crop, NVL(d.pesticide, 'Not recorded')
 )
 SELECT 'MISSING_OR_DIFFERENT' AS issue, e.crop, e.pesticide
   FROM expected e
@@ -92,8 +92,27 @@ SELECT 'UNEXPECTED_VIEW_ROW' AS issue, v.locality_label
   LEFT JOIN expected e ON e.locality_label = v.locality_label
  WHERE e.locality_label IS NULL;
 
--- Demo reports must be sourced only from rows explicitly marked demo.
-SELECT 'NON_DEMO_ROW' AS issue, s.scan_id
-  FROM scans s
- WHERE s.demo_flag = 'N'
-   AND s.scan_id IN (SELECT scan_id FROM scans WHERE demo_flag = 'Y');
+-- Demo reports must match only the scans explicitly marked demo.
+WITH expected AS (
+  SELECT NVL(c.name_en, 'Crop not recorded') AS crop,
+         NVL(s.chosen_problem_id, 'Not confirmed') AS problem_id,
+         COUNT(*) AS report_count,
+         'DEMO DATA' AS data_label
+    FROM scans s
+    LEFT JOIN crops c ON c.crop_id = s.crop_id
+   WHERE s.demo_flag = 'Y'
+   GROUP BY NVL(c.name_en, 'Crop not recorded'),
+            NVL(s.chosen_problem_id, 'Not confirmed')
+)
+SELECT 'MISSING_OR_DIFFERENT' AS issue, e.crop, e.problem_id
+  FROM expected e
+  LEFT JOIN v_apex_demo_reports v
+    ON v.crop = e.crop AND v.problem_id = e.problem_id
+ WHERE v.problem_id IS NULL
+    OR v.report_count <> e.report_count
+    OR v.data_label <> e.data_label
+UNION ALL
+SELECT 'UNEXPECTED_VIEW_ROW' AS issue, v.crop, v.problem_id
+  FROM v_apex_demo_reports v
+  LEFT JOIN expected e ON e.crop = v.crop AND e.problem_id = v.problem_id
+ WHERE e.problem_id IS NULL;
