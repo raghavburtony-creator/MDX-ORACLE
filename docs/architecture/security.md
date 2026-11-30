@@ -32,6 +32,10 @@ flowchart LR
 
 - Application roles are FARMER, OFFICER, DATA_REVIEWER and ADMIN. Officer accounts are issued by an administrator; there is no public officer self-registration.
 - Tokens are signed with HMAC. The signing key is secret and must be read from `.env`. Backend routes enforce roles; hiding a button in the frontend is not authorization. A FARMER token receives 403 on officer-only routes.
+- **Farmer identity, no accounts** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77); requests in [A8](endpoints.md)): the phone makes a random 128-bit key and sends it in the body of `POST /api/farmer/session`. The backend returns a FARMER token valid for 24 hours, signed with HMAC-SHA256 (`backend/auth.py`). The token's owner id is a SHA-256 of the key; the backend neither stores nor logs the key. Anyone who has the key is that farmer. A token is signed, not encrypted, and can't be revoked one at a time: changing the signing key ends all of them.
+- **Limit:** a new phone or cleared browser data means a new farmer key; reports made with the old key are not recoverable in the prototype.
+- **Signing key:** `TOKEN_SIGNING_KEY`, at least 32 random characters, no default. Without it the farmer session and token checks answer 503. Failing startup in production is not built (#59).
+- **Built so far (#77 part 1):** the session route and the route guard (`require_farmer`) only. There are no farmer report routes, no `owner_hash` column and **no owner filtering yet**, and the screens don't create or store the key. The next rule is what those routes must do.
 - Farmer-owned farms, fields and reports are scoped to the authenticated farmer. One farmer cannot read another farmer's records; return 404 where the API contract requires that the other record's existence not be disclosed.
 - The regular backend database account remains the application account. Analytics and Select AI use a separate `analytics_ro` account that can SELECT only from approved `v_*` views. It cannot INSERT, UPDATE, DELETE or run DDL and receives no direct table access.
 - SQL uses bind variables only, never string formatting. The backend's fixed SQL and stored procedures own all writes and treatment rules.
@@ -49,10 +53,10 @@ flowchart LR
 - Keep the database access list restricted to the server IP, plus teammates' IPs only while required ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
 - Use locality-level location by default. Do not collect GPS by default. EXACT precision is permitted only for measured coordinates; never infer coordinates from a locality name.
 - Public geographic views expose locality aggregates only and no farmer identity. Never put a farmer's identity or exact location on the APEX map.
-- **4 December prototype:** no farmer account or report identity is collected.
+- **4 December prototype:** no farmer account is collected and no farmer identity or report is stored; the farmer session route keeps nothing.
 - **Platform work:** #67 introduces farmer identity/authentication and #72 introduces voluntary reports. Collect only the information needed to submit and follow a report; owner-scope records and never expose a farmer's identity, report photo or raw location in public views, maps or logs.
 
 ### Availability and demo integrity
 
 - Development mocks are clearly labelled as demo data. Production never runs without its database and required model and never returns stale or fabricated cached advice.
-- Logs may include safe error categories and database error codes, but never DSNs, hostnames, IPs, usernames, passwords, token values or photo contents.
+- Logs may include safe error categories and database error codes, but never DSNs, hostnames, IPs, usernames, passwords, token values, farmer keys, the signing key or photo contents.

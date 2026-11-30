@@ -1,4 +1,5 @@
-"""The web API: the four requests and the health check of docs/architecture/endpoints.md (A8).
+"""The web API: the four requests, the farmer session and the health check of
+docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
@@ -14,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend import db, mocks
+from backend.routes import farmer
 from ml.diagnose import CROPS, diagnose, load_photo
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -153,6 +155,8 @@ def health(http: Request):
     # Always 200: "database" says whether cropdb answers, with no error text.
     return {"app": "ok", "database": db.status(pool_of(http))}
 
+
+app.include_router(farmer.router)  # POST /api/farmer/session
 
 # Last, so the API routes win over the files.
 if FRONTEND.is_dir():
