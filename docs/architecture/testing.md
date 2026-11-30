@@ -49,18 +49,24 @@ Use this only as a clearly labelled rehearsal fallback when the venue network, V
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r backend/requirements.txt
-npm --prefix frontend ci
-npm --prefix frontend run build
-test -s ml/models/crop_model.onnx
 ```
 
 The backend requirements already install NumPy, Pillow and ONNX Runtime. Do not install the full training stack from `ml/requirements.txt`; the local demo uses the committed ONNX file and does not need PyTorch or a model download. Keep the early-blight test photo on the laptop (not in Git).
 
+Before building, do not copy the production `.env` to this demo checkout. Vite and the backend both read the project-root `.env`; if one exists, rename it temporarily (do not open, print, delete or commit it), for example `mv .env .env.local-demo-disabled`, and keep it renamed until the rehearsal is over. This prevents private database settings from enabling live mode and prevents a stored `VITE_API_MODE=mock` from being baked into the frontend.
+
+Install frontend dependencies and build the normal same-origin HTTP client:
+
+```sh
+npm --prefix frontend ci
+env -u VITE_API_MODE npm --prefix frontend run build
+test -s ml/models/crop_model.onnx
+```
+
 **Before starting the local demo:**
 
 1. Stop any other local MDX-ORACLE server using port 8000.
-2. Do not copy the production `.env` to this demo checkout. The backend reads a root `.env` automatically; if one already exists, rename it temporarily (do not open, print, delete or commit it), for example `mv .env .env.local-demo-disabled`. Restore it after the rehearsal.
-3. In the operating system, turn Wi-Fi off. The local app and its API use loopback only; the browser must be opened at `127.0.0.1`, not at the public HTTPS address.
+2. In the operating system, turn Wi-Fi off. The local app and its API use loopback only; the browser must be opened at `127.0.0.1`, not at the public HTTPS address.
 
 **Launch from the repository root** (in the activated virtual environment):
 
