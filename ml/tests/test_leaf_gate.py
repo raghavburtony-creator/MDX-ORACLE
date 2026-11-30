@@ -153,6 +153,7 @@ def test_tuning_accepts_minimum_validation_class_counts():
     rows = ([{"label": "leaf"}] * 100) + ([{"label": "non_leaf"}] * 100)
     ensure_minimum_samples(rows, "validation")
 
+
 def test_overall_metrics_are_not_overwritten_by_last_crop_metrics():
     records = [
         {"ground_truth": "leaf", "leaf_probability": 0.9, "crop": "tomato"},
@@ -184,3 +185,10 @@ def test_report_marks_missing_crop_metrics_unavailable():
     assert result["leaf_results_by_crop"]["chilli"]["leaf_total"] == 0
     assert result["leaf_results_by_crop"]["chilli"]["leaf_false_reject_rate"] is None
     assert result["leaf_results_by_crop"]["cabbage"]["non_leaf_false_accept_rate"] is None
+
+
+def test_report_refuses_a_threshold_outside_zero_and_one():
+    records = [{"ground_truth": "leaf", "leaf_probability": 0.9, "crop": "tomato"}]
+    for threshold in (0.0, 1.0, -0.1):
+        with pytest.raises(ValueError):
+            report(records, threshold)

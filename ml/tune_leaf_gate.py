@@ -13,7 +13,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from diagnose import load_photo
+from diagnose import CROPS, load_photo
 from leaf_gate import classify_leaf
 from leaf_gate_data import validate_manifest
 
@@ -102,7 +102,7 @@ def report(records, threshold):
     # Always include every supported crop. A missing crop is unknown (None), not a
     # perfect zero-error result; this makes incomplete evaluation sets visible.
     by_crop = {}
-    for crop in ("tomato", "chilli", "cabbage"):
+    for crop in CROPS:
         crop_leaf = [r for r in leaf if r.get("crop") == crop]
         crop_non_leaf = [r for r in non_leaf if r.get("crop") == crop]
         accepted_crop_leaf = sum(r["leaf_probability"] >= threshold for r in crop_leaf)
