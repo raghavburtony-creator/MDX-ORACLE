@@ -33,7 +33,7 @@ Our app lets Mauritian farmers photograph a crop problem and get FAREI's recomme
 | [evidence.md](evidence.md) | P4–P4.2 | you need residue findings or what we can and can't claim |
 | [recommendations.md](recommendations.md) | P5–P5.1 | you need how a treatment is chosen, the dose data or the legal lists |
 | [photo-models.md](photo-models.md) | P6–P6.1 | you need the photo model options or image datasets |
-| [slides.md](slides.md) | P7–P7.1 | you write the description or slides, or explain the dose in the pitch |
+| [slides.md](slides.md) | P7–P7.2 | you write the description, five-slide pitch, speaker notes or 2:30 backup-video script |
 | [sources.md](sources.md) | P8–P8.2 | you cite a source, or check what must stay out of GitHub |
 
 ## Section map
@@ -60,6 +60,7 @@ Our app lets Mauritian farmers photograph a crop problem and get FAREI's recomme
 | P6.1 | Image datasets | [photo-models.md](photo-models.md#p61-image-datasets) |
 | P7 | Draft description | [slides.md](slides.md#p7-draft-description) |
 | P7.1 | 5 slides (7 minutes) | [slides.md](slides.md#p71-5-slides-7-minutes) |
+| P7.2 | Speaker notes and backup-video script | [slides.md](slides.md#p72-speaker-notes-and-backup-video-script) |
 | P8 | Sources | [sources.md](sources.md#p8-sources) |
 | P8.1 | Not yet done (team tasks) | [sources.md](sources.md#p81-not-yet-done-team-tasks) |
 | P8.2 | Keep out of GitHub | [sources.md](sources.md#p82-keep-out-of-github) |
