@@ -145,3 +145,16 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .spinner { animation: none; border-color: var(--color-brand); border-inline-end-color: transparent; }
 }
+
+.plain-list { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding-inline-start: var(--space-6); }
+.hidden-products .plain-list { list-style: none; padding-inline-start: 0; }
+.wait-list { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.wait-list > div { background: var(--color-surface); border-radius: var(--radius-medium); padding: var(--space-3); }
+.wait-list dt { color: var(--color-text-muted); font-size: var(--font-size-small); font-weight: 700; }
+.wait-list dd { font-weight: 800; margin: var(--space-1) 0 0; }
+.metric-value--text { font-size: var(--font-size-body); }
+.more-options { display: grid; gap: var(--space-3); }
+.more-options > summary { cursor: pointer; justify-content: center; list-style: none; text-align: center; }
+.more-options > summary::-webkit-details-marker { display: none; }
+.more-options[open] > summary { margin-block-end: var(--space-3); }
+.safety-banner a { align-items: center; color: inherit; display: inline-flex; font-weight: 800; min-block-size: var(--touch-target-min); min-inline-size: var(--touch-target-min); justify-content: center; text-decoration: underline; }
