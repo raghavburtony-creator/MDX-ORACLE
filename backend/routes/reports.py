@@ -14,6 +14,7 @@ from fastapi.responses import Response
 from PIL import Image
 
 from backend import auth
+from backend.config import get_settings
 from backend.storage import CONTENT_TYPES, PhotoStorage, build_storage
 from ml.diagnose import API_PHOTO_FORMATS, load_photo
 
@@ -86,7 +87,7 @@ def _storage(request: Request) -> PhotoStorage:
     if storage is not None:
         return storage
     try:
-        storage = build_storage(getattr(request.app.state, "config").app_env)
+        storage = build_storage(get_settings().app_env)
     except Exception:
         raise HTTPException(503, "Report photo storage is not available.") from None
     request.app.state.report_storage = storage
