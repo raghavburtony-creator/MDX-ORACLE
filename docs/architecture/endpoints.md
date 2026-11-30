@@ -44,6 +44,23 @@ flowchart LR
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
+### Platform routes planned by A21
+
+The following routes extend the four farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.
+
+| Route | Access | Purpose |
+|---|---|---|
+| `POST /api/farmer-reports` | FARMER | Submit a report with farmer-confirmed problem, evidence and locality-level location |
+| `GET /api/farmer-reports` | OFFICER / DATA_REVIEWER / ADMIN | List reports for review; permitted transitions go through `review_pkg` |
+| `GET /api/farms`, `GET /api/fields` | FARMER (owner-scoped) | Read a farmer's own farms and fields; write operations follow the #61 contract |
+| `GET /api/data-quality` | OFFICER / DATA_REVIEWER / ADMIN | Read `dq_summary` and drill-down records |
+| `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
+| `POST /api/knowledge/ask` | OFFICER / DATA_REVIEWER / ADMIN | Ask the retrieval-grounded knowledge assistant |
+| `POST /api/analytics/ask` | OFFICER / DATA_REVIEWER / ADMIN | Run one controlled, read-only analytics query |
+| `GET /api/weather` | Authenticated app client | Return labelled environmental context, never treatment advice |
+
+Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
+
 **Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. Rows are passed on unchanged: amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
 
 | Request | Query | Database error |
@@ -58,7 +75,7 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
 
-**Mock replies** (no `DB_` settings in `.env`, e.g. in CI or on a laptop without database access): the app still runs. Replies carry `"mock": true` and fixed values from `data/`. Setting only some of the three `DB_` values stops the app at startup.
+**Mock replies and environment:** with `APP_ENV=development`, no database settings may use fixed fixture replies, but every reply carries both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings or the required model stop startup; production never falls back to mock, stale or fabricated agricultural responses.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
