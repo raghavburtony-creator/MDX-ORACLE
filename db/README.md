@@ -5,8 +5,8 @@ Creates the app's tables in `cropdb`, loads the data and holds the rules (`advic
 ## Warnings
 
 - **`01_tables.sql` deletes all table data** if run again. Never re-run it on `cropdb`.
-- **Every run of `03_seed_tomato.sql` empties the symptom search.** Run `04_embeddings.sql` straight after it, or `match_symptoms` raises error -20007.
-- **The loader handles tomato only.** `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so chilli or cabbage rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
+- **Every run of `03_seed.sql` empties all symptom embeddings.** Run `04_embeddings.sql` straight after it, or `match_symptoms` raises error -20007.
+- `make_seed.py` merges shared parent rows and replaces treatments and symptoms independently for each crop in `crops.csv`. Re-running it does not duplicate chilli, cabbage or tomato rows.
 - `trade_names` and `substance_status` are **emptied and refilled** on every load. Rows typed straight into Oracle would be lost.
 - **Verification comes from the CSVs.** A row is `VERIFIED` only if a person checked it ([data/README.md](../data/README.md#source-and-verification-columns)); marking it in Oracle is lost at the next load.
 - Never write a password in a file in this repo.
@@ -24,20 +24,20 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
-| 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
-| 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
+| 4 | `03_seed.sql` | `CROPAPP` | Loads sources, all three crops and legal lists. Safe to run again. All or nothing |
+| 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (14) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
 | 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (47), including paraquat = RESTRICTED and lindane = BANNED. Its test rows are rolled back |
 | 8 | `00b_model_grants.sql` | `ADMIN` | Temporary: only when the model must be downloaded/loaded. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 9a | `00c_revoke_model_grants.sql` | `ADMIN` | Immediately after step 9 succeeds. Removes the temporary elevated grants from `CROPAPP` |
-| 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6, 9 and 9a. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
+| 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6, 9 and 9a. The first lines should say PASS; then 20 tomato sentences (target 16 in the top 3) and one chilli and one cabbage smoke sentence |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 4 (the samples point at its sources). Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
 | 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
 | 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-Historical `cropdb` results from 30 November, after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and before #18's MCAF row: 18 of 18 in step 3, 12 of 12 in step 5, 46 of 46 in step 7, 18 of 20 in step 10, 9 of 9 in step 12, 18 of 18 in step 12a and 9 of 9 in step 13. After #18's seed is loaded, the expected product/provenance checks are 47 and 19 respectively; these have not yet been run against `cropdb`. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+Recorded live `cropdb` results on 30 November (after #18, **before #17's multi-crop seed**): 12 of 12 in step 5, 47 of 47 in step 7, 18 of 20 in step 10, 19 of 19 in step 12a and 9 of 9 in step 13. Steps 3 (18 of 18) and 12 (9 of 9) were last run after #58 and not repeated. These historical results describe the earlier tomato-only data; they do not verify the new three-crop seed. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Upgrading a database made before #58
 
@@ -142,12 +142,12 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
 
 **Fallback test status (30 Nov 2026): NOT TESTED.** The ZIP route has not been run on a second Always Free Autonomous Database. The recorded `cropdb` baseline from 29 Nov is 18 of 20 in `check_symptoms.sql`, using the original direct ONNX link; it is not evidence that the ZIP fallback has been tested. Re-run the check after using the fallback and record the actual output.
 
-## Changing the tomato data
+## Changing crop data
 
-1. Edit the CSV file in [data/](../data/README.md). If you change a `VERIFIED` row, set it back to `UNVERIFIED` and empty `verified_by` and `verified_at`.
-2. `python db/make_seed.py` (writes `03_seed_tomato.sql` and `06_seed_residue.sql`; never edit those files by hand).
-3. `python -m pytest db/tests`
-4. Run steps 4 **and 9** in Oracle, then steps 5, 7, 10 and 12a. If row counts change, update `check_seed.sql` and `check_rebuild.sql` first. If the number of verified rows changes, update `check_provenance.sql` and `db/tests/test_provenance.py`.
+1. Edit the CSV files in [data/](../data/README.md). If you change a `VERIFIED` row, set it back to `UNVERIFIED` and empty `verified_by` and `verified_at`.
+2. Run `python db/make_seed.py`. It writes `03_seed.sql` for all crops and `06_seed_residue.sql` for residue records; never edit generated SQL by hand.
+3. Run `python -m pytest db/tests`.
+4. In Oracle, run steps 4 **and 9** in order, then steps 5, 7, 10 and 12a. Step 4 replaces each crop's treatment and symptom rows; step 9 must follow because the seed clears all symptom embeddings. If row counts change, update `check_seed.sql` and `check_rebuild.sql` first. If the number of verified rows changes, update `check_provenance.sql` and `db/tests/test_provenance.py`.
 
 ## Changing the residue results
 
@@ -285,7 +285,7 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
 - Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
 - -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
-- The paraquat case expects `RESTRICTED` from the MCAF product-page row after step 4; `lindane` remains `BANNED`. The live database still needs the refreshed seed and checks.
+- The two paraquat tests expect `RESTRICTED`, from the MCAF product-page row loaded in step 4. Against data loaded before #18 they fail.
 - The database must have the #58 scripts. Against an older one, the two query tests fail because the new columns are missing.
 
 ## Symptom search results (29 Nov, tomato)
@@ -300,7 +300,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+The repository seed now contains tomato, chilli and cabbage. The new chilli/cabbage rows remain UNVERIFIED until a person compares them with FAREI. The live `cropdb` has not yet been re-seeded with `03_seed.sql` or re-embedded, so the repo CSV state is not a live database result. The restricted-list data still holds one MCAF product (Paraquat Dichloride), not a complete register. The APEX dashboard is still outstanding. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Rebuilding in a new database (issue #45)
 
@@ -316,10 +316,10 @@ Use this only on a **new, empty database**. It is a rebuild, not a restore into 
 
 4. Run `01_tables.sql` once, then `check_tables.sql` (18 PASS). On an empty database it still prints "dropped" for each table.
 5. Skip `05_partner_ingredient.sql` and `07_provenance.sql`: they are only for older schemas.
-6. Run `03_seed_tomato.sql`, then `check_seed.sql` (12 PASS). The expected counts are sources 6, crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
+6. Run `03_seed.sql`, then `check_seed.sql` (14 PASS). Expected counts: sources 7, crops 3, problems 35, treatments 178, symptoms 49, trade_names 111 and substance_status 110.
 7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (46 PASS).
 8. Run `00b_model_grants.sql` as `ADMIN` (three grants); sign out and back in as `CROPAPP`.
-9. Run `04_embeddings.sql` (the model is downloaded on the first run; 33 of 33 embeddings), then `check_symptoms.sql` (at least 16 of 20).
+9. Run `04_embeddings.sql` (the model is downloaded on the first run; 49 of 49 embeddings), then `check_symptoms.sql` (20 tomato sentences, target at least 16 in the top 3, plus one chilli and one cabbage smoke sentence).
 10. Run `06_seed_residue.sql`, then `check_residue.sql` (9 PASS) and `check_provenance.sql` (18 PASS). The expected residue data is 107 samples across the three checked months and 133 detections.
 11. Run `check_rebuild.sql` for a single read-only count summary across the application tables (9 PASS).
 
@@ -371,7 +371,7 @@ One run, into an empty Always Free database (`cropdbscratch`) in the same accoun
 
 Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
 
-**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November and has had the same [#58 upgrade](#upgrade-test-30-november-2026-58) as `cropdb`. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It has had the same [#58 upgrade](#upgrade-test-30-november-2026-58) and [#18 reload](#reload-of-both-databases-30-november-2026-18) as `cropdb`. It gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.
 
 ### Upgrade test (30 November 2026, #58)
 
@@ -405,3 +405,18 @@ Run in Database Actions as `CROPAPP`, from about 20:30 Mauritius time, in the or
 | [Live smoke test](#live-smoke-test), from a laptop after the upgrade | 9 of 9 passed. Before the upgrade, its two column tests failed |
 
 **Still untested:** a fresh build from `01_tables.sql` with the new columns, and `04_embeddings.sql` on a database where #20 has removed the model rights. The app on the server was not part of this check.
+
+### Reload of both databases (30 November 2026, #18)
+
+Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`, finishing about 22:45 Mauritius time. `treatment_records` did not exist on either, so no row pointed at the treatments that the seed replaces. The results were the same on both.
+
+| Script | Result |
+|---|---|
+| `03_seed_tomato.sql` | Completed with no error |
+| `04_embeddings.sql` | Model already loaded; 33 of 33 embeddings |
+| `check_seed.sql`, `check_advice.sql` | 12 of 12, 47 of 47 PASS (paraquat `RESTRICTED`, Lindane `BANNED`) |
+| `check_provenance.sql`, `check_rebuild.sql` | 19 of 19, 9 of 9 PASS; `scans` empty |
+| `check_symptoms.sql` | 18 of 20 in the top 3, the same two missed |
+| [Live smoke test](#live-smoke-test), from a laptop, once, against the database set in `.env` | 9 of 9 passed |
+
+`02_advice_pkg.sql` and `06_seed_residue.sql` did not change and were not run; `check_tables.sql` and `check_residue.sql` were not repeated. The app on the server was not part of this check.
