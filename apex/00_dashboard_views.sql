@@ -27,14 +27,14 @@ SELECT TRUNC(s.report_month, 'MM') AS report_month,
 
 CREATE OR REPLACE VIEW v_apex_pesticides_by_crop AS
 SELECT s.crop,
-       d.pesticide,
+       NVL(d.pesticide, 'Not recorded') AS pesticide,
        COUNT(*) AS detection_count,
        COUNT(DISTINCT s.sample_id) AS sample_count,
        SUM(CASE WHEN d.above_limit = 'Y' THEN 1 ELSE 0 END) AS above_limit_detections,
        SUM(CASE WHEN d.not_recommended = 'Y' THEN 1 ELSE 0 END) AS not_recommended_detections
   FROM residue_samples s
   JOIN residue_detections d ON d.sample_id = s.sample_id
- GROUP BY s.crop, d.pesticide;
+ GROUP BY s.crop, NVL(d.pesticide, 'Not recorded');
 /
 
 CREATE OR REPLACE VIEW v_apex_locality_summary AS
