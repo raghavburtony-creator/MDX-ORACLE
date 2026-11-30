@@ -23,7 +23,7 @@ flowchart LR
   K["Phone key"] --> F["POST /api/farmer/session"]
   F --> TK["FARMER token"]
   TK --> RP["POST /api/farmer-reports"]
-  OFF["Officer token"] --> OQ["GET /api/officer/farmer-reports"]
+  OFF["Officer token"] --> OQ["GET /api/farmer-reports"]
   OQ --> RV["review_pkg"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
@@ -40,8 +40,8 @@ flowchart LR
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
 | `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |
 | `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
-| `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
-| `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
+| `POST /api/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
 
 The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
 `GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
