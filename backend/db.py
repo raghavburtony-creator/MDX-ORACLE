@@ -108,7 +108,9 @@ def outage_code(error):
         return None
     if error_code(error) in UNREACHABLE_ORA:
         return f"ORA-{error_code(error):05d}"
-    return error.args[0].full_code
+    # Guarded: an error here, inside the error handler, would hide the outage.
+    detail = error.args[0] if error.args else None
+    return getattr(detail, "full_code", None) or "unknown"
 
 
 def _rows(cursor):

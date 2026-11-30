@@ -52,7 +52,10 @@ DB_DOWN = "Database not reachable. Please try again."
 
 
 @app.exception_handler(oracledb.DatabaseError)
-@app.exception_handler(socket.gaierror)  # a failed host name lookup (db.outage_code)
+# A failed host name lookup, which the driver does not wrap (see db.outage_code). This handler
+# is app-wide: any other network call added later would also answer "database not reachable"
+# when its name lookup fails, so revisit this then.
+@app.exception_handler(socket.gaierror)
 def database_error(request: Request, error: Exception):
     """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
 
