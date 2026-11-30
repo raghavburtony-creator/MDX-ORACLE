@@ -111,3 +111,16 @@ def test_evaluation_hash_guard_accepts_distinct_images(tmp_path):
     (training / "train.jpg").write_bytes(b"training image")
     (held_out / "test.jpg").write_bytes(b"held-out image")
     assert e.assert_no_training_overlap(held_out, training) == 1
+
+
+def test_ece_is_not_measured_when_there_are_no_predictions():
+    assert e.expected_calibration_error([]) is None
+    assert e.expected_calibration_error([
+        ("tomato_healthy", reply(state="UNSUPPORTED")),
+    ]) is None
+
+
+def test_report_labels_missing_ece_as_not_measured(capsys):
+    result = e.score([])
+    e.print_report(result)
+    assert "Expected calibration error (10 bins): NOT MEASURED" in capsys.readouterr().out
