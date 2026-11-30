@@ -39,7 +39,7 @@ flowchart LR
 | `GET /api/check-product?q=` | product or ingredient name | status |
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
 | `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |
-| `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
+| `GET /api/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
 | `GET /api/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
 | `POST /api/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
 
