@@ -29,7 +29,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
 | 11 | `06_seed_residue.sql` | `CROPAPP` | After step 2. Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
 | 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
-| 13 | `check_rebuild.sql` | `CROPAPP` | After steps 4 and 11. Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (8); `scans` is information |
+| 13 | `check_rebuild.sql` | `CROPAPP` | Last, after step 12 (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (8); `scans` is information |
 
 On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
@@ -221,14 +221,13 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
-
 ## Rebuilding in a new database (issue #45)
 
-Use this only on a **new, empty database**. It is a rebuild, not a restore into the existing `cropdb`: step 2 drops tables and all their rows. Keep the old database untouched until the new one has passed every check.
+Use this only on a **new, empty database**. It is a rebuild, not a restore into the existing `cropdb`: `01_tables.sql` drops tables and all their rows. Keep the old database untouched until the new one has passed every check.
 
 1. Create a new Always Free Autonomous AI Database with the settings in [SETUP.md](SETUP.md#settings), under a new name. Set an `ADMIN` password and keep it and the connection details private. Never put passwords, wallet files or DSNs in Git.
 2. Run `00_app_user.sql` as `ADMIN`, replacing `<password>` in the worksheet only. The password needs a number (the script lists the rules); a refused password also makes the two statements after it fail, so fix it and run the whole script again. Then [sign in as `CROPAPP`](#signing-in-as-cropapp).
-3. Check that you are on the new database. The next script deletes tables, so the name must end in the **new** database's name:
+3. Check that you are on the new database. The next script deletes tables, so `database_name` must end in the **new** database's name. For a database called `newdbname` it looks like `<prefix>_NEWDBNAME`. A name ending in `_CROPDB` is the demo database: stop.
 
    ```sql
    SELECT USER, SYS_CONTEXT('USERENV', 'CON_NAME') AS database_name FROM dual;
