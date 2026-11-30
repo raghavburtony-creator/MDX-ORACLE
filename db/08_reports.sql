@@ -82,9 +82,15 @@ CREATE OR REPLACE PACKAGE BODY review_pkg AS
     v_status farmer_reports.status%TYPE;
     v_allowed BOOLEAN := FALSE;
   BEGIN
-    IF p_reviewer_role NOT IN ('OFFICER', 'DATA_REVIEWER', 'ADMIN')
+    IF p_reviewer_role IS NULL
+       OR p_reviewer_role NOT IN ('OFFICER', 'DATA_REVIEWER', 'ADMIN')
        OR p_reviewer_id IS NULL THEN
       RAISE_APPLICATION_ERROR(-20003, 'Reviewer role or identity is invalid.');
+    END IF;
+
+    IF p_decision IS NULL OR p_decision NOT IN
+       ('UNDER_REVIEW', 'NEEDS_INFO', 'VERIFIED', 'REJECTED', 'RESOLVED') THEN
+      RAISE_APPLICATION_ERROR(-20003, 'Review decision is invalid.');
     END IF;
 
     SELECT status INTO v_status
@@ -105,7 +111,7 @@ CREATE OR REPLACE PACKAGE BODY review_pkg AS
         v_allowed := FALSE;
     END CASE;
 
-    IF NOT v_allowed THEN
+    IF v_allowed IS NULL OR NOT v_allowed THEN
       RAISE_APPLICATION_ERROR(-20002, 'Report status transition is not allowed.');
     END IF;
 
