@@ -3,12 +3,14 @@ import io
 import json
 from pathlib import Path
 
+import oracledb
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend import mocks
+from backend import db, mocks
 from backend.app import MAX_PHOTO_BYTES, app
+from backend.tests.fake_db import oracle_error
 
 ROOT = Path(__file__).resolve().parents[2]
 LABELS = json.loads((ROOT / "ml" / "models" / "labels.json").read_text(encoding="utf-8"))
@@ -152,3 +154,37 @@ def test_check_product_mock():
     assert [row["status"] for row in other] == ["UNKNOWN"]
     assert client.get("/api/check-product", params={"q": "ab"}).json()["matches"] == []
     assert client.get("/api/check-product").status_code == 422
+
+
+# --- health --------------------------------------------------------------------------------
+
+def test_health_without_a_pool_says_mock():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "mock"}
+
+
+def test_health_with_a_working_pool_says_ok(live, pool):
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "ok"}
+    assert pool.calls == [("SELECT 1 FROM dual", {})]
+    assert pool.acquired == pool.released == 1
+
+
+@pytest.mark.parametrize("error", [oracle_error(12541),
+                                   oracledb.InterfaceError("secret-dsn: pool is closed"),
+                                   OSError("secret-dsn: no route to host")])
+def test_health_with_a_pool_that_fails_on_acquire_says_down(live, pool, error):
+    pool.acquire_error = error
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "down"}  # and no error text
+
+
+def test_health_with_a_failing_query_says_down_and_frees_the_connection(live, pool):
+    pool.answers[db.PING] = oracle_error(3113)  # the connection broke
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "down"}
+    assert pool.acquired == pool.released == 1
