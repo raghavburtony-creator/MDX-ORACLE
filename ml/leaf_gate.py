@@ -90,6 +90,25 @@ def _leaf_score(image_embedding, prompt_embeddings, logit_scale):
     return float(probabilities[1])
 
 
+def validate_leaf_gate_model(model_dir=MODEL_DIR):
+    """Verify model, checksum, prompt embeddings and validation threshold at startup."""
+    directory = Path(model_dir)
+    model_path = directory / "leaf_gate.onnx"
+    config_path = directory / "leaf_gate.json"
+    if not model_path.is_file() or not config_path.is_file():
+        raise LeafGateUnavailableError("Enabled leaf-photo gate model/config is missing.")
+    model_stat, config_stat = model_path.stat(), config_path.stat()
+    config = _read_config(str(config_path), config_stat.st_mtime_ns, str(model_path),
+                          model_stat.st_mtime_ns, model_stat.st_size)
+    try:
+        threshold = float(config["threshold"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise LeafGateUnavailableError("Leaf gate threshold has not been tuned on validation data.") from error
+    if not 0.0 < threshold < 1.0:
+        raise LeafGateUnavailableError("Leaf gate validation threshold is invalid.")
+    return True
+
+
 def classify_leaf(photo_bytes, model_dir=MODEL_DIR, threshold=None):
     """Return (accepted_as_leaf, leaf_score); never use the crop model as a gate.
 
