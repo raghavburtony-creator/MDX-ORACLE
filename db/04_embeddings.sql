@@ -86,7 +86,8 @@ BEGIN
   model_entries := APEX_ZIP.GET_DIR_ENTRIES(p_zipped_blob => model_zip);
   model_path := model_entries.FIRST;
   WHILE model_path IS NOT NULL LOOP
-    IF model_path = 'all_MiniLM_L12_v2.onnx' THEN
+    IF model_path = 'all_MiniLM_L12_v2.onnx'
+       OR model_path LIKE '%/all_MiniLM_L12_v2.onnx' THEN
       model_onnx := APEX_ZIP.GET_FILE_CONTENT(
         p_zipped_blob => model_zip,
         p_dir_entry   => model_entries(model_path)
