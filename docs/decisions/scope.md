@@ -40,12 +40,12 @@ flowchart LR
 
 ### D-27 The project scope expands to the A21 platform
 
-**Status:** Decided, 30 Nov 2026 (the user). Amends D-01. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-01. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
 
 ### D-28 Oracle Spatial is in scope; the 16 m question stays
 
-**Status:** Decided, 30 Nov 2026 (the user). Supersedes D-04. Use cited district and locality boundaries with explicit location precision for geographic aggregation. EXACT locations require measured coordinates; do not invent coordinates. The farmer's 16 m water question remains a separate answer and is not replaced by GPS or treated as a legal buffer. Detail: [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes D-04. Use cited district and locality boundaries with explicit location precision for geographic aggregation. EXACT locations require measured coordinates; do not invent coordinates. The farmer's 16 m water question remains a separate answer and is not replaced by GPS or treated as a legal buffer. Detail: [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
 
 ### D-29 Farm/field and environmental data are context
 
-**Status:** Decided, 30 Nov 2026 (the user). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
