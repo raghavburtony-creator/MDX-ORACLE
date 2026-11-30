@@ -1,4 +1,5 @@
-"""The connection to cropdb and the three advice_pkg queries (db/README.md call contract).
+"""The connection to cropdb: the three advice_pkg queries (db/README.md call contract) and the
+health check.
 
 python-oracledb in thin mode (no Oracle Client, no wallet): one pool made at startup, one
 connection borrowed per request. Settings come from DB_USER, DB_PASSWORD and DB_DSN (see
@@ -24,6 +25,7 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
+PING = "SELECT 1 FROM dual"
 
 
 def load_env_file(path=ENV_FILE, environ=os.environ):
@@ -77,6 +79,21 @@ def error_code(error):
     return getattr(detail, "code", None)
 
 
+# ASSUMPTION: the codes that mean "cropdb cannot be reached", as against a SQL error from
+# advice_pkg. DPY-4005 pool wait timed out, DPY-4011 connection closed, any DPY-6xxx cannot
+# connect; the ORA numbers are instance down or shutting down and network/listener failures.
+UNREACHABLE_DPY = {"DPY-4005", "DPY-4011"}
+UNREACHABLE_ORA = {1033, 1034, 3113, 3114, 3135, 12153, 12170, 12203, 12514, 12541}
+
+
+def is_unreachable(error):
+    """True when a DatabaseError means cropdb cannot be reached, so the farmer can retry."""
+    detail = error.args[0] if error.args else None
+    full_code = getattr(detail, "full_code", None) or ""
+    return (full_code in UNREACHABLE_DPY or full_code.startswith("DPY-6")
+            or error_code(error) in UNREACHABLE_ORA)
+
+
 def _rows(cursor):
     names = [column[0].lower() for column in cursor.description]
     return [dict(zip(names, row)) for row in cursor.fetchall()]
@@ -87,6 +104,22 @@ def query(pool, sql, binds):
     with pool.acquire() as connection, connection.cursor() as cursor:
         cursor.execute(sql, binds)
         return _rows(cursor)
+
+
+def status(pool):
+    """Whether the database answers: "ok", "down", or "mock" when there is no pool.
+
+    The only limits are the pool's own timeouts (create_pool).
+    """
+    if pool is None:
+        return "mock"
+    try:
+        query(pool, PING, {})
+    # ASSUMPTION: any failure means "down", not only oracledb errors, so the health check never
+    # answers 500. The error is dropped: its text can hold the DSN or user (A12).
+    except Exception:
+        return "down"
+    return "ok"
 
 
 def match_symptoms(pool, crop_id, typed):

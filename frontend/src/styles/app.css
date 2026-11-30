@@ -1,0 +1,54 @@
+.skip-link {
+  background: var(--color-background);
+  color: var(--color-brand-text);
+  font-weight: 700;
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  position: fixed;
+  top: -5rem;
+  z-index: 10;
+}
+
+.skip-link:focus { top: var(--space-2); }
+.eyebrow, .step-label { color: var(--color-brand-text); font-size: var(--font-size-small); font-weight: 800; letter-spacing: 0.04em; margin: 0 0 var(--space-1); text-transform: uppercase; }
+.screen { display: grid; gap: var(--space-6); min-block-size: calc(100svh - 9rem); padding-block: var(--space-4); }
+.screen > * { min-inline-size: 0; }
+.screen .section-intro { margin-block-end: 0; }
+.back-button { align-items: center; align-self: start; background: transparent; border: 0; color: var(--color-brand-text); cursor: pointer; display: inline-flex; font-weight: 700; inline-size: fit-content; min-block-size: var(--touch-target-min); padding: var(--space-2); }
+.field-label { font-weight: 800; }
+textarea { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: 8rem; padding: var(--space-3); resize: vertical; }
+.supporting-text { margin: 0; }
+.question-group { border: 0; display: grid; gap: var(--space-3); margin: 0; min-inline-size: 0; padding: 0; }
+.question-group legend { color: var(--color-brand-text); font-size: 1.125rem; font-weight: 800; line-height: var(--line-height-tight); margin-block-end: var(--space-2); padding: 0; }
+.choice-grid--compact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.other-tank { display: grid; gap: var(--space-2); }
+.other-tank[hidden] { display: none; }
+.other-tank input { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); inline-size: 100%; min-block-size: var(--touch-target-min); padding: var(--space-3); }
+.other-tank input[aria-invalid="true"] { border-color: var(--color-danger-border); box-shadow: inset 0 0 0 0.0625rem var(--color-danger-border); }
+.field-error { color: var(--color-danger-text); font-weight: 700; margin: 0; }
+.field-error[hidden] { display: none; }
+.taps-form { gap: var(--space-8); }
+.suggestion-card { display: grid; gap: var(--space-4); padding: 0; overflow: hidden; }
+.suggestion-card__media { background: var(--color-surface); min-block-size: 10rem; }
+.suggestion-card__media img { aspect-ratio: 16 / 9; block-size: auto; display: block; inline-size: 100%; object-fit: cover; }
+.suggestion-card__media small { display: block; padding: var(--space-2) var(--space-3); }
+.suggestion-card__media a { color: var(--color-brand-text); }
+.suggestion-card__content { padding: 0 var(--space-4) var(--space-4); }
+.suggestion-card__content p { margin: 0; }
+.confidence { background: var(--color-info-background); border-radius: 999px; color: var(--color-info-text); font-size: var(--font-size-small); font-weight: 800; padding: var(--space-1) var(--space-2); }
+.image-unavailable { align-content: center; color: var(--color-text-muted); padding: var(--space-4); text-align: center; }
+.warning-actions { margin-block-start: var(--space-3); }
+.warning-actions .button { border-color: currentColor; }
+.confirmation-actions { border-block-start: 1px solid var(--color-surface-disabled); padding-block-start: var(--space-4); }
+.choice-card:disabled { background: var(--color-surface-disabled); color: var(--color-text-muted); cursor: not-allowed; }
+.install-hint { align-items: center; background: var(--color-brand-soft); border: var(--border-width) solid var(--color-brand-text); border-radius: var(--radius-medium); color: var(--color-brand-text); display: grid; gap: var(--space-3); padding: var(--space-4); }
+.install-hint p { margin: var(--space-1) 0 0; }
+.app-footer { border-block-start: 0.0625rem solid var(--color-surface-disabled); margin-inline: auto; max-inline-size: var(--content-max); padding: var(--space-4); text-align: center; }
+.app-footer a { align-items: center; color: var(--color-brand-text); display: inline-flex; font-weight: 700; min-block-size: var(--touch-target-min); padding: var(--space-3); }
+
+@media (min-width: 37.5rem) {
+  .screen { min-block-size: auto; }
+  .suggestion-card { grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.2fr); }
+  .suggestion-card__content { padding: var(--space-4); }
+  .install-hint { grid-template-columns: 1fr auto; }
+}

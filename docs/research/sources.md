@@ -66,6 +66,9 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 
 **Mauritius residue evidence**
 - Pesticides Regulatory Office residue report, May 2022 (Found): https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202022/Pesticide%20residues%20May%2022.pdf
+- Pesticides Regulatory Office residue report, Oct 2025 (Read by the team's AI assistant on 29 Nov 2026; a person checked only the results above the limit): https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202025/Website%20%20REPORT%20PRA%20results%20OCT%202025.pdf
+- Pesticides Regulatory Office residue report, May 2026 (Read by the team's AI assistant on 29 Nov 2026; a person checked only the results above the limit): https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May%202026_updated_08_09_2026.pdf
+- Pesticides Regulatory Office residue report, June 2026 (Read by the team's AI assistant on 29 Nov 2026; a person checked only the results above the limit): https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf
 - 16.18% non-recommended pesticides in local crops, Jan 2026 (Found, French): https://fr.allafrica.com/stories/202601190341.html
 - Consumer association calls for stricter controls, Jan 2026 (Found, French): https://fr.allafrica.com/stories/202601270433.html
 - Market residue study, Journal of Food Protection (Found): https://www.sciencedirect.com/science/article/pii/S0362028X22093280
@@ -87,7 +90,6 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 - Find the 2022 National Audit Office pesticide report on nao.govmu.org.
 - Check the Mauritius pesticide-per-hectare figure and year on Our World in Data.
 - Look for the Ministry's Nov 2026 booklet of recommended substances on agriculture.govmu.org.
-- Type 3-6 months of PRO residue reports into a table for the dashboard.
 
 ### P8.2 Keep out of GitHub
 

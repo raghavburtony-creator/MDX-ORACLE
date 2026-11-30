@@ -1,19 +1,21 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
-- **What it is:** App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20.
-- **In plain words:** Doses only from FAREI, AI only suggests, the 75% warning, days to harvest, the legal filter, one product shown, Check my product, the 16 m trigger, the flow details, and where the symptom sentences come from.
+- **What it is:** App rules D-11 to D-18 and D-31 to D-35, plus farmer-flow, identity, report-status and source/verification guardrails.
+- **In plain words:** Doses still come only from FAREI and AI never chooses treatment; the farmer app adds four tabs and report follow-up without changing the treatment flow.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20"] --> A3["A3 flow"]
+  D["D-11 to D-18, D-31 to D-35, Q-03 to Q-13"] --> A3["A3 flow"]
   D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
+  D --> A4["A4 photo AI"]
+  D --> A12["A12 identity and privacy"]
   D --> A13["A13 dose"]
 ```
 
@@ -27,7 +29,7 @@ flowchart LR
 
 ### D-13 Below 75% sure, the app warns "Not sure"
 
-**Status:** Accepted, 28 Nov 2026. The suggestions are still listed. Which score the 75% uses is Q-03. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow).
+**Status:** Accepted, 28 Nov 2026. The suggestions are still listed. Which score the 75% uses is Q-03. Amended by D-34: the planned platform response also requires a top-1/top-2 margin and explicit photo states. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai).
 
 ### D-14 Days to harvest: use the lower end; 14+ counts as 14
 
@@ -87,11 +89,33 @@ flowchart LR
 
 ### Q-12 Photos that aren't leaves, and pests chosen under "Spots on leaves"
 
-**Status:** Decided, 29 Nov 2026 (the user). No extra photo checker in the prototype. The photo hint, the 75% warning and "None of these" cover photos that aren't leaves. Pests go through "Insects or holes" (typing).
+**Status:** Decided, 29 Nov 2026 (the user). This remains the behaviour of the 4 December prototype: no separate non-leaf checker, the photo hint and 75% warning apply, and pests go through "Insects or holes" (typing). D-34 adds a planned UNSUPPORTED state for non-leaf photos or crops outside the model; #60 implements it and #72 supplies the farmer-facing wording.
 
 ### Q-13 How officers log in to APEX
 
-**Status:** Decided, 29 Nov 2026 (the user). The APEX dashboard is a public page with no login. The data are the Ministry's public residue reports and demo scans. Amends the "demo login" in [A10](../architecture/dashboard.md).
+**Status:** Decided, 29 Nov 2026 (the user). Superseded by D-31. The former prototype dashboard was public; the expanded APEX officer application requires authenticated role-based access. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+
+### D-31 Authenticated officer roles replace the public APEX page
+
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+
+### D-32 Every authoritative record has provenance and verification
+
+**Status:** Decided, 30 Nov 2026 (repo owner). Add a source reference and verification status to authoritative records. Use VERIFIED, UNDER_REVIEW, SUPERSEDED, UNVERIFIED and UNKNOWN. UNKNOWN and UNVERIFIED never mean safe, approved or recommended. Detail: [A21.1](../architecture/expansion.md#a211-provenance-and-verification), [A6](../architecture/database.md#a6-database-design).
+
+### D-34 Photo diagnosis uses confidence, margin and explicit states
+
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-13 and extends Q-12 for the platform photo flow. The planned response in #60 has one state on every photo diagnosis:
+- `SUPPORTED`: top-1 confidence is at least 0.75 **and** top-1 minus top-2 confidence is at least 0.15.
+- `AMBIGUOUS`: the top-1/top-2 margin is below 0.15. This takes precedence if the score is also below 0.75.
+- `LOW_CONFIDENCE`: top-1 is below 0.75 and the margin is not below 0.15.
+- `UNSUPPORTED`: the image is not a leaf photo or its crop is outside the model.
+
+The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. #60 owns the model/API state and held-out evaluation; #72 owns farmer-facing state wording. Until those issues are implemented, the current code still returns ranked suggestions with confidence only and applies the existing 75% warning. Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A4](../architecture/photo-ai.md#a4-photo-ai), [A9](../architecture/screens.md#a9-farmer-screens), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
+
+### D-35 Farmer app adds report follow-up, not a new chemical workflow
+
+**Status:** Decided, 30 Nov 2026 (repo owner). The farmer app has four tabs: Home, Report, My Reports and Help. Report reuses A3's existing crop → problem → confirmation → three taps (only when a FAREI spray treatment exists) → result/advice flow. The other tabs add context, help and report follow-up only; they never add another pesticide, dose, mixing or application workflow. The existing A7 amount-per-tank result remains exactly as A1 and A7 specify. The prototype uses no accounts or phone-number sign-in. Under #77, the phone creates a 128-bit random key on first open, keeps it in IndexedDB and exchanges it for a FARMER token; report ownership is stored as a hash. Raw keys and tokens are never logged. A new phone or cleared browser data creates a new key; reports are not recoverable in the prototype. Use only #65's statuses and the farmer wording in A9; “Checked by an officer” is reserved for VERIFIED. A reply is allowed only while a report is NEEDS_INFO and stays on the same report (#78). “Sent” appears only after the server confirms the report, never for a local draft (#81). Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A9](../architecture/screens.md#a9-farmer-screens), [A12](../architecture/security.md#a12-security-and-privacy), [A21.13](../architecture/expansion.md#a2113-farmer-app-shell-and-report-follow-up).
 
 ### Q-18 Where the symptom sentences come from
 

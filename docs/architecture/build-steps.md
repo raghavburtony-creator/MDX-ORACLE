@@ -20,7 +20,7 @@ flowchart LR
 
 ## A17 Build steps
 
-Written 28 Nov 2026. Each step below becomes one GitHub issue through the `mx-ticket` skill, after its draft is approved. What we build is fixed in [overview.md](overview.md#a1-what-we-are-building) (A1); this section only splits it into work. Owners ([Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides), decided 29 Nov): database Bhantoo; backend Roni and Ismail; screens Shruti; cloud, dashboard, tests, README and slides Raghav. Issues: #6 to #24.
+Written 28 Nov 2026. Each step below becomes one GitHub issue through the `mx-ticket` skill, after its draft is approved. What we build is fixed in [overview.md](overview.md#a1-what-we-are-building) (A1); this section only splits the 4 December prototype into work. The later platform stream is separate: [A21](expansion.md) and epic [#56](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/56). Owners ([Q-14](../decisions/process.md#q-14-who-builds-backend-screens-deployment-and-slides), decided 29 Nov): database Bhantoo; backend Roni and Ismail; screens Shruti; cloud, dashboard, tests, README and slides Raghav. Issues: #6 to #24.
 
 **Tools** (decided in [Q-02](../decisions/stack.md#q-02-suggested-tools-for-the-build)): `advice_pkg` returns table rows that the backend turns into JSON; plain TypeScript built with Vite and served by FastAPI; a free HTTPS name `<vm-ip>.sslip.io` for Caddy.
 

@@ -1,4 +1,4 @@
-"""The web API: the four requests of docs/architecture/endpoints.md (A8).
+"""The web API: the four requests and the health check of docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
@@ -9,6 +9,7 @@ from typing import Literal
 
 import oracledb
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -43,6 +44,20 @@ app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
                20003: "Water nearby must be yes, no or not_sure.",
                20004: "Tank size must be more than 0 litres."}
+
+
+DB_DOWN = "Database not reachable. Please try again."
+
+
+@app.exception_handler(oracledb.DatabaseError)
+def database_error(request: Request, error: oracledb.DatabaseError):
+    """cropdb cannot be reached: 503 with a plain message and nothing from the error (A12).
+
+    Any other database error is a server error as before.
+    """
+    if db.is_unreachable(error):
+        return JSONResponse({"detail": DB_DOWN}, status_code=503)
+    raise error
 
 
 def pool_of(request: Request):
@@ -131,6 +146,32 @@ def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     if pool is None:
         return {"matches": mocks.check_product(q), "mock": True}
     return {"matches": db.check_product(pool, q), "mock": False}
+
+
+@app.get("/api/health")
+def health(http: Request):
+    # Always 200: "database" says whether cropdb answers, with no error text.
+    return {"app": "ok", "database": db.status(pool_of(http))}
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest():
+    path = FRONTEND / "manifest.webmanifest"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
+    return FileResponse(path, media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    path = FRONTEND / "sw.js"
+    if not path.is_file():
+        raise HTTPException(404, "The frontend PWA has not been built.")
+    return FileResponse(
+        path,
+        media_type="text/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 # Last, so the API routes win over the files.

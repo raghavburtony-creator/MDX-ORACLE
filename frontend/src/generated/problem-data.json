@@ -1,0 +1,155 @@
+[
+  {
+    "id": "tomato_early_blight",
+    "cropId": "tomato",
+    "name": "Early blight",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Round brown spots on the leaves and stems, starting at the bottom of the plant.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_late_blight",
+    "cropId": "tomato",
+    "name": "Late blight",
+    "kind": "fungus",
+    "sprayable": true,
+    "description": "Green to brown dead patches on the leaves with a pale edge, looking greasy or water-soaked in humid wet weather.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_bacterial_spot",
+    "cropId": "tomato",
+    "name": "Bacterial spot",
+    "kind": "bacteria",
+    "sprayable": true,
+    "description": "Very small round spots on the leaves, sometimes wet-looking, that turn from yellow-green to brownish red; badly hit leaves turn yellow and fall.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_leaf_mold",
+    "cropId": "tomato",
+    "name": "Leaf mold",
+    "kind": "fungus",
+    "sprayable": false,
+    "description": "Light green spots on the leaves, starting on the lower leaves, with olive-green mould, and the spots later die.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_septoria_leaf_spot",
+    "cropId": "tomato",
+    "name": "Septoria leaf spot",
+    "kind": "fungus",
+    "sprayable": false,
+    "description": "Round tan to grey spots with darker brown edges and tiny dark dots inside, often with a yellow halo.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_target_spot",
+    "cropId": "tomato",
+    "name": "Target spot",
+    "kind": "fungus",
+    "sprayable": false,
+    "description": "Tiny brown spots with yellow edges on the older leaves, spreading upwards; larger spots show rings.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_mosaic_virus",
+    "cropId": "tomato",
+    "name": "Mosaic virus",
+    "kind": "virus",
+    "sprayable": false,
+    "description": "Leaves mottled with light and dark green patches.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_yellow_leaf_curl_virus",
+    "cropId": "tomato",
+    "name": "Yellow leaf curl virus",
+    "kind": "virus",
+    "sprayable": false,
+    "description": "Small leaves that curl upward and are badly crumpled, yellow at the edges and between the veins.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_healthy",
+    "cropId": "tomato",
+    "name": "Healthy plant",
+    "kind": "healthy",
+    "sprayable": false,
+    "description": "No description is available yet.",
+    "photoModel": true
+  },
+  {
+    "id": "tomato_cutworm",
+    "cropId": "tomato",
+    "name": "Cutworm",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Young plants or new transplants cut off at soil level.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_leaf_miner",
+    "cropId": "tomato",
+    "name": "Leaf miner",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Thin white winding trails inside the leaves.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_aphid",
+    "cropId": "tomato",
+    "name": "Aphid",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Small pear-shaped insects, often green or black, under the leaves, with shed white skins.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_whitefly",
+    "cropId": "tomato",
+    "name": "Whitefly",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Tiny yellowish insects with white wings under the leaves that fly up when the plant is disturbed.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_thrips",
+    "cropId": "tomato",
+    "name": "Thrips",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Very small slender insects; new leaves are distorted, with whitish to silvery patches dotted with black specks.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_mealybug",
+    "cropId": "tomato",
+    "name": "Mealybug",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "White cottony masses on the plant, with sticky honeydew, black sooty mould or ants.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_fruit_caterpillar",
+    "cropId": "tomato",
+    "name": "Fruit caterpillar",
+    "kind": "insect",
+    "sprayable": true,
+    "description": "Striped caterpillars, greenish-yellow to red-brown, on the leaves or hidden inside the fruit.",
+    "photoModel": false
+  },
+  {
+    "id": "tomato_spider_mites",
+    "cropId": "tomato",
+    "name": "Spider mites",
+    "kind": "mite",
+    "sprayable": true,
+    "description": "Tiny pale dots speckled on the leaves, which may turn bronze or yellow and drop.",
+    "photoModel": false
+  }
+]

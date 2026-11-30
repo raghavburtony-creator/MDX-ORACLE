@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The four requests between the screens and the backend (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies.
+- **What it is:** The four requests between the screens and the backend, the health check, and the two root PWA files (A8).
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Without database settings it answers with mock replies. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -18,6 +18,8 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
+  T["Check before the demo"] --> H["GET /api/health"]
+  H --> DB["SELECT 1 FROM dual"]
 ```
 
 ## A8 Requests between screens and backend (proposal)
@@ -28,6 +30,15 @@ flowchart LR
 | `POST /api/symptoms` | crop, text | up to 3 problems |
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
+
+The non-API install files are `GET /manifest.webmanifest` (`application/manifest+json`) and
+`GET /sw.js` (`text/javascript`, with `Cache-Control: no-cache`). The service worker caches only
+the generated HTML, CSS, JavaScript and app icons. Requests at `/api` or below `/api/` always go
+to the network and are never read from or written to a cache.
+The frontend also sends every API fetch with `cache: "no-store"`, including the GET product
+check, so the browser's own HTTP cache cannot supply an old legal or treatment answer.
+Before `frontend/dist` has been built, the two PWA file routes return 404 rather than a
+server error.
 
 **Upload errors** on `POST /api/diagnose`: **413** if the photo is over 10 MB, **415** if it isn't an image ([A12](security.md)). Accepted formats: JPEG, PNG, WebP, GIF and BMP.
 
@@ -42,6 +53,25 @@ flowchart LR
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
+**Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
+
+### Platform routes planned by A21
+
+The following routes extend the four farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.
+
+| Route | Access | Purpose |
+|---|---|---|
+| `POST /api/farmer-reports` | FARMER | Submit a report with farmer-confirmed problem, evidence and locality-level location |
+| `GET /api/farmer-reports` | OFFICER / DATA_REVIEWER / ADMIN | List reports for review; permitted transitions go through `review_pkg` |
+| `GET /api/farms`, `GET /api/fields` | FARMER (owner-scoped) | Read a farmer's own farms and fields; write operations follow the #61 contract |
+| `GET /api/data-quality` | OFFICER / DATA_REVIEWER / ADMIN | Read `dq_summary` and drill-down records |
+| `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
+| `POST /api/knowledge/ask` | OFFICER / DATA_REVIEWER / ADMIN | Ask the retrieval-grounded knowledge assistant |
+| `POST /api/analytics/ask` | OFFICER / DATA_REVIEWER / ADMIN | Run one controlled, read-only analytics query |
+| `GET /api/weather` | Authenticated app client | Return labelled environmental context, never treatment advice |
+
+Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
+
 **Database** (`backend/db.py`): python-oracledb in thin mode, TLS without a wallet. One connection pool is made at startup from `DB_USER`, `DB_PASSWORD` and `DB_DSN` (`.env`, template in [env.example](../../env.example)); each request borrows one connection and runs the [call contract](../../db/README.md#call-contract-for-the-backend) queries with bind variables only ([A12](security.md)). Live replies carry `"mock": false`. Rows are passed on unchanged: amounts are not rounded and an empty value (waiting time, dose, amount) stays `null`, never 0 ([D-11](../decisions/rules.md#d-11-doses-come-only-from-the-farei-pdf)).
 
 | Request | Query | Database error |
@@ -50,9 +80,13 @@ flowchart LR
 | `POST /api/recommend` | `allowed_treatments(:problem_id, :days, :water, :litres)`, then `problems.non_chem_advice` for `advice` ([Q-20](../decisions/rules.md#q-20-where-the-no-pesticide-advice-text-comes-from)) | -20001 to -20004 → **422**. No rows (virus, healthy, leaf mould, Septoria, target spot): `treatments` is empty and `advice` holds the no-pesticide advice |
 | `GET /api/check-product?q=` | `check_product(:typed)` | none expected; every row is returned in the database order (worst first) |
 
+**Database not reachable** ([#42](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/42)): on `symptoms`, `recommend` and `check-product`, when the pool cannot give a connection in time or the connection fails or drops (`DPY-4005`, `DPY-4011`, `DPY-6xxx`, and the Oracle instance-down and network errors listed in `backend/db.py`), the reply is **503** `{"detail": "Database not reachable. Please try again."}`. The text never holds a DSN, user or error detail ([A12](security.md)). It is never replaced by mock data: mock replies are only for "no `DB_` settings". The screens' own wording is the frontend's.
+
 Any other database error returns **500**. A request the screens validate (crop, days, water, tank, text length) is refused with 422 before the database is called.
 
-**Mock replies** (no `DB_` settings in `.env`, e.g. in CI or on a laptop without database access): the app still runs. Replies carry `"mock": true` and fixed values from `data/`. Setting only some of the three `DB_` values stops the app at startup.
+**Health check** (not used by the screens): `GET /api/health` sends nothing and always returns **200** `{"app": "ok", "database": "ok" | "down" | "mock"}`. `ok`: `SELECT 1 FROM dual` worked on a pooled connection. `down`: borrowing the connection or running the query failed, within the pool's own timeouts (5 s to connect, 5 s to wait for a free connection; no separate limit on the query). `mock`: no `DB_` settings. The reply never holds a DSN or error text ([A12](security.md)).
+
+**Mock replies and environment:** with `APP_ENV=development`, no database settings may use fixed fixture replies, but every reply carries both `"mock": true` and `"demo": true`. In `APP_ENV=production`, missing or partial database settings or the required model stop startup; production never falls back to mock, stale or fabricated agricultural responses.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**

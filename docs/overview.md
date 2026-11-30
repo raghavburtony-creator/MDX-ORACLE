@@ -20,22 +20,22 @@ flowchart LR
 |---|---|---|
 | [README.md](README.md) | index | How to find your way in the docs: which doc wins, what to load for a task, and which files change together. |
 
-## Architecture spec (A1–A19)
+## Architecture spec (A1–A21)
 
 | Page | Sections | What it is |
 |---|---|---|
 | [architecture/README.md](architecture/README.md) | index | Index of the architecture spec: every A-section and the fragment that holds it. |
 | [architecture/overview.md](architecture/overview.md) | A1–A2.2 | What we build (A1) and how the parts fit together (A2). |
-| [architecture/user-flow.md](architecture/user-flow.md) | A3 | The official app flow (A3): from choosing a crop to the treatment result, with its rules. |
+| [architecture/user-flow.md](architecture/user-flow.md) | A3 | The official app flow (A3), four-tab shell and farmer report-follow-up loop. |
 | [architecture/photo-ai.md](architecture/photo-ai.md) | A4 | How the photo AI names the problem (A4). |
 | [architecture/text-ai.md](architecture/text-ai.md) | A5 | How typed symptoms are matched to a problem (A5). |
-| [architecture/database.md](architecture/database.md) | A6–A6.1 | The nine tables and the rules for typing FAREI data (A6). |
+| [architecture/database.md](architecture/database.md) | A6–A6.1 | The nine core tables, provenance registry and platform schema families (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
-| [architecture/endpoints.md](architecture/endpoints.md) | A8 | The four requests between the screens and the backend (A8). |
-| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens (A9). |
-| [architecture/dashboard.md](architecture/dashboard.md) | A10 | The officer dashboard in APEX (A10). |
+| [architecture/endpoints.md](architecture/endpoints.md) | A8 | The core farmer requests, platform routes and health check (A8). |
+| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, four tabs, report statuses and follow-up wording (A9). |
+| [architecture/dashboard.md](architecture/dashboard.md) | A10 | The authenticated seven-page officer application in APEX (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
-| [architecture/security.md](architecture/security.md) | A12 | Security and privacy rules (A12). |
+| [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
 | [architecture/calculation.md](architecture/calculation.md) | A13–A13.6 | How the amount per sprayer tank is worked out (A13). |
 | [architecture/testing.md](architecture/testing.md) | A14–A14.1 | How we check that the app is right (A14). |
 | [architecture/plan.md](architecture/plan.md) | A15–A15.7 | Team tasks and the timeline to the pitch (A15). |
@@ -43,16 +43,18 @@ flowchart LR
 | [architecture/build-steps.md](architecture/build-steps.md) | A17–A17.6 | The build split into steps, one GitHub issue each (A17). |
 | [architecture/risks.md](architecture/risks.md) | A18–A18.1 | Risks and the register of items still marked [verify] (A18). |
 | [architecture/glossary.md](architecture/glossary.md) | A19 | Key terms used across the docs (A19). |
+| [architecture/expansion.md](architecture/expansion.md) | A21–A21.13 | The governed platform expansion, including the farmer app shell and report-follow-up contract. |
+| [architecture/design-language.md](architecture/design-language.md) | A20 | Visual and interaction rules for accessible, phone-first farmer screens (A20). |
 
 ## Decisions (win over every other doc)
 
 | Page | Sections | What it is |
 |---|---|---|
 | [decisions/README.md](decisions/README.md) | index | Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc. |
-| [decisions/scope.md](decisions/scope.md) | D-01 to D-06 | Scope decisions D-01 to D-06: what we build and what we leave out. |
-| [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02 | Technology decisions D-07 to D-10, Q-01, Q-02. |
-| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, Q-03 to Q-13, Q-18 to Q-20 | App rule decisions D-11 to D-18, the flow answers Q-03 to Q-13, the symptom sources Q-18, the crop-not-loaded fallback Q-19 and the advice text Q-20. |
-| [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26 | Account and budget decisions D-19, D-20, D-26. |
+| [decisions/scope.md](decisions/scope.md) | D-01 to D-06, D-27 to D-29 | Prototype scope, platform expansion, Spatial, farm/field and environmental context. |
+| [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02, D-30, D-33 | Technology decisions, private photo storage, read-only Select AI and production mode. |
+| [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, D-34 to D-35, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification, report follow-up, status wording and the recorded flow answers. |
+| [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26, Q-21 | Account and budget decisions, network access and the laptop wallet test (Q-21). |
 | [decisions/process.md](decisions/process.md) | D-21 to D-25, Q-14 to Q-17 | How the team works: D-21 to D-25 and Q-14 to Q-17. |
 
 ## Research (P1–P8)

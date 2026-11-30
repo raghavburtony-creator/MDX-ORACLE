@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Accessible component catalogue for the MDX-ORACLE farmer app." />
+    <title>Farmer app design language</title>
+    <link rel="stylesheet" href="src/styles/components.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-header__inner">
+        <p class="supporting-text">MDX-ORACLE</p>
+        <h1 class="app-title">Farmer app components</h1>
+      </div>
+    </header>
+
+    <main class="component-catalog">
+      <section class="component-section" aria-labelledby="phone-preview-title">
+        <div class="demo-viewport">
+          <div class="stack">
+            <h2 class="section-title" id="phone-preview-title">Choose your crop</h2>
+            <p class="section-intro">Large choices are easier to tap outdoors, including with wet hands.</p>
+            <div class="choice-grid" aria-label="Example crop choices">
+              <button class="choice-card" type="button" aria-pressed="true">
+                <span class="choice-card__mark" aria-hidden="true">✓</span>
+                <span><span class="choice-card__label">Tomato</span><span class="choice-card__detail">Selected</span></span>
+              </button>
+              <button class="choice-card" type="button" aria-pressed="false">
+                <span class="choice-card__mark" aria-hidden="true"></span>
+                <span><span class="choice-card__label">Chilli</span><span class="choice-card__detail">Choose this crop</span></span>
+              </button>
+            </div>
+          </div>
+          <div class="primary-action-area">
+            <button class="button button--primary" type="button">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="buttons-title">
+        <h2 class="section-title" id="buttons-title">Buttons</h2>
+        <p class="section-intro">Use one primary action per screen.</p>
+        <div class="cluster">
+          <button class="button button--primary" type="button">This one</button>
+          <button class="button button--secondary" type="button">None of these</button>
+          <button class="button button--secondary" type="button">Not sure</button>
+          <button class="button" type="button" disabled>Loading</button>
+        </div>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="result-title">
+        <h2 class="section-title" id="result-title">Result card</h2>
+        <p class="section-intro">Layout example only. It deliberately contains no invented product, dose, or wait.</p>
+        <article class="result-card">
+          <header class="result-card__header">
+            <div>
+              <p class="supporting-text">Treatment from the FAREI record</p>
+              <h3 class="card-title">Treatment name appears here</h3>
+            </div>
+            <span class="status-chip status-chip--recommended">Recommended</span>
+          </header>
+          <div class="metric-grid">
+            <div class="metric"><span class="metric-label">Amount per tank</span><strong class="metric-value">From FAREI record</strong></div>
+            <div class="metric"><span class="metric-label">Re-entry wait</span><strong class="metric-value">Not given by FAREI</strong></div>
+            <div class="metric"><span class="metric-label">Pre-harvest wait</span><strong class="metric-value">Not given by FAREI</strong></div>
+          </div>
+          <ul class="safety-lines">
+            <li>Spray until the leaves are evenly wet; stop before they drip.</li>
+            <li>For a bigger field, refill and add the same amount each time.</li>
+            <li>Do not spray in wind, rain, or heat. Spray early morning or late afternoon.</li>
+            <li>Wear a raincoat, gloves, boots, goggles, and a mask.</li>
+            <li>Fill the sprayer halfway with water, add the product, then top up. Do not mix it with fertiliser or prepare more than needed.</li>
+            <li>Wash equipment away from rivers. Rinse empty containers three times and pour the rinse water into the sprayer.</li>
+            <li>Pierce rinsed containers and take them to a Ministry pesticide cage. Never reuse them.</li>
+            <li>Store pesticides locked outside the home. Put up a warning sign and warn neighbours.</li>
+            <li>Emergency: SAMU 114 or 999. Confirm these numbers before the demo.</li>
+          </ul>
+          <p class="supporting-text">Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app. The source page comes from the treatment record.</p>
+          <button class="button button--secondary" type="button">More options</button>
+        </article>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="banners-title">
+        <h2 class="section-title" id="banners-title">Safety banners</h2>
+        <aside class="safety-banner safety-banner--restricted" aria-labelledby="restricted-title">
+          <span class="safety-banner__icon" aria-hidden="true">!</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="restricted-title">Restricted: a permit is needed to buy or use this.</h3><p>Check with FAREI before use.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--warning" aria-labelledby="wait-title">
+          <span class="safety-banner__icon" aria-hidden="true">!</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="wait-title">Being phased out</h3><p>This product is hidden. It is being phased out, not described as banned.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--warning" aria-labelledby="reentry-title">
+          <span class="safety-banner__icon" aria-hidden="true">!</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="reentry-title">Re-entry wait</h3><p>Not given by FAREI. Do not treat an empty waiting time as zero.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--warning" aria-labelledby="preharvest-title">
+          <span class="safety-banner__icon" aria-hidden="true">!</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="preharvest-title">Pre-harvest wait</h3><p>Not given by FAREI. Do not treat an empty waiting time as zero.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--water" aria-labelledby="water-title">
+          <span class="safety-banner__icon" aria-hidden="true">≈</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="water-title">Water within 16 m</h3><p>Leave an unsprayed strip next to the water. Don’t mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank.</p><p>The 16 m question is our cautious trigger, not a legal spraying distance.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--danger" aria-labelledby="danger-title">
+          <span class="safety-banner__icon" aria-hidden="true">×</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="danger-title">Do not recommend</h3><p>The product is hidden and the reason is written beside it.</p></div>
+        </aside>
+        <aside class="safety-banner safety-banner--info" aria-labelledby="info-title">
+          <span class="safety-banner__icon" aria-hidden="true">i</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="info-title">Advice only</h3><p>No pesticide is shown for a virus, healthy plant, or “Not sure”.</p></div>
+        </aside>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="chips-title">
+        <h2 class="section-title" id="chips-title">Status chips</h2>
+        <p class="section-intro">The word and dot carry the meaning as well as the colour.</p>
+        <div class="cluster" aria-label="Product status examples">
+          <span class="status-chip status-chip--banned">Banned</span>
+          <span class="status-chip status-chip--phase-out">Being phased out</span>
+          <span class="status-chip status-chip--restricted">Restricted</span>
+          <span class="status-chip status-chip--recommended">Recommended</span>
+          <span class="status-chip status-chip--unknown">Unknown</span>
+        </div>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="states-title">
+        <h2 class="section-title" id="states-title">Loading, empty, error and offline</h2>
+        <div class="state-card" role="status" aria-live="polite"><div class="loading-row"><span class="spinner" aria-hidden="true"></span><div><h3 class="state-title">Loading</h3><p>Checking the available information…</p></div></div></div>
+        <div class="state-card" role="status"><h3 class="state-title">No safe option</h3><p>No safe option in our data. Contact FAREI.</p></div>
+        <div class="state-card state-card--error" role="alert"><h3 class="state-title">Something went wrong</h3><p>We could not check this now. Try again or contact FAREI.</p></div>
+        <div class="state-card state-card--offline" role="status"><h3 class="state-title">You are offline</h3><p>Reconnect before requesting treatment information.</p></div>
+      </section>
+    </main>
+  </body>
+</html>

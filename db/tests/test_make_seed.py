@@ -83,3 +83,70 @@ def test_tomato_symptoms_are_replaced_not_added_again():
               "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
     assert delete in sql
     assert sql.index(delete) < sql.index("INSERT INTO symptoms")
+
+
+RESIDUE = {
+    "residue_samples": [
+        {"sample_id": "202606001", "report_month": "2026-06", "sample_source": "farm",
+         "crop": "Chilli", "locality": "", "source_url": "https://example.org/report.pdf"},
+    ],
+    "residue_detections": [
+        {"sample_id": "202606001", "pesticide": "X", "amount_mgkg": "0.5", "mrl_mgkg": "",
+         "above_limit": "N", "not_recommended": "Y"},
+    ],
+}
+
+
+def residue_with(table, column, value):
+    rows = {name: [dict(r) for r in table_rows] for name, table_rows in RESIDUE.items()}
+    rows[table][0][column] = value
+    return rows
+
+
+def test_report_month_becomes_the_first_day_of_that_month():
+    assert make_seed.literal("report_month", "2026-06") == "DATE '2026-06-01'"
+
+
+@pytest.mark.parametrize("bad", ["June 2026", "2026-13", "2026-00", "2026-6", "2026-06-01"])
+def test_a_report_month_that_is_not_year_and_month_is_refused(bad):
+    with pytest.raises(ValueError):
+        make_seed.literal("report_month", bad)
+
+
+@pytest.mark.parametrize("table, column", [
+    ("residue_samples", "sample_id"), ("residue_samples", "report_month"),
+    ("residue_samples", "crop"), ("residue_detections", "sample_id"),
+    ("residue_detections", "pesticide"),
+])
+def test_a_compulsory_residue_cell_left_empty_is_refused(table, column):
+    with pytest.raises(ValueError, match=column):
+        make_seed.build_residue_sql(residue_with(table, column, ""))
+
+
+def test_residue_numbers_are_checked():
+    with pytest.raises(ValueError):
+        make_seed.build_residue_sql(residue_with("residue_detections", "amount_mgkg", "<0.01"))
+
+
+def test_residue_tables_are_replaced_children_first_and_committed_once():
+    sql = make_seed.build_residue_sql(RESIDUE)
+    order = [sql.index(statement) for statement in (
+        "DELETE FROM residue_detections;", "DELETE FROM residue_samples;",
+        "INSERT INTO residue_samples", "INSERT INTO residue_detections")]
+    assert order == sorted(order)
+    body = [line for line in sql.splitlines() if not line.startswith("--")]
+    assert body[0:2] == ["SET DEFINE OFF", "BEGIN"]
+    assert body[-3:] == ["  COMMIT;", "END;", "/"]
+    assert sql.count("COMMIT") == 1
+
+
+def test_residue_script_touches_only_the_residue_tables():
+    sql = make_seed.build_residue_sql(RESIDUE)
+    for table in ("treatments", "symptoms", "problems", "crops", "substance_status", "scans"):
+        assert table not in sql
+
+
+def test_an_empty_legal_limit_stays_null_and_the_link_is_not_loaded():
+    sql = make_seed.build_residue_sql(RESIDUE)
+    assert "VALUES (202606001, 'X', 0.5, NULL, 'N', 'Y');" in sql
+    assert "source_url" not in sql and "example.org" not in sql

@@ -18,9 +18,13 @@ sequenceDiagram
   F->>S: types a product or ingredient name
   S->>B: GET /api/check-product?q=name
   B->>D: check_product(:typed), bind variables, one pooled connection
-  D->>D: search trade names, product names, ingredients and the legal lists
-  D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
-  D-->>B: one row per match with its status, or one Unknown row if nothing matches
-  B-->>S: matches
-  S-->>F: status for each match
+  alt database not reachable (pool timeout, connection failed or lost)
+    B-->>S: 503 "Database not reachable. Please try again."
+  else
+    D->>D: search trade names, product names, ingredients and the legal lists
+    D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
+    D-->>B: one row per match with its status, or one Unknown row if nothing matches
+    B-->>S: matches
+    S-->>F: status for each match
+  end
 ```
