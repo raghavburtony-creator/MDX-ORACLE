@@ -1,30 +1,64 @@
 # Security and privacy
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A12 · **Implements:** [D-19](../decisions/accounts.md), [D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server) · **Read with:** [deployment.md](deployment.md) (A11)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A12 · **Implements:** [D-19, D-20, D-26](../decisions/accounts.md), [D-30, D-33](../decisions/stack.md), [D-31, D-32, D-35](../decisions/rules.md) · **Read with:** [deployment.md](deployment.md) (A11), [endpoints.md](endpoints.md) (A8), [expansion.md](expansion.md) (A21)
 
 **At a glance**
 
-- **What it is:** Security and privacy rules (A12).
-- **In plain words:** Credentials live only in `.env`, uploads must be real images of 10 MB or less, SQL always uses bind variables, no personal data is collected, and only the server (and teammates while they need it) can reach the database.
-- **Related files:** [deployment.md (A11)](deployment.md) · [endpoints.md (A8)](endpoints.md) · [decisions: accounts (D-26)](../decisions/accounts.md)
+- **What it is:** Security, access, privacy and production behaviour (A12).
+- **In plain words:** Credentials stay out of Git, farmer and officer data are separated, device-key identity scopes farmer reports, analytics is read-only, and photos stay private.
+- **Related files:** [deployment.md (A11)](deployment.md) · [endpoints.md (A8)](endpoints.md) · [expansion.md (A21)](expansion.md) · [decisions](../decisions/README.md)
 
 ```mermaid
 flowchart LR
-  U["Photo upload"] --> C{"Image, 10 MB or less?"}
-  C -->|no| X["413 or 415"]
-  C -->|yes| B["Backend on the VM"]
-  E[".env: database and OCI credentials"] --> B
-  B -->|bind variables, as cropapp| DB["cropdb: access list"]
-  A["APEX: its own workspace user"] --> DB
+  U["Photo upload, <= 8 MB"] --> API["FastAPI"]
+  ENV[".env + APP_ENV"] --> API
+  API --> DB["cropdb: app account"]
+  API --> OBJ["Private Object Storage"]
+  FARMER["Phone-held farmer key"] --> FT["FARMER token"] --> API
+  OFF["Authenticated officer token"] --> API
+  API --> RO["analytics_ro: SELECT on approved views"]
+  RO --> V["v_* analytical views"]
+  API --> DB
 ```
 
 ## A12 Security and privacy
 
-- Database and OCI credentials only in a `.env` file on the VM and on teammates' laptops. `.env` is in `.gitignore`. The committed `env.example` lists the names (`DB_USER`, `DB_PASSWORD`, `DB_DSN`), never values.
-- For the prototype the backend connects as the app user `cropapp`, which owns the tables. A user with only EXECUTE on `advice_pkg` and INSERT on `scans` is good-to-have ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server), issue #20). APEX uses its own workspace user.
-- SQL uses bind variables only, never string formatting. The backend's queries are fixed strings in `backend/db.py`; typed text only goes in the binds (checked by `backend/tests`).
-- An uploaded photo must open as an image (the file name and content type aren't trusted) and be **10 MB** (10 × 1024 × 1024 bytes) or smaller. Too large returns 413; not an image returns 415. In both cases nothing is processed.
-- The Object Storage bucket is private. The backend reads and writes photos with an instance principal (no keys on the VM).
-- On the server, only TCP 80 and 443 are open to everyone, and 22 (SSH) only to the team's IPs. The backend runs as the unprivileged user `cropapp` and listens only on the VM itself; Caddy serves HTTPS and refuses request bodies over 11 MB. Only root and that user can read `.env` ([deploy/](../../deploy/)).
-- No personal data collected.
-- The database access list allows only the server's IP, plus teammates' IPs only while they need it ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
+### Secrets and environment
+
+- Database credentials, OCI access and the HMAC token-signing key live only in `.env` on the VM or a developer machine. `.env` is ignored by Git. The committed `env.example` may list safe non-secret defaults, but never credentials or connection details.
+- The backend uses explicit `APP_ENV=development` or `production` (default: production): development fixture replies carry both `mock: true` and `demo: true`; production fails at startup if database settings or either required model file (`crop_model.onnx`, `labels.json`) is missing and never falls back to mock agricultural answers.
+- If only some database settings are present, fail startup rather than running with a partial configuration. Never print secrets or connection details in errors or logs.
+
+### Authentication and database access
+
+- **Issue boundary:** #67 owns the general role model, officer/APEX authorization and read-only `analytics_ro` database grants. #77 owns the prototype phone-key session and owner-scoped FARMER report routes. Because #67's shared helper has not landed, #77 may supply the minimal FARMER token helper for its route; #67 should build on or reuse it for the wider role contract. #77 does not supersede #67 or include officer sign-in.
+- Application roles are FARMER, OFFICER, DATA_REVIEWER and ADMIN. Officer accounts are issued by an administrator; there is no public officer self-registration.
+- Tokens are signed with HMAC. The signing key is secret and must be read from `.env`. Backend routes enforce roles; hiding a button in the frontend is not authorization. A FARMER token receives 403 on officer-only routes.
+- **Farmer identity, no accounts** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77); requests in [A8](endpoints.md)): the phone makes a random 128-bit key and sends it in the body of `POST /api/farmer/session`. The backend returns a FARMER token valid for 24 hours, signed with HMAC-SHA256 (`backend/auth.py`). The token's owner id is a SHA-256 of the key; the backend neither stores nor logs the key. Anyone who has the key is that farmer. A token is signed, not encrypted, and can't be revoked one at a time: changing the signing key ends all of them.
+- **Limit:** a new phone or cleared browser data means a new farmer key; reports made with the old key are not recoverable in the prototype.
+- **Signing key:** `TOKEN_SIGNING_KEY`, at least 32 random characters, no default. Without it the farmer session and token checks answer 503. Failing startup in production is not built (#59).
+- **Built so far (#77 part 1):** the session route and the route guard (`require_farmer`) only. There are no farmer report routes, no `owner_hash` column and **no owner filtering yet**, and the screens don't create or store the key. The next rule is what those routes must do.
+- Farmer-owned farms, fields and reports are scoped to the authenticated farmer. One farmer cannot read another farmer's records; return 404 where the API contract requires that the other record's existence not be disclosed.
+- The regular backend database account remains the application account. Analytics and Select AI use a separate `analytics_ro` account that can SELECT only from approved `v_*` views. It cannot INSERT, UPDATE, DELETE or run DDL and receives no direct table access.
+- SQL uses bind variables only, never string formatting. The backend's fixed SQL and stored procedures own all writes and treatment rules.
+
+### Photos and uploads
+
+- Store report photos through the backend storage interface in a private OCI Object Storage bucket. The server uses its instance principal; do not place OCI keys in the VM, expose public object URLs or commit private photos to Git.
+- **Implemented under #59:** `backend/app.py` accepts JPEG, PNG and WebP, limits uploads to 8 MB, and decodes them with Pillow before model inference. It returns 413 for oversize uploads and 415 for unreadable or unsupported images. The route also applies a default 30-requests-per-minute per-client-IP limit and returns 429 when exceeded.
+- Apply the documented photo/report retention policy when implemented; do not retain photo bytes in unrelated local or browser storage.
+
+### Network, privacy and location
+
+- Restrict CORS to the exact-origin `CORS_ORIGINS` allow-list (empty means same-origin only; wildcard origins are rejected). Apply the in-process per-IP limit to `POST /api/diagnose`; `RATE_LIMIT_PER_MINUTE` defaults to 30 over 60 seconds and requests over the limit receive 429. Trust `X-Forwarded-For` only when the socket peer is an exact IP in `TRUSTED_PROXY_IPS`; traverse the proxy chain right to left and ignore forwarded headers from all other peers. For same-VM Caddy, set its loopback address(es) in that list. The limiter is process-local, so the per-IP guarantee assumes one backend worker.
+- On the server, only TCP 80 and 443 are open to everyone, and 22 (SSH) only to the team's IPs. The backend runs as the unprivileged user `cropapp`, listens only on the VM itself, and Caddy serves HTTPS and refuses request bodies over 9 MB. Only root and that user can read `.env` ([deploy/](../../deploy/)).
+- Keep the database access list restricted to the server IP, plus teammates' IPs only while required ([D-26](../decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
+- Use locality-level location by default. Do not collect GPS by default. EXACT precision is permitted only for measured coordinates; never infer coordinates from a locality name.
+- Public geographic views expose locality aggregates only and no farmer identity. Never put a farmer's identity or exact location on the APEX map.
+- **Farmer prototype identity (#77, partly built):** no account, phone number or OTP sign-in. On first open, the phone creates a 128-bit random key with `crypto.getRandomValues` and stores it in IndexedDB. The client exchanges it through `POST /api/farmer/session` for a signed FARMER token. Reports store an `owner_hash`, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable in this prototype. This is the target contract; only the session route and its guard are built (part 1, above).
+- **Farmer reports:** #72 adds voluntary, farmer-confirmed reports; #65 owns report records and officer review. Owner-scope every farmer route using the device identity (#77–#78). Collect only the information needed to submit and follow a report; never expose a farmer's identity, report photo or raw location in public views, maps or logs.
+
+### Availability and demo integrity
+
+- Development mocks are clearly labelled with both `mock: true` and `demo: true`. Production never starts without its database and required ONNX model files, and never returns stale or fabricated cached advice.
+- Logs may include safe error categories and database error codes, but never DSNs, hostnames, IPs, usernames, passwords, token values, farmer keys, the signing key or photo contents.

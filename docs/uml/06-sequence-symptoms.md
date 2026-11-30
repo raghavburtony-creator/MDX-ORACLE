@@ -27,5 +27,7 @@ sequenceDiagram
     D-->>B: error
     B-->>S: no matches, fallback tap_list (200)
     S-->>F: tap-the-problem list
+  else database not reachable (pool timeout, connection failed or lost)
+    B-->>S: 503 "Database not reachable. Please try again."
   end
 ```

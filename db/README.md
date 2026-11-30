@@ -27,17 +27,73 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 8 | `00b_model_grants.sql` | `ADMIN` | Once per database. Then sign `CROPAPP` out and in again |
 | 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
 | 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6 and 9. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
+| 11 | `06_seed_residue.sql` | `CROPAPP` | After step 2. Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
+| 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
+| 13 | `check_rebuild.sql` | `CROPAPP` | Last, after step 12 (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (8); `scans` is information |
 
-On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, and 18 of 20 in step 10. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (29 November): 13 of 13, 11 of 11, 46 of 46, 18 of 20 in step 10, and 9 of 9 in step 12. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
-`04_embeddings.sql` downloads the model from an Oracle Object Storage link written in the script. If that link stops working on a new database, Oracle's page [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) links the same model as a `.zip` (unzip it and change the script to match; not tried by us).
+## If the model link stops working
+
+The normal route in `04_embeddings.sql` downloads the ONNX file directly from Oracle's public Object Storage link. If that link is unavailable on a new database, use the augmented ZIP download linked from Oracle's [Import Pretrained Models in ONNX Format](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html) page.
+
+1. Sign in to Database Actions as `CROPAPP` and check whether the model is already registered:
+
+   ```sql
+   SELECT model_name, algorithm, mining_function
+     FROM user_mining_models
+    WHERE model_name = 'ALL_MINILM_L12_V2';
+   ```
+
+2. Before running the fallback, confirm that `CROPAPP` can execute `APEX_ZIP`. Run this harmless lookup (an invalid-ZIP error from the package itself still confirms that the call is reachable):
+
+   ```sql
+   SELECT APEX_ZIP.GET_FILE_CONTENT(EMPTY_BLOB(), 'missing.onnx')
+     FROM dual;
+   ```
+
+   If Oracle reports an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
+
+   ```sql
+   SELECT owner
+     FROM all_synonyms
+    WHERE owner = 'PUBLIC' AND synonym_name = 'APEX_ZIP';
+
+   SELECT owner, grantee, privilege
+     FROM all_tab_privs
+    WHERE table_name = 'APEX_ZIP'
+      AND grantee IN ('PUBLIC', 'CROPAPP');
+   ```
+
+   Have the database administrator grant `EXECUTE` on the actual APEX package to `CROPAPP` if needed, then sign out and back in and repeat the test. **This privilege has not been confirmed on `cropdb` or a second database; do not assume the fallback is ready until the test succeeds.**
+
+   In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. When using Run Script (F5), include the final `/` on its own line. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
+
+   Oracle's [SQL quick-start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html) lists the augmented archive contents. The BLOB overload is documented for single-file ONNX models up to 2 GB; it cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory. See the [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html).
+
+3. Re-run all of `04_embeddings.sql`. Its first block detects the now-loaded model and skips the direct download; the remaining block rebuilds every `symptoms.embedding` value. Then run `check_symptoms.sql`.
+
+4. Verify the model's 384-dimensional output (the registration query is the same as step 1):
+
+   ```sql
+   SELECT VECTOR_DIMENSION_COUNT(
+            VECTOR_EMBEDDING(ALL_MINILM_L12_V2 USING 'tomato' AS data)
+          ) AS dimensions
+     FROM dual;
+   ```
+
+**Fallback test status (30 Nov 2026): NOT TESTED.** The ZIP route has not been run on a second Always Free Autonomous Database. The recorded `cropdb` baseline from 29 Nov is 18 of 20 in `check_symptoms.sql`, using the original direct ONNX link; it is not evidence that the ZIP fallback has been tested. Re-run the check after using the fallback and record the actual output.
 
 ## Changing the tomato data
 
 1. Edit the CSV file in [data/](../data/README.md).
-2. `python db/make_seed.py` (writes `03_seed_tomato.sql`; never edit that file by hand).
+2. `python db/make_seed.py` (writes `03_seed_tomato.sql` and `06_seed_residue.sql`; never edit those files by hand).
 3. `python -m pytest db/tests`
-4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` first.
+4. Run steps 4 **and 9** in Oracle, then steps 5, 7 and 10. If row counts change, update `check_seed.sql` and `check_rebuild.sql` first.
+
+## Changing the residue results
+
+Edit `residue_samples.csv` and `residue_detections.csv` in [data/](../data/README.md), run `python db/make_seed.py` and `python -m pytest db/tests`, then run steps 11 and 12. If a month's counts change, update its `count_month` line in `check_residue.sql` first; if a table's row count changes, update `check_rebuild.sql` too.
 
 ## Call contract for the backend
 
@@ -151,6 +207,22 @@ It suggests something even for unrelated text, so always offer "None of these". 
 - `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` are not checked against `problems`.
 - `water_nearby` takes any text up to 10 characters: use `yes`, `no`, `not_sure`.
 
+### Live smoke test
+
+`backend/tests/test_live_db.py` checks that the backend really talks to `cropdb`: the TLS connection, the three queries above, the routes that use them and the errors -20001, -20006 and -20007. It only reads.
+
+1. Copy `env.example` to `.env` at the repo root and set `DB_USER`, `DB_PASSWORD` and `DB_DSN`. Never commit `.env`. The database access list must allow your IP ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
+2. Load the data first (steps 4, 6 and 9 of the run order). From the repo root, with Python 3.12 and `pip install -r backend/requirements.txt`, run:
+
+   ```sh
+   python -m pytest backend/tests/test_live_db.py -v --tb=short
+   ```
+
+- Without `DB_DSN` (in `.env` or the environment) the module is **skipped**, so CI stays green. With `.env` filled in, `python -m pytest backend/tests` runs it too.
+- Before pasting the output into a PR, remove any connection string, host name, IP or password. Keep `--tb=short`: the long traceback can print the settings.
+- -20007 is raised on purpose by a small block in the database, because a real one needs the embeddings removed.
+- The paraquat case expects `UNKNOWN`; change it when the restricted list is loaded (#18).
+
 ## Symptom search results (29 Nov, tomato)
 
 Right problem in the top 3 for **18 of 20** test sentences, first for 11. The test sentences were written after reading the stored descriptions, so real farmers may do worse.
@@ -163,4 +235,75 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data, the restricted list, residue results and the APEX dashboard.
+Chilli and cabbage data, the restricted list and the APEX dashboard. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+
+## Rebuilding in a new database (issue #45)
+
+Use this only on a **new, empty database**. It is a rebuild, not a restore into the existing `cropdb`: `01_tables.sql` drops tables and all their rows. Keep the old database untouched until the new one has passed every check.
+
+1. Create a new Always Free Autonomous AI Database with the settings in [SETUP.md](SETUP.md#settings), under a new name. Set an `ADMIN` password and keep it and the connection details private. Never put passwords, wallet files or DSNs in Git.
+2. Run `00_app_user.sql` as `ADMIN`, replacing `<password>` in the worksheet only. The password needs a number (the script lists the rules); a refused password also makes the two statements after it fail, so fix it and run the whole script again. Then [sign in as `CROPAPP`](#signing-in-as-cropapp).
+3. Check that you are on the new database. The next script deletes tables, so `database_name` must end in the **new** database's name. For a database called `newdbname` it looks like `<prefix>_NEWDBNAME`. A name ending in `_CROPDB` is the demo database: stop.
+
+   ```sql
+   SELECT USER, SYS_CONTEXT('USERENV', 'CON_NAME') AS database_name FROM dual;
+   ```
+
+4. Run `01_tables.sql` once, then `check_tables.sql` (13 PASS). On an empty database it still prints "dropped" for each table.
+5. On an older schema only, run `05_partner_ingredient.sql` before seeding. Skip it on a fresh schema.
+6. Run `03_seed_tomato.sql`, then `check_seed.sql` (11 PASS). The expected counts are crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
+7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (46 PASS).
+8. Run `00b_model_grants.sql` as `ADMIN` (three grants); sign out and back in as `CROPAPP`.
+9. Run `04_embeddings.sql` (the model is downloaded on the first run; 33 of 33 embeddings), then `check_symptoms.sql` (at least 16 of 20).
+10. Run `06_seed_residue.sql`, then `check_residue.sql` (9 PASS). The expected residue data is 107 samples across the three checked months and 133 detections.
+11. Run `check_rebuild.sql` for a single read-only count summary across the nine application tables (8 PASS).
+
+Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables.sql` against a database that contains data: it drops all nine tables. If any check fails, stop and investigate rather than continuing or hand-editing generated seed SQL.
+
+### What a rebuild does not bring back
+
+- **`scans` rows.** The repository seeds the reference data and residue reports only, so a fresh database starts with an empty `scans` table. If scan history must be kept, export it separately from the source database using an approved, access-controlled process and load it only after the schema is created. Do not commit an export containing photos, personal data or other operational records.
+- **Rows typed straight into Oracle** (see [Warnings](#warnings)).
+- **Extra database users.** `cropdb` also has a team member's own database user, which no script creates.
+- **Network access.** The access list and the mTLS setting are set in the Oracle console. `cropdb` has an access list: on 30 November it refused a teammate whose public address had changed ("403 IP Address Rejected") until the new address was added.
+- **Passwords and connection settings.** Choose new passwords and update `.env` wherever the backend runs.
+- **An APEX app.** None is in the repository yet; one built in a database has to be exported to be rebuilt.
+
+### Rebuild test (30 November 2026)
+
+One run, into an empty Always Free database (`cropdbscratch`) in the same account and region as `cropdb`, from the scripts in this folder.
+
+| | |
+|---|---|
+| Database version | Oracle AI Database 26ai, 23.26.4.1.0 (the same on `cropdb`) |
+| Start (database created) | 14:26:51 Mauritius time (10:26:51 UTC) |
+| End (`check_rebuild.sql` run) | 14:53:20 Mauritius time (10:53:20 UTC) |
+| Time taken | **26 min 29 s**, including pauses to check each output and one password retry. Reconnecting the app is not included |
+
+**Done by hand:** created the database in the console; chose both passwords (the first `CROPAPP` one had no number and was refused); signed in as `ADMIN` and as `CROPAPP`; opened and ran each script; signed `CROPAPP` out and in after the grants. `05_partner_ingredient.sql` was skipped. No script needed a change.
+
+| Check | Result |
+|---|---|
+| `check_tables.sql` | 13 of 13 PASS |
+| `check_seed.sql` | 11 of 11 PASS |
+| `02_advice_pkg.sql` | Compiled, no errors |
+| `check_advice.sql` | 46 of 46 PASS |
+| `04_embeddings.sql` | Model loaded from the direct link in 17 s; 33 of 33 embeddings |
+| `check_symptoms.sql` | 8 setup checks PASS; 18 of 20 in the top 3, the [same two missed](#symptom-search-results-29-nov-tomato) |
+| `check_residue.sql` | 9 of 9 PASS |
+
+| Table (`check_rebuild.sql`) | `cropdbscratch` | `cropdb` |
+|---|---|---|
+| `crops` | 1 | 1 |
+| `problems` | 17 | 17 |
+| `treatments` | 91 | 91 |
+| `symptoms` | 33 | 33 |
+| `trade_names` | 89 | 89 |
+| `substance_status` | 109 | 109 |
+| `residue_samples` | 107 | 107 |
+| `residue_detections` | 133 | 133 |
+| `scans` | 0 | 0 |
+
+Both databases also listed the same 12 valid objects (the nine tables, the `advice_pkg` package and its body, and Database Actions' own history table) and the model `ALL_MINILM_L12_V2`. Row contents and package source were not compared between the two. The [ZIP model fallback](#if-the-model-link-stops-working) was not used or tested.
+
+**Spare database.** `cropdbscratch` is kept as a spare until after the pitch on 4 December 2026. Don't delete it. It holds the data as loaded on 30 November: it gets no new scans, and later data or rule changes must be run on it too. It is in the same Oracle account as `cropdb`, so it doesn't help if the account has a problem. Before the backend can use it, its network access must be set up like `cropdb`'s (access list, mTLS not required) and `.env` updated. **Switching to it has not been tested.** Check on 3 December that it is still running.

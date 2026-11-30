@@ -3,12 +3,15 @@ import io
 import json
 from pathlib import Path
 
+import oracledb
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend import mocks
+from backend import db, mocks
+from backend import app as app_module
 from backend.app import MAX_PHOTO_BYTES, app
+from backend.tests.fake_db import oracle_error
 
 ROOT = Path(__file__).resolve().parents[2]
 LABELS = json.loads((ROOT / "ml" / "models" / "labels.json").read_text(encoding="utf-8"))
@@ -45,12 +48,12 @@ def test_a_text_file_is_refused_even_when_named_like_a_photo():
     assert upload(b"not a photo", name="leaf.jpg").status_code == 415
 
 
-@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP", "GIF", "BMP", "MPO"])
+@pytest.mark.parametrize("image_format", ["JPEG", "PNG", "WEBP", "MPO"])
 def test_photo_formats_are_accepted(image_format):
     assert upload(photo(image_format)).status_code == 200
 
 
-@pytest.mark.parametrize("image_format", ["EPS", "TIFF", "PPM"])
+@pytest.mark.parametrize("image_format", ["GIF", "BMP", "EPS", "TIFF", "PPM"])
 def test_other_image_formats_are_refused(image_format):
     assert upload(photo(image_format), name="leaf.jpg").status_code == 415
 
@@ -64,10 +67,14 @@ def test_a_huge_pixel_count_is_refused(monkeypatch):
     assert upload(photo()).status_code == 415
 
 
-@pytest.mark.parametrize("size, status", [(11 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
+@pytest.mark.parametrize("size, status", [(9 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
                                           (MAX_PHOTO_BYTES, 415)])
-def test_the_size_limit_is_ten_megabytes(size, status):
-    assert upload(b"0" * size).status_code == status
+def test_the_size_limit_is_eight_megabytes(size, status):
+    response = upload(b"0" * size)
+    assert response.status_code == status
+    if status == 413:
+        limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
+        assert response.json()["detail"] == f"The photo is larger than {limit_mb} MB."
 
 
 def test_an_unknown_crop_or_a_missing_photo_is_refused():
@@ -87,7 +94,7 @@ def test_symptoms_mock():
         assert (match["problem_id"], match["best_sentence"]) in sentences
     body["crop"] = "chilli"  # no chilli data yet: Q-19 sends the farmer to the tap list
     assert client.post("/api/symptoms", json=body).json() == {
-        "matches": [], "fallback": "tap_list", "mock": True}
+        "matches": [], "fallback": "tap_list", "mock": True, "demo": True}
 
 
 GOOD = {"problem_id": "tomato_early_blight", "tank_litres": 16, "days_to_harvest": 3,
@@ -124,7 +131,7 @@ def test_recommend_mock_values_are_the_typed_farei_rows():
 
 def test_recommend_mock_gives_no_treatment_for_a_virus():
     reply = client.post("/api/recommend", json=GOOD | {"problem_id": "tomato_mosaic_virus"}).json()
-    assert reply == {"treatments": [], "advice": None, "mock": True}
+    assert reply == {"treatments": [], "advice": None, "mock": True, "demo": True}
 
 
 @pytest.mark.parametrize("change", [{"days_to_harvest": 0}, {"days_to_harvest": 1},
@@ -152,3 +159,212 @@ def test_check_product_mock():
     assert [row["status"] for row in other] == ["UNKNOWN"]
     assert client.get("/api/check-product", params={"q": "ab"}).json()["matches"] == []
     assert client.get("/api/check-product").status_code == 422
+
+
+# --- health --------------------------------------------------------------------------------
+
+def test_health_without_a_pool_says_mock():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "mock"}
+
+
+def test_health_with_a_working_pool_says_ok(live, pool):
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "ok"}
+    assert pool.calls == [("SELECT 1 FROM dual", {})]
+    assert pool.acquired == pool.released == 1
+
+
+@pytest.mark.parametrize("error", [oracle_error(12541),
+                                   oracledb.InterfaceError("secret-dsn: pool is closed"),
+                                   OSError("secret-dsn: no route to host")])
+def test_health_with_a_pool_that_fails_on_acquire_says_down(live, pool, error):
+    pool.acquire_error = error
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "down"}  # and no error text
+
+
+def test_health_with_a_failing_query_says_down_and_frees_the_connection(live, pool):
+    pool.answers[db.PING] = oracle_error(3113)  # the connection broke
+    response = live.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "ok", "database": "down"}
+    assert pool.acquired == pool.released == 1
+
+
+def test_pwa_files_have_installable_content_types(tmp_path, monkeypatch):
+    (tmp_path / "manifest.webmanifest").write_text('{"name":"test"}', encoding="utf-8")
+    (tmp_path / "sw.js").write_text("// test worker", encoding="utf-8")
+    monkeypatch.setattr(app_module, "FRONTEND", tmp_path)
+
+    manifest = client.get("/manifest.webmanifest")
+    worker = client.get("/sw.js")
+
+    assert manifest.status_code == 200
+    assert manifest.headers["content-type"].startswith("application/manifest+json")
+    assert worker.status_code == 200
+    assert worker.headers["content-type"].startswith("text/javascript")
+    assert worker.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/manifest.webmanifest", "/sw.js"])
+def test_pwa_files_return_404_before_frontend_build(path, tmp_path, monkeypatch):
+    monkeypatch.setattr(app_module, "FRONTEND", tmp_path)
+
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "The frontend PWA has not been built."}
+
+
+
+# --- production safety ---------------------------------------------------------------------
+
+def test_production_refuses_to_start_without_database_settings(monkeypatch):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    for name in app_module.db.SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("APP_ENV", "production")
+
+    with pytest.raises(RuntimeError, match="Production startup blocked: database settings missing or incomplete"):
+        with TestClient(app):
+            pass
+
+
+def test_production_refuses_to_start_with_partial_database_settings(monkeypatch):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DB_USER", "configured-user")
+    monkeypatch.delenv("DB_PASSWORD", raising=False)
+    monkeypatch.delenv("DB_DSN", raising=False)
+
+    with pytest.raises(RuntimeError, match="Production startup blocked: database settings missing or incomplete"):
+        with TestClient(app):
+            pass
+
+
+def test_production_refuses_to_start_without_model_files(monkeypatch, tmp_path):
+    monkeypatch.setattr(app_module.db, "load_env_file", lambda: None)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setattr(app_module.db, "settings", lambda: object())
+    monkeypatch.setattr(app_module, "MODEL_DIR", tmp_path)
+    monkeypatch.setattr(
+        app_module.db, "create_pool",
+        lambda config: pytest.fail("The pool must not be created without model files"),
+    )
+
+    with pytest.raises(RuntimeError, match="Production startup blocked: required photo model files missing"):
+        with TestClient(app):
+            pass
+
+
+def test_cors_allows_only_configured_origins(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://farmer.example, http://localhost:5173")
+
+    allowed = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://farmer.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    denied = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "https://farmer.example"
+    assert denied.status_code == 400
+
+
+def test_photo_endpoint_limits_each_ip_to_30_requests_per_minute_and_keeps_cors(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://farmer.example")
+    monkeypatch.setattr(app_module, "diagnose", lambda data, crop: [])
+    monkeypatch.setattr(app.state, "rate_limiter", app_module.RateLimiter(30), raising=False)
+
+    for _ in range(30):
+        response = client.post(
+            "/api/diagnose",
+            files={"photo": ("leaf.jpg", photo())},
+            data={"crop": "tomato"},
+            headers={"Origin": "https://farmer.example"},
+        )
+        assert response.status_code == 200
+
+    response = client.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"Origin": "https://farmer.example"},
+    )
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "60"
+    assert response.headers["access-control-allow-origin"] == "https://farmer.example"
+
+
+def test_photo_rate_limit_uses_forwarded_ip_only_from_trusted_proxy(monkeypatch):
+    monkeypatch.setenv("TRUSTED_PROXY_IPS", "127.0.0.1,::1")
+    monkeypatch.setattr(app_module, "diagnose", lambda data, crop: [])
+    monkeypatch.setattr(app.state, "rate_limiter", app_module.RateLimiter(1), raising=False)
+    proxy = TestClient(app, client=("127.0.0.1", 8080))
+
+    def proxy_upload(forwarded_for):
+        return proxy.post(
+            "/api/diagnose",
+            files={"photo": ("leaf.jpg", photo())},
+            data={"crop": "tomato"},
+            headers={"X-Forwarded-For": forwarded_for},
+        )
+
+    assert proxy_upload("198.51.100.10").status_code == 200
+    assert proxy_upload("198.51.100.11").status_code == 200
+    assert proxy_upload("198.51.100.10").status_code == 429
+
+    # A direct, untrusted peer cannot choose its rate-limit key via a forged header.
+    direct = TestClient(app, client=("203.0.113.9", 8080))
+    assert direct.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"X-Forwarded-For": "198.51.100.99"},
+    ).status_code == 200
+    assert direct.post(
+        "/api/diagnose",
+        files={"photo": ("leaf.jpg", photo())},
+        data={"crop": "tomato"},
+        headers={"X-Forwarded-For": "198.51.100.98"},
+    ).status_code == 429
+
+
+def test_trusted_proxy_settings_require_exact_ip_addresses():
+    settings = app_module.get_settings({"TRUSTED_PROXY_IPS": "127.0.0.1, ::1"})
+    assert settings.trusted_proxy_ips == frozenset({"127.0.0.1", "::1"})
+
+    with pytest.raises(RuntimeError, match="TRUSTED_PROXY_IPS must contain exact IP addresses"):
+        app_module.get_settings({"TRUSTED_PROXY_IPS": "localhost"})
+
+
+
+def test_unset_app_env_defaults_to_production():
+    assert app_module.get_settings({}).app_env == "production"
+
+
+def test_development_mock_replies_are_marked_as_demo(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setattr(app.state, "pool", None, raising=False)
+
+    replies = [
+        client.post("/api/symptoms", json={"crop": "tomato", "text": "white flies"}).json(),
+        client.post("/api/symptoms", json={"crop": "chilli", "text": "curled leaves"}).json(),
+        client.post("/api/recommend", json=GOOD).json(),
+        client.get("/api/check-product", params={"q": "lindane"}).json(),
+    ]
+
+    assert all(reply.get("mock") is True and reply.get("demo") is True for reply in replies)

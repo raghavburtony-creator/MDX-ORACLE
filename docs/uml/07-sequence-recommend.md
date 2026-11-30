@@ -15,25 +15,32 @@ sequenceDiagram
   participant S as Screens
   participant B as Backend
   participant D as advice_pkg
-  F->>S: three taps (tank, days to harvest, water within 16 m)
-  S->>B: POST /api/recommend (problem_id, tank litres, days, water)
-  B->>D: allowed_treatments(:problem_id, :days, :water, :litres), bind variables, one pooled connection
-  D->>D: hide banned and phased-out, flag restricted
-  D->>D: hide products whose wait before harvest is longer
-  D->>D: biological first if water is yes or not sure
-  D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
-  B->>D: problems.non_chem_advice for the problem
-  D-->>B: advice text or empty
-  alt error -20001 to -20004
-    B-->>S: 422
-  else no rows (virus, healthy, leaf mould, Septoria, target spot)
-    B-->>S: no treatments, advice
-    S-->>F: no-pesticide advice
-  else nothing left
-    B-->>S: no safe option
-    S-->>F: "No safe option in our data. Contact FAREI."
-  else
-    B-->>S: treatments, amounts, waiting times, FAREI page, advice
-    S-->>F: one product, the rest behind "More options"
+  F->>S: confirms a problem
+  alt healthy
+    S-->>F: "No spray needed." (local; no API request)
+  else no FAREI treatment
+    S-->>F: "No FAREI treatment listed. Contact FAREI." (local; no API request)
+  else virus
+    S->>B: POST /api/recommend (neutral required fields; advice lookup only)
+    B->>D: read problems.non_chem_advice
+    D-->>B: authoritative non-chemical advice or empty
+    alt advice available
+      B-->>S: advice
+      S-->>F: advice only; no spray
+    else request fails or advice is empty
+      B-->>S: error or empty advice
+      S-->>F: "Contact FAREI for non-chemical steps." + "Start again"
+    end
+  else sprayable problem
+    S-->>F: show three taps
+    F->>S: tank, days to harvest, water within 16 m
+    S->>B: POST /api/recommend (problem_id, tank litres, days, water)
+    B->>D: allowed_treatments(:problem_id, :days, :water, :litres), bind variables, one pooled connection
+    D->>D: hide banned and phased-out, flag restricted
+    D->>D: hide products whose wait before harvest is longer
+    D->>D: biological first if water is yes or not sure
+    D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank
+    B-->>S: allowed and hidden treatment rows
+    S-->>F: show farmer-visible choices only; never count hidden rows
   end
 ```

@@ -1,6 +1,6 @@
 # Data files
 
-Typed on 29 Nov 2026 by an AI coding agent. **Only the early blight and whitefly treatments have been checked by a person** (see below). Don't show other doses to farmers or quote them in the pitch until the checklist below is signed.
+Typed on 29 Nov 2026 by an AI coding agent (residue results: see [below](#residue-results)). **Only the early blight and whitefly treatments have been checked by a person** (see below). Don't show other doses to farmers or quote them in the pitch until the checklist below is signed.
 
 | File | Rows | Source |
 |---|---|---|
@@ -10,12 +10,14 @@ Typed on 29 Nov 2026 by an AI coding agent. **Only the early blight and whitefly
 | `symptoms.csv` | 33 | University, government and Pacific island fact sheets, one link per row (not FAREI) |
 | `trade_names.csv` | 89 | FAREI p.446-450 (products with a tomato chemical, plus "Match 240 EC") |
 | `substance_status.csv` | 73 printed banned entries (74 chemicals: two entries name two each, one is listed twice) and 25 phase-out chemicals, plus 10 other spellings (109 rows) | [Banned list](https://health.uct.ac.za/sites/default/files/media/documents/mauritius_-_banned_pesticides_in_mauritius_as_per_the_dangerous_chemicals_control_act_2004_2015__0.pdf) and [phase-out list](https://health.uct.ac.za/sites/default/files/media/documents/mauritus_hhp_list_of_agricultural_chemicals_being_phased_out_by_the_dccb_0.pdf), SAPReF copies |
+| `residue_samples.csv` | 107 (one per sample, with or without a pesticide) | Pesticides Regulatory Office reports: [Oct 2025](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202025/Website%20%20REPORT%20PRA%20results%20OCT%202025.pdf), [May 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May%202026_updated_08_09_2026.pdf), [June 2026](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf) |
+| `residue_detections.csv` | 133 (one per pesticide found) | Same reports |
 
 FAREI means the [Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf). PDF page = printed page + 7. The PDFs are not stored in this repo.
 
 Page numbers in the data: only `crops` (`farei_page`) and `treatments` (`source_page`) have a page column. `problems` and `trade_names` rows have none; their pages are the ranges in the table above.
 
-To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` updated.
+To change data: edit the CSV, run `python db/make_seed.py`, run `python -m pytest db/tests`, then run `db/03_seed_tomato.sql` again. A change in row counts also needs `db/check_seed.sql` and `db/check_rebuild.sql` updated. For the residue files, run `db/06_seed_residue.sql` instead and update `db/check_residue.sql` (and `db/check_rebuild.sql` if the counts change).
 
 ## Checklist for the data checker
 Compare every row with the PDF page, then sign.
@@ -31,9 +33,13 @@ Compare every row with the PDF page, then sign.
 | 446-450 | Trade names and chemical families | 89 | | |
 | Legal lists | Every name and status | 109 | | |
 | Symptoms | Each sentence against its link in `symptoms.csv` | 33 | | |
+| Residue Oct 2025 | Every sample and pesticide against the report | 29 + 14 | | |
+| Residue May 2026 | Every sample and pesticide against the report | 34 + 53 | | |
+| Residue June 2026 | Every sample and pesticide against the report | 44 + 66 | | |
 
 ### Checked so far
 - **Dhruv, 29 Nov 2026:** the 4 early blight and 11 whitefly treatment rows (product, amount, re-entry hours, harvest wait; p.430, 432, 435, 436), compared by eye with the PDF. Acetamiprid confirmed on the phase-out list. Other rows on those pages are not covered.
+- **Dhruv, 29 Nov 2026:** the 8 residue results above the legal limit (crop, place, pesticide, amount, limit), compared by eye with the reports: Oct 2025 lemon (imported); May 2026 Brede Tom Pouce at Gros Cailloux (p.6); June 2026 chilli at Calodyne (p.3), chilli at Triolet (p.5), pineapple and ladyfinger (p.6), chilli at Morc St Andre (p.9), cabbage (p.10). No difference found. Other residue rows are not covered.
 
 ## Partner products
 
@@ -63,6 +69,29 @@ Points for the checker:
 - Thrips: the first sentence comes from a page about western flower and onion thrips, not FAREI's *Ceratothripoides brunneus*; the second comes from a page that covers it.
 - Cutworm: the page covers cutworms in general, not only FAREI's *Agrotis ipsilon*.
 
+## Residue results
+
+Three monthly reports of the Pesticides Regulatory Office, read on 29 Nov 2026 by an AI coding agent. **A person has checked only the 8 results above the limit** (see [Checked so far](#checked-so-far)); the other rows are unchecked. On that day the Ministry site listed no report after June 2026, and none between Oct 2025 and May 2026, so the three months are not consecutive.
+
+| Month | Samples | Nothing found | Above the limit | Not recommended | Pesticide rows |
+|---|---|---|---|---|---|
+| 2025-10 | 29 | 21 | 1 | 4 | 14 |
+| 2026-05 | 34 | 16 | 1 | 14 | 53 |
+| 2026-06 | 44 | 15 | 6 | 20 | 66 |
+
+Samples, "above the limit" and "not recommended" equal the totals printed on each report. "Nothing found" and the pesticide rows were counted from the report tables.
+
+How they are typed:
+- `sample_id` counts through a month's tables in the order printed (the reports restart numbering in each table). `source_url` stays in the CSV.
+- "NR" in the limit column: `mrl_mgkg` empty, `not_recommended` Y. "(Excess)" next to the amount or the limit: `above_limit` Y. Nothing else sets a flag.
+- Imported samples have no locality.
+- Crop names: capitals, spacing, accents and one spelling per crop (for example the five "Chinese white cabbage (Brede ...)" kinds), so the dashboard can group them. The June report's asterisk (analysed by an overseas laboratory) is dropped. Names that may be the same plant (Papaya and Pawpaw) stay as printed.
+- Localities: accents removed; "Orchard located at: Barlow" is Barlow, "Riv du Rempart" is Riviere du Rempart, "St-Pierre" is St Pierre. Other spellings stay as printed.
+- Pesticide typing slips in the reports corrected: Chlofenapyr, Tebunoconazole and Thiamethoxan (to Chlorfenapyr, Tebuconazole, Thiamethoxam); "Lambda-Cyhalothrin" and "Thiophanate methyl" written one way.
+
+Questions for the data checker:
+1. **June, zucchini, Belle Rive:** metalaxyl 0.012 against a limit of 0.01, but the report does not mark it as excess and does not count it in its 6. Typed `above_limit` N, as the report has it.
+
 ## Changes made to the legal lists
 - Added 29 Nov, so a typed product check finds them: 10 spellings printed on the lists (D.D.T, PCP, Toxafene, Campheclor, Kadetrine, Metoxychlor, Monocroptophos, Imadachloprid, Friponil, Thiodicard). Their `list_name` ends "Other spelling of ...". Don't count rows as chemicals: the banned list has 73 printed entries.
 - Spellings corrected: Camphechlor, Monocrotophos, Methoxychlor, Kadethrin, Imidacloprid, Fipronil, Thiodicarb.
@@ -72,7 +101,7 @@ Points for the checker:
 - `list_date` is empty: neither list prints a date.
 
 ## Not loaded
-- Chilli, cabbage, MCAF restricted products and residue reports.
+- Chilli, cabbage and MCAF restricted products. Residue reports for other months.
 - Tomato anthracnose, powdery mildew, Stemphylium, bacterial canker and fruit fly (not among the app's problems), except where FAREI shares a row with bacterial spot.
 - Late blight's weekly prevention schedule, and the weedkiller.
 - Risk weeks: FAREI shows risk periods as month bars; they were not converted.

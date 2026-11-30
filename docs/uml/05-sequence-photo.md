@@ -17,14 +17,22 @@ sequenceDiagram
   participant M as diagnose()
   F->>S: take or upload a leaf photo
   S->>B: POST /api/diagnose (photo, crop)
-  B->>B: refuse over 10 MB (413) and non-photos (415)
-  B->>M: diagnose(photo_bytes, crop)
-  M-->>B: up to 3 problem_id with confidence, or empty
-  alt empty list
-    B-->>S: suggestions: [] (no photo model for this crop)
-    S-->>F: describe it instead
-  else suggestions
-    B-->>S: suggestions: [problem_id, confidence]
-    S-->>F: confirm screen, "Not sure" warning below 75%
+  B->>B: resolve client IP; trust X-Forwarded-For only from TRUSTED_PROXY_IPS
+  B->>B: enforce 30 photo requests per client IP in 60 seconds
+  alt rate limit exceeded
+    B-->>S: 429 Too Many Requests (Retry-After: 60)
+    S-->>F: try again in a minute
+  else within rate limit
+    B->>B: refuse over 8 MB (413) and non-JPEG/PNG/WebP photos (415)
+    B->>M: diagnose(photo_bytes, crop)
+    M-->>B: current: up to 3 problem_id + confidence, or empty
+    Note over M,B: D-34 state field and margin gate are planned under #60; not present in the current response
+    alt empty list
+      B-->>S: suggestions: [] (no photo model for this crop)
+      S-->>F: describe it instead
+    else suggestions
+      B-->>S: suggestions: [problem_id, confidence]
+      S-->>F: current: confirm screen, "Not sure" below 75%; target #72 adds Possible issue / state-specific copy
+    end
   end
 ```

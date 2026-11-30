@@ -3,7 +3,7 @@
 **At a glance**
 
 - **What it is:** Index of the architecture spec: every A-section and the fragment that holds it.
-- **In plain words:** A1 fixes what we build and A3 is the official flow; the other sections describe one part each (AI, database, requests, screens, cloud, tests, plan).
+- **In plain words:** A1 fixes the prototype and platform boundary, A3 is the official farmer flow, and A21 defines the governed platform expansion around it.
 - **Related files:** [docs/overview.md](../overview.md) · [docs/README.md](../README.md) · [UML](../uml/README.md) · [Decision log](../decisions/README.md)
 
 ```mermaid
@@ -12,12 +12,14 @@ flowchart LR
   A3 --> AI["A4 photo AI, A5 text AI"]
   A3 --> DB["A6 tables, A7 rules, A13 dose"]
   DB --> API["A8 requests"]
-  API --> UI["A9 screens"]
-  DB --> DASH["A10 APEX"]
+  API --> UI["A9 screens, A20 design language"]
+  DB --> DASH["A10 seven-page APEX"]
+  DB --> EXP["A21 governed platform"]
+  EXP --> DASH
   API --> OPS["A11 deploy, A12 security, A14 tests"]
 ```
 
-The **technical design and the official app flow**. Updated 28 Nov 2026. Pitch: 4 Dec 2026. Team of 5. Research (data sources, rules, evidence) is in [research/](../research/README.md); who builds what is in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16).
+The **technical design and the official app flow**. Updated 30 Nov 2026. Pitch: 4 Dec 2026. The wider platform roadmap is in A21; its capabilities are planned work until their tickets are implemented and tested. Team of 5. Research (data sources, rules, evidence) is in [research/](../research/README.md); who builds what is in [plan.md](plan.md) (A15) and [roles.md](roles.md) (A16).
 
 **Photo AI is core.** We trained our own model (see [photo-ai.md](photo-ai.md), A4). Typed symptoms cover pests and act as the backup.
 
@@ -59,6 +61,8 @@ Load only the fragment you need. "Architecture spec §7" means `A7`. The decisio
 | [build-steps.md](build-steps.md) | A17–A17.6 | you draft GitHub issues for the build |
 | [risks.md](risks.md) | A18–A18.1 | you check a risk, a fallback or a **[verify]** item |
 | [glossary.md](glossary.md) | A19 | you meet an unfamiliar farming term |
+| [design-language.md](design-language.md) | A20 | you build or review a farmer-facing component or screen |
+| [expansion.md](expansion.md) | A21–A21.13 | you work on provenance, farm/field data, Spatial, ingestion, knowledge, analytics, APEX roles, environmental context or farmer report follow-up |
 
 ## Section map
 
@@ -114,3 +118,18 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A18 | Risks | [risks.md](risks.md#a18-risks) |
 | A18.1 | Items marked [verify] | [risks.md](risks.md#a181-items-marked-verify) |
 | A19 | Key terms | [glossary.md](glossary.md#a19-key-terms) |
+| A20 | Farmer app design language | [design-language.md](design-language.md#a20-farmer-app-design-language) |
+| A21 | Platform expansion | [expansion.md](expansion.md#a21-platform-expansion) |
+| A21.1 | Provenance and verification | [expansion.md](expansion.md#a211-provenance-and-verification) |
+| A21.2 | Farm and field model | [expansion.md](expansion.md#a212-farm-and-field-model) |
+| A21.3 | Spatial data and location precision | [expansion.md](expansion.md#a213-spatial-data-and-location-precision) |
+| A21.4 | Knowledge corpus and Vector Search | [expansion.md](expansion.md#a214-knowledge-corpus-and-vector-search) |
+| A21.5 | Officer knowledge assistant | [expansion.md](expansion.md#a215-officer-knowledge-assistant) |
+| A21.6 | Natural-language analytics | [expansion.md](expansion.md#a216-natural-language-analytics) |
+| A21.7 | Staged data ingestion | [expansion.md](expansion.md#a217-staged-data-ingestion) |
+| A21.8 | Data quality and drill-down | [expansion.md](expansion.md#a218-data-quality-and-drill-down) |
+| A21.9 | APEX officer application | [expansion.md](expansion.md#a219-apex-officer-application) |
+| A21.10 | Environmental data as context only | [expansion.md](expansion.md#a2110-environmental-data-as-context-only) |
+| A21.11 | Security, roles and production behaviour | [expansion.md](expansion.md#a2111-security-roles-and-production-behaviour) |
+| A21.12 | Photo AI states and evaluation | [expansion.md](expansion.md#a2112-photo-ai-states-and-evaluation) |
+| A21.13 | Farmer app shell and report follow-up | [expansion.md](expansion.md#a2113-farmer-app-shell-and-report-follow-up) |

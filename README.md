@@ -1,19 +1,21 @@
 # MDX-ORACLE
 
-A crop and pesticide app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's pesticide test results on an Oracle APEX dashboard.
+A crop and pesticide decision-support app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. The wider platform roadmap adds provenance, protected farmer reports, Spatial aggregation and an authenticated APEX officer application; those capabilities are specified in [A21](docs/architecture/expansion.md) and are not claimed as deployed.
 
-> **Status (29 Nov 2026):** the photo AI is trained and tested on a laptop. A first backend is in place; the database connection, screens, deployment and dashboard are being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
+> **Status (30 Nov 2026):** the photo AI, FastAPI backend and first TypeScript farmer screens are in place. The installable PWA shell works locally; the live HTTPS deployment, complete result screen and dashboard are still being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
 ## How it works
 
 1. **Choose a crop:** tomato, chilli or cabbage.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
-3. **Confirm:** pick one of up to 3 suggestions. Below 75% sure, the app says "Not sure".
+3. **Confirm:** pick one of up to 3 suggestions. The current code warns "Not sure" below 75%. Explicit SUPPORTED / LOW_CONFIDENCE / AMBIGUOUS / UNSUPPORTED states are planned in #60; the screen wording is planned in #72.
 4. **Three taps:** tank size, days to harvest, water within 16 m.
 5. **Safety checks in the database:** banned and phased-out products are hidden, with the reason; products needing a longer wait before harvest are hidden; near water, natural products come first.
 6. **Result:** FAREI's treatment, the amount per tank, the waiting times, safety steps and the FAREI page number.
 
 Also: **Check my product** (banned, phasing out, restricted, recommended or unknown) and the **officer dashboard** in APEX. The full flow: [user-flow.md](docs/architecture/user-flow.md) (A3) and [the diagram](docs/uml/08-activity-farmer-flow.md).
+
+**Planned farmer-app shell (D-35, #77–#82):** Home, Report, My Reports and Help. Report keeps the flow above unchanged. My Reports lets a farmer follow their own report and reply only when an officer requests more information. The prototype uses a random key on the phone rather than an account; these additions are planned work, not claims about the current build.
 
 **AI only names the problem.** Every product, dose and waiting time comes from rows typed from the FAREI Guide Agricole 2019 PDF, each with its page number.
 
@@ -31,17 +33,17 @@ More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/res
 
 ## Photo AI results
 
-Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. Details and limits: [ml/README.md](ml/README.md).
+Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. The current API returns confidence scores only; explicit photo states and held-out evaluation are planned in #60, with farmer-facing wording in #72. Details and limits: [ml/README.md](ml/README.md).
 
 ## Repo map
 
 | Path | What |
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
-| [ml/](ml/README.md) | Photo AI: `diagnose()`, training, tests, the trained model |
+| [ml/](ml/README.md) | Photo AI: `diagnose()` currently returns ranked confidence scores; state field is planned in #60 |
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
-| `backend/` | The FastAPI app: photo diagnosis works; the other three requests return made-up replies |
-| `frontend/` | To come: the TypeScript screens |
+| `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
+| `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
 | `deploy/` | Server setup: the setup script, the systemd service and the Caddy settings |
 | `apex/` | To come: the exported APEX app |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
@@ -68,7 +70,23 @@ python -m pytest backend/tests
 uvicorn backend.app:app --reload   # then open http://127.0.0.1:8000/docs
 ```
 
-The screens steps are added here when that code lands.
+**Frontend** (Node 22), from `frontend/`:
+
+```sh
+npm ci
+npm run dev          # local Vite server
+npm run lint
+npm run build        # writes the PWA and service worker to frontend/dist
+npm test
+npm run test:design
+```
+
+Set `VITE_API_MODE=mock` for the frontend-only mock client. Copy `env.example` to `.env`
+at the repository root before starting Vite or running the build. The optional public
+`VITE_APEX_OFFICER_URL` is read from that root file **at build time** to show the
+officer-dashboard footer link; changing it requires another `npm run build`. After the
+build, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside localhost
+needs HTTPS.
 
 ## Deploy
 

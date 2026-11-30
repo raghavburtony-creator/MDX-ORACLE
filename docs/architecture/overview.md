@@ -1,18 +1,20 @@
 # What we build and how it fits together
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06](../decisions/scope.md), [D-07, D-08](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [plan.md](plan.md) (A15)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A1–A2.2 · **Implements:** [D-01 to D-06, D-27 to D-29](../decisions/scope.md), [D-07, D-08, D-30, D-33](../decisions/stack.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [expansion.md](expansion.md) (A21), [plan.md](plan.md) (A15)
 
 **At a glance**
 
-- **What it is:** What we build (A1) and how the parts fit together (A2).
-- **In plain words:** A farmer's phone talks to a small Python server on Oracle Cloud; the server runs the photo AI and asks the Oracle database, which holds all data and rules. Officers see an APEX dashboard on the same database.
-- **Related files:** [user-flow.md (A3)](user-flow.md) · [plan.md (A15)](plan.md) · [decisions: scope](../decisions/scope.md) · [decisions: stack](../decisions/stack.md) · [uml/02 components](../uml/02-components.md) · [uml/03 deployment](../uml/03-deployment.md)
+- **What it is:** The prototype and wider target platform (A1), and how the parts fit together (A2).
+- **In plain words:** The farmer prototype and officer platform share a FastAPI and Oracle core, with governed sources, protected reports, locality analysis and controlled APEX/AI tools.
+- **Related files:** [user-flow.md (A3)](user-flow.md) · [expansion.md (A21)](expansion.md) · [plan.md (A15)](plan.md) · [decisions: scope](../decisions/scope.md) · [decisions: stack](../decisions/stack.md) · [uml/02 components](../uml/02-components.md) · [uml/03 deployment](../uml/03-deployment.md)
 
 ```mermaid
 flowchart LR
-  P["Farmer phone: TypeScript screens"] --> V["OCI VM: FastAPI + photo model"]
-  V --> DB["Autonomous AI Database cropdb: tables, advice_pkg, Vector Search"]
-  O["Officer"] --> APEX["APEX dashboard"]
+  P["Farmer phone: installable TypeScript PWA"] --> V["OCI VM: FastAPI + photo model"]
+  V --> DB["Autonomous AI Database: governed tables, views, advice_pkg, Vector Search"]
+  DB --> STORE["Private Object Storage: report photos"]
+  DB --> KNOW["Knowledge + read-only analytics"]
+  O["Authenticated officer"] --> APEX["Seven-page APEX app"]
   APEX --> DB
 ```
 
@@ -41,6 +43,8 @@ Agreed 28 Nov 2026. Every other document follows this list.
 **No crop age question.** FAREI's weekly schedules for tomato late blight (p.435-436) and chilli anthracnose (p.371-372) are for prevention on healthy plants. Our farmer already sees the disease, so:
 - Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.
 - Chilli anthracnose: FAREI has no rows for a disease already there and says a visible attack is hard to control (p.372, note 2). Show its hygiene steps and "Contact FAREI".
+
+**Platform expansion:** A21 adds provenance and verification, farm/field history, locality-level Spatial analysis, farmer reports and review, a separate knowledge corpus, a cited officer assistant, constrained natural-language analytics, data-quality drill-down and weather context. These capabilities are planned in issue #56 and do not widen the 4 December prototype acceptance scope in A1.1.
 
 **Background (checked 26 Nov 2026):** in UK South (London), OCI Generative AI image models are dedicated-cluster only, which bills every hour ([models by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm)). This is one reason we run our own small model on our server.
 
@@ -90,12 +94,12 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 | Part | Technology | Job |
 |---|---|---|
-| Farmer web app | TypeScript, mobile first, served by the backend | The screens |
+| Farmer web app | Installable TypeScript PWA, mobile first, served by the backend | The screens, home-screen installation and an offline shell that never caches advice |
 | Backend API | Python + FastAPI + `python-oracledb` (thin mode) | Receives requests, runs the photo AI, calls the database |
 | Database | Autonomous AI Database 26ai (Serverless, Always Free) | All data and logic: tables, Vector Search, PL/SQL |
-| Text AI | Oracle's in-database ONNX model `all_MiniLM_L12_v2`, loaded with `DBMS_VECTOR.LOAD_ONNX_MODEL` and called with `VECTOR_EMBEDDING` (English) | Matches typed symptoms to descriptions |
+| Text AI | Oracle's in-database ONNX model `all_MiniLM_L12_v2`, loaded with `DBMS_VECTOR.LOAD_ONNX_MODEL` and called with `VECTOR_EMBEDDING` (English) | Matches typed symptoms and, separately, approved knowledge chunks |
 | Photo AI | `ml/diagnose.py` with `onnxruntime` | Suggests leaf problems from a photo |
-| Photo storage | OCI Object Storage, private bucket (only if time allows) | Keeps uploaded photos |
+| Photo storage | OCI Object Storage, private bucket | Stores report photos through the backend storage interface; no public objects |
 | Hosting | One Compute VM (Ubuntu, Always Free), Caddy for HTTPS | Public link for judges |
 | Officer dashboard | Oracle APEX in the same database | Residue results |
 | Code | GitHub repo | Required for submission |

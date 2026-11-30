@@ -11,3 +11,7 @@ AGENTS.override.md
 
 # Python cache
 __pycache__/
+
+# Frontend build output and installed packages
+frontend/node_modules/
+frontend/dist/

@@ -12,7 +12,9 @@
 ```mermaid
 flowchart LR
   farmer([Farmer])
-  officer([Officer])
+  officer([OFFICER])
+  reviewer([DATA_REVIEWER])
+  admin([ADMIN])
   subgraph app[Crop and pesticide app]
     crop[Choose a crop]
     photo[Photograph a leaf]
@@ -21,13 +23,28 @@ flowchart LR
     taps[Answer three taps]
     result[See treatment, amount per tank, waiting times]
     check[Check my product]
+    report[Send farmer report]
+    history[See own report history]
   end
-  subgraph apex[APEX dashboard]
-    residue[See Ministry residue results]
+  subgraph apex[Authenticated APEX officer app]
+    residue[Explore monitoring]
+    map[Explore locality aggregates]
+    review[Review farmer reports]
+    sources[Check source registry]
+    dq[Drill into data quality]
+    knowledge[Search knowledge and ask cited questions]
   end
   farmer --> crop --> photo --> confirm
   crop --> type --> confirm
   confirm --> taps --> result
   farmer --> check
+  farmer --> report --> history
   officer --> residue
+  officer --> review
+  reviewer --> sources
+  reviewer --> dq
+  admin --> residue
+  admin --> sources
+  officer --> map
+  officer --> knowledge
 ```

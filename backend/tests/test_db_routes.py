@@ -3,12 +3,16 @@
 The live check against cropdb is #34 (backend/tests/test_live_db.py).
 """
 
+import logging
+import socket
+
 import pytest
 from fastapi.testclient import TestClient
 
 from backend import db
 from backend.app import app
-from backend.tests.fake_db import PRODUCT_COLUMNS, SYMPTOM_COLUMNS, csv_rows, oracle_error
+from backend.tests.fake_db import (PRODUCT_COLUMNS, SYMPTOM_COLUMNS, csv_rows, driver_error,
+                                   oracle_error)
 
 WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato plants"
 
@@ -99,10 +103,122 @@ def test_symptoms_crop_not_loaded_falls_back_to_the_tap_list(live, pool):
 
 
 def test_another_database_error_is_a_server_error_and_frees_the_connection(live, pool):
-    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(12541)  # e.g. cannot reach the database
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(942)  # a SQL error, not an outage
     response = live.post("/api/symptoms", json={"crop": "tomato", "text": WHITEFLY_TEXT})
     assert response.status_code == 500
     assert pool.acquired == pool.released == 1
+
+
+# --- database not reachable (#42) ----------------------------------------------------------
+
+DOWN = {"detail": "Database not reachable. Please try again."}
+SYMPTOMS = ("post", "/api/symptoms", {"json": {"crop": "tomato", "text": WHITEFLY_TEXT}})
+RECOMMEND = ("post", "/api/recommend", {"json": {
+    "problem_id": "tomato_early_blight", "tank_litres": 16, "days_to_harvest": 3,
+    "water_nearby": "no"}})
+CHECK = ("get", "/api/check-product", {"params": {"q": "lindane"}})
+
+
+@pytest.mark.parametrize("route", [SYMPTOMS, RECOMMEND, CHECK])
+@pytest.mark.parametrize("error", [driver_error("DPY-4005"), driver_error("DPY-6005"),
+                                   driver_error("DPY-6000"), driver_error("DPY-4011"),
+                                   oracle_error(12541), oracle_error(3113)])
+def test_unreachable_database_gives_503_on_every_route(live, pool, route, error):
+    method, url, kwargs = route
+    pool.acquire_error = error  # the pool cannot give a connection
+    response = getattr(live, method)(url, **kwargs)
+    assert response.status_code == 503
+    assert response.json() == DOWN  # nothing from the error: no DSN, user or traceback
+
+
+def test_a_connection_lost_during_a_query_is_also_503(live, pool):
+    pool.answers[db.MATCH_SYMPTOMS] = driver_error("DPY-4011")
+    response = live.post(SYMPTOMS[1], **SYMPTOMS[2])
+    assert response.status_code == 503 and response.json() == DOWN
+    assert pool.acquired == pool.released == 1
+
+
+def test_sql_errors_are_not_turned_into_503(live, pool):
+    pool.answers[db.ALLOWED_TREATMENTS] = oracle_error(20001)
+    response = live.post(RECOMMEND[1], **RECOMMEND[2])
+    assert response.status_code == 422 and response.json() == {"detail": "Unknown problem."}
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20007)
+    response = live.post(SYMPTOMS[1], **SYMPTOMS[2])
+    assert response.status_code == 200 and response.json()["fallback"] == "tap_list"
+
+
+def test_is_unreachable_only_for_connection_failures():
+    for error in (driver_error("DPY-4005"), driver_error("DPY-6001"), oracle_error(12203)):
+        assert db.is_unreachable(error)
+    for code in (*range(20001, 20008), 942):
+        assert not db.is_unreachable(oracle_error(code))
+    assert not db.is_unreachable(driver_error("DPY-2001"))
+
+
+# --- failed host name lookup and the outage log (#55) --------------------------------------
+
+# Stands in for the DSN, host, user and password a driver message could hold.
+SECRET = "secret-user/secret-password@secret-host.invalid:1522/secret_service"
+
+
+def secret_driver_error(full_code):
+    error = driver_error(full_code)
+    error.args[0].message = f"{full_code}: cannot connect to {SECRET}"
+    return error
+
+
+def secret_oracle_error(code):
+    error = oracle_error(code)
+    error.args[0].message = f"ORA-{code:05d}: cannot connect to {SECRET}"
+    return error
+
+
+def warnings_in(caplog):
+    return [record for record in caplog.records if record.levelno >= logging.WARNING]
+
+
+@pytest.mark.parametrize("route", [SYMPTOMS, RECOMMEND, CHECK])
+@pytest.mark.parametrize("error, code", [
+    (socket.gaierror(socket.EAI_NONAME, f"getaddrinfo failed for {SECRET}"),
+     "name lookup failed"),
+    (secret_driver_error("DPY-6005"), "DPY-6005"),
+    (secret_driver_error("DPY-4005"), "DPY-4005"),
+    (secret_oracle_error(12514), "ORA-12514"),
+    (secret_oracle_error(3113), "ORA-03113"),
+])
+def test_an_outage_is_503_and_logs_one_warning_with_the_code_only(live, pool, caplog, route,
+                                                                  error, code):
+    method, url, kwargs = route
+    pool.acquire_error = error
+    response = getattr(live, method)(url, **kwargs)
+    assert response.status_code == 503
+    assert response.json() == DOWN  # never mock data, nothing from the error
+    [record] = warnings_in(caplog)
+    assert record.levelno == logging.WARNING
+    assert record.getMessage() == f"Database not reachable ({code})"
+    assert record.exc_info is None and record.stack_info is None
+    assert "secret" not in caplog.text and "secret" not in response.text
+
+
+@pytest.mark.parametrize("route", [SYMPTOMS, RECOMMEND, CHECK])
+def test_a_sql_error_is_500_and_logs_no_warning(live, pool, caplog, route):
+    pool.acquire_error = oracle_error(942)
+    method, url, kwargs = route
+    assert getattr(live, method)(url, **kwargs).status_code == 500
+    assert warnings_in(caplog) == []
+
+
+def test_expected_database_errors_log_no_warning(live, pool, caplog):
+    pool.answers[db.ALLOWED_TREATMENTS] = oracle_error(20001)
+    assert live.post(RECOMMEND[1], **RECOMMEND[2]).status_code == 422
+    pool.answers[db.MATCH_SYMPTOMS] = oracle_error(20006)
+    assert live.post(SYMPTOMS[1], **SYMPTOMS[2]).json()["fallback"] == "tap_list"
+    assert warnings_in(caplog) == []
+
+
+def test_outage_code_is_none_for_other_errors():
+    for error in (oracle_error(942), oracle_error(20001), driver_error("DPY-2001")):
+        assert db.outage_code(error) is None
 
 
 # --- bind variables ------------------------------------------------------------------------
@@ -199,7 +315,8 @@ def test_lifespan_makes_one_pool_and_closes_it(startup, monkeypatch):
     assert made_pool.closed and app.state.pool is None
 
 
-def test_lifespan_without_settings_keeps_the_mocks(startup):
+def test_lifespan_without_settings_keeps_the_mocks(startup, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
     with TestClient(app) as client:
         assert app.state.pool is None
         reply = client.get("/api/check-product", params={"q": "lindane"}).json()

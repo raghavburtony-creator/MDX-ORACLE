@@ -20,16 +20,23 @@ flowchart TB
     photoai["Photo AI: ml/diagnose.py, onnxruntime"]
   end
   subgraph adb[Autonomous AI Database 26ai]
-    tables[(Tables)]
-    vec["Text AI: all_MiniLM_L12_v2 + Vector Search"]
-    pkg[PL/SQL advice_pkg]
-    apexapp[APEX dashboard]
+    tables[(Governed tables + sources)]
+    vec["Symptom + knowledge Vector Search"]
+    pkg[PL/SQL advice_pkg + review_pkg]
+    views["v_* + dq_* read-only views"]
+    apexapp["Seven-page APEX app"]
+    analytics["Select AI / analytics_ro"]
   end
-  browser[Officer browser]
+  obj[Private OCI Object Storage]
+  browser[Authenticated officer browser]
+  env[EnvironmentalDataProvider]
   screens -->|HTTPS| caddy --> api
   api --> photoai
   api -->|python-oracledb| pkg
+  api -->|private photo storage| obj
   pkg --> tables
   pkg --> vec
-  browser -->|HTTPS| apexapp --> tables
+  tables --> views --> apexapp
+  views --> analytics
+  env --> api
 ```

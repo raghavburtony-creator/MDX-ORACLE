@@ -1,0 +1,134 @@
+# Platform expansion
+
+> **Part of:** [Architecture spec](README.md) · **Sections:** A21–A21.13 · **Implements:** [D-27 to D-35](../decisions/README.md) · **Read with:** [overview.md](overview.md) (A1–A2), [user-flow.md](user-flow.md) (A3), [screens.md](screens.md) (A9), [database.md](database.md) (A6), [endpoints.md](endpoints.md) (A8), [dashboard.md](dashboard.md) (A10), [security.md](security.md) (A12)
+
+**At a glance**
+
+- **What it is:** The governed platform roadmap beyond the 4 December farmer prototype, including the farmer app and report-follow-up contract (A21).
+- **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
+- **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
+
+```mermaid
+flowchart LR
+  SRC["Sources + verification"] --> DB["Governed Oracle data"]
+  FARMER["Farmer PWA: Home / Report / My Reports / Help"] --> FARM["Owner-scoped farmer reports"]
+  FARM["Farms, fields, reports"] --> DB
+  GEO["Locality geography"] --> DB
+  ING["Staging + validation"] --> DB
+  DB --> V["Read-only views"]
+  V --> APEX["Officer APEX app"]
+  V --> AI["Cited assistant + safe analytics"]
+  ENV["Weather context"] --> DB
+```
+
+## A21 Platform expansion
+
+**Purpose:** extend the crop-diagnosis prototype into a provenance-aware agricultural decision-support and monitoring platform for Mauritius. AI identifies; Oracle verifies, stores, governs and explains. The farmer confirms a problem; database rules remain the only source of product choice, dose and waiting-time results.
+
+**Status:** this is a specification and roadmap, not a statement that the expansion is deployed. The 4 December prototype scope remains in [A1.1](overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec); implementation is tracked under [platform expansion epic #56](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/56) and its child issues.
+
+**Architecture boundary:** keep the existing FastAPI application and Oracle database. Extend them with governed tables, service modules, protected object storage and APEX pages. Do not split the application into microservices or duplicate the existing `advice_pkg`, farmer API or symptom-search implementation.
+
+### A21.1 Provenance and verification
+
+Create a `sources` registry with a stable `source_id`, title, publisher, document type, source document, version, publication/effective dates, supersession details, verification status, verifier, verification time and notes. Link every authoritative row in `treatments`, `substance_status`, `problems` and `residue_samples` to its source and verification metadata. Residue records also retain their source URL. Scans and residue samples carry `data_source` and `demo_flag`, so demonstration data cannot be mistaken for official records.
+
+Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a person who checked a row against its source may mark it VERIFIED. An UNVERIFIED or UNKNOWN record is not safe, approved or recommended; never imply otherwise. A source change or replacement remains traceable. Seed sources include the FAREI Guide Agricole 2019 PDF, the DCC Act banned list, the DCCB phase-out list and each Ministry Pesticides Regulatory Office residue report. Establish the first verified examples for tomato early blight and whitefly against their cited source pages; do not extend VERIFIED status to unreviewed rows.
+
+### A21.2 Farm and field model
+
+Add an optional farmOS-inspired hierarchy: `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records` and `harvests`. Link records with foreign keys and enforce ownership in the API: a farmer sees only their own farms, fields and related history. This is supporting context and read-only history, not a general farm-management product.
+
+Do not add bookkeeping, finance, inventory, task scheduling or a calendar. A future farmOS adapter is optional and off by default; it maps to this model rather than becoming a second source of truth.
+
+### A21.3 Spatial data and location precision
+
+Use sourced district and locality boundaries in Oracle Spatial (`SDO_GEOMETRY`) with spatial indexes. Store `locality_id` and `location_precision` on relevant samples, reports and fields. Precision values are `EXACT`, `APPROXIMATE`, `LOCALITY` and `UNKNOWN`. EXACT requires measured coordinates; never infer or invent coordinates. Unmatched locality names stay UNKNOWN and are listed for review. Auction and supermarket samples have UNKNOWN farm location.
+
+Officer-facing privacy views expose locality-level aggregates only and no farmer identity. GPS is not collected by default. The farmer's existing 16 m water question remains a separate answer; Spatial does not replace it or create a legal spraying buffer distance.
+
+### A21.4 Knowledge corpus and Vector Search
+
+Keep the existing symptom Vector Search use case separate. Add a second corpus for approved agricultural documents, including the FAREI 2019 PDF and Ministry residue reports. Store document metadata in `knowledge_documents` and page-aware chunks in `knowledge_chunks`; each chunk carries its document, page, section, source, version and verification status, with an embedding and vector index.
+
+Only VERIFIED or UNDER_REVIEW documents are searchable. Every search result returns the document, page, section, source, version and status. Do not ingest copyrighted or unapproved material into the repository; source files and licences remain governed by the data-handling rules.
+
+### A21.5 Officer knowledge assistant
+
+Provide an officer-only retrieval assistant over the knowledge corpus. Answers may use only retrieved chunks. Each citation must identify a chunk actually retrieved for that request; reject an answer rather than return a fabricated or unresolvable citation. When no suitable chunk is found, answer: **“No approved source covers this.”**
+
+The assistant does not answer farmers, invent facts or override the treatment engine. Any dose, re-entry or pre-harvest question is answered from `advice_pkg` and its FAREI page, never generated text.
+
+### A21.6 Natural-language analytics
+
+Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and runs as `analytics_ro`, which can SELECT only from allow-listed views.
+
+Before execution, reject anything except one SELECT statement against an allowed view. Reject DML, DDL, multiple statements and non-allow-listed objects. Apply a statement timeout and a maximum of 200 returned rows. Return the SQL, rows, a plain-language explanation and drill-down keys. Natural-language input never receives write permissions or direct access to production tables.
+
+### A21.7 Staged data ingestion
+
+External residue reports, legal lists and future feeds enter staging tables first. Keep batch metadata and row-level issues, then use `ingest_pkg.validate` and `ingest_pkg.promote`; only promote may move accepted rows into production tables.
+
+Validation flags missing sources, duplicates, invalid dates, unknown crops, unknown products or chemicals, missing locations, inconsistent units, invalid legal statuses and conflicting records. Each check needs a failing test fixture. Copy official `above_limit` and `not_recommended` flags from the published report; do not recalculate or reinterpret them during ingestion. Every promoted row keeps its provenance and review history.
+
+### A21.8 Data quality and drill-down
+
+Expose a `dq_summary` view with per-table totals and counts for verified, unverified, under-review, missing-source, missing-location, unknown-product, duplicate-candidate and invalid-value records. `dq_records` identifies the underlying record and issue for each count. The officer-only `/api/data-quality` route and APEX page use these governed views.
+
+Every summary count must equal the matching records available for drill-down. Make gaps visible; do not silently drop UNKNOWN or UNVERIFIED rows or present a quality score as evidence that a treatment is safe.
+
+### A21.9 APEX officer application
+
+The expanded APEX application has seven pages:
+
+1. **National Overview** — national indicators and links to the records behind every metric.
+2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
+3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
+4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
+5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
+6. **Data Quality** — governed metrics with record-level drill-down.
+7. **Source Registry** — source title, publisher, document/version, dates and verification status.
+
+The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
+
+Every metric links to an Interactive Report filtered to the records it counts. Label demo rows visibly. Map locality aggregates only; never expose a farmer's exact location or identity on the map. Pages read from governed `v_*` and `dq_*` views and use `review_pkg` for permitted review transitions; do not reproduce database logic in APEX.
+
+### A21.10 Environmental data as context only
+
+Use an `EnvironmentalDataProvider` interface so weather, satellite and future providers can be swapped without changing consumers. The first implementation is Open-Meteo. Cache observations in `env_observations` with locality, observation time, source, metric, value, unit, quality and location precision. Normalise temperature to °C, precipitation to mm, humidity to %, and wind to m/s. Expose current conditions, forecast and history with a clear **Context** label.
+
+Weather is background information only. It never names a cause, chooses a product, changes a dose or produces spray advice. Do not claim that weather caused a disease or residue finding. Satellite/NDVI processing is future work, not part of the first provider.
+
+### A21.11 Security, roles and production behaviour
+
+Use the application roles `FARMER`, `OFFICER`, `DATA_REVIEWER` and `ADMIN`. Officer access is authenticated; an administrator issues officer accounts rather than exposing public self-registration. Backend routes enforce role checks. A FARMER token cannot call officer routes. Farmer ownership checks keep one farmer's records private from another.
+
+Use signed HMAC tokens; the signing key and all credentials stay in `.env`, never in Git or logs. Keep the regular app database account separate from `analytics_ro`; the latter has SELECT on approved `v_*` views only and no INSERT, UPDATE, DELETE or DDL privileges. Store report photos through a storage interface in a private OCI Object Storage bucket, accessed by the server's instance principal; do not publish bucket objects.
+
+Set `APP_ENV=development` or `production` (production fail-closed and development mock labels are implemented under #59). Restrict CORS to configured origins and apply an in-process per-IP rate limit returning 429 when exceeded (#59). The upload contract implemented under #59 is JPEG, PNG or WebP, at most 8 MB, decoded with Pillow before processing. Reject invalid or oversized files before model inference or storage.
+
+### A21.12 Photo AI states and evaluation
+
+The target response for every photo diagnosis returns an explicit state (#60; not implemented in the current code). `UNSUPPORTED` means the image is not a leaf photo or its crop is outside the model. `SUPPORTED` requires top-1 confidence at least 0.75 and a top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS` (including when the top-1 score is also below 0.75); otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
+
+The farmer-screen contract is owned by #72: show “Possible issue” for candidate results, “Not sure” for LOW_CONFIDENCE and AMBIGUOUS, and “We can't recognise this photo” for UNSUPPORTED. The AI candidate is never labelled as an official diagnosis. Result screens show source and verification status; a farmer can send an evidence report through `/api/farmer-reports`. Evaluate on a held-out set whose image hashes do not occur in training; #60 reports top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
+
+### A21.13 Farmer app shell and report follow-up
+
+The farmer PWA has four tabs: **Home**, **Report**, **My Reports** and **Help**. The Report tab reuses the existing A3 flow; the other tabs add sourced context, report follow-up and help without adding a chemical workflow. The farmer remains the person who confirms a possible problem. Product selection, legal filtering, dose per tank and waiting times stay in the existing database-backed FAREI result.
+
+The prototype uses no farmer account, phone number or OTP. Under #77, the phone creates a 128-bit random key on first open and keeps it in IndexedDB. The backend exchanges the key for a signed FARMER token, stores only its hash for report ownership and filters farmer routes by that owner. A new phone or cleared browser data creates a new key; prior reports cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); the rest are target behaviours.
+
+A farmer may submit a farmer-confirmed report (#72). My Reports lists only the authenticated farmer's reports, shows each status timeline and officer reply, and allows a reply only while the report is NEEDS_INFO (#78, #80). Use only #65's six status values; farmer-facing wording is specified in [A9](screens.md#a9-farmer-screens). The word “Sent” is reserved for a report confirmed by the server; a locally saved draft is not sent (#81).
+
+The child tickets own the implementation: #77 device identity; #78 report list/detail/reply APIs; #79 the four-tab shell and EN/FR wording; #80 My Reports screens and update badge; #81 offline text drafts; #82 Home context and Help. Those features are planned work, not evidence of deployed functionality.
+
+**Rules that apply to every A21 workstream**
+
+- Doses, re-entry hours and pre-harvest days come only from the FAREI Guide Agricole 2019 PDF, never AI or the FAREI web version.
+- AI only names a possible problem; the farmer confirms; the database chooses products and amounts.
+- Banned and phased-out products stay hidden; restricted products keep their warning. Legal status wins over a recommendation.
+- UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
+- Never invent a dose, waiting time, legal status, buffer distance or coordinate. An empty value never means zero.
+- Never mix demo and official records without `data_source` and `demo_flag`.
+- No secrets, credentials, database URLs, IPs, copyrighted source PDFs or private photos in Git.

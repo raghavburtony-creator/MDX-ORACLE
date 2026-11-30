@@ -9,7 +9,7 @@ Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (
 | Doc | Authority |
 |---|---|
 | [docs/decisions/](docs/decisions/README.md) | **Wins over every other doc** where it states a decision. Load the index, then only the topic files the task's routing row names. |
-| [docs/architecture/](docs/architecture/README.md) | The technical spec, sections `A1`–`A19`. [A1](docs/architecture/overview.md#a1-what-we-are-building) fixes **what we build**; [A3](docs/architecture/user-flow.md#a3-final-user-flow) is the **official app flow**. |
+| [docs/architecture/](docs/architecture/README.md) | The technical spec, sections `A1`–`A21`. [A1](docs/architecture/overview.md#a1-what-we-are-building) fixes **what we build**; [A3](docs/architecture/user-flow.md#a3-final-user-flow) is the **official app flow**; [A21](docs/architecture/expansion.md#a21-platform-expansion) defines the later platform roadmap. |
 | [docs/research/](docs/research/README.md) | Research with sources, sections `P1`–`P8`: agriculture, FAREI rules, the Code of Practice, legal lists, evidence, what we can and can't claim, slides. |
 | [docs/uml/](docs/uml/README.md) | Diagrams. Keep in step when a spec changes. |
 | [docs/organisers.md](docs/organisers.md) | The organisers' rules, deadlines and slide structure. |
@@ -43,6 +43,11 @@ Files depend on each other. **When you change a file, check and update its relat
 - **AI only names the problem.** The farmer confirms. The database chooses products and amounts.
 - Legal lists: banned (73 chemicals, DCC Act 2004) and DCCB phase-out (about 25, 2023), both on the UCT SAPReF site. No official list of all registered products was found. The 2019 guide recommends some now-phased-out chemicals (acetamiprid, lufénuron); the app must hide them.
 - The official **Pesticides Code of Practice** (Pesticides Regulatory Office) gives **no buffer distance in metres**. Never invent one. The app's 16 m warning trigger is our cautious choice from the widest river reserve (3, 8, 16 m, Forestry Service); never call it a legal spraying distance.
+- **D-04 superseded by D-28:** Oracle Spatial is in scope for cited district/locality aggregation with explicit location precision. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
+- **Q-01 superseded by D-30:** report photos use a private Object Storage bucket; Select AI is limited to approved read-only `v_*` views.
+- **D-32:** every authoritative record carries provenance and a verification state; UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
+- **D-33:** production fails closed without DB settings or the required photo model; mock answers are development-only and visibly marked as demo data.
+- Officer/APEX data are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes.
 - Evidence: the Ministry's Pesticides Regulatory Office residue reports. In May-June 2026, 7 of 78 samples were above the legal limit and 34 had pesticides not recommended for that crop. The main problem is **wrong crop or too high a dose**, not banned products.
 - **Don't claim pesticides cause the rise in cancer in Mauritius** (not proven). Cite IARC classifications instead (e.g. lindane Group 1).
 - Arpent = 4,220.87 m²; perche = 42.2087 m² (FAREI p.viii).
@@ -60,7 +65,8 @@ Files depend on each other. **When you change a file, check and update its relat
 
 - Keep diffs small and limited to the task.
 - Run the tests before saying something works. If you could not run them, say so. Tests: `python -m pytest ml/tests db/tests` (needs `numpy pillow onnxruntime pytest`; 3 tests skip without `torch`; `db/tests` needs only `pytest`). Add the build, test and lint commands here when the first frontend code lands.
-- Backend (from the repo root, Python 3.12): install `pip install -r backend/requirements.txt`; test `python -m pytest backend/tests`; run `uvicorn backend.app:app --reload` (it also serves `frontend/dist` once built). It reads `DB_USER`, `DB_PASSWORD`, `DB_DSN` from `.env` (template `env.example`); without them it answers with mock replies.
+- Backend (from the repo root, Python 3.12): install `pip install -r backend/requirements.txt`; test `python -m pytest backend/tests`; run `uvicorn backend.app:app --reload` (it also serves `frontend/dist` once built). It reads `APP_ENV`, `CORS_ORIGINS`, `RATE_LIMIT_PER_MINUTE`, and `DB_USER`, `DB_PASSWORD`, `DB_DSN` from the environment or root `.env` (template `env.example`). Production is the safe default; set `APP_ENV=development` explicitly for local fixture replies, which carry both `mock: true` and `demo: true`. Production refuses startup without all DB settings and `ml/models/crop_model.onnx` plus `labels.json`. `POST /api/diagnose` accepts JPEG, PNG and WebP up to 8 MB and is limited to 30 requests per minute per client IP by default. `TOKEN_SIGNING_KEY` signs farmer tokens; without it `POST /api/farmer/session` answers 503.
+- Frontend (from `frontend/`, Node 22): install `npm ci`; run `npm run dev`; lint `npm run lint`; build `npm run build`; test `npm test` and `npm run test:design`. Set `VITE_API_MODE=mock` only for the frontend-only mock client; the default calls the FastAPI `/api` routes.
 - Add a dependency only when the standard library or an installed package cannot do the job. Pin versions.
 - Never invent a dose, waiting time, legal status or buffer distance. If a value is missing, leave it empty and say so: an empty waiting time never means zero.
 - An unclear field, endpoint or internal API: pick the simplest design that fits the specs, mark it `ASSUMPTION:` in a comment, and report it.
@@ -121,12 +127,12 @@ Where a skill says "launch agent X", Claude Code runs the subagent in `.claude/a
 ## Layout
 
 ```
-docs/       decisions/ (index + topic files), architecture/ (A1–A19), research/ (P1–P8), uml/,
+docs/       decisions/ (index + topic files), architecture/ (A1–A21, including expansion.md), research/ (P1–P8), uml/,
             organisers.md, handover.md, README.md (precedence, routing, related files)
 ml/         photo AI: diagnose.py, train.py, tests, models/ (committed, about 17 MB)
 db/ data/   SQL scripts, loader and tests; FAREI data and legal lists (db/README.md) (Bhantoo)
 backend/    FastAPI, the four requests (mock replies without DB settings)            (Roni, Ismail)
-frontend/   to come: TypeScript screens                                             (Shruti)
+frontend/   TypeScript farmer screens, PWA shell, four-tab navigation and i18n     (Shruti)
 deploy/     server setup: setup.sh, the systemd service, the Caddyfile               (Raghav)
 apex/       to come: the exported APEX app                                           (Raghav)
 .agents/skills/   shared skills; .claude/skills/ links to them; .claude/agents/ Claude subagents
@@ -151,5 +157,5 @@ The `oci-cloud` (Python SDK, prefer it) and `oci-api` (OCI CLI) MCP servers act 
 ## Secrets
 
 - Never read or commit `.env` or `.env.*` files.
-- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it).
+- The committed template for environment variables is `env.example` (no leading dot, so the read restrictions do not block it); it may contain safe non-secret defaults, never credentials.
 - Never put a database URL, password or IP address in a committed file: they go in `.env`.

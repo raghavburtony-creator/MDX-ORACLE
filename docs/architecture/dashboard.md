@@ -1,26 +1,43 @@
-# Officer dashboard (APEX)
+# Officer monitoring and decision-support app (APEX)
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A10 · **Implements:** [D-07](../decisions/stack.md) · **Read with:** [database.md](database.md) (A6), [deployment.md](deployment.md) (A11)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A10 · **Implements:** [D-07](../decisions/stack.md), [D-31](../decisions/rules.md) · **Read with:** [database.md](database.md) (A6), [expansion.md](expansion.md) (A21), [security.md](security.md) (A12)
 
 **At a glance**
 
-- **What it is:** The officer dashboard in APEX (A10).
-- **In plain words:** A public APEX page on the same database shows the Ministry's residue results by month, pesticide and village, plus app reports marked as demo data.
-- **Related files:** [database.md (A6)](database.md) · [deployment.md (A11)](deployment.md) · [evidence.md (P4.1)](../research/evidence.md) · [decisions: rules (Q-13)](../decisions/rules.md)
+- **What it is:** The authenticated seven-page officer application in APEX (A10).
+- **In plain words:** Officers explore residue findings, reports, geography, sources and data quality through governed views and controlled review actions.
+- **Related files:** [database.md (A6)](database.md) · [expansion.md (A21)](expansion.md) · [security.md (A12)](security.md) · [evidence.md (P4.1)](../research/evidence.md)
 
 ```mermaid
 flowchart LR
-  R["residue_samples + residue_detections"] --> A["APEX page, public"]
-  S["scans, demo data"] --> A
-  A --> C1["Chart: above limit by month"]
-  A --> C2["Chart: most-found pesticides"]
-  A --> T["Table: results by village"]
+  V["Governed v_* and dq_* views"] --> N["National Overview"]
+  V --> M["Monitoring Explorer"]
+  V --> G["Geographic Monitor: locality only"]
+  V --> Q["Data Quality"]
+  V --> S["Source Registry"]
+  R["Farmer reports"] --> F["Reports + review_pkg"]
+  K["Knowledge corpus"] --> C["Knowledge Centre"]
 ```
 
 ## A10 Officer dashboard (APEX)
 
-- Samples above the legal limit, or with a pesticide not recommended for the crop, by month
-- Most-found pesticides and their crops
-- Results by village (a table, no map). Don't compare villages: the number tested may differ
-- **Public page, no login** ([Q-13](../decisions/rules.md#q-13-how-officers-log-in-to-apex)): the data are the Ministry's public reports and demo scans
-- Optional: problems reported through the app, labelled demo data. This shows what users ask about, not what farmers spray
+The expanded APEX application has seven pages:
+
+1. **National Overview** — national-level indicators with links to the records behind every metric.
+2. **Monitoring Explorer** — an Interactive Report and record detail with a plain explanation of why a finding was classified.
+3. **Geographic Monitor** — locality-level map layers and filters that drive the surrounding charts.
+4. **Farmer Reports and review** — the report queue and review actions, using `review_pkg` to enforce allowed status transitions.
+5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
+6. **Data Quality** — per-table verification and quality metrics with record-level drill-down.
+7. **Source Registry** — source title, publisher, document/version, dates and verification status.
+
+**Data and interaction rules**
+
+- Pages read from governed `v_*` and `dq_*` views. Review actions call `review_pkg`; APEX does not duplicate database business rules.
+- Every metric links to an Interactive Report filtered to the records it counts.
+- Demo records are visibly labelled and never blended with official figures without their `data_source` / `demo_flag`.
+- The Geographic Monitor shows locality-level aggregates only. It does not show farmer identity or exact farmer locations.
+- The app is not a public page. APEX requires authenticated OFFICER, DATA_REVIEWER or ADMIN access under [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page).
+- AI-generated content is source-grounded and clearly distinguished from verified records; an AI candidate is never presented as an officer-confirmed diagnosis.
+
+This section describes the approved target, not a deployed dashboard. Build and verification status remains tracked in [issue #73](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/73).

@@ -80,7 +80,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 - [x] GitHub repo with `.gitignore`
 - [ ] Make the repo public before submitting
 - [ ] HTTPS link, app runs as a service; deploy a test page early
-- [ ] Type 3 months of Ministry residue reports into `residue_samples` and `residue_detections` (links in [evidence.md](../research/evidence.md), P4.1)
+- [x] Type 3 months of Ministry residue reports into `residue_samples` and `residue_detections` (links in [evidence.md](../research/evidence.md), P4.1) (typed 29 Nov; a person checked only the results above the limit)
 - [ ] APEX page: 2 charts and 1 table; a demo login for judges (optional chart of app reports, labelled demo data)
 - [ ] README: problem, architecture, setup, usage, data sources, limits
 

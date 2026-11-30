@@ -33,6 +33,10 @@ def test_caddy_forwards_to_the_port_the_service_listens_on():
     assert f"http://{host}:{port}/" in read("setup.sh")
 
 
+def test_service_leaves_forwarded_headers_to_the_app():
+    assert "--no-proxy-headers" in read("cropapp.service")
+
+
 def test_no_real_address_is_committed():
     assert "__DOMAIN__" in read("Caddyfile")
     assert "s/__DOMAIN__/$domain/" in read("setup.sh")

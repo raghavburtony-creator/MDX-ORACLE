@@ -5,24 +5,27 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** Where each part runs: the VM, the Autonomous AI Database and APEX, all Always Free.
+- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and authenticated APEX app run.
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
 ```mermaid
 flowchart LR
   subgraph main["Main account, London (Always Free)"]
-    vm["Compute VM, Ubuntu: Ampere A1 or AMD micro<br/>Caddy (HTTPS) in front of the cropapp service<br/>(backend + ml/models, local port 8000)"]
-    db["Autonomous AI Database, cropdb<br/>access list: VM IP + team IPs"]
-    bucket["Object Storage, private<br/>(only if time allows)"]
+    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + PWA shell + ml/models"]
+    db["Autonomous AI Database, cropdb<br/>governed tables + read-only views"]
+    bucket["Object Storage, private report-photo bucket"]
   end
   subgraph backup["Backup account, London"]
     copy["Same setup, rebuilt from GitHub scripts"]
   end
   gh[(GitHub repo)]
-  phone([Phone]) -->|"HTTPS, vm-ip.sslip.io or vm-ip.nip.io"| vm
+  phone["Farmer phone<br/>installed TypeScript PWA"]
+  phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
   vm -->|TLS, no wallet| db
   vm -.->|instance principal| bucket
+  db --> views["Approved v_* views"]
+  analytics_ro["analytics_ro: SELECT only"] --> views
   gh -->|deploy/ scripts, db/ scripts, data/ CSVs, apex/ export| main
   gh -.->|"move accounts (1-2 hours)"| backup
 ```

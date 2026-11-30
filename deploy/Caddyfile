@@ -8,9 +8,9 @@
 }
 
 __DOMAIN__ {
-	# The app takes photos up to 10 MB (A12). The extra room is for the form around the photo.
+	# The app takes photos up to 8 MB (A12). The extra room is for the form around the photo.
 	request_body {
-		max_size 11MB
+		max_size 9MB
 	}
 	reverse_proxy 127.0.0.1:8000
 }
