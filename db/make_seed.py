@@ -1,4 +1,4 @@
-"""Turn the CSV files in data/ into db/03_seed_tomato.sql.
+"""Turn the CSV files in data/ into db/03_seed_tomato.sql and db/06_seed_residue.sql.
 
 Run from the repo root:  python db/make_seed.py
 Edit the CSV files, never the SQL.
@@ -11,6 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUTPUT = ROOT / "db" / "03_seed_tomato.sql"
 TABLES = ("crops", "problems", "treatments", "symptoms", "trade_names", "substance_status")
+RESIDUE_OUTPUT = ROOT / "db" / "06_seed_residue.sql"
+# Kept apart from TABLES: another script and other checks. Samples first: detections point at them.
+RESIDUE_TABLES = ("residue_samples", "residue_detections")
+REQUIRED = {
+    "residue_samples": ("sample_id", "report_month", "crop"),
+    "residue_detections": ("sample_id", "pesticide"),
+}
 # CSV columns for the data checker that the tables have no column for.
 NOT_LOADED = {"source_url"}
 KEYS = {"crops": "crop_id", "problems": "problem_id"}
@@ -18,6 +25,7 @@ NUMBERS = {
     "farei_page", "risk_start_week", "risk_end_week", "dose_value",
     "partner_dose_value", "interval_min_days", "interval_max_days",
     "reentry_hours", "phi_days", "source_page",
+    "sample_id", "amount_mgkg", "mrl_mgkg",
 }
 
 
@@ -25,6 +33,10 @@ def literal(column, value):
     """One CSV cell as SQL. An empty cell is NULL."""
     if value == "":
         return "NULL"
+    if column == "report_month":
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
+            raise ValueError(f"{column} must be YYYY-MM, not {value!r}")
+        return f"DATE '{value}-01'"
     if column in NUMBERS:
         if not re.fullmatch(r"\d+(\.\d+)?", value):
             raise ValueError(f"{column} must be a number, not {value!r}")
@@ -48,16 +60,8 @@ def merge(table, row):
             f"WHEN NOT MATCHED THEN INSERT ({', '.join(row)}) VALUES ({values});")
 
 
-def build_sql(tables):
-    statements = [merge("crops", row) for row in tables["crops"]]
-    statements += [merge("problems", row) for row in tables["problems"]]
-    for table in ("treatments", "symptoms"):
-        statements.append(f"DELETE FROM {table} WHERE problem_id IN "
-                          "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
-        statements += [insert(table, row) for row in tables[table]]
-    for table in ("trade_names", "substance_status"):
-        statements.append(f"DELETE FROM {table};")
-        statements += [insert(table, row) for row in tables[table]]
+def script(statements):
+    """One PL/SQL block that commits only at the end."""
     return "\n".join([
         "-- Made by db/make_seed.py from the CSV files in data/. Do not edit by hand.",
         "-- Run as CROPAPP after 01_tables.sql (Run script, F5). Safe to run again.",
@@ -71,14 +75,45 @@ def build_sql(tables):
     ]) + "\n"
 
 
-def load(data_dir=DATA):
+def build_sql(tables):
+    statements = [merge("crops", row) for row in tables["crops"]]
+    statements += [merge("problems", row) for row in tables["problems"]]
+    for table in ("treatments", "symptoms"):
+        statements.append(f"DELETE FROM {table} WHERE problem_id IN "
+                          "(SELECT problem_id FROM problems WHERE crop_id = 'tomato');")
+        statements += [insert(table, row) for row in tables[table]]
+    for table in ("trade_names", "substance_status"):
+        statements.append(f"DELETE FROM {table};")
+        statements += [insert(table, row) for row in tables[table]]
+    return script(statements)
+
+
+def build_residue_sql(tables):
+    for table, columns in REQUIRED.items():
+        for row in tables[table]:
+            for column in columns:
+                if not row[column].strip():
+                    raise ValueError(f"{table}: {column} is compulsory, empty in {row}")
+    statements = [f"DELETE FROM {table};" for table in reversed(RESIDUE_TABLES)]
+    for table in RESIDUE_TABLES:
+        statements += [insert(table, row) for row in tables[table]]
+    return script(statements)
+
+
+def load(data_dir=DATA, names=TABLES):
     tables = {}
-    for table in TABLES:
+    for table in names:
         with open(data_dir / f"{table}.csv", encoding="utf-8", newline="") as file:
             tables[table] = list(csv.DictReader(file))
     return tables
 
 
+def load_residue(data_dir=DATA):
+    return load(data_dir, RESIDUE_TABLES)
+
+
 if __name__ == "__main__":
-    OUTPUT.write_text(build_sql(load()), encoding="utf-8", newline="\n")
-    print(f"Wrote {OUTPUT.relative_to(ROOT)}")
+    for path, sql in ((OUTPUT, build_sql(load())),
+                      (RESIDUE_OUTPUT, build_residue_sql(load_residue()))):
+        path.write_text(sql, encoding="utf-8", newline="\n")
+        print(f"Wrote {path.relative_to(ROOT)}")

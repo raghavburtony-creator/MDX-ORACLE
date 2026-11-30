@@ -6,7 +6,7 @@ The project's own code and docs are under the **MIT licence** ([LICENSE](LICENSE
 |---|---|
 | Treatments, doses and waiting times typed from the **FAREI Guide Agricole 2019** (in `data/`; treatment and crop rows carry the page number) | FAREI's own terms. FAREI says its information is indicative (p.vii). The PDF and its photos are **never committed**; we link to them. Credit: "Source: FAREI Guide Agricole 2019. Check with FAREI before use." |
 | Banned list (DCC Act 2004) and DCCB phase-out list, from the UCT SAPReF resources page | Public lists; their source pages are cited in [sources.md](docs/research/sources.md) (P8) |
-| Pesticide residue results (in `data/` when added) | The Ministry's Pesticides Regulatory Office monthly reports, typed by hand; cited per report |
+| Pesticide residue results (`data/residue_samples.csv`, `data/residue_detections.csv`) | The Ministry's Pesticides Regulatory Office monthly reports, extracted from the PDFs by a script; the report link is on each sample row |
 | Tomato symptom sentences in `data/symptoms.csv` | Our own words, written from university, government and Pacific island fact sheets; the source page is linked on each row. Those pages keep their own terms (not checked) |
 | Oracle's `all_MiniLM_L12_v2` text model (not stored here; downloaded into the database by `db/04_embeddings.sql`) | Its own licence (not checked) |
 | Training photos (not committed; downloaded by `ml/get_test_photos.py` and `ml/train.py`) | PlantDoc (Singh et al. 2020, CC BY 4.0); Mendeley `wzc6r6w5w5` (Biswas, Hossain, Hasan, CC BY 4.0, its description also says non-commercial); Mendeley `sjmgzhwrxv` (Ayawli et al., CC BY 4.0). Details in [ml/README.md](ml/README.md) |

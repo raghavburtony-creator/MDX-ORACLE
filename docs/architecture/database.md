@@ -31,7 +31,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page | FAREI tables (tomato: 91 rows) |
 | `trade_names` | trade_name, active_ingredient, chemical_family | FAREI p.446-450 |
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date | Banned list (73), phase-out list (about 25), MCAF restricted |
-| `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, typed by hand: one row per sample, including samples with nothing found |
+| `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality | PRO monthly reports, copied from the PDFs: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
 | `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, demo_flag (no district question in the prototype) | App |
 
@@ -43,6 +43,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **Dose, re-entry hours and harvest wait** are required, except for baits, because FAREI gives none for slug and ant baits (p.169, p.369-370). Put the bait instruction in `instruction_text`. An empty waiting time never means zero.
 - **Intervals** such as "7-14 days" (p.434) go in `interval_min_days` and `interval_max_days`. For "Alterner" (alternate two products), say so in `notes`.
 - **Residue flags:** copy "above the limit" and "not recommended" from the report; don't work them out from the numbers.
+- **Residue rows:** `sample_id` is typed by us as the report month plus a 3-digit number counting through that month's tables (`202606017` is the 17th sample of the June 2026 report), so ids stay the same on every reload. `report_month` is typed `YYYY-MM` and stored as the first day of that month. An empty `mrl_mgkg` stays empty. Loaded by `db/06_seed_residue.sql`, checked by `db/check_residue.sql`.
 - **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
 - **`model_name`:** which photo model answered, because the model may be replaced.
 

@@ -33,9 +33,9 @@ Example, October 2025 report (read): 29 samples, 1 above the limit, 4 with not-r
 - Bell pepper, Montagne Longue: thiamethoxam (NR)
 - Imported lemon: difenoconazole 0.640 mg/kg, above the 0.6 limit
 
-June 2026 report, as covered in the press:
+June 2026 report, as covered in the press (the [report itself](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf), read 29 Nov 2026 by an AI, shows the same figures and findings):
 - 44 samples: **6 above the limit, 20 with not-recommended pesticides, only 15 with no residue** ([L'Express via allAfrica](https://fr.allafrica.com/stories/202610210638.html))
-- Chlorothalonil at **317.5 times the limit** in a Triolet sample ([Top FM, 25 Oct 2026](https://www.topfm.mu/actualites/pesticides-un-taux-de-chlorothalonil-3175-fois-superieur-la-limite-detecte-dans-un-legume)). Top FM says anguive (aubergine), L'Express says chilli, so check the PRO report.
+- Chlorothalonil at **317.5 times the limit** in a Triolet sample ([Top FM, 25 Oct 2026](https://www.topfm.mu/actualites/pesticides-un-taux-de-chlorothalonil-3175-fois-superieur-la-limite-detecte-dans-un-legume)). Top FM says anguive (aubergine), L'Express says chilli. **The PRO report says chilli** (Triolet, 3.175 mg/kg against 0.01).
 - **Acetamiprid above the limit in chillies** (St-André, Calodyne). Acetamiprid is in the 2019 FAREI guide **and** on the DCCB phase-out list, which is exactly the gap the app closes.
 - Chlorfenapyr (also on the phase-out list) found in tomato and bell pepper.
 
@@ -55,6 +55,7 @@ ACIM points out that 787 samples is small next to about 150,000 tonnes of vegeta
 | June 2026 | 44 | 6 | 20 |
 | **Total** | **78** | **7** | **34 (about 44%)** |
 - These totals match what the Health Minister told Parliament (7 of 78, 34 not recommended), so two independent sources agree.
+- The totals also match the PRO's [May](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May%202026_updated_08_09_2026.pdf) and [June](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf) reports, read 29 Nov 2026 by an AI; a person has checked only the results above the limit. Both are typed into [data/](../../data/README.md#residue-results).
 - **Chilli, Triolet (June):** chlorothalonil 3.175 mg/kg against a limit of 0.01, over 300 times the limit.
 - **Brèdes Tom Pouce, Gros Cailloux (May):** cyromazine 0.210 mg/kg against 0.01, 21 times the limit.
 - **Trend (Eco-Sud's own analysis, May-June only):** not-recommended residues went from about 11% (2024) to 17% (2025) to 44% (2026). Eco-Sud warns that sampling varies between years, so present it as a warning sign, not a proven trend.
