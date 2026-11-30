@@ -174,6 +174,7 @@ def test_invalid_photo_and_unconfirmed_report_are_refused_before_storage(client)
 
 def test_problem_ids_and_locality_precision_are_validated(client):
     http, pool, root = client
+    assert post_report(http, data=form_data() | {"problem_id": "tomato_unknown_problem"}).status_code == 422
     assert post_report(http, data=form_data() | {"problem_id": "chilli_mites"}).status_code == 422
     assert post_report(http, data=form_data() | {"locality": "", "location_precision": "LOCALITY"}).status_code == 422
     assert post_report(http, data=form_data() | {"ai_candidate": "tomato_fake"}).status_code == 422
