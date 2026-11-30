@@ -37,7 +37,7 @@ let crop: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
 let currentRenderer: (() => HTMLElement) | null = null;
-let router: ReturnType<typeof createRouter>;
+let router: ReturnType<typeof createRouter> | null = null;
 
 function show(renderer: () => HTMLElement): void {
   currentRenderer = renderer;
@@ -54,7 +54,7 @@ function renderHeader(): void {
 }
 
 function renderNavigation(): void {
-  navMount.replaceChildren(renderBottomNav(activeRoute, (route) => router.navigate(route)));
+  navMount.replaceChildren(renderBottomNav(activeRoute, (route) => router?.navigate(route)));
 }
 
 function renderOfficerLink(): void {
@@ -319,6 +319,7 @@ function onRouteChange(route: TabRoute): void {
 
 renderHeader();
 renderOfficerLink();
+initializePwa();
 router = createRouter(onRouteChange);
 
 window.addEventListener("language-change", () => {
