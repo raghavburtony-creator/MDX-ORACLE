@@ -27,7 +27,7 @@ export function renderConfirmScreen(
   section.setAttribute("aria-labelledby", "confirm-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">Step 3 of 3</p>
+      <p class="step-label">Step 3</p>
       <h2 id="confirm-title" class="section-title">Which one looks right?</h2>
       <p class="section-intro">The app only suggests the problem. You choose before any treatment is checked.</p>
     </div>
@@ -94,6 +94,9 @@ function renderSuggestion(suggestion: Suggestion, onChoose: () => void): HTMLEle
     media.querySelector("img")?.addEventListener("error", (event) => {
       (event.currentTarget as HTMLImageElement).hidden = true;
       media?.classList.add("image-unavailable");
+      const fallback = document.createElement("span");
+      fallback.textContent = "Example photo unavailable.";
+      media?.prepend(fallback);
     });
   } else if (media) {
     media.className += " image-unavailable";

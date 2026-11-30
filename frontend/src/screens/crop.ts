@@ -8,7 +8,7 @@ export function renderCropScreen(onChoose: (cropId: CropId) => void): HTMLElemen
   section.setAttribute("aria-labelledby", "crop-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">Step 1 of 3</p>
+      <p class="step-label">Step 1</p>
       <h2 id="crop-title" class="section-title">Choose your crop</h2>
       <p class="section-intro">Choose the plant you want to check.</p>
     </div>
@@ -49,7 +49,7 @@ export function renderProblemTypeScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 2 of 3 · ${escapeHtml(cropName)}</p>
+      <p class="step-label">Step 2 · ${escapeHtml(cropName)}</p>
       <h2 id="problem-type-title" class="section-title">What do you see?</h2>
       <p class="section-intro">Choose the closest option. You can correct it later.</p>
     </div>
@@ -81,7 +81,7 @@ export function renderPhotoScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 2 of 3</p>
+      <p class="step-label">Step 2</p>
       <h2 id="photo-title" class="section-title">Show the leaf</h2>
       <p class="section-intro">Use one leaf, close up, against a plain background.</p>
     </div>
@@ -119,7 +119,7 @@ export function renderTypingScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← Back</button>
     <div>
-      <p class="step-label">Step 2 of 3</p>
+      <p class="step-label">Step 2</p>
       <h2 id="typing-title" class="section-title">Describe what you see</h2>
       <p class="section-intro">Include the colour, shape, and where it appears on the plant.</p>
     </div>

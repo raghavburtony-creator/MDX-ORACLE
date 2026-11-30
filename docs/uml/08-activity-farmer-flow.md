@@ -11,16 +11,24 @@
 
 ```mermaid
 flowchart TD
-  A[Choose crop: tomato, chilli, cabbage] --> B{What do you see?}
-  B -->|Spots on leaves| C[Take or upload a photo, or type]
+  A[Choose crop: tomato, chilli, cabbage] --> A1{Checked problem data exists?}
+  A1 -->|no| A2[Disabled: Coming soon]
+  A1 -->|yes| B{What do you see?}
+  B -->|Spots on leaves| M{Photo or typing?}
+  M -->|photo| C[Take or upload a photo]
+  M -->|typing| D
   B -->|Insects or holes| D[Type what you see]
-  C --> E{"At least 75% sure?"}
+  C --> C1{Photo returned suggestions?}
+  C1 -->|no| D
+  C1 -->|yes| E{"At least 75% sure?"}
   E -->|yes| G
   E -->|no| N["Not sure warning"]
   N -->|Try another photo| C
   N -->|Describe it instead| D
   N -->|compare the suggestions| G
-  D --> G[Confirm: up to 3 problems]
+  D --> D1{Backend says fallback: tap_list?}
+  D1 -->|yes| L
+  D1 -->|no, matches returned| G[Confirm: up to 3 problems]
   G -->|None of these, after a photo| D
   G -->|None of these, after typing| L[Tap-the-problem list]
   L -->|picks a problem| H

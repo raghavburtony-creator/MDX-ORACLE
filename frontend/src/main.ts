@@ -141,7 +141,7 @@ function showLoading(message: string): void {
   const section = document.createElement("section");
   section.className = "screen";
   section.setAttribute("aria-live", "polite");
-  section.innerHTML = `<div class="state-card loading-row"><span class="spinner" aria-hidden="true"></span><div><h2 class="state-title">Loading</h2><p>${message}…</p></div></div>`;
+  section.innerHTML = `<div class="state-card loading-row"><span class="spinner" aria-hidden="true"></span><div><h2 class="state-title">Loading</h2><p>${escapeHtml(message)}…</p></div></div>`;
   show(section);
 }
 
