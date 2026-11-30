@@ -131,6 +131,7 @@ BEGIN
 
   -- Product check
   expect_product('Lindane', 'Lindane', 'BANNED', 1);
+  expect_product('paraquat', 'Paraquat Dichloride', 'RESTRICTED', 1);
   expect_product('  ACETAMIPRID ', 'Acetamiprid', 'PHASE_OUT', 1);
   expect_product('Match', 'Lufenuron', 'PHASE_OUT', 2);
   expect_product('Match', 'Oxyfluorfen', 'UNKNOWN', 2);
