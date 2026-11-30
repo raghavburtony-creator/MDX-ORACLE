@@ -280,3 +280,22 @@ def test_photo_endpoint_limits_each_ip_to_30_requests_per_minute(monkeypatch):
     response = upload(photo())
     assert response.status_code == 429
     assert response.headers["retry-after"] == "60"
+
+
+
+def test_unset_app_env_defaults_to_production():
+    assert app_module.get_settings({}).app_env == "production"
+
+
+def test_development_mock_replies_are_marked_as_demo(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setattr(app.state, "pool", None, raising=False)
+
+    replies = [
+        client.post("/api/symptoms", json={"crop": "tomato", "text": "white flies"}).json(),
+        client.post("/api/symptoms", json={"crop": "chilli", "text": "curled leaves"}).json(),
+        client.post("/api/recommend", json=GOOD).json(),
+        client.get("/api/check-product", params={"q": "lindane"}).json(),
+    ]
+
+    assert all(reply.get("mock") is True and reply.get("demo") is True for reply in replies)
