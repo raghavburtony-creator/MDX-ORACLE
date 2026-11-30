@@ -22,7 +22,7 @@ flowchart LR
   gh[(GitHub repo)]
   phone["Farmer phone<br/>installed TypeScript PWA"]
   phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
-  vm -->|TLS without wallet; VM IP allow-listed (/32)| db
+  vm -->|"TLS without wallet; VM IP allow-listed (/32)"| db
   vm -.->|instance principal| bucket
   db --> views["Approved v_* views"]
   analytics_ro["analytics_ro: SELECT only"] --> views
