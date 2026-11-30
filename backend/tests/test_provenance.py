@@ -1,4 +1,4 @@
-"""The source and verification fields of /api/recommend and /api/check-product (#58, D-32, D-37).
+"""The source and verification fields of /api/recommend and /api/check-product (#58, D-32, D-38).
 
 The database is faked from data/*.csv (fake_db.py); the live check is test_live_db.py.
 """

@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The nine core tables, provenance registry and schema families planned for A21 (A6).
+- **What it is:** The ten core tables, including the `sources` registry, and the schema families planned for A21 (A6).
 - **In plain words:** Treatment data stays FAREI-derived; authoritative records gain source and verification metadata, while reports, farms, geography, knowledge, ingestion and quality views extend the same Oracle database.
 - **Related files:** [uml/04 ER](../uml/04-er-database.md) · [advice-rules.md (A7)](advice-rules.md) · [recommendations.md (P5)](../research/recommendations.md) · [labels.json](../../ml/models/labels.json) · [decisions: rules (D-11)](../decisions/rules.md)
 
@@ -17,6 +17,10 @@ flowchart LR
   TR -.-> SS["substance_status"]
   RS["residue_samples"] --> RD["residue_detections"]
   SC["scans"] -.-> PR
+  SO["sources"] -.-> PR
+  SO -.-> TR
+  SO -.-> SS
+  SO -.-> RS
 ```
 
 ## A6 Database design
@@ -26,7 +30,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | Table | Key columns | Filled from |
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
-| `sources` | source_id, title, publisher, document_type, source_document, version, publication/effective dates, verification_status, verified_by, verified_at | FAREI PDF, legal lists, PRO reports and other approved sources |
+| `sources` | source_id (text), title, publisher, document_type, source_document (link), version, publication_date, effective_from, effective_to, superseded_date, verification_status, verified_by, verified_at, notes | One row per document in `data/sources.csv`: FAREI PDF, the two legal lists, one per PRO monthly report |
 | `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
 | `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | FAREI tables (tomato: 91 rows) |
@@ -48,9 +52,11 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
 - **`model_name`:** which photo model answered, because the model may be replaced.
 
+**Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and `location_precision` are not built yet (#62). A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
+
 ### Platform expansion schema families (details in [A21](expansion.md))
 
-The nine prototype tables remain the base. The expansion adds the following governed families; child issues define their DDL and API contracts:
+The ten core tables remain the base. The expansion adds the following governed families; child issues define their DDL and API contracts:
 
 | Family | Tables / views | Purpose |
 |---|---|---|

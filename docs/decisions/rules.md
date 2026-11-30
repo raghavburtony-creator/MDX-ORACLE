@@ -1,16 +1,16 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-37, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-38, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
-- **What it is:** App rules D-11 to D-18, D-31 to D-35 and D-37, plus farmer-flow, identity, report-status and source/verification guardrails.
+- **What it is:** App rules D-11 to D-18, D-31 to D-35 and D-38, plus farmer-flow, identity, report-status and source/verification guardrails.
 - **In plain words:** Doses still come only from FAREI and AI never chooses treatment; the farmer app adds four tabs and report follow-up without changing the treatment flow.
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [calculation.md (A13)](../architecture/calculation.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
-  D["D-11 to D-18, D-31 to D-35, D-37, Q-03 to Q-13"] --> A3["A3 flow"]
+  D["D-11 to D-18, D-31 to D-35, D-38, Q-03 to Q-13"] --> A3["A3 flow"]
   D --> A5["A5 symptom search"]
   D --> A7["A7 advice_pkg"]
   D --> A9["A9 screens"]
@@ -45,7 +45,7 @@ flowchart LR
 
 ### D-17 Check my product: the legal status wins
 
-**Status:** Decided, 28 Nov 2026 (the user). Banned > Phasing out > Restricted > Recommended > Unknown. A product FAREI recommends that is being phased out (e.g. acetamiprid) shows "Phasing out". Amended by D-37: "Recommended" needs a checked row. Detail: [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov).
+**Status:** Decided, 28 Nov 2026 (the user). Banned > Phasing out > Restricted > Recommended > Unknown. A product FAREI recommends that is being phased out (e.g. acetamiprid) shows "Phasing out". Amended by D-38: "Recommended" needs a checked row. Detail: [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov).
 
 ### D-18 16 m is our cautious trigger, not a legal distance
 
@@ -117,7 +117,7 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 
 **Status:** Decided, 30 Nov 2026 (repo owner). The farmer app has four tabs: Home, Report, My Reports and Help. Report reuses A3's existing crop → problem → confirmation → three taps (only when a FAREI spray treatment exists) → result/advice flow. The other tabs add context, help and report follow-up only; they never add another pesticide, dose, mixing or application workflow. The existing A7 amount-per-tank result remains exactly as A1 and A7 specify. The prototype uses no accounts or phone-number sign-in. Under #77, the phone creates a 128-bit random key on first open, keeps it in IndexedDB and exchanges it for a FARMER token; report ownership is stored as a hash. Raw keys and tokens are never logged. A new phone or cleared browser data creates a new key; reports are not recoverable in the prototype. Use only #65's statuses and the farmer wording in A9; “Checked by an officer” is reserved for VERIFIED. A reply is allowed only while a report is NEEDS_INFO and stays on the same report (#78). “Sent” appears only after the server confirms the report, never for a local draft (#81). Detail: [A3](../architecture/user-flow.md#a3-final-user-flow), [A9](../architecture/screens.md#a9-farmer-screens), [A12](../architecture/security.md#a12-security-and-privacy), [A21.13](../architecture/expansion.md#a2113-farmer-app-shell-and-report-follow-up).
 
-### D-37 Check my product recommends only checked rows
+### D-38 Check my product recommends only checked rows
 
 **Status:** Decided, 30 Nov 2026 (Bhantoo). Amends D-17. "Check my product" answers "Recommended" only when a treatment row marked VERIFIED has the chemical; a chemical found only in unchecked rows answers "Unknown", with that row's verification status. The legal lists win as before and block **whatever their own verification status**. Treatment advice still shows unchecked rows, each carrying its status ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58)). The match is by chemical, so a brand holding a checked chemical reads "Recommended" although `trade_names` rows have no status of their own. Detail: [A7.1](../architecture/advice-rules.md#a71-rules-decided-on-28-nov), [A21.1](../architecture/expansion.md#a211-provenance-and-verification).
 

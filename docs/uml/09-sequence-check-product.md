@@ -5,8 +5,8 @@
 **At a glance**
 
 - **What it is:** Sequence: Check my product.
-- **In plain words:** A typed name is checked against brand names, ingredients and the legal lists; the worst status wins.
-- **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [decisions: rules (D-17)](../decisions/rules.md)
+- **In plain words:** A typed name is checked against brand names, ingredients and the legal lists; the worst status wins, and only a checked treatment row makes a product Recommended.
+- **Related files:** [advice-rules.md (A7)](../architecture/advice-rules.md) · [screens.md (A9)](../architecture/screens.md) · [decisions: rules (D-17, D-38)](../decisions/rules.md)
 - **Diagram:** this page is the diagram (below).
 
 ```mermaid
@@ -27,7 +27,9 @@ sequenceDiagram
   else
     D->>D: search trade names, product names, ingredients and the legal lists
     D->>D: the legal status wins (Banned, Phasing out, Restricted, Recommended, Unknown)
-    D-->>B: one row per match with its status, or one Unknown row if nothing matches
+    D->>D: Recommended only if a VERIFIED treatment has the chemical, otherwise Unknown
+    D-->>B: one row per match with status, source and verification, or one Unknown row if nothing matches
+    B->>B: add source, verification and label to each match
     B-->>S: matches
     S-->>F: every row, worst status first, with a plain explanation (Unknown never reads as safe)
     Note over S,F: mock: true adds the marker Demo data. Not real advice.

@@ -30,7 +30,7 @@ Decide the open questions in [rules.md](../decisions/rules.md) (Q-03 to Q-13) an
 
 ### A17.2 Database (Bhantoo)
 
-1. **Tables and FAREI data.** The 9 tables of A6 in `db/01_tables.sql`; CSV files in `data/` with page numbers, loaded by a script; `problem_id`s match `ml/models/labels.json` and A6.1; banned list (73) and phase-out list in `substance_status`. Done when the tomato rows are loaded and checked against the PDF.
+1. **Tables and FAREI data.** The tables of A6 in `db/01_tables.sql`; CSV files in `data/` with page numbers, loaded by a script; `problem_id`s match `ml/models/labels.json` and A6.1; banned list (73) and phase-out list in `substance_status`. Done when the tomato rows are loaded and checked against the PDF.
 2. **The JSON each request gets back.** Write down in `db/README.md` what `match_symptoms`, `allowed_treatments`, `dose_per_tank` and `check_product` return (fields, hidden products with reasons, restricted flag, page). Done when backend and screens agree to it.
 3. **Rules in PL/SQL (`advice_pkg`).** The rules of A3 and A7, including A7.1. Done when the A14 cases pass: early blight, 16 L, 3-6 days gives azoxystrobine 16 mL and hides difénoconazole; whitefly, 7-13 days hides acetamiprid; lindane is Banned; paraquat is Unknown until the restricted list is loaded (#18); an unknown name is Unknown.
 4. **Symptom search.** A5. Done when 20 farmer-style sentences give the right problem in the top 3 at least 16 times. If not working by Tue 1 Dec, switch to a tap-the-problem list.

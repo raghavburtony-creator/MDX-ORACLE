@@ -134,7 +134,7 @@ BEGIN
   expect_product('  ACETAMIPRID ', 'Acetamiprid', 'PHASE_OUT', 1);
   expect_product('Match', 'Lufenuron', 'PHASE_OUT', 2);
   expect_product('Match', 'Oxyfluorfen', 'UNKNOWN', 2);
-  -- Dipel and Karate Zeon: only in treatments no person has checked, so not RECOMMENDED (D-37).
+  -- Dipel and Karate Zeon: only in treatments no person has checked, so not RECOMMENDED (D-38).
   expect_product('Dipel', 'Bacillus thuringiensis', 'UNKNOWN', 1);
   expect_product('xyz123', NULL, 'UNKNOWN', 1);
   -- Spellings as printed on the official banned list

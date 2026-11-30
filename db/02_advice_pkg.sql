@@ -89,7 +89,7 @@ CREATE OR REPLACE PACKAGE advice_pkg AS
 
   -- Looks up a typed brand, product or chemical name. One row per name and chemical.
   -- A legal list wins whatever its verification. RECOMMENDED only if a VERIFIED treatment has
-  -- the chemical (D-37); an unchecked one gives UNKNOWN.
+  -- the chemical (D-38); an unchecked one gives UNKNOWN.
   FUNCTION check_product(p_text VARCHAR2) RETURN product_list PIPELINED;
 
   -- Up to 3 problems of a crop whose descriptions are closest in meaning to the typed text
@@ -345,7 +345,7 @@ CREATE OR REPLACE PACKAGE BODY advice_pkg AS
         item.source_id           := r.list_source_id;
         item.verification_status := r.list_verification;
       ELSE
-        -- Unchecked never means recommended (D-32, D-37).
+        -- Unchecked never means recommended (D-32, D-38).
         item.status              := CASE r.treatment_verification
                                       WHEN 'VERIFIED' THEN 'RECOMMENDED' ELSE 'UNKNOWN' END;
         item.source_id           := r.treatment_source_id;

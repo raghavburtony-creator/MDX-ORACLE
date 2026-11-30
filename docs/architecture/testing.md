@@ -1,6 +1,6 @@
 # Verification
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.1 · **Implements:** [D-11, D-15](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.1 · **Implements:** [D-11, D-15, D-32, D-38](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
 
 **At a glance**
 
@@ -18,10 +18,10 @@ flowchart LR
 ## A14 Verification
 
 - **Dose tests:** cases worked by hand from FAREI pages; `dose_per_tank` must match exactly (1.0 mL/L × 16 L = 16 mL; 0.2 g/L × 16 L = 3.2 g).
-- **Legal tests:** acetamiprid and lufénuron never appear as recommended; lindane shows Banned; paraquat is Unknown until the restricted list is loaded (#18); an unknown name shows Unknown.
+- **Legal tests:** acetamiprid and lufénuron never appear as recommended; lindane shows Banned; paraquat is Unknown until the restricted list is loaded (#18); an unknown name shows Unknown; a chemical only in unchecked rows (Dipel) shows Unknown, and one in a checked row (azoxystrobin) shows Recommended (D-38).
 - **Rule tests:** tomato early blight with 3-6 days shows azoxystrobine and hides difénoconazole; whitefly with 7-13 days hides acetamiprid for being phased out; water nearby puts biological first; a virus gives no product.
 - **Symptom matching:** 20 farmer-style sentences give the right problem in the top 3 at least 16 times.
-- **Database:** `python -m pytest db/tests` (the typed data and the loader), and in Database Actions `db/check_tables.sql`, `check_seed.sql`, `check_advice.sql` and `check_symptoms.sql` ([run order](../../db/README.md#run-order)). On 29 Nov: 13 of 13, 11 of 11, 46 of 46 and 18 of 20.
+- **Database:** `python -m pytest db/tests` (the typed data and the loader), and in Database Actions `db/check_tables.sql`, `check_seed.sql`, `check_advice.sql`, `check_symptoms.sql`, `check_residue.sql`, `check_provenance.sql` and `check_rebuild.sql` ([run order](../../db/README.md#run-order)). On 30 Nov, on the spare database after the #58 upgrade: 18 of 18, 12 of 12, 46 of 46, 18 of 20, 9 of 9, 18 of 18 and 9 of 9. `cropdb` still has the 29 Nov scripts until it is upgraded.
 - **Backend:** `python -m pytest backend/tests` (CI runs it with no database). With `DB_DSN` set, it also runs the read-only [live smoke test](../../db/README.md#live-smoke-test) against `cropdb`.
 - **Photo AI (current code):** `python -m pytest ml/tests` and `python ml/score_photos.py ml/data/tomato_test`. Current tests cover ranked suggestions and the current confidence-only result; they do not yet test explicit states.
 - **Photo-state target (#60):** test 0.50/0.45 → AMBIGUOUS; 0.60 with no close second score → LOW_CONFIDENCE; non-leaf or crop outside model → UNSUPPORTED; 0.90/0.05 → SUPPORTED. Every reply must include a state. The held-out evaluation must report top-1, top-3, unsupported rejection, ECE calibration and per-crop results, and abort if a test-image hash overlaps training. Run these after #60 lands; don't report them as current results.

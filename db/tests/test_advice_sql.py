@@ -1,5 +1,5 @@
 """Static checks of the SQL for #58: what advice_pkg returns, and that the Oracle check scripts
-expect what the typed data and D-37 give. The SQL itself only runs in Oracle (db/README.md).
+expect what the typed data and D-38 give. The SQL itself only runs in Oracle (db/README.md).
 """
 import re
 
@@ -20,7 +20,7 @@ def record_fields(record):
 
 
 def expected_status(typed):
-    """The status D-37 gives a typed name, worked out from data/*.csv: (status, ingredients)."""
+    """The status D-38 gives a typed name, worked out from data/*.csv: (status, ingredients)."""
     data = make_seed.load()
     wanted = name_key(typed)
     ingredients = {r["active_ingredient"] for r in data["trade_names"]

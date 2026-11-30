@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-38 and Q-22 (30 Nov 2026).
+- **Next free:** D-39 and Q-22 (30 Nov 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -65,8 +65,8 @@ Load this index first (it is short), then only the topic files your task touches
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |
 | D-16 | Show one product, the rest behind "More options" | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-16-show-one-product-the-rest-behind-more-options) |
-| D-17 | Check my product: the legal status wins | Decided, 28 Nov 2026 (the user); amended by D-37 | [rules](rules.md#d-17-check-my-product-the-legal-status-wins) |
-| D-37 | Check my product recommends only checked rows | Decided, 30 Nov 2026 (Bhantoo) | [rules](rules.md#d-37-check-my-product-recommends-only-checked-rows) |
+| D-17 | Check my product: the legal status wins | Decided, 28 Nov 2026 (the user); amended by D-38 | [rules](rules.md#d-17-check-my-product-the-legal-status-wins) |
+| D-38 | Check my product recommends only checked rows | Decided, 30 Nov 2026 (Bhantoo) | [rules](rules.md#d-38-check-my-product-recommends-only-checked-rows) |
 | D-18 | 16 m is our cautious trigger, not a legal distance | Accepted | [rules](rules.md#d-18-16-m-is-our-cautious-trigger-not-a-legal-distance) |
 | Q-03 | Which score the 75% rule uses | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-03-which-score-the-75-rule-uses) |
 | Q-04 | How the best product is chosen | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-04-how-the-best-product-is-chosen) |
