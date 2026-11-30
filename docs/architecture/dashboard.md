@@ -6,7 +6,7 @@
 
 - **What it is:** The authenticated seven-page officer application in APEX (A10).
 - **In plain words:** Officers explore residue findings, reports, geography, sources and data quality through governed views and controlled review actions.
-- **Related files:** [database.md (A6)](database.md) · [expansion.md (A21)](expansion.md) · [security.md (A12)](security.md) · [evidence.md (P4.1)](../research/evidence.md)
+- **Related files:** [database.md (A6)](database.md) · [expansion.md (A21)](expansion.md) · [security.md (A12)](security.md) · [evidence.md (P4.1)](../research/evidence.md) · [APEX source pack](../../apex/README.md)
 
 ```mermaid
 flowchart LR
