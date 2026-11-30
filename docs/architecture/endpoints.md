@@ -1,11 +1,11 @@
 # Requests between screens and backend
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 09](../uml/README.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 09 and 11](../uml/README.md)
 
 **At a glance**
 
 - **What it is:** The four requests between the screens and the backend, the farmer session, the health check, and the two root PWA files (A8).
-- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone can swap its random key for a farmer token; no screen sends one yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
+- **In plain words:** The screens call four routes; the backend runs the photo model or calls `advice_pkg` through one connection pool and turns the database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone makes a random key and can swap it for a farmer token; no screen makes a farmer request yet and there are no farmer report routes. One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 09](../uml/README.md)
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
-  K["Phone key (screens: planned)"] --> F["POST /api/farmer/session"]
+  K["Phone key in IndexedDB"] --> F["POST /api/farmer/session"]
   F --> TK["FARMER token"]
   T["Check before the demo"] --> H["GET /api/health"]
   H --> DB["SELECT 1 FROM dual"]
@@ -55,7 +55,7 @@ server error.
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
-**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
+**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) parts 1 and 3; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
 
 | Request | Request body | Reply |
 |---|---|---|
@@ -65,7 +65,8 @@ server error.
 - A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
 - **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
 - The session route needs no database and its reply has no `mock` flag.
-- **Not built yet:** no farmer report route exists, so no route in the app asks for the token, nothing is filtered by owner, and the screens don't create or send a key (#77 parts 2 and 3).
+- The phone makes the key on first open and `frontend/src/farmer-session.ts` sends the key and the token ([uml/11](../uml/11-sequence-farmer-session.md)).
+- **Not built yet:** no farmer report route exists, so no screen asks for a token and nothing is filtered by owner (#77 part 2).
 
 **Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 

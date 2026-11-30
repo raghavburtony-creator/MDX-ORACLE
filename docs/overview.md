@@ -85,6 +85,7 @@ flowchart LR
 | [uml/07-sequence-recommend.md](uml/07-sequence-recommend.md) | — | Sequence: getting the recommendation. |
 | [uml/08-activity-farmer-flow.md](uml/08-activity-farmer-flow.md) | — | Activity diagram: the whole farmer flow. |
 | [uml/09-sequence-check-product.md](uml/09-sequence-check-product.md) | — | Sequence: Check my product. |
+| [uml/11-sequence-farmer-session.md](uml/11-sequence-farmer-session.md) | — | Sequence: the farmer key and token. |
 
 ## Event and background
 

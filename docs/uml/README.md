@@ -3,7 +3,7 @@
 **At a glance**
 
 - **What it is:** Index of the UML diagrams and the spec sections they illustrate.
-- **In plain words:** Nine diagrams: use case, components, deployment, tables, four sequences and the farmer flow. Update a diagram in the same PR as its spec.
+- **In plain words:** Ten diagrams: use case, components, deployment, tables, five sequences and the farmer flow. Update a diagram in the same PR as its spec.
 - **Related files:** [docs/overview.md](../overview.md) · [Architecture](../architecture/README.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -20,5 +20,6 @@ Mermaid diagrams of the app. They **illustrate** the specs; the specs win if the
 | [07-sequence-recommend.md](07-sequence-recommend.md) | three taps to result | A3, A7, A8, A13 |
 | [08-activity-farmer-flow.md](08-activity-farmer-flow.md) | four-tab shell, farmer flow and report follow-up | A3, D-35 |
 | [09-sequence-check-product.md](09-sequence-check-product.md) | Check my product | A7, A8 |
+| [11-sequence-farmer-session.md](11-sequence-farmer-session.md) | the farmer key and token | A8, A12 |
 
 **Mermaid rules:** no `;` inside a sequence message, note or `alt` label; quote labels that contain `(`, `)`, `:` or `%`.
