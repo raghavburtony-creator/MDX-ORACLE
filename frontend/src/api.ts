@@ -3,6 +3,7 @@ import type {
   ApiClient,
   CropId,
   DiagnoseReply,
+  RecommendReply,
   RecommendRequest,
   SymptomMatch,
   SymptomsReply,
@@ -46,7 +47,7 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       );
     },
     async recommend(request: RecommendRequest) {
-      return parseResponse<unknown>(
+      return parseResponse<RecommendReply>(
         await fetch(`${baseUrl}/api/recommend`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
