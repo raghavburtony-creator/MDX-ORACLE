@@ -134,7 +134,8 @@ BEGIN
   expect_product('  ACETAMIPRID ', 'Acetamiprid', 'PHASE_OUT', 1);
   expect_product('Match', 'Lufenuron', 'PHASE_OUT', 2);
   expect_product('Match', 'Oxyfluorfen', 'UNKNOWN', 2);
-  expect_product('Dipel', 'Bacillus thuringiensis', 'RECOMMENDED', 1);
+  -- Dipel and Karate Zeon: only in treatments no person has checked, so not RECOMMENDED (D-37).
+  expect_product('Dipel', 'Bacillus thuringiensis', 'UNKNOWN', 1);
   expect_product('xyz123', NULL, 'UNKNOWN', 1);
   -- Spellings as printed on the official banned list
   expect_product('D.D.T', 'D.D.T', 'BANNED', 1);
@@ -148,7 +149,7 @@ BEGIN
     INTO found
     FROM TABLE(advice_pkg.check_product(TO_CHAR(UNISTR('luf\00E9nuron')))) c;
   report(found = 1, 'check product: a name typed with an accent finds the listed one');
-  expect_product('karate zeon', 'Lambda-cyhalothrin', 'RECOMMENDED', 1);
+  expect_product('karate zeon', 'Lambda-cyhalothrin', 'UNKNOWN', 1);
 
   -- Rules the tomato data can't show, using test rows that are rolled back
   SAVEPOINT test_rows;
