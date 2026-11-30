@@ -69,7 +69,7 @@ def test_a_huge_pixel_count_is_refused(monkeypatch):
 
 @pytest.mark.parametrize("size, status", [(9 * 1024 * 1024, 413), (MAX_PHOTO_BYTES + 1, 413),
                                           (MAX_PHOTO_BYTES, 415)])
-def test_the_size_limit_is_ten_megabytes(size, status):
+def test_the_size_limit_is_eight_megabytes(size, status):
     assert upload(b"0" * size).status_code == status
 
 
