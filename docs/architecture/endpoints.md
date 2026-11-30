@@ -95,8 +95,6 @@ The following routes extend the five farmer-facing core requests. They are **pla
 
 | Route | Access | Purpose |
 |---|---|---|
-| `POST /api/farmer-reports` | FARMER | Submit a report with farmer-confirmed problem, evidence and locality-level location |
-| `GET /api/farmer-reports` | OFFICER / DATA_REVIEWER / ADMIN | List reports for review; permitted transitions go through `review_pkg` |
 | `GET /api/farms`, `GET /api/fields` | FARMER (owner-scoped) | Read a farmer's own farms and fields; write operations follow the #61 contract |
 | `GET /api/data-quality` | OFFICER / DATA_REVIEWER / ADMIN | Read `dq_summary` and drill-down records |
 | `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
