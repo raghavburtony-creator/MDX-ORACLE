@@ -44,14 +44,18 @@ END;
 /*
 
 Copy only the executable SQL between these delimiters into the SQL worksheet.
+When using Run Script (F5), include the final `/` on its own line; Run Statement (F9)
+can execute the PL/SQL block without it.
 
 ZIP fallback (run this block separately, as CROPAPP, only when the direct .onnx
 download above stops working). Oracle's 26ai download page links this augmented
 archive. APEX_ZIP extracts the model from the downloaded ZIP in memory; the BLOB
 overload of DBMS_VECTOR.LOAD_ONNX_MODEL then imports the single-file ONNX model.
 The BLOB overload supports files up to 2 GB and does not support external
-initializer files. The Oracle archive contains all_MiniLM_L12_v2.onnx and a
-README; the ONNX model is below that size limit.
+initializer files. Oracle's 26ai download page identifies this as the augmented
+all_MiniLM_L12_v2 archive; the documented archive contents include the ONNX
+model and its accompanying README. The ONNX model is below that size limit.
+Source: https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html
 
 Oracle documentation:
   https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html
@@ -97,7 +101,17 @@ BEGIN
   IF DBMS_LOB.ISTEMPORARY(model_zip) = 1 THEN
     DBMS_LOB.FREETEMPORARY(model_zip);
   END IF;
+EXCEPTION
+  WHEN OTHERS THEN
+    IF model_onnx IS NOT NULL AND DBMS_LOB.ISTEMPORARY(model_onnx) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(model_onnx);
+    END IF;
+    IF model_zip IS NOT NULL AND DBMS_LOB.ISTEMPORARY(model_zip) = 1 THEN
+      DBMS_LOB.FREETEMPORARY(model_zip);
+    END IF;
+    RAISE;
 END;
+/
 */
 
 DECLARE
