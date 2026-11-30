@@ -82,6 +82,7 @@ Load this index first (it is short), then only the topic files your task touches
 | Q-13 | How officers log in to APEX | Superseded by D-31, 30 Nov 2026 | [rules](rules.md#q-13-how-officers-log-in-to-apex) |
 | D-31 | Authenticated officer roles replace the public APEX page | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) |
 | D-32 | Every authoritative record has provenance and verification | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-32-every-authoritative-record-has-provenance-and-verification) |
+| D-39 | The one-page residue dashboard is public | Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav) | [rules](rules.md#d-39-the-one-page-residue-dashboard-is-public) |
 | Q-18 | Where the symptom sentences come from | Decided, 29 Nov 2026 (Bhantoo) | [rules](rules.md#q-18-where-the-symptom-sentences-come-from) |
 | Q-19 | Typed symptoms for a crop with no data yet | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet) |
 | Q-20 | Where the no-pesticide advice text comes from | Decided, 29 Nov 2026 (the user) | [rules](rules.md#q-20-where-the-no-pesticide-advice-text-comes-from) |

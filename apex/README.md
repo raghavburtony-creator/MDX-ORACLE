@@ -4,9 +4,9 @@
 
 ## Security boundary
 
-The original #21 request said "public page, no login". That is superseded by **D-31**: APEX and officer-only API routes require an authenticated OFFICER, DATA_REVIEWER or ADMIN. Do not set the application to "No Authentication" and do not publish a public page containing residue data. The sign-in page must lead to an application-level authorization scheme that accepts the approved officer roles only.
+Under **D-39** the one-page residue dashboard is public: no sign-in and no authorization scheme. It shows Ministry residue results only. Do not add the DEMO DATA region (`v_apex_demo_reports`) to the public page. **D-31** still applies to the seven-page officer app (#73) and the officer-only API routes.
 
-The APEX parsing schema must be a read-only account, not `CROPAPP`. `CROPAPP` owns the prototype tables and has write privileges. Issue #67 owns the `analytics_ro` account, officer authorization and its explicit SELECT allow-list. Before importing/deploying this application, add the four `v_apex_*` views from this folder to #67's allow-list and use `analytics_ro` as the APEX parsing schema. Until #67 provides that configuration, keep the app private and do not deploy it as a public dashboard.
+The APEX parsing schema must be a read-only account, not `CROPAPP`. `CROPAPP` owns the prototype tables and has write privileges. Issue #67 owns the `analytics_ro` account, officer authorization and its explicit SELECT allow-list. Before importing/deploying this application, add the three Ministry `v_apex_*` views (monthly, pesticides by crop, locality) from this folder to #67's allow-list and use `analytics_ro` as the APEX parsing schema. Until #67 provides that configuration, keep the app private; do not make it public before then.
 
 ## Data views
 
@@ -23,21 +23,21 @@ The exact APEX region SQL is in `queries/`. Configure the first page with:
 1. A chart region over `queries/01_monthly_residue_chart.sql` with one series for `ABOVE_LIMIT_SAMPLES` and one for `NOT_RECOMMENDED_SAMPLES`. Show `SAMPLE_COUNT` in the tooltip or a nearby note.
 2. A bar chart over `queries/02_pesticides_by_crop_chart.sql`, with pesticide/crop labels and the detection count.
 3. A report/table over `queries/03_locality_summary.sql`. Keep the alphabetical order; do not add a ranking, choropleth or village comparison.
-4. Optionally, a separate region over `queries/04_demo_reports.sql`, with a persistent "DEMO DATA — not Ministry results" label. Hide the region when it has no rows.
+4. The demo-reports region (`queries/04_demo_reports.sql`) is not part of the public page (D-39).
 
 ## Setup and export
 
 1. In Database Actions, run `00_dashboard_views.sql` as `CROPAPP`.
 2. Run `check_dashboard_views.sql` as `CROPAPP`. Every parity query must return **no rows**. Separately run `db/check_residue.sql`; its expected sample-level counts are the source baseline.
-3. Complete #67's `analytics_ro` user, role authorization and allow-list grants for these four views. Do not grant APEX or reporting users direct write access to `CROPAPP` tables.
-4. In the APEX workspace mapped to `analytics_ro`, create the app with authentication enabled. Attach the D-31 officer-role authorization scheme at application level; do not mark the dashboard page public. The actual identity provider/workspace role mapping must be verified in the APEX instance before deployment.
+3. Complete #67's `analytics_ro` user, role authorization and allow-list grants for the three Ministry views. Do not grant APEX or reporting users direct write access to `CROPAPP` tables.
+4. In the APEX workspace mapped to `analytics_ro`, create the app with the page public (no authentication, no authorization scheme), per D-39. Make it public only once #67's grants are in place.
 5. Create the first residue-monitoring page from the region SQL above. Confirm the APEX chart's monthly counts against `db/check_residue.sql`, and confirm the locality report contains no rank or map.
 6. Export the created application from SQLcl. Oracle documents the command `apex export -applicationid <application-id> -split -skipExportDate -expOriginalIds`. Commit the generated export under this directory (for example, `apex/f<application-id>/`); the export is the deployable APEX artifact, not these query files alone.
-7. In a private browser window, verify that a signed-out visitor is sent to the sign-in page and that an authorized officer can load the report. Verify that an unauthorised role is denied.
+7. In a private browser window, verify that the page loads with no sign-in and shows no DEMO DATA region.
 
 ## Validation not yet run
 
 - The SQL views and parity queries have **not** been executed on `cropdb` or a scratch database in this task.
 - No APEX workspace was accessed; no application export was generated.
-- No login, role-gating, chart or private-window test was run.
+- No chart or private-window test was run.
 - The checked-in data file `db/check_residue.sql` remains the authoritative expected sample-level baseline; do not state that this dashboard has been live-validated until the APEX regions are compared in the real workspace.
