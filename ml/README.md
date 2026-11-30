@@ -167,8 +167,10 @@ config deliberately has no threshold. Supply a reviewed manifest and run
 using validation data only. After freezing it, run the same command with
 `--evaluate-held-out` to produce the held-out report once.
 
-**Current status:** the exporter, ONNX inference path and validation/held-out
-reporting scripts are in progress on PR #106. The team dataset has not yet been
-supplied. No threshold, held-out score, model-size measurement, VM latency or
-RAM measurement is available, and the API route is not yet integrated. Keep
-`LEAF_GATE_ENABLED` off until the held-out results and deployment checks pass.
+**Current status (draft PR #116):** the exporter, ONNX inference path,
+validation/held-out reporting scripts and backend route integration are present.
+The route remains disabled by default. The team dataset has not yet been
+supplied, so no threshold or held-out score is available. The ONNX model has not
+been exported or measured on the VM; size, RAM and latency are unknown. Keep
+`LEAF_GATE_ENABLED` off until the dataset evaluation, model licence review and
+deployment checks pass.
