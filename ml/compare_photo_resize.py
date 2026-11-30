@@ -113,13 +113,13 @@ def main():
         for folder, truth in FOLDERS.items():
             for path in sorted((DATA / folder).glob("*")):
                 original = path.read_bytes()
-                original_result = diagnose(original, "tomato")
+                original_result = diagnose(original, "tomato")["suggestions"]
                 original_top = original_result[0]["problem_id"] if original_result else None
 
                 encoded = base64.b64encode(original).decode("ascii")
                 resized = page.evaluate(RESIZE_IN_BROWSER, encoded)
                 resized_bytes = base64.b64decode(resized["data"])
-                resized_result = diagnose(resized_bytes, "tomato")
+                resized_result = diagnose(resized_bytes, "tomato")["suggestions"]
                 resized_top = resized_result[0]["problem_id"] if resized_result else None
 
                 row = results[truth]
