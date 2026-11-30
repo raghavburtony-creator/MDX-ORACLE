@@ -1,4 +1,4 @@
--- Checks advice_pkg. Run as CROPAPP after 03_seed_tomato.sql and 02_advice_pkg.sql
+-- Checks advice_pkg. Run as CROPAPP after 03_seed.sql and 02_advice_pkg.sql
 -- (Run script, F5). Every line should say PASS.
 -- Some checks add test rows; they are rolled back, so nothing is changed.
 -- Expected values: FAREI printed p.430, 432, 435 and 436, with a 16 L tank.

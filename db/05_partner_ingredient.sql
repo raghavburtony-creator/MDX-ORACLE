@@ -1,5 +1,5 @@
 -- Adds treatments.partner_active_ingredient to a database made before it had one.
--- Run as CROPAPP before 03_seed_tomato.sql (Run script, F5). Safe to run again.
+-- Run as CROPAPP before 03_seed.sql (Run script, F5). Safe to run again.
 -- A new database doesn't need it: 01_tables.sql already has the column.
 
 SET SERVEROUTPUT ON

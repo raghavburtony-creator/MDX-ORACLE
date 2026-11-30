@@ -1,4 +1,4 @@
--- Checks sources and verification (#58, D-32, D-38). Run as CROPAPP after 03_seed_tomato.sql,
+-- Checks sources and verification (#58, D-32, D-38). Run as CROPAPP after 03_seed.sql,
 -- 06_seed_residue.sql and 02_advice_pkg.sql (Run script, F5). Every line should say PASS.
 -- Some checks change a test row; it is rolled back, so nothing is changed.
 -- PASS means the records name a source and the rules use the status. Whether a value is

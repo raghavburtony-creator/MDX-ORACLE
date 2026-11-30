@@ -1,6 +1,6 @@
 -- Adds the sources registry and the verification columns (#58, D-32) to a database made before
 -- it had them. Run as CROPAPP (Run script, F5), after 05_partner_ingredient.sql if that was
--- needed, and before 03_seed_tomato.sql. Safe to run again. Deletes nothing.
+-- needed, and before 03_seed.sql. Safe to run again. Deletes nothing.
 -- A new database doesn't need it: 01_tables.sql already has all of this.
 -- Existing rows start as UNVERIFIED; loading 03 and 06 gives them their source and status.
 
