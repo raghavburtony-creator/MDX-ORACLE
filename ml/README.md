@@ -151,3 +151,13 @@ Our model covers all three crops, so the ready-made tomato model is no longer us
 - Leaf diseases only: no insects, no fruit. Our model has no spider mites or target spot: use typed symptoms.
 - There is no dedicated leaf-vs-non-leaf detector yet; a non-leaf image can still receive a disease suggestion. The rejection evaluation measures this limitation but does not remove it.
 - Test sets are small and not from Mauritius. Chilli and cabbage test photos come from the same collections as their training photos, so their scores will look better than real life.
+
+## Leaf-vs-non-leaf gate (issue #104)
+
+The separate gate's implementation and dataset requirements are in [LEAF_GATE_DATASET.md](LEAF_GATE_DATASET.md). The inference wrapper expects `models/leaf_gate.onnx` and `models/leaf_gate.json`; if either is missing it raises `LeafGateUnavailableError`. It never treats a crop-classifier prediction as proof that the input is a leaf.
+
+The team dataset has not yet been supplied, so **there is no trained gate, selected threshold, held-out score, or production integration in this change**. Do not claim non-leaf rejection is validated until those items are completed. The manifest validator can be run with:
+
+```bash
+python ml/leaf_gate_data.py ml/data/leaf-gate/manifest.jsonl
+```
