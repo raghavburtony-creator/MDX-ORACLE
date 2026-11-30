@@ -44,19 +44,37 @@ The normal route in `04_embeddings.sql` downloads the ONNX file directly from Or
     WHERE model_name = 'ALL_MINILM_L12_V2';
    ```
 
-2. In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
+2. Before running the fallback, confirm that `CROPAPP` can execute `APEX_ZIP`. Run this harmless lookup (an invalid-ZIP error from the package itself still confirms that the call is reachable):
 
-   Oracle's archive contains the ONNX file and a README. The BLOB overload is documented for single-file ONNX models up to 2 GB; it cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory. See the [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html).
+   ```sql
+   SELECT APEX_ZIP.GET_FILE_CONTENT(EMPTY_BLOB(), 'missing.onnx')
+     FROM dual;
+   ```
+
+   If Oracle reports an insufficient-privileges error, stop. As `ADMIN`, identify the package owner and whether it is executable by `PUBLIC` or `CROPAPP`:
+
+   ```sql
+   SELECT owner
+     FROM all_synonyms
+    WHERE owner = 'PUBLIC' AND synonym_name = 'APEX_ZIP';
+
+   SELECT owner, grantee, privilege
+     FROM all_tab_privs
+    WHERE table_name = 'APEX_ZIP'
+      AND grantee IN ('PUBLIC', 'CROPAPP');
+   ```
+
+   Have the database administrator grant `EXECUTE` on the actual APEX package to `CROPAPP` if needed, then sign out and back in and repeat the test. **This privilege has not been confirmed on `cropdb` or a second database; do not assume the fallback is ready until the test succeeds.**
+
+   In `db/04_embeddings.sql`, copy only the executable PL/SQL between the `/*` and `*/` delimiters of the commented **ZIP fallback** block (do not copy either delimiter), then run it separately in the SQL worksheet. When using Run Script (F5), include the final `/` on its own line. It downloads Oracle's `all_MiniLM_L12_v2_augmented.zip` through its public pre-authenticated link, extracts `all_MiniLM_L12_v2.onnx` with `APEX_ZIP.GET_FILE_CONTENT`, and loads the resulting BLOB with `DBMS_VECTOR.LOAD_ONNX_MODEL`. No local database-server shell, personal OCI key or project-owned Object Storage bucket is needed.
+
+   Oracle's [SQL quick-start](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html) lists the augmented archive contents. The BLOB overload is documented for single-file ONNX models up to 2 GB; it cannot load models that depend on external initializer files, and loading can still fail if the database has insufficient PGA memory. See the [DBMS_VECTOR reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/dbms_vector1.html).
 
 3. Re-run all of `04_embeddings.sql`. Its first block detects the now-loaded model and skips the direct download; the remaining block rebuilds every `symptoms.embedding` value. Then run `check_symptoms.sql`.
 
-4. Verify the model and its 384-dimensional output:
+4. Verify the model's 384-dimensional output (the registration query is the same as step 1):
 
    ```sql
-   SELECT model_name, algorithm, mining_function
-     FROM user_mining_models
-    WHERE model_name = 'ALL_MINILM_L12_V2';
-
    SELECT VECTOR_DIMENSION_COUNT(
             VECTOR_EMBEDDING(ALL_MINILM_L12_V2 USING 'tomato' AS data)
           ) AS dimensions
