@@ -17,13 +17,13 @@ DECLARE
     report(actual = expected, table_name || ': ' || actual || ' rows, expected ' || expected);
   END;
 BEGIN
-  count_rows('sources', 6);
+  count_rows('sources', 7);
   count_rows('crops', 1);
   count_rows('problems', 17);
   count_rows('treatments', 91);
   count_rows('symptoms', 33);
   count_rows('trade_names', 89);
-  count_rows('substance_status', 109);
+  count_rows('substance_status', 110);
   SELECT COUNT(*) INTO found FROM treatments
    WHERE problem_id = 'tomato_early_blight' AND active_ingredient = 'Azoxystrobin'
      AND dose_value = 1 AND dose_unit = 'mL/L' AND phi_days = 3;
