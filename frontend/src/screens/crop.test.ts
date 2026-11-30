@@ -21,3 +21,13 @@ describe("PWA entry controls", () => {
     expect(upload?.hasAttribute("capture")).toBe(false);
   });
 });
+
+describe("Check my product link", () => {
+  it("is offered only when a handler is supplied and calls it", () => {
+    const open = vi.fn();
+    const screen = renderCropScreen(vi.fn(), undefined, open);
+    screen.querySelector<HTMLButtonElement>("[data-check-product]")?.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(renderCropScreen(vi.fn()).querySelector("[data-check-product]")).toBeNull();
+  });
+});

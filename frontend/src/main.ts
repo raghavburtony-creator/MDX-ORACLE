@@ -13,6 +13,7 @@ import {
   renderProblemTypeScreen,
   renderTypingScreen,
 } from "./screens/crop";
+import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
 import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
@@ -57,8 +58,12 @@ function showCrop(): void {
     renderCropScreen((chosen) => {
       crop = chosen;
       showProblemType();
-    }, install),
+    }, install, showCheckProduct),
   );
+}
+
+function showCheckProduct(): void {
+  show(renderCheckProductScreen((query) => api.checkProduct(query), showCrop));
 }
 
 function showProblemType(): void {
