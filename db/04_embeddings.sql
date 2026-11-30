@@ -39,6 +39,8 @@ BEGIN
   DBMS_CLOUD.DELETE_FILE(directory_name => 'DATA_PUMP_DIR', file_name => model_file);
   DBMS_OUTPUT.PUT_LINE('The model is loaded.');
 END;
+/
+
 /*
 
 ZIP fallback (run this block separately, as CROPAPP, only when the direct .onnx
