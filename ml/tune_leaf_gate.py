@@ -61,7 +61,9 @@ def choose_threshold(records):
     """Maximise balanced accuracy on validation; prefer the higher threshold on ties."""
     if not records or {r["ground_truth"] for r in records} != {"leaf", "non_leaf"}:
         raise ValueError("Validation split must contain both leaf and non_leaf examples.")
-    candidates = sorted({0.000001, 0.999999, *[float(r["leaf_probability"]) for r in records]})
+    candidates = sorted({0.000001, 0.999999, *[
+        min(max(float(r["leaf_probability"]), 0.000001), 0.999999) for r in records
+    ]})
     best = None
     for threshold in candidates:
         leaf = [r for r in records if r["ground_truth"] == "leaf"]
@@ -81,13 +83,22 @@ def report(records, threshold):
     accepted_leaf = sum(r["leaf_probability"] >= threshold for r in leaf)
     accepted_non_leaf = sum(r["leaf_probability"] >= threshold for r in non_leaf)
     by_crop = {}
-    for crop in sorted({r.get("crop") for r in leaf if r.get("crop")}):
-        group = [r for r in leaf if r.get("crop") == crop]
-        accepted = sum(r["leaf_probability"] >= threshold for r in group)
+    for crop in sorted({r.get("crop") for r in records if r.get("crop")}):
+        crop_leaf = [r for r in leaf if r.get("crop") == crop]
+        crop_non_leaf = [r for r in non_leaf if r.get("crop") == crop]
+        accepted_leaf = sum(r["leaf_probability"] >= threshold for r in crop_leaf)
+        accepted_non_leaf = sum(r["leaf_probability"] >= threshold for r in crop_non_leaf)
         by_crop[crop] = {
-            "leaf_total": len(group),
-            "leaf_false_rejects": len(group) - accepted,
-            "leaf_false_reject_rate": (len(group) - accepted) / len(group),
+            "leaf_total": len(crop_leaf),
+            "leaf_false_rejects": len(crop_leaf) - accepted_leaf,
+            "leaf_false_reject_rate": (
+                (len(crop_leaf) - accepted_leaf) / len(crop_leaf) if crop_leaf else None
+            ),
+            "non_leaf_total": len(crop_non_leaf),
+            "non_leaf_false_accepts": accepted_non_leaf,
+            "non_leaf_false_accept_rate": (
+                accepted_non_leaf / len(crop_non_leaf) if crop_non_leaf else None
+            ),
         }
     return {
         "threshold": threshold,
