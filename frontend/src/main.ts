@@ -1,7 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
-import { CROPS, photoSuggestions, problemsForCrop, typedSuggestions } from "./data";
+import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
 import {
@@ -10,7 +10,8 @@ import {
   renderProblemTypeScreen,
   renderTypingScreen,
 } from "./screens/crop";
-import type { CropId, ProblemRecord, Suggestion, SuggestionOrigin } from "./types";
+import { renderTapsScreen, shouldSkipTaps } from "./screens/taps";
+import type { CropId, ProblemRecord, Suggestion, SuggestionOrigin, TapAnswers } from "./types";
 
 const appElement = document.querySelector<HTMLElement>("#app");
 if (!appElement) throw new Error("The app container is missing.");
@@ -102,21 +103,68 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 }
 
 function showHandoff(suggestion: Suggestion): void {
+  const problem = problemById(suggestion.problemId);
+  if (!problem || shouldSkipTaps(problem)) return showAdviceOnly(problem ?? suggestion);
+  showTaps(problem);
+}
+
+function showTaps(problem: ProblemRecord): void {
+  show(
+    renderTapsScreen(
+      problem.name,
+      (answers) => requestRecommendation(problem, answers),
+      () => (lastOrigin === "photo" ? showPhoto() : showTyping()),
+    ),
+  );
+}
+
+async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers): Promise<void> {
+  showLoading("Checking suitable treatments");
+  try {
+    await api.recommend({ problem_id: problem.id, ...answers });
+    showRecommendationReady(problem);
+  } catch (error) {
+    showError(error, () => showTaps(problem));
+  }
+}
+
+function showRecommendationReady(problem: ProblemRecord): void {
   const section = document.createElement("section");
   section.className = "screen stack";
   section.innerHTML = `
     <div class="state-card" role="status">
-      <h2 class="state-title">Problem confirmed</h2>
-      <p><strong>${escapeHtml(suggestion.name)}</strong></p>
-      <p>The next screen will ask the three safety questions before the database checks treatments.</p>
+      <h2 class="state-title">Advice ready</h2>
+      <p><strong>${escapeHtml(problem.name)}</strong></p>
+      <p>The database has checked your three answers. The treatment details open on the result screen.</p>
     </div>
-    <button type="button" class="button button--secondary" data-back>Choose again</button>
+    <button type="button" class="button button--secondary">Start again</button>
   `;
-  // ASSUMPTION: issue #10 owns the three-tap screen, so this ticket stops at a typed handoff.
-  section.dataset.confirmedProblemId = suggestion.problemId;
-  section.querySelector("button")?.addEventListener("click", () =>
-    lastOrigin === "photo" ? showPhoto() : showTyping(),
-  );
+  section.querySelector("button")?.addEventListener("click", showCrop);
+  show(section);
+}
+
+function showAdviceOnly(problem: { name: string; kind: string }): void {
+  const healthy = problem.kind === "healthy";
+  const virus = problem.kind === "virus";
+  const message = healthy
+    ? "No spray needed."
+    : virus
+      ? "Advice only — no spray. Contact FAREI for the non-chemical steps for this confirmed problem."
+      : "No FAREI treatment listed. Contact FAREI.";
+  const section = document.createElement("section");
+  section.className = "screen stack";
+  section.innerHTML = `
+    <div class="safety-banner safety-banner--info" role="status">
+      <span class="safety-banner__icon" aria-hidden="true">i</span>
+      <div class="safety-banner__content">
+        <h2 class="banner-title">${escapeHtml(problem.name)}</h2>
+        <p>${escapeHtml(message)}</p>
+        <p>The three treatment questions were skipped because there is no pesticide amount to calculate.</p>
+      </div>
+    </div>
+    <button type="button" class="button button--secondary">Start again</button>
+  `;
+  section.querySelector("button")?.addEventListener("click", showCrop);
   show(section);
 }
 

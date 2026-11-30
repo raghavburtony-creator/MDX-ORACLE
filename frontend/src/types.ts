@@ -46,6 +46,8 @@ export interface RecommendRequest {
   water_nearby: "yes" | "no" | "not_sure";
 }
 
+export type TapAnswers = Omit<RecommendRequest, "problem_id">;
+
 export interface ApiClient {
   diagnose(photo: File, crop: CropId): Promise<DiagnoseReply>;
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
