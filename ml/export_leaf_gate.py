@@ -72,6 +72,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("ml/models"))
     parser.add_argument("--opset", type=int, default=17)
+    parser.add_argument("--int8", action="store_true",
+                        help="try ONNX Runtime dynamic int8 weight quantisation")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -91,19 +93,25 @@ def main():
             prompt_embeddings[label] = encoded.cpu().tolist()
 
     model_path = args.output_dir / "leaf_gate.onnx"
+    float_path = args.output_dir / "leaf_gate.float.onnx" if args.int8 else model_path
     wrapper = ImageEncoder(model).eval()
     example = torch.zeros(1, 3, 224, 224, dtype=torch.float32)
     with torch.no_grad():
         torch.onnx.export(
-            wrapper, example, str(model_path), input_names=["image"],
+            wrapper, example, str(float_path), input_names=["image"],
             output_names=["image_embedding"], opset_version=args.opset,
             dynamic_axes={"image": {0: "batch"}, "image_embedding": {0: "batch"}},
-            do_constant_folding=True,
+            do_constant_folding=True, dynamo=False,
         )
+    if args.int8:
+        from onnxruntime.quantization import QuantType, quantize_dynamic
+        quantize_dynamic(str(float_path), str(model_path), weight_type=QuantType.QInt8)
+        float_path.unlink()
 
     config = {
         "architecture": MODEL_NAME,
         "pretrained": PRETRAINED,
+        "quantization": "dynamic_int8" if args.int8 else "fp32",
         "source_url": SOURCE_URL,
         "code_license": OPEN_CLIP_LICENSE,
         "weights_license": WEIGHTS_LICENSE,
