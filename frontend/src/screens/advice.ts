@@ -1,6 +1,6 @@
 import { escapeHtml } from "../html";
 import { t } from "../i18n";
-import type { ProblemRecord, RecommendReply } from "../types";
+import type { ProblemRecord } from "../types";
 
 
 
@@ -18,13 +18,6 @@ export function adviceMessage(
     return databaseAdvice?.trim() || t("advice.virusFallback");
   }
   return t("advice.noTreatment");
-}
-
-/** Hidden rows are not treatment options available to a farmer. */
-export function recommendationReadyMessage(
-  _reply: Pick<RecommendReply, "treatments">,
-): string {
-  return t("advice.readyMessage");
 }
 
 export function renderAdviceScreen(
