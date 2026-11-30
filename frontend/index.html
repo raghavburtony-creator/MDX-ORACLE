@@ -11,19 +11,15 @@
     <meta name="apple-mobile-web-app-title" content="Crop Helper" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <title>Farmer crop helper</title>
+    <title>Crop Helper</title>
   </head>
   <body>
-    <a class="skip-link" href="#app">Skip to the main content</a>
-    <header class="app-header">
-      <div class="app-header__inner">
-        <p class="eyebrow">Crop problem helper</p>
-        <h1 class="app-title">What is happening to your crop?</h1>
-      </div>
-    </header>
+    <a class="skip-link" href="#app"></a>
+    <div id="app-header"></div>
     <main id="app" class="app-shell" tabindex="-1"></main>
+    <nav id="bottom-nav"></nav>
     <footer class="app-footer" data-officer-footer hidden>
-      <a data-officer-link>For officers: residue results</a>
+      <a data-officer-link></a>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
