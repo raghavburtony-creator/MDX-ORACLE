@@ -3,6 +3,7 @@ import "./styles/app.css";
 import { createApiClient } from "./api";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
+import { recommendationReadyMessage, renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
 import {
   renderCropScreen,
@@ -111,8 +112,16 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 
 function showHandoff(suggestion: Suggestion): void {
   const problem = problemById(suggestion.problemId);
-  if (!problem || shouldSkipTaps(problem)) {
-    void requestAdviceOnly(problem ?? suggestion, suggestion.problemId);
+  if (!problem) {
+    showContact();
+    return;
+  }
+  if (shouldSkipTaps(problem)) {
+    if (needsAdviceLookup(problem)) {
+      void requestAdviceOnly(problem);
+    } else {
+      showAdviceOnly(problem);
+    }
     return;
   }
   showTaps(problem);
@@ -141,9 +150,7 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
 function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply): void {
   // ASSUMPTION: issue #11 will replace this acknowledgement with the full result screen.
   // Until then, use only response metadata and do not invent or partially render treatment facts.
-  const responseNote = reply.mock
-    ? "Demo treatment data is ready for the result screen."
-    : `${reply.treatments.length} treatment option${reply.treatments.length === 1 ? "" : "s"} returned for the result screen.`;
+  const responseNote = recommendationReadyMessage(reply);
   const section = document.createElement("section");
   section.className = "screen stack";
   section.innerHTML = `
@@ -158,43 +165,21 @@ function showRecommendationReady(problem: ProblemRecord, reply: RecommendReply):
   show(section);
 }
 
-async function requestAdviceOnly(
-  problem: { name: string; kind: string },
-  problemId: string,
-): Promise<void> {
-  showLoading("Loading non-pesticide advice");
+async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
+  showLoading("Loading non-chemical advice");
   try {
-    // Non-sprayable problems cannot return treatment rows. The required A8 fields are neutral
-    // placeholders used only so /api/recommend can return problems.non_chem_advice (Q-20).
-    const reply = await api.recommend(requestWithoutTaps(problemId));
-    showAdviceOnly(problem, reply);
-  } catch (error) {
-    showError(error, () => void requestAdviceOnly(problem, problemId));
+    // Virus advice is authoritative FAREI text from problems.non_chem_advice (Q-20).
+    // Neutral required fields are sent only for this lookup, never to calculate a treatment.
+    const reply = await api.recommend(requestWithoutTaps(problem.id));
+    showAdviceOnly(problem, reply.advice);
+  } catch {
+    // A failed advice lookup must not leave the farmer on an error-only screen.
+    showAdviceOnly(problem, null);
   }
 }
 
-function showAdviceOnly(problem: { name: string; kind: string }, reply: RecommendReply): void {
-  const healthy = problem.kind === "healthy";
-  const fallback = healthy
-    ? "No spray needed."
-    : "No pesticide advice is available in this demo. Contact FAREI for non-chemical steps.";
-  const message = reply.advice?.trim() || fallback;
-  const section = document.createElement("section");
-  section.className = "screen stack";
-  section.innerHTML = `
-    <div class="safety-banner safety-banner--info" role="status">
-      <span class="safety-banner__icon" aria-hidden="true">i</span>
-      <div class="safety-banner__content">
-        <h2 class="banner-title">${escapeHtml(problem.name)}</h2>
-        <p><strong>Advice only. No spray.</strong></p>
-        <p>${escapeHtml(message)}</p>
-        <p>The three treatment questions were skipped because there is no pesticide amount to calculate.</p>
-      </div>
-    </div>
-    <button type="button" class="button button--secondary">Start again</button>
-  `;
-  section.querySelector("button")?.addEventListener("click", showCrop);
-  show(section);
+function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = null): void {
+  show(renderAdviceScreen(problem, databaseAdvice, showCrop));
 }
 
 function showContact(): void {
