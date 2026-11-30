@@ -53,6 +53,8 @@ server error.
 
 - `crop` is `tomato`, `chilli` or `cabbage`. `tank_litres` is a whole number from 1 to 50, `days_to_harvest` is 0, 1, 3, 7 or 14, `water_nearby` is `yes`, `no` or `not_sure`. Anything else returns **422**.
 
+**Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
+
 ### Platform routes planned by A21
 
 The following routes extend the four farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.

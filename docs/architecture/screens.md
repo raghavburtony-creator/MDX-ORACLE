@@ -26,7 +26,7 @@ flowchart LR
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning.
    - "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
 2. Three taps:
-   - This screen opens only for a confirmed problem with a FAREI spray treatment. Virus, healthy and no-treatment problems skip it and go directly to the `advice` returned by `POST /api/recommend`; the required tank, harvest and water fields use neutral placeholders only to fetch `problems.non_chem_advice`, never to calculate or display a treatment.
+   - This screen opens only for a confirmed problem with a FAREI spray treatment. Healthy plants show "No spray needed." locally; problems with no FAREI treatment show "No FAREI treatment listed. Contact FAREI." locally. Neither makes an API request. Virus problems skip the taps but request authoritative non-chemical advice from `POST /api/recommend` using neutral required fields only; if advice is empty or the request fails, show "Contact FAREI for non-chemical steps." with "Start again."
    - Tank size is 16 L, 20 L, or "Other". Other accepts a whole number from 1 to 50 litres and asks again for anything else.
    - Days to harvest are 0, 1-2, 3-6, 7-13 or 14+. The screen sends the lower end: 0, 1, 3, 7 or 14.
    - Water within 16 m (about 20 steps) is Yes, No or Not sure. It sends `yes`, `no` or `not_sure`; the screen states that 16 m is a cautious trigger, not a legal spraying distance.

@@ -40,8 +40,11 @@ flowchart TD
   L -->|Not sure| X
   G -->|Not sure| X[Contact FAREI, no pesticide]
   G -->|This one| H{Is there a spray for it?}
-  H -->|virus or healthy| V[Skip three taps: advice only, no spray]
-  H -->|no FAREI treatment| X2[Skip three taps: Contact FAREI]
+  H -->|healthy| V1[Show "No spray needed" locally; no API request]
+  H -->|virus| V2[Skip taps; request database non-chemical advice]
+  V2 -->|advice available| V3[Show database advice only; no spray]
+  V2 -->|empty or request fails| V4[Show "Contact FAREI for non-chemical steps" + Start again]
+  H -->|no FAREI treatment| X2[Show "No FAREI treatment listed. Contact FAREI." locally; no API request]
   H -->|yes| T[Three taps: tank 16, 20 or other; harvest range; water yes, no or not sure]
   T --> A8[POST /api/recommend: problem, litres, lower harvest day, water value]
   A8 --> K[Database checks: legal filter, harvest wait, water]
