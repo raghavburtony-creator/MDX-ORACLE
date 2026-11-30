@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from backend import db, mocks
 from backend.config import RateLimiter, get_settings
 from backend.routes import farmer
-from ml.diagnose import CROPS, MODEL_DIR, diagnose, load_photo
+from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -34,14 +34,26 @@ async def lifespan(app):
     db.load_env_file()
     settings = get_settings()
     app.state.config = settings
-    app.state.rate_limiter = RateLimiter(settings.rate_limit_per_minute)
+    app.state.rate_limiter.set_limit(settings.rate_limit_per_minute)
 
-    database_config = db.settings()
+    try:
+        database_config = db.settings()
+    except RuntimeError:
+        if settings.app_env == "production":
+            raise RuntimeError(
+                "Production startup blocked: database settings missing or incomplete."
+            ) from None
+        raise
+
     if settings.app_env == "production":
         if database_config is None:
-            raise RuntimeError("Database settings missing")
+            raise RuntimeError(
+                "Production startup blocked: database settings missing or incomplete."
+            )
         if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
-            raise RuntimeError("Photo model files missing.")
+            raise RuntimeError(
+                "Production startup blocked: required photo model files missing."
+            )
 
     app.state.pool = db.create_pool(database_config) if database_config else None
     try:
@@ -62,33 +74,65 @@ class AllowlistCORSMiddleware(CORSMiddleware):
 
 
 app = FastAPI(title="MDX-ORACLE", lifespan=lifespan)
+# One limiter instance is shared by requests and reconfigured at application startup.
 app.state.rate_limiter = RateLimiter()
 
 
-app.add_middleware(
-    AllowlistCORSMiddleware,
-    allow_origins=[],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
-)
+def rate_limit_client_ip(request: Request) -> str:
+    """Resolve a client IP, trusting X-Forwarded-For only from configured proxy peers.
+
+    Walk the forwarded chain from right to left. This skips trusted proxy hops and
+    selects the first untrusted address, avoiding a client-supplied prefix spoof.
+    """
+    peer = request.client.host if request.client is not None else "unknown"
+    settings = get_settings()
+    try:
+        peer_ip = socket.inet_pton(socket.AF_INET, peer)
+        peer_address = socket.inet_ntop(socket.AF_INET, peer_ip)
+    except OSError:
+        try:
+            peer_address = str(__import__("ipaddress").ip_address(peer))
+        except ValueError:
+            return peer
+
+    if peer_address not in settings.trusted_proxy_ips:
+        return peer_address
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if not forwarded:
+        return peer_address
+
+    for value in reversed(forwarded.split(",")):
+        try:
+            address = str(__import__("ipaddress").ip_address(value.strip()))
+        except ValueError:
+            return peer_address
+        if address not in settings.trusted_proxy_ips:
+            return address
+    return peer_address
 
 
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
-    """Protect the model-heavy photo route from repeated requests by one client IP."""
+    """Protect the model-heavy photo route from repeated requests by client IP."""
     if request.method == "POST" and request.url.path == "/api/diagnose":
-        limiter = getattr(request.app.state, "rate_limiter", None)
-        if limiter is None:
-            limiter = RateLimiter(get_settings().rate_limit_per_minute)
-            request.app.state.rate_limiter = limiter
-        client_ip = request.client.host if request.client is not None else "unknown"
-        if not limiter.allow(client_ip):
+        client_ip = rate_limit_client_ip(request)
+        if not request.app.state.rate_limiter.allow(client_ip):
             return JSONResponse(
                 {"detail": "Too many photo requests. Please try again in a minute."},
                 status_code=429,
                 headers={"Retry-After": "60"},
             )
     return await call_next(request)
+
+
+# CORS is added after the rate-limit middleware so it wraps 429 responses as well.
+app.add_middleware(
+    AllowlistCORSMiddleware,
+    allow_origins=[],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+)
 
 # advice_pkg errors that mean the request itself was wrong (db/README.md "Errors").
 BAD_REQUEST = {20001: "Unknown problem.", 20002: "Days to harvest must be 0 or more.",
@@ -148,9 +192,10 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
     # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
-        raise HTTPException(413, "The photo is larger than 10 MB.")
+        limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
+        raise HTTPException(413, f"The photo is larger than {limit_mb} MB.")
     try:
-        load_photo(data)
+        load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
     return {"suggestions": diagnose(data, crop)}
