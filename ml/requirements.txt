@@ -1,12 +1,12 @@
 # Needed by diagnose.py and the ONNX Runtime leaf-gate inference path
 numpy
 Pillow
-onnxruntime
+onnxruntime==1.32.0
 
 # Export/training only; never install these in backend/requirements.txt
-torch
-torchvision
+torch==2.6.0
+torchvision==0.21.0
 transformers>=4.44
 open_clip_torch==2.32.0
-onnx
+onnx==1.17.0
 pytest
