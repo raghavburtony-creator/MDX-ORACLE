@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend import db, mocks
+from backend import app as app_module
 from backend.app import MAX_PHOTO_BYTES, app
 from backend.tests.fake_db import oracle_error
 
@@ -188,3 +189,28 @@ def test_health_with_a_failing_query_says_down_and_frees_the_connection(live, po
     assert response.status_code == 200
     assert response.json() == {"app": "ok", "database": "down"}
     assert pool.acquired == pool.released == 1
+
+
+def test_pwa_files_have_installable_content_types(tmp_path, monkeypatch):
+    (tmp_path / "manifest.webmanifest").write_text('{"name":"test"}', encoding="utf-8")
+    (tmp_path / "sw.js").write_text("// test worker", encoding="utf-8")
+    monkeypatch.setattr(app_module, "FRONTEND", tmp_path)
+
+    manifest = client.get("/manifest.webmanifest")
+    worker = client.get("/sw.js")
+
+    assert manifest.status_code == 200
+    assert manifest.headers["content-type"].startswith("application/manifest+json")
+    assert worker.status_code == 200
+    assert worker.headers["content-type"].startswith("text/javascript")
+    assert worker.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/manifest.webmanifest", "/sw.js"])
+def test_pwa_files_return_404_before_frontend_build(path, tmp_path, monkeypatch):
+    monkeypatch.setattr(app_module, "FRONTEND", tmp_path)
+
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "The frontend PWA has not been built."}
