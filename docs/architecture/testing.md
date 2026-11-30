@@ -1,6 +1,6 @@
 # Verification
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.1 · **Implements:** [D-11, D-15, D-32, D-38](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A14–A14.2 · **Implements:** [D-11, D-15, D-32, D-38](../decisions/rules.md) · **Read with:** [calculation.md](calculation.md) (A13.5 test cases), [ml/README.md](../../ml/README.md) (photo tests)
 
 **At a glance**
 
