@@ -129,7 +129,7 @@ def rate_limit_client_ip(request: Request) -> str:
 
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
-    """Protect the photo route and the scan write from repeated requests by client IP."""
+    """Protect photo, scan and farmer-report uploads from repeated requests by client IP."""
     if request.method == "POST" and request.url.path in ("/api/diagnose", "/api/scans", "/api/farmer-reports"):
         # Per-route key, so scans don't eat the photo allowance.
         client_ip = rate_limit_client_ip(request)
