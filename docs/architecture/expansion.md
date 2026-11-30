@@ -39,7 +39,11 @@ Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a
 
 Add an optional farmOS-inspired hierarchy: `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records` and `harvests`. Link records with foreign keys and enforce ownership in the API: a farmer sees only their own farms, fields and related history. This is supporting context and read-only history, not a general farm-management product.
 
-Do not add bookkeeping, finance, inventory, task scheduling or a calendar. A future farmOS adapter is optional and off by default; it maps to this model rather than becoming a second source of truth.
+Do not add bookkeeping, finance, inventory, task scheduling or a calendar. The optional farmOS adapter in `backend/connectors/` maps farmOS JSON:API payloads into this model rather than becoming a second source of truth.
+
+**Issue #71 connector boundary:** `FARMOS_URL` absent or blank means no connector is constructed. A valid HTTP(S) URL constructs the adapter, but does not start a client, make a request, sync data or write to Oracle. The adapter accepts an already-fetched JSON:API document. Root `asset--land` resources map to `farms`; child land assets map to `fields`; supported `asset--plant` resources map to `crop_cycles`; and `log--observation` resources linked to a mapped plant map to `observations`. Only explicit locality text produces `location_precision = LOCALITY`; otherwise it remains `UNKNOWN`. Coordinates and geometry are not inferred or imported.
+
+The mapper keeps upstream identifiers as `source_id`, `farm_source_id`, `field_source_id` and `cycle_source_id` references. These are not Oracle identity keys: a future importer must resolve them to local foreign keys and supply the authenticated farmer's owner id. Unsupported crops, missing relationships and incomplete records are reported as mapping warnings rather than guessed. The checked-in JSON:API fixture is sanitized test data; it is not a live farm record.
 
 ### A21.3 Spatial data and location precision
 
