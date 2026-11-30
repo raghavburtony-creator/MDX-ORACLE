@@ -1,22 +1,24 @@
 # Final user flow
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
-- **What it is:** The official app flow (A3): from choosing a crop to the treatment result, with its rules.
-- **In plain words:** The 4 December prototype uses the 75% warning; explicit photo states and matching farmer-screen wording are planned under #60 and #72.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
+- **What it is:** The official farmer flow (A3), including the four-tab shell and the report-follow-up loop.
+- **In plain words:** The Report tab keeps the existing FAREI treatment flow; Home, My Reports and Help add context and follow-up, not a second chemical workflow.
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [expansion.md (A21)](expansion.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
 
 ```mermaid
 flowchart LR
-  C["Choose crop"] --> S["Photo or typing"]
-  S --> K["Confirm problem"]
-  K --> Q{"Spray possible?"}
-  Q -->|no| A["Advice or contact FAREI"]
-  Q -->|yes| T["Three taps"]
-  T --> D["Database checks"]
-  D --> R["Result"]
+  TABS["Home · Report · My Reports · Help"] --> HOME["Home: context and latest report"]
+  TABS --> REPORT["Report: existing A3 crop-to-result flow"]
+  TABS --> MINE["My Reports: status and timeline"]
+  TABS --> HELP["Help: verified information and support"]
+  REPORT --> RESULT["FAREI result or advice only"]
+  RESULT --> SEND["Optional farmer-confirmed report"]
+  SEND --> MINE
+  MINE -->|NEEDS_INFO only| REPLY["Reply on the same report"]
+  REPLY --> MINE
 ```
 
 ## A3 Final user flow
@@ -78,6 +80,8 @@ flowchart LR
    Treatment, amount per tank, waiting times, safety advice, FAREI page
 
 ALSO IN THE APP
+   Farmer tabs: Home | Report | My Reports | Help
+   My Reports: own reports, status timeline, reply only for NEEDS_INFO
    Farmer:   Check my product --> Banned / Phasing out / Restricted /
                                   Recommended / Unknown
    Officer:  APEX dashboard ----> Ministry residue test results
@@ -89,6 +93,39 @@ WHO BUILDS WHAT (roles in roles.md, A16)
    Database    text AI, step 5, amounts, check my product
    Cloud       server, deployment, APEX dashboard
 ```
+
+### Farmer app shell and report follow-up (D-35; target in #77–#82)
+
+The planned farmer PWA has four bottom tabs:
+
+- **Home:** a report action, latest report or empty state, and slots for weather and notices.
+- **Report:** the existing flow below, unchanged. The farmer confirms the problem before any optional report is submitted.
+- **My Reports:** the farmer's own reports, with status history and an officer reply; a reply form appears only while the status is NEEDS_INFO.
+- **Help:** verified crop information, approved documents, FAQs and support. UNKNOWN or UNVERIFIED material is never presented as official.
+
+The prototype has no account, phone number or OTP sign-in. Issue #77 creates a 128-bit random key on first open, stores it in IndexedDB and exchanges it for a FARMER token. The backend stores an owner hash and filters farmer records by that identity. A new phone or cleared browser data creates a new key; reports from the old key cannot be recovered in this prototype. This is a planned contract, not a claim that #77 is already implemented.
+
+The report loop is: farmer-confirmed report submission (#72) → owner-scoped list and detail with a status timeline (#78) → reply on that same report only when NEEDS_INFO → officer review continues under #65 and #73. The status names and farmer-facing wording are fixed in [A9](screens.md#a9-farmer-screens). The app says “Sent” only after the server confirms creation; a local draft is not a sent report (#81).
+
+**Gap analysis: farmer-app plan to tickets**
+
+| Plan capability | Existing issue or child ticket |
+|---|---|
+| Report screen, AI state/source wording and optional report submission | #72; it uses the report schema and review flow in #65, with saved scans from #13 |
+| Installable PWA, camera and network/offline shell | #38 |
+| Photo upload compression | #40 |
+| Report records, status transitions and officer review | #65 |
+| Device-held farmer identity and owner-scoped access | #77 |
+| Idempotent report creation, My Reports list/detail, timeline and reply API | #78 |
+| Four-tab shell, Home entry point and EN/FR wording files | #79 |
+| My Reports list/detail, NEEDS_INFO reply form, update badge and optional web-push note | #80 |
+| Offline text drafts and send-when-ready queue | #81 |
+| Home context, notices, Help, My crops and dated notes | #82, reusing weather #70, sources/knowledge #58 and #64, and crop profiles/fields #61 |
+| Locality views and map | #62 |
+| Officer report-review pages | #73 |
+| End-to-end integration tests | #74 |
+
+These tickets describe the planned build order and ownership; they do not mean those features are already deployed. The farmer-app additions add no new chemical workflow: product choice, legal filtering, dose per tank and waiting times stay in the existing FAREI result flow (D-11, D-12, D-35).
 
 ### Photo-state extension (planned under #60 and #72; not in the current code)
 
