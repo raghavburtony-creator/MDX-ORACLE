@@ -19,7 +19,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 CROPS = ("tomato", "chilli", "cabbage")
 IMAGE_SIZE = 224
 # Never open other formats: uploads are untrusted, and EPS for one is run by Ghostscript.
-PHOTO_FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
+PHOTO_FORMATS = ("JPEG", "PNG", "WEBP")
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 
 # Ready-made tomato model (Apache-2.0). The revision is fixed so it can't change under us.
