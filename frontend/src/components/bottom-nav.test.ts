@@ -18,7 +18,7 @@ describe("four-tab bottom navigation", () => {
     const nav = renderBottomNav("report", vi.fn());
     expect(nav.textContent).toContain("Accueil");
     expect(nav.textContent).toContain("Signaler");
-    expect(nav.textContent).toContain("Mes signalements");
+    expect(nav.textContent).toContain("Mes rapports");
     expect(nav.textContent).toContain("Aide");
   });
 
