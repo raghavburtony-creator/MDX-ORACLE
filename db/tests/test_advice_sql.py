@@ -56,7 +56,7 @@ def test_check_advice_expects_the_statuses_the_data_gives():
     script = sql("check_advice.sql").split("SAVEPOINT test_rows")[0]
     calls = re.findall(r"^\s*expect_product\('([^']*)', (?:'([^']*)'|NULL), '(\w+)', (\d)\);",
                        script, re.M)
-    assert len(calls) == 10
+    assert len(calls) == 11
     for typed, ingredient, status, _rows in calls:
         assert status == expected_status(ingredient or typed), typed
 
@@ -65,7 +65,7 @@ def test_check_provenance_expects_what_the_data_gives():
     script = sql("check_provenance.sql")
     calls = re.findall(r"^\s*expect_product\('([^']*)', '(\w+)', '(\w+)', (?:'(\w+)'|NULL)\);",
                        script.split("SAVEPOINT test_rows")[0], re.M)
-    assert len(calls) == 5
+    assert len(calls) == 6
     sources = {r["source_id"] for r in make_seed.load()["sources"]}
     for typed, status, verification, source in calls:
         assert status == expected_status(typed), typed
