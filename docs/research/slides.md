@@ -140,3 +140,33 @@ Record the backup only after that exact app flow works. Suggested 2:30 sequence:
 **Not done by this documentation change:** recording the video, running a live team rehearsal, confirming the team name, or emailing the organisers.
 
 **Residue source notes:** [PRO May 2026 report](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestisice_residue_May_2026_updated_08_09_2026.pdf) · [PRO June 2026 report](https://agriculture.govmu.org/Documents/Report/Pesticide%20Residue/Pesticide%20Residue%20Year%202026/Pestiside%20Residue%20Analysis%20for%20June%202026%20.pdf) · [evidence.md P4.1](evidence.md).
+
+#### Final presentation forecast — post-implementation target state
+
+This section is the **future-state pitch brief**, not a statement that the open issues have shipped. The 30 Nov 2026 GitHub snapshot contains 50 open issues in three workstreams: 23 competition-MVP/readiness issues, 19 governed-platform issues (including epic #56), and 8 farmer-PWA issues (including epic #75). Six PRs were open at that snapshot. Recheck GitHub before the actual submission.
+
+**Expected end-user experience if the tracked scope is completed and integrated**
+
+1. A farmer opens an installable, phone-first PWA with Home, Report, My Reports and Help tabs, with English/French wording and an accessible 360 px layout.
+2. They choose a crop, upload or take a leaf photo, or describe symptoms. The photo model returns an explicit state (SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED); the farmer—not the model—confirms the issue.
+3. Oracle data provenance and verification labels make the source and review status visible. Vector Search helps retrieve relevant knowledge; PL/SQL/database rules—not generative AI—govern product eligibility, harvest intervals and amounts from FAREI rows.
+4. The farmer can check a product's status, create a report with locality-level location, and follow it. Offline text drafts can be saved and sent only after the farmer confirms; idempotency prevents duplicate reports. Photos are not silently retained in offline storage.
+5. An authenticated officer uses governed APEX pages for national monitoring, residue exploration, locality-level maps, farmer-report review, knowledge, data quality and source registry. Review decisions and replies appear in the farmer's report timeline.
+6. Weather is background context only, never a diagnosis or treatment recommendation. Notices show their source, verification and expiry; UNKNOWN or UNVERIFIED is never presented as official, safe or approved.
+
+**What the final pitch should claim only after verification**
+
+- A complete deployed farmer-to-officer loop: submit → officer review → farmer sees the updated status/reply.
+- Production cannot silently serve mock advice; deployment, upload validation, rate limiting, CORS and authentication checks pass.
+- Source and verification metadata is present on authoritative records and is visible to users.
+- Photo AI states and held-out evaluation are implemented; publish the measured metrics and evaluation method, not a projected accuracy.
+- APEX metrics drill down to the exact records counted; demo and official records are clearly distinguished.
+- Integration tests pass against cropdb and the deployed system passes the live smoke test.
+
+**Forecast of the final product**
+
+If all 50 issues are completed, reviewed, merged, deployed and integrated, MDX-ORACLE becomes a connected agricultural decision-support and monitoring platform rather than a single crop-diagnosis demo: farmer guidance, provenance-backed recommendations, a traceable report/review loop, governed officer analytics, and offline-tolerant field reporting. This is a scope-based forecast, not a prediction of adoption, reduced pesticide residues, model accuracy or measured impact. Those outcomes require a farmer pilot, independent evaluation and longitudinal evidence.
+
+**Final pitch narrative:** “MDX-ORACLE connects the farmer's first observation to a trusted, reviewable decision. AI helps identify a possible crop problem; the farmer confirms it; source-verified agricultural data and database rules govern the advice; and officers can review reports and return an accountable response. The platform is designed for the realities of island agriculture—mobile use, patchy connectivity, local rules and the need to protect both food production and public trust.”
+
+**Deck rule:** Keep the competition deck to five slides. Present the target-state journey and platform architecture only when the corresponding issues have merged and the integrated flow has been tested. Until then, label those capabilities “in development” and present only the working prototype in the live demo.
