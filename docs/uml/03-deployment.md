@@ -5,14 +5,14 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and authenticated APEX app run.
+- **In plain words:** The VM holds the protected `.env`, runs FastAPI behind Caddy, and reaches `cropdb` over allow-listed TCPS without a wallet; the photo bucket and APEX remain separate.
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
 ```mermaid
 flowchart LR
   subgraph main["Main account, London (Always Free)"]
-    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + backend service + PWA shell + ml/models"]
+    vm["Compute VM: Ampere A1 or AMD micro<br/>Caddy + FastAPI + PWA<br/>.env root:cropapp 0640"]
     db["Autonomous AI Database, cropdb<br/>governed tables + read-only views"]
     bucket["Object Storage, private report-photo bucket"]
   end
