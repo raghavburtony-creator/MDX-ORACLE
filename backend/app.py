@@ -16,7 +16,7 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from backend import db, mocks
 from backend.config import RateLimiter, get_settings
@@ -127,10 +127,11 @@ def rate_limit_client_ip(request: Request) -> str:
 
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
-    """Protect the model-heavy photo route from repeated requests by client IP."""
-    if request.method == "POST" and request.url.path == "/api/diagnose":
+    """Protect the photo route and the scan write from repeated requests by client IP."""
+    if request.method == "POST" and request.url.path in ("/api/diagnose", "/api/scans"):
+        # Per-route key, so scans don't eat the photo allowance.
         client_ip = rate_limit_client_ip(request)
-        if not request.app.state.rate_limiter.allow(client_ip):
+        if not request.app.state.rate_limiter.allow(f"{request.url.path}:{client_ip}"):
             return JSONResponse(
                 {"detail": "Too many photo requests. Please try again in a minute."},
                 status_code=429,
@@ -208,6 +209,15 @@ class ScanRequest(BaseModel):
     photo_guess: str | None = Field(default=None, max_length=60)
     photo_confidence: float | None = Field(default=None, ge=0, le=1)
     water_nearby: Literal["yes", "no", "not_sure"] | None = None
+
+    @model_validator(mode="after")
+    def problem_ids_belong_to_the_crop(self):
+        # A6.1: problem_id values are "<crop>_<name>"; the route is unauthenticated, so
+        # reject free text that would pollute the dashboard.
+        for value in (self.chosen_problem_id, self.photo_guess):
+            if value and not value.startswith(f"{self.crop}_"):
+                raise ValueError("problem id does not belong to the crop")
+        return self
 
 
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.

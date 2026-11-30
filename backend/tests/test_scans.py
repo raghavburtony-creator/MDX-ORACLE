@@ -3,10 +3,11 @@
 import logging
 
 import oracledb
+import pytest
 from fastapi.testclient import TestClient
 
 from backend import db
-from backend.app import app
+from backend.app import RateLimiter, app
 from backend.tests.fake_db import oracle_error
 
 PHOTO_CHOICE = {
@@ -17,6 +18,12 @@ PHOTO_CHOICE = {
     "photo_confidence": 0.91,
     "water_nearby": "no",
 }
+
+
+@pytest.fixture(autouse=True)
+def roomy_limiter(monkeypatch):
+    # The module-level limiter is shared by every test in the process.
+    monkeypatch.setattr(app.state, "rate_limiter", RateLimiter(100), raising=False)
 
 
 def scan_binds(pool):
@@ -110,7 +117,7 @@ def test_invalid_scan_metadata_is_rejected_before_insert(live, pool):
 
 
 def test_user_values_are_bound_not_interpolated(live, pool):
-    hostile = "x'); DROP TABLE scans;--"
+    hostile = "tomato_x'); DROP TABLE scans;--"
 
     response = live.post("/api/scans", json=PHOTO_CHOICE | {"chosen_problem_id": hostile})
 
@@ -119,3 +126,20 @@ def test_user_values_are_bound_not_interpolated(live, pool):
     [binds] = scan_binds(pool)
     assert "DROP" not in sql
     assert binds["chosen_problem_id"] == hostile
+
+
+def test_problem_ids_must_belong_to_the_crop(live, pool):
+    other_crop = PHOTO_CHOICE | {"chosen_problem_id": "chilli_anthracnose"}
+    free_text = PHOTO_CHOICE | {"photo_guess": "anything"}
+
+    assert live.post("/api/scans", json=other_crop).status_code == 422
+    assert live.post("/api/scans", json=free_text).status_code == 422
+    assert scan_binds(pool) == []
+
+
+def test_scan_route_is_rate_limited_separately_from_photos(live, pool):
+    app.state.rate_limiter.limit = 1  # the per-test limiter from roomy_limiter
+
+    assert live.post("/api/scans", json=PHOTO_CHOICE).status_code == 200
+    assert live.post("/api/scans", json=PHOTO_CHOICE).status_code == 429
+    assert len(scan_binds(pool)) == 1

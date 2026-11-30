@@ -55,7 +55,7 @@ server error.
 | `POST /api/symptoms` | JSON `{"crop", "text"}` (text 1 to 500 characters) | `{"matches": [match_symptoms rows]}`; on -20006 or -20007 also `"fallback": "tap_list"` ([Q-19](../decisions/rules.md#q-19-typed-symptoms-for-a-crop-with-no-data-yet)) |
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
-| `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes |
+| `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes. `chosen_problem_id` and `photo_guess` must start with the crop id, else 422 |
 
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
@@ -116,7 +116,7 @@ Any other database error returns **500**. A request the screens validate (crop, 
 
 **CORS:** `CORS_ORIGINS` is a comma-separated allow-list of exact `http://` or `https://` origins. An empty list permits same-origin use only; wildcard origins and paths are rejected. Preflight requests from an unlisted origin are refused.
 
-**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
+**Rate limit:** `RATE_LIMIT_PER_MINUTE` defaults to `30` and applies to `POST /api/diagnose` and `POST /api/scans` (each route counted separately) per client IP over a 60-second rolling window. When the socket peer is listed in `TRUSTED_PROXY_IPS`, the backend reads `X-Forwarded-For` from that trusted proxy only and scans right to left, skipping trusted proxy hops. Untrusted peers cannot choose their own key with a forged header. For same-VM Caddy, configure `TRUSTED_PROXY_IPS=127.0.0.1,::1`; keep Uvicorn bound to loopback. The limiter is process-local; run one backend worker for the configured per-IP guarantee.
 
 - symptoms: two tomato matches whatever is typed; none for other crops
 - recommend: answers only `tomato_early_blight` with a 16 L tank and 3 days to harvest (any water answer), and no rows for `tomato_mosaic_virus`; **anything else returns 501**
