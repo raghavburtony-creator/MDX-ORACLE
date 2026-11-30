@@ -1,10 +1,10 @@
 # Requests between screens and backend
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md), [Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 10](../uml/README.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A8 · **Implements:** [D-07](../decisions/stack.md), [Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved) · **Read with:** [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [uml/05 to 11](../uml/README.md)
 
 **At a glance**
 
-- **What it is:** The five farmer-facing requests, farmer session, health check and two root PWA files (A8).
+- **What it is:** The core farmer requests, farmer session, health check and two root PWA files (A8).
 - **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone swaps its random key for a farmer token. Farmers can submit a confirmed report with a validated photo; officers can view the queue, retrieve a photo through an authenticated route and review status through `review_pkg` (#65). One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 10](../uml/README.md)
 
