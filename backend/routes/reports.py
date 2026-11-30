@@ -13,7 +13,7 @@ from PIL import Image
 
 from backend import auth
 from backend.storage import CONTENT_TYPES, PhotoStorage, build_storage
-from ml.diagnose import API_PHOTO_FORMATS, MAX_PHOTO_BYTES if False else load_photo
+from ml.diagnose import API_PHOTO_FORMATS, load_photo
 
 router = APIRouter(prefix="/api", tags=["farmer reports"])
 Crop = Literal["tomato", "chilli", "cabbage"]
@@ -168,8 +168,7 @@ def submit_report(
                 pass
         # Do not log driver text, which can contain connection details or identifiers.
         import logging
-        logging.getLogger(__name__).warning("Could not save farmer report (%s).",
-                                            type(__import__("sys").exc_info()[1]).__name__)
+        logging.getLogger(__name__).warning("Could not save farmer report.")
         raise HTTPException(503, "The report could not be saved. Please try again.") from None
     return {"report_id": report_id, "status": "NEW", "message": "Awaiting verification"}
 
