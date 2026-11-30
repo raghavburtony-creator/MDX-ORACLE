@@ -191,7 +191,7 @@ def main():
         "--training-dir", type=Path,
         default=Path(__file__).resolve().parent / "data" / "training" / "photos" / "train",
     )
-    parser.add_argument("--unsupported-dir", type=Path)
+    parser.add_argument("--unsupported-dir", type=Path, required=True)
     parser.add_argument("--unsupported-crop", choices=("tomato", "chilli", "cabbage"), default="tomato")
     args = parser.parse_args()
 
@@ -209,12 +209,13 @@ def main():
         args.folder, lambda photo, crop: diagnose(photo, crop)
     )
     unsupported_records = None
-    if args.unsupported_dir:
-        unsupported_records, unsupported_skipped = evaluate_unsupported_folder(
-            args.unsupported_dir,
-            lambda photo: diagnose(photo, args.unsupported_crop),
-        )
-        skipped.extend(unsupported_skipped)
+    unsupported_records, unsupported_skipped = evaluate_unsupported_folder(
+        args.unsupported_dir,
+        lambda photo: diagnose(photo, args.unsupported_crop),
+    )
+    skipped.extend(unsupported_skipped)
+    if not unsupported_records:
+        sys.exit(f"No unsupported / non-leaf photos found in {args.unsupported_dir}")
     if not records:
         sys.exit(f"No labelled photos found in {args.folder}")
     result = score(records, unsupported_records=unsupported_records)
