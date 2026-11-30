@@ -113,7 +113,7 @@ The phase-out list has typos and repeats (e.g. "Imadachloprid", "Friponil", meth
 **Steps**
 1. Type both lists into a `substance_status` table: active ingredient, status, list name, date.
 2. Check every FAREI treatment's active ingredient against it. The 2019 guide may recommend chemicals that are now being phased out, such as imidacloprid or chlorpyrifos. Those are not recommended; the app offers a FAREI alternative for the same problem.
-3. Add a **"Check my product"** screen: the farmer types the active ingredient from the bottle label and gets the status.
+3. Add a **"Check my product"** screen: the farmer types the active ingredient from the bottle label and gets the status. A chemical that only an unchecked row names reads Unknown, "in our data but not yet checked", never "not on our lists" and never safe ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows), [A9](../architecture/screens.md#a9-farmer-screens)).
 4. The app recommends only green products, and shows the organic option first when water is nearby.
 5. Every result shows its source and date.
 
