@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Sequence: a photo diagnosis.
-- **In plain words:** The photo goes from the phone to the backend and the model; a state and up to three possible problems come back.
+- **In plain words:** The photo goes from the phone to the backend and the model; a state, model identifier and up to three possible problems come back.
 - **Related files:** [photo-ai.md (A4)](../architecture/photo-ai.md) · [endpoints.md (A8)](../architecture/endpoints.md) · [ml/README.md](../../ml/README.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -32,13 +32,13 @@ sequenceDiagram
         B-->>S: UNSUPPORTED; crop model is not called
       else gate accepts leaf
         B->>M: diagnose(photo_bytes, crop)
-        M-->>B: D-34 state + up to 3 suggestions
-        B-->>S: state + suggestions
+        M-->>B: D-34 state + up to 3 suggestions + model_name
+        B-->>S: state + suggestions + model_name
       end
     else gate disabled (default)
       B->>M: diagnose(photo_bytes, crop)
-      M-->>B: D-34 state + up to 3 suggestions
-      B-->>S: state + suggestions
+      M-->>B: D-34 state + up to 3 suggestions + model_name
+      B-->>S: state + suggestions + model_name
     end
     S-->>F: farmer confirms a possible issue; #72 owns state-specific wording
   end
