@@ -8,12 +8,14 @@ The photo model only **names the problem**. The farmer confirms it, and the data
 from ml.diagnose import diagnose
 
 diagnose(photo_bytes, "tomato")             # or "chilli", "cabbage"
-# [{"problem_id": "tomato_early_blight", "confidence": 0.82}, ...]  up to 3, best first
+# {"state": "SUPPORTED", "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.82}, ...]}
 diagnose(photo_bytes, "chilli", mock=True)  # made-up reply, no model needed
 ```
 
-- `[]` means there is no photo model for that crop: ask for typed symptoms.
-- `ValueError` means the file is not a readable photo, or the crop is unknown.
+- Every valid photo reply has `state` and `suggestions`.
+- `UNSUPPORTED` means the crop is outside the model or no model can return suggestions; ask for typed symptoms.
+- `ValueError` means the file is not a readable photo.
+- D-34 gates: `SUPPORTED` needs top-1 ≥0.75 and top-1/top-2 margin ≥0.15; `AMBIGUOUS` wins when margin <0.15; otherwise top-1 <0.75 is `LOW_CONFIDENCE`.
 - The public backend upload accepts **JPEG, PNG and WebP only**, up to **8 MB**. GIF and BMP are not accepted by the API. The shared `load_photo()` default remains wider for local ML training and evaluation utilities; the backend passes its stricter allow-list explicitly.
 - Install: `pip install -r ml/requirements.txt`
 
@@ -40,17 +42,26 @@ We will train more models and keep the best one.
 - Keep the problem names below: the database uses them. A new name also needs a database row.
 - A model must take a 224×224 photo with values 0 to 1 and return probabilities. Anything else needs a change in `diagnose.py`.
 - Compare on the same photos: right first time, right in the top 3, and how many answers at 75% or more are right. The tomato set has only 69 photos, so a gap of 2 or 3 means little.
-- `score_photos.py` only scores `ml/models/`. To score a candidate, copy its files into `ml/models/`, run it, then undo with `git restore ml/models`. Check the copy worked: with files missing, the old ready-made model answers instead.
+- `score_photos.py` evaluates the active `ml/models/` on held-out images, checks SHA-256 hashes against the training folder, and reports top-1, top-3, unsupported rejection, ECE and per-crop results. To score a candidate, copy its files into `ml/models/`, run it, then undo with `git restore ml/models`.
 - After choosing, copy the winner into `ml/models/` and update the accuracy figures here, in [photo-ai.md](../docs/architecture/photo-ai.md) (A4) and in the slides ([slides.md](../docs/research/slides.md), P7.1). Choose by Wednesday 2 December.
 
 ## Test on real photos
 
 ```
-python ml/get_test_photos.py
-python ml/score_photos.py ml/data/tomato_test
+python ml/score_photos.py ml/data/training/photos/test \
+  --training-dir ml/data/training/photos/train \
+  --unsupported-dir ml/data/eval/non_leaf
 ```
 
 Tests for the code: `python -m pytest ml/tests`
+
+## State contract and evaluation
+
+The backend returns one envelope: `{"state": "...", "suggestions": [...]}`. Each suggestion still contains the raw model confidence; scores are not rescaled after crop filtering (Q-03). The 0.75 confidence and 0.15 margin thresholds are project assumptions, not universal guarantees.
+
+The evaluator requires separate training and labelled held-out folders; a known non-leaf / unsupported folder is optional. When supplied, it aborts if a SHA-256 image hash appears in both training and either evaluation set, or if the two evaluation sets overlap. The unsupported rejection figure is the current classifier's measured state output on those photos, not proof of leaf detection. Without `--unsupported-dir`, the report explicitly says NOT MEASURED. Do not put private farmer photos in Git. Run the command above after downloading and preparing the datasets with `ml/train.py`.
+
+**Known limitation:** there is no dedicated leaf-vs-non-leaf detector in this model. The state machine can reject a crop outside the model or an empty model result, but it cannot reliably recognise an unrelated image as non-leaf. The non-leaf rejection score therefore measures the current limitation; do not claim non-leaf detection is solved. A separate detector and a curated non-leaf set are still needed for that acceptance criterion.
 
 ## Problem names
 
@@ -138,20 +149,8 @@ Our model covers all three crops, so the ready-made tomato model is no longer us
 
 ## Limits
 - Leaf diseases only: no insects, no fruit. Our model has no spider mites or target spot: use typed symptoms.
-- The model always picks from its list, even for a photo of something else.
+- There is no dedicated leaf-vs-non-leaf detector yet; a non-leaf image can still receive a disease suggestion. The rejection evaluation measures this limitation but does not remove it.
 - Test sets are small and not from Mauritius. Chilli and cabbage test photos come from the same collections as their training photos, so their scores will look better than real life.
-
-
-## Leaf-vs-non-leaf gate (issue #104)
-
-The separate gate's implementation and dataset requirements are in [LEAF_GATE_DATASET.md](LEAF_GATE_DATASET.md). The inference wrapper expects `models/leaf_gate.onnx` and `models/leaf_gate.json`; if either is missing it raises `LeafGateUnavailableError`. It never treats a crop-classifier prediction as proof that the input is a leaf.
-
-The team dataset has not yet been supplied, so **there is no trained gate, selected threshold, held-out score, or production integration in this change**. Do not claim non-leaf rejection is validated until those items are completed. The manifest validator can be run with:
-
-```bash
-python ml/leaf_gate_data.py ml/data/leaf-gate/manifest.jsonl
-```
-
 
 ## Zero-shot leaf gate (issue #106; not yet enabled)
 
