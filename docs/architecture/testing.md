@@ -65,7 +65,7 @@ The backend requirements already install NumPy, Pillow and ONNX Runtime. Do not 
 **Launch from the repository root** (in the activated virtual environment):
 
 ```sh
-env -u DB_USER -u DB_PASSWORD -u DB_DSN APP_ENV=development \\
+env -u DB_USER -u DB_PASSWORD -u DB_DSN APP_ENV=development \
   python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
