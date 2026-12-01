@@ -9,7 +9,7 @@ import { renderEmptyState } from "./components/empty-state";
 import { renderPageHeader } from "./components/page-header";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
-import { language, t } from "./i18n";
+import { language, setLanguage, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
@@ -494,6 +494,8 @@ function onRouteChange(route: TabRoute): void {
   if (route !== "my-reports") refreshReportsBadge();
 }
 
+// D-36 demo amendment: force English once at startup, before any screen is rendered.
+setLanguage("en");
 renderHeader();
 renderOfficerLink();
 initializePwa();

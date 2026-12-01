@@ -64,7 +64,7 @@ Load this index first (it is short), then only the topic files your task touches
 | D-13 | Below 75% sure, the app warns "Not sure" | Accepted, 28 Nov 2026; amended by D-34 | [rules](rules.md#d-13-below-75-sure-the-app-warns-not-sure) |
 | D-34 | Photo diagnosis uses confidence, margin and explicit states | Decided, 30 Nov 2026 (repo owner); extended by D-37 | [rules](rules.md#d-34-photo-diagnosis-uses-confidence-margin-and-explicit-states) |
 | D-35 | Farmer app adds report follow-up, not a new chemical workflow | Decided, 30 Nov 2026 (repo owner) | [rules](rules.md#d-35-farmer-app-adds-report-follow-up-not-a-new-chemical-workflow) |
-| D-36 | English and French app-shell wording | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-36-english-and-french-app-shell-wording) |
+| D-36 | English and French app-shell wording; English-only 4 Dec demo amendment | Decided, 30 Nov 2026 (repo owner); amended 1 Dec 2026 | [scope](scope.md#d-36-english-and-french-app-shell-wording) |
 | D-37 | The prototype checks that a photo is a leaf before diagnosis | Decided, 30 Nov 2026 (repo owner); amended 1 Dec 2026: gate built but off for the 4 Dec prototype; supersedes Q-12 (non-leaf part) | [rules](rules.md#d-37-the-prototype-checks-that-a-photo-is-a-leaf-before-diagnosis) |
 | D-14 | Days to harvest: use the lower end; 14+ counts as 14 | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-14-days-to-harvest-use-the-lower-end-14-counts-as-14) |
 | D-15 | Legal filter: hide banned and phased-out, warn on restricted | Decided, 28 Nov 2026 (the user) | [rules](rules.md#d-15-legal-filter-hide-banned-and-phased-out-warn-on-restricted) |

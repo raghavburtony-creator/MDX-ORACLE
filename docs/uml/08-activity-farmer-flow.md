@@ -59,7 +59,7 @@ flowchart TD
   A8 --> K["Database checks: legal filter, harvest wait, water"]
   K -->|no rows| X4["No-pesticide advice"]
   K -->|all rows hidden| X3["No safe option in our data. Contact FAREI."]
-  K -->|something left| R["Treatment result: one product, More options, hidden reasons, amount per tank, waits (empty = unknown), safety, FAREI page"]
+  K -->|something left| R["Treatment result: one product, More options, hidden reasons, amount per tank, waits (missing = ask FAREI), safety, FAREI page"]
   X --> OUTCOME["Result or advice"]
   V1 --> OUTCOME
   V3 --> OUTCOME

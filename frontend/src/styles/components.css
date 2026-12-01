@@ -133,6 +133,13 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
 .demo-viewport { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-large); display: flex; flex-direction: column; min-block-size: max(32rem, calc(100svh - 12rem)); padding: var(--space-4); }
 .visually-hidden { block-size: 1px; clip: rect(0 0 0 0); clip-path: inset(50%); inline-size: 1px; overflow: hidden; position: absolute; white-space: nowrap; }
 
+/* Keep the photo action visibly focused when its visually-hidden file input receives keyboard focus. */
+.photo-file-control:focus-within .button {
+  box-shadow: var(--focus-ring);
+  outline: 0;
+}
+
+
 @keyframes spin { to { transform: rotate(1turn); } }
 
 @media (min-width: 37.5rem) {
