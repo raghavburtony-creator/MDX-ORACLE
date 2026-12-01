@@ -17,3 +17,5 @@ The project's own code and docs are under the **MIT licence** ([LICENSE](LICENSE
 | Oracle MCP servers (`oci-cloud`, `oci-api`), run with `uvx` and not stored here | Their own licence, from [oracle/mcp](https://github.com/oracle/mcp) |
 
 When you add data, a dataset or an imported file, add its row here (related files map in [docs/README.md](docs/README.md#related-files)).
+
+| Open-Meteo weather API (queried at runtime; no weather data or provider code is copied into Git) | Open-Meteo data is provided under CC BY 4.0; attribution is shown in the app as “Open-Meteo”. See [Open-Meteo terms](https://open-meteo.com/en/terms) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
