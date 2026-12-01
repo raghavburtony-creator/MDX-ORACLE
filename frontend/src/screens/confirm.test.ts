@@ -27,7 +27,7 @@ describe("confirmation flow", () => {
     expect(element.textContent).toContain("This one");
     expect(element.textContent).toContain("None of these");
     expect(element.textContent).toContain("contact FAREI");
-    expect(element.textContent).toContain("Step 2");
+    expect(element.textContent).toContain("Step 3");
     expect(element.textContent).not.toContain("of 3");
     const image = element.querySelector("img");
     image?.dispatchEvent(new Event("error"));
