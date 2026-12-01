@@ -45,7 +45,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 
 **Rules for everyone**
 - AI only names the problem. Treatments and doses come from the database, typed from the [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) with the page number. PDF page = printed page + 7.
-- The prototype supports tomato only (D-40). Chilli and cabbage show "Coming soon" and can't be chosen. Don't hard-code tomato.
+- The prototype supports tomato only (D-40). Chilli and cabbage show "Not in this demo — tomato only" and can't be chosen. Don't hard-code tomato.
 - Never put in GitHub: passwords, `.env`, a picture of the organisers' submission guidelines slide, FAREI's PDF or photos.
 
 ### A15.3 Where we are

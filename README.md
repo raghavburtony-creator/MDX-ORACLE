@@ -1,12 +1,12 @@
 # MDX-ORACLE
 
-A crop and pesticide decision-support app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. The wider platform roadmap adds provenance, protected farmer reports, Spatial aggregation and an authenticated APEX officer application; those capabilities are specified in [A21](docs/architecture/expansion.md) and are not claimed as deployed.
+A crop and pesticide decision-support app for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. The wider platform roadmap adds provenance, protected farmer reports and Spatial aggregation; those capabilities are specified in [A21](docs/architecture/expansion.md) and are not claimed as deployed. There is one dashboard: the public residue page (D-41).
 
 > **Status (30 Nov 2026):** the photo AI, FastAPI backend and first TypeScript farmer screens are in place. The installable PWA shell works locally; the live HTTPS deployment, complete result screen and dashboard are still being built. Development happens on [`dev`](https://github.com/raghavburtony-creator/MDX-ORACLE/tree/dev); `main` holds the release build.
 
 ## How it works
 
-1. **Choose a crop:** tomato. Chilli and cabbage are shown as "Coming soon" and can't be chosen yet.
+1. **Choose a crop:** tomato. Chilli and cabbage are shown as "Not in this demo — tomato only" and can't be chosen yet.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
 3. **Confirm:** pick one of up to 3 possible suggestions. The API returns SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED; #72 owns the farmer-facing wording.
 4. **Three taps:** tank size, days to harvest, water within 16 m.

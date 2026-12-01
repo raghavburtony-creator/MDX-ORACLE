@@ -28,7 +28,7 @@ flowchart LR
 ```
 1. CHOOSE CROP
    [Tomato]    [Chilli]        [Cabbage]
-      |        Coming soon     Coming soon
+      |        Not in demo     Not in demo
       +-----------------------+
                               |
 2. WHAT DO YOU SEE?           |
@@ -102,13 +102,13 @@ Four tabs are planned: **Home** (report action, latest/empty state, weather and 
 
 No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
 
-The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65, #73). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
+The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65; review runs through the officer API routes, with no APEX screen, D-41). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 
 **Gap analysis: farmer-app plan to tickets**
 
 | Plan capability | Existing issue or child ticket |
 |---|---|
-| Report submission, records, status review and officer pages | #13, #65, #72, #73 |
+| Report submission, records and status review | #13, #65, #72 (officer pages #73 dropped, D-41) |
 | PWA, camera, photo compression and offline drafts | #38, #40, #81 |
 | Farmer key, session and owner scoping | #77 |
 | Idempotent report APIs, list/detail, timeline and reply | #78 |

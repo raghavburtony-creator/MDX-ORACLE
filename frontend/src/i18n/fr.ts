@@ -39,7 +39,7 @@ export const fr: Record<MessageKey, string | null> = {
   "common.stepThree": "Étape 3",
   "common.startAgain": "Recommencer",
   "common.tryAgain": "Réessayer",
-  "common.comingSoon": "Bientôt disponible — les données vérifiées ne sont pas prêtes",
+  "common.notInDemo": "Pas dans cette démo — tomate seulement",
   "install.title": "Installer l’application",
   "install.body": "Ajoutez Aide aux cultures à votre écran d’accueil. Sur iPhone, utilisez Partager → Sur l’écran d’accueil.",
   "install.button": "Installer",

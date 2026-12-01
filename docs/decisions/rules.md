@@ -97,7 +97,7 @@ flowchart LR
 
 ### D-31 Authenticated officer roles replace the public APEX page
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. Amended by D-39: the one-page residue dashboard (#21) is public; everything else here still applies. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. Amended by D-39: the one-page residue dashboard (#21) is public. Amended by D-41: the seven-page officer app is dropped; the roles still apply to the officer-only API routes. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
 
 ### D-32 Every authoritative record has provenance and verification
 
@@ -127,7 +127,7 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 
 ### D-39 The one-page residue dashboard is public
 
-**Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. D-31 still applies to the seven-page officer app (#73), the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
+**Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. Amended by D-41, 1 Dec 2026: this is the only dashboard; the seven-page officer app (#73) is dropped. D-31 still applies to the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
 
 ### Q-18 Where the symptom sentences come from
 
