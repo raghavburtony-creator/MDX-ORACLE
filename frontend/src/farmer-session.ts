@@ -37,6 +37,8 @@ export function createFarmerFetch(readKey: () => Promise<string> = getFarmerKey)
     return started;
   }
 
+  // A 401 sends the request again, so `init.body` must be replayable (a string or FormData,
+  // not a stream).
   async function send(path: string, init: RequestInit, token: string): Promise<Response> {
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${token}`);

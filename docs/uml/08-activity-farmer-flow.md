@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11) and Check my product (#12) are on `dev`; device-key identity and the report-follow-up loop remain planned under #77–#82. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11) and Check my product (#12) are on `dev`; device-key identity (#77) and the My Reports routes and screens (#78, #80) are on `dev` too; the rest of #72–#82 may still be in progress. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
 
 ```mermaid
 flowchart TD

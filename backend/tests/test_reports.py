@@ -168,6 +168,7 @@ def test_farmer_submits_confirmed_report_and_photo_is_private(client):
     assert pool.inserted["location_precision"] == "LOCALITY"
     assert len(list(root.iterdir())) == 1
     assert "token" not in str(pool.inserted)
+    assert KEY not in str(pool.inserted)  # the raw farmer key never reaches the database (#77)
 
 
 def test_farmer_route_requires_a_valid_farmer_token(client):
