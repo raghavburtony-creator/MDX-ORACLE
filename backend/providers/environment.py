@@ -1,15 +1,7 @@
 """Provider-neutral environmental observations and weather contract."""
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
-"""Shared weather and environmental observation data structures.
-
-These immutable records keep provider adapters independent of API response
-formatting and make missing measurements explicit rather than inventing values.
-"""
-from dataclasses import dataclass
-from datetime import datetime
-from typing import Any
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -29,10 +21,12 @@ class EnvironmentalObservation:
 
 @dataclass(frozen=True)
 class WeatherSnapshot:
+    """Current conditions and a short forecast from one weather provider."""
+
     locality: str
     observed_at: datetime
-    current: dict
-    forecast: list[dict]
+    current: dict[str, float | None]
+    forecast: list[dict[str, Any]]
     source_name: str
     source_url: str
     observations: list[EnvironmentalObservation]
@@ -40,13 +34,5 @@ class WeatherSnapshot:
 
 class EnvironmentalDataProvider(Protocol):
     """A provider can supply weather now and other environmental sources later."""
-    def weather(self) -> WeatherSnapshot: ...
-    """Current conditions and a short forecast from one weather provider."""
 
-    locality: str
-    observed_at: datetime
-    current: dict[str, float | None]
-    forecast: list[dict[str, Any]]
-    source: str
-    source_url: str
-    observations: list[EnvironmentalObservation]
+    def weather(self) -> WeatherSnapshot: ...
