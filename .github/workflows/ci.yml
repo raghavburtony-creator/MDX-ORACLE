@@ -98,6 +98,7 @@ jobs:
           python-version: "3.12"
       # No database here: nothing connects to Oracle.
       - run: pip install -r backend/requirements.txt
+      - run: bash -n deploy/setup.sh && bash -n deploy/verify-db.sh
       - run: python -m pytest backend/tests -q
 
   frontend:
