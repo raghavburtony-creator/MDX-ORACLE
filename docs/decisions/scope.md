@@ -1,10 +1,10 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40, D-41 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40: the prototype and expanded platform boundary.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36, D-40 and D-41: the prototype and expanded platform boundary.
 - **In plain words:** The 4 December prototype stays bounded and supports tomato only, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
@@ -59,4 +59,8 @@ flowchart LR
 
 ### D-40 The prototype supports tomato only
 
-**Status:** Decided, 30 Nov 2026 (team). Supersedes D-02; amends D-03. The 4 December prototype supports tomato only. Chilli and cabbage stay on the crop screen as "Coming soon" and can't be chosen. The chilli part of D-03 does not apply to the prototype. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
+**Status:** Decided, 30 Nov 2026 (team). Supersedes D-02; amends D-03. The 4 December prototype supports tomato only. Chilli and cabbage stay on the crop screen, disabled, labelled "Not in this demo — tomato only" (amended 1 Dec 2026 by the team: the "Coming soon" label is removed). The chilli part of D-03 does not apply to the prototype. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
+
+### D-41 One dashboard: the public residue page
+
+**Status:** Decided, 1 Dec 2026 (team). Amends D-31 and D-39. The project has one dashboard: the public one-page residue page of #21 (D-39), with no sign-in. The seven-page APEX officer app (#73) is dropped and is not built or presented as a second dashboard; #73 is closed as not planned. D-31 role authentication still applies to the officer-only API routes and to farmer-versus-officer separation. Officer features that only had a screen in the officer app (review, data quality, the officer assistant, Select AI, the map) have no screen until the team decides otherwise. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).

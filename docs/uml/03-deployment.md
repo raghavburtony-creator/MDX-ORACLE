@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and APEX pages (public residue page, signed-in officer app) run.
+- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and public APEX residue page run (one dashboard, D-41).
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
