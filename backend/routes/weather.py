@@ -26,7 +26,7 @@ def _cache(pool, snapshot):
     with pool.acquire() as connection:
         with connection.cursor() as cursor:
             for item in snapshot.observations:
-                cursor.execute(sql, {"locality": item.locality, "observed_at": item.observed_at.replace(tzinfo=None),
+                cursor.execute(sql, {"locality": item.locality, "observed_at": item.observed_at,
                     "source_id": item.source_id, "metric": item.metric, "value": item.value,
                     "unit": item.unit, "quality": item.quality, "location_precision": item.location_precision})
         connection.commit()
