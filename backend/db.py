@@ -26,7 +26,45 @@ ALLOWED_TREATMENTS = ("SELECT * FROM TABLE(advice_pkg.allowed_treatments("
 # Q-20: allowed_treatments carries no advice text, so the reply's "advice" is read from
 # problems.non_chem_advice (FAREI text typed in data/problems.csv, never written by AI).
 PROBLEM_ADVICE = "SELECT non_chem_advice FROM problems WHERE problem_id = :problem_id"
+# Q-08: metadata only. photo_object_name is deliberately never populated or stored.
+INSERT_SCAN = (
+    "INSERT INTO scans (crop_id, chosen_problem_id, model_name, photo_guess, "
+    "photo_confidence, water_nearby, demo_flag) VALUES (:crop_id, :chosen_problem_id, "
+    ":model_name, :photo_guess, :photo_confidence, :water_nearby, :demo_flag)"
+)
 PING = "SELECT 1 FROM dual"
+
+
+# D-32: what the screens may say about a row's check. Only VERIFIED means a person checked it.
+VERIFICATION_STATUSES = ("VERIFIED", "UNDER_REVIEW", "SUPERSEDED", "UNVERIFIED", "UNKNOWN")
+# ASSUMPTION: #58 names the words "not yet checked" and "Status not confirmed"; "Checked" is
+# the screen word planned in #72.
+VERIFICATION_LABELS = {"checked": "Checked", "unchecked": "Not yet checked",
+                       "unconfirmed": "Status not confirmed"}
+
+
+def with_provenance(row):
+    """An advice_pkg row plus `source`, `verification` and `verification_label` (A8).
+
+    A missing or unexpected status is UNKNOWN, so a database without the new columns is never
+    shown as checked. A product stays RECOMMENDED only when VERIFIED (D-32, D-38), else its
+    status becomes UNKNOWN; the legal statuses are never changed. A product whose status is
+    UNKNOWN is "Status not confirmed" whatever the row behind it says. A product source has
+    no page.
+    """
+    verification = row.get("verification_status")
+    if verification not in VERIFICATION_STATUSES:
+        verification = "UNKNOWN"
+    if row.get("status") == "RECOMMENDED" and verification != "VERIFIED":
+        row = row | {"status": "UNKNOWN"}
+    if verification == "UNKNOWN" or row.get("status") == "UNKNOWN":
+        label = "unconfirmed"
+    else:
+        label = "checked" if verification == "VERIFIED" else "unchecked"
+    title = row.get("source_title")
+    source = {"title": title, "page": row.get("source_page")} if title else None
+    return row | {"source": source, "verification": verification,
+                  "verification_label": VERIFICATION_LABELS[label]}
 
 
 def load_env_file(path=ENV_FILE, environ=os.environ):
@@ -158,3 +196,20 @@ def allowed_treatments(pool, problem_id, days, water, litres):
         cursor.execute(PROBLEM_ADVICE, {"problem_id": problem_id})
         advice = cursor.fetchone()
     return treatments, (advice[0] if advice else None)
+
+
+def save_scan(pool, crop_id, chosen_problem_id, model_name, photo_guess,
+              photo_confidence, water_nearby):
+    """Insert one demo scan with bind variables and commit it (Q-08)."""
+    binds = {
+        "crop_id": crop_id,
+        "chosen_problem_id": chosen_problem_id,
+        "model_name": model_name,
+        "photo_guess": photo_guess,
+        "photo_confidence": photo_confidence,
+        "water_nearby": water_nearby,
+        "demo_flag": "Y",
+    }
+    with pool.acquire() as connection, connection.cursor() as cursor:
+        cursor.execute(INSERT_SCAN, binds)
+        connection.commit()

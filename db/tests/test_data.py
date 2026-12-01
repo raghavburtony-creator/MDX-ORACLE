@@ -47,7 +47,7 @@ def row(problem, ingredient):
 
 def test_csv_columns_match_the_tables():
     for table, rows in tables().items():
-        loaded = [c for c in rows[0] if c not in make_seed.NOT_LOADED]
+        loaded = [c for c in rows[0] if c not in make_seed.NOT_LOADED.get(table, set())]
         assert loaded == columns_in_sql(table), table
 
 
@@ -195,6 +195,19 @@ def test_legal_lists():
             assert (row["list_name"].split("Other spelling of ")[1], row["status"]) in listed, row
     assert {"Lindane", "DDT", "Methyl parathion", "Zineb"} <= banned
     assert {"Acetamiprid", "Lufenuron", "Imidacloprid", "Fipronil"} <= phased
+
+
+def test_mcaf_paraquat_is_restricted_with_source_and_date():
+    data = tables()
+    restricted = [r for r in data["substance_status"] if r["status"] == "RESTRICTED"]
+    assert [(r["active_ingredient"], r["source_id"], r["list_date"])
+            for r in restricted] == [
+        ("Paraquat Dichloride", "MCAF_RESTRICTED_PRODUCTS", "2024-05-21")
+    ]
+    sources = {r["source_id"]: r for r in data["sources"]}
+    assert sources["MCAF_RESTRICTED_PRODUCTS"]["source_document"] == (
+        "https://mcafcoop.com/product/paraquat-276-sl/"
+    )
 
 
 def test_every_problem_except_healthy_has_a_linked_description():

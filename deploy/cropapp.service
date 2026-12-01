@@ -1,0 +1,22 @@
+# The backend as a systemd service (A11). Installed by deploy/setup.sh.
+# Logs: journalctl -u cropapp
+[Unit]
+Description=MDX-ORACLE web app (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cropapp
+WorkingDirectory=/opt/cropapp
+# Only Caddy, on the same machine, reaches the app. The app checks X-Forwarded-For itself
+# (TRUSTED_PROXY_IPS), so uvicorn must not rewrite the peer address first (A11).
+ExecStart=/opt/cropapp/.venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8000 --no-proxy-headers
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

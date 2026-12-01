@@ -1,4 +1,4 @@
-# 11 Sequence: farmer key and token
+# 13 Sequence: farmer key and token
 
 > **Illustrates:** [A8](../architecture/endpoints.md) (`POST /api/farmer/session`), [A12](../architecture/security.md) (farmer identity). The specs win if they differ.
 

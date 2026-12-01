@@ -48,13 +48,14 @@ When using Run Script (F5), include the final `/` on its own line; Run Statement
 can execute the PL/SQL block without it.
 
 ZIP fallback (run this block separately, as CROPAPP, only when the direct .onnx
-download above stops working). Oracle's 26ai download page links this augmented
-archive. APEX_ZIP extracts the model from the downloaded ZIP in memory; the BLOB
-overload of DBMS_VECTOR.LOAD_ONNX_MODEL then imports the single-file ONNX model.
-The BLOB overload supports files up to 2 GB and does not support external
-initializer files. Oracle's 26ai download page identifies this as the augmented
-all_MiniLM_L12_v2 archive; the documented archive contents include the ONNX
-model and its accompanying README. The ONNX model is below that size limit.
+download above stops working). Oracle's 26ai SQL Quick Start links an augmented ZIP
+whose documented contents are all_MiniLM_L12_v2.onnx and a README. This fallback
+uses APEX_ZIP.GET_DIR_ENTRIES and the current GET_FILE_CONTENT directory-entry
+overload (not the deprecated p_file_name overload), then imports the single-file
+ONNX model with the BLOB overload of DBMS_VECTOR.LOAD_ONNX_MODEL.
+Oracle documents the BLOB overload for files up to 2 GB; it cannot load models
+that need external initializer files, and loading can still fail if PGA memory
+is insufficient. The Oracle ONNX file is listed as 116.92 MB.
 Source: https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html
 
 Oracle documentation:
@@ -62,9 +63,11 @@ Oracle documentation:
   https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/sql-quick-start-using-vector-embedding-model-uploaded-database.html
 
 DECLARE
-  model_zip   BLOB;
-  model_onnx  BLOB;
-  models      NUMBER;
+  model_zip      BLOB;
+  model_onnx     BLOB;
+  model_entries  APEX_ZIP.t_dir_entries;
+  model_path     VARCHAR2(32767);
+  models         NUMBER;
 BEGIN
   SELECT COUNT(*) INTO models
     FROM user_mining_models
@@ -80,13 +83,22 @@ BEGIN
     object_uri      => 'https://adwc4pm.objectstorage.us-ashburn-1.oci.customer-oci.com/p/TtH6hL2y25EypZ0-rrczRZ1aXp7v1ONbRBfCiT-BDBN8WLKQ3lgyW6RxCfIFLdA6/n/adwc4pm/b/OML-ai-models/o/all_MiniLM_L12_v2_augmented.zip'
   );
 
-  model_onnx := APEX_ZIP.GET_FILE_CONTENT(
-    p_zipped_blob => model_zip,
-    p_file_name   => 'all_MiniLM_L12_v2.onnx'
-  );
+  model_entries := APEX_ZIP.GET_DIR_ENTRIES(p_zipped_blob => model_zip);
+  model_path := model_entries.FIRST;
+  WHILE model_path IS NOT NULL LOOP
+    IF model_path = 'all_MiniLM_L12_v2.onnx'
+       OR model_path LIKE '%/all_MiniLM_L12_v2.onnx' THEN
+      model_onnx := APEX_ZIP.GET_FILE_CONTENT(
+        p_zipped_blob => model_zip,
+        p_dir_entry   => model_entries(model_path)
+      );
+      EXIT;
+    END IF;
+    model_path := model_entries.NEXT(model_path);
+  END LOOP;
 
   IF model_onnx IS NULL OR DBMS_LOB.GETLENGTH(model_onnx) = 0 THEN
-    RAISE_APPLICATION_ERROR(-20009, 'The Oracle ZIP did not contain the ONNX model.');
+    RAISE_APPLICATION_ERROR(-20009, 'The Oracle ZIP did not contain all_MiniLM_L12_v2.onnx.');
   END IF;
 
   DBMS_VECTOR.LOAD_ONNX_MODEL(

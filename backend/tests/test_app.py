@@ -33,15 +33,24 @@ def upload(data, crop="tomato", name="leaf.jpg"):
     return client.post("/api/diagnose", files={"photo": (name, data)}, data={"crop": crop})
 
 
-@pytest.mark.parametrize("crop", ["tomato", "chilli", "cabbage"])
-def test_a_photo_gets_up_to_three_suggestions_from_the_real_model(crop):
-    response = upload(photo(), crop)
+def test_a_photo_gets_up_to_three_suggestions_from_the_real_model():
+    response = upload(photo(), "tomato")
     assert response.status_code == 200
-    suggestions = response.json()["suggestions"]
+    reply = response.json()
+    assert reply["state"] in {"SUPPORTED", "LOW_CONFIDENCE", "AMBIGUOUS", "UNSUPPORTED"}
+    suggestions = reply["suggestions"]
     assert 1 <= len(suggestions) <= 3
     for item in suggestions:
-        assert item["problem_id"] in LABELS and item["problem_id"].startswith(crop)
+        assert item["problem_id"] in LABELS and item["problem_id"].startswith("tomato")
         assert 0 <= item["confidence"] <= 1
+
+
+@pytest.mark.parametrize("crop", ["chilli", "cabbage"])
+def test_a_crop_outside_the_model_gets_no_suggestion(crop):
+    response = upload(photo(), crop)
+    assert response.status_code == 200
+    reply = response.json()
+    assert (reply["state"], reply["suggestions"]) == ("UNSUPPORTED", [])
 
 
 def test_a_text_file_is_refused_even_when_named_like_a_photo():
@@ -82,6 +91,22 @@ def test_an_unknown_crop_or_a_missing_photo_is_refused():
     assert client.post("/api/diagnose", data={"crop": "tomato"}).status_code == 422
 
 
+def test_development_photo_reply_is_marked_as_demo_not_mock(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setattr(
+        app_module, "diagnose",
+        lambda _data, _crop: {"state": "SUPPORTED", "suggestions": [
+            {"problem_id": "tomato_early_blight", "confidence": 0.82},
+        ]},
+    )
+
+    response = upload(photo())
+
+    assert response.status_code == 200
+    assert response.json()["demo"] is True
+    assert "mock" not in response.json()
+
+
 def test_symptoms_mock():
     body = {"crop": "tomato", "text": "small white flies"}
     matches = client.post("/api/symptoms", json=body).json()["matches"]
@@ -117,8 +142,9 @@ def test_recommend_mock_values_are_the_typed_farei_rows():
     for mock in mocks.EARLY_BLIGHT:  # shown first, so the order differs from the file
         row = typed[mock["active_ingredient"]]
         for column, text in row.items():
-            # Typed columns that allowed_treatments does not return (db/README.md).
-            if column in ("problem_id", "partner_active_ingredient"):
+            # Typed columns that allowed_treatments does not return as typed (db/README.md).
+            if column in ("problem_id", "partner_active_ingredient", "source_id",
+                          "verification_status", "verified_by", "verified_at"):
                 continue
             value = mock[column]
             if text == "":

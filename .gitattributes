@@ -1,0 +1,2 @@
+# The server runs these: keep Unix line endings, also in a copy made on Windows.
+deploy/* text eol=lf

@@ -23,9 +23,11 @@ TREATMENT_COLUMNS = (
     "dose_unit", "partner_name", "partner_dose_value", "partner_dose_unit", "instruction_text",
     "interval_min_days", "interval_max_days", "reentry_hours", "phi_days", "chemical_family",
     "notes", "source_page", "legal_status", "hide_reason", "restricted_flag", "amount_per_tank",
-    "amount_unit", "partner_amount_per_tank", "partner_amount_unit",
+    "amount_unit", "partner_amount_per_tank", "partner_amount_unit", "source_id", "source_title",
+    "verification_status",
 )
-PRODUCT_COLUMNS = ("matched_name", "match_type", "active_ingredient", "status", "list_name")
+PRODUCT_COLUMNS = ("matched_name", "match_type", "active_ingredient", "status", "list_name",
+                   "source_id", "source_title", "verification_status")
 SYMPTOM_COLUMNS = ("match_rank", "problem_id", "name_en", "kind", "best_sentence", "distance")
 WHOLE_NUMBERS = {"interval_min_days", "interval_max_days", "reentry_hours", "phi_days",
                  "source_page"}
@@ -70,6 +72,11 @@ def _status(ingredients):
     return min(found, default=None), restricted
 
 
+def source_title(source_id):
+    return next((row["title"] for row in csv_rows("sources") if row["source_id"] == source_id),
+                None)
+
+
 def allowed_treatments(problem_id, days, water, litres):
     """What advice_pkg.allowed_treatments returns, worked out from data/treatments.csv."""
     if problem_id not in {row["problem_id"] for row in csv_rows("problems")}:
@@ -87,6 +94,7 @@ def allowed_treatments(problem_id, days, water, litres):
                               else "HARVEST_WAIT" if row["phi_days"] is not None
                               and row["phi_days"] > days else None)
         row["restricted_flag"] = "Y" if restricted else "N"
+        row["source_title"] = source_title(row["source_id"])
         row["amount_per_tank"] = row["amount_unit"] = None
         row["partner_amount_per_tank"] = row["partner_amount_unit"] = None
         if row["hide_reason"] is None and row["application_method"] != "BAIT":
@@ -159,11 +167,14 @@ class FakeConnection:
     def cursor(self):
         return FakeCursor(self.pool)
 
+    def commit(self):
+        self.pool.commits += 1
+
 
 class FakePool:
     def __init__(self):
         self.calls = []
-        self.acquired = self.released = 0
+        self.acquired = self.released = self.commits = 0
         self.closed = False
         self.acquire_error = None  # set to an exception: no connection can be borrowed
         self.answers = {
@@ -173,6 +184,7 @@ class FakePool:
                                                    problem_advice(problem_id)),
             db.CHECK_PRODUCT: (PRODUCT_COLUMNS, []),
             db.MATCH_SYMPTOMS: (SYMPTOM_COLUMNS, []),
+            db.INSERT_SCAN: ((), []),
             db.PING: (("1",), [(1,)]),
         }
 

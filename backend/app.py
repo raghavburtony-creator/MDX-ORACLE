@@ -1,10 +1,11 @@
-"""The web API: the four requests, the farmer session and the health check of
+"""The web API: the farmer requests, farmer session and health check of
 docs/architecture/endpoints.md (A8).
 
 Run from the repo root:  uvicorn backend.app:app --reload
 """
 
 import logging
+import re
 import socket
 from ipaddress import ip_address
 from contextlib import asynccontextmanager
@@ -16,12 +17,13 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from backend import db, mocks
 from backend.config import RateLimiter, get_settings
-from backend.routes import farmer
+from backend.routes import farmer, farms, reports
 from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
+from ml.leaf_gate import LeafGateUnavailableError, classify_leaf, validate_leaf_gate_model
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -56,6 +58,18 @@ async def lifespan(app):
         if not (MODEL_DIR / "crop_model.onnx").is_file() or not (MODEL_DIR / "labels.json").is_file():
             raise RuntimeError(
                 "Production startup blocked: required photo model files missing."
+            )
+
+    if settings.leaf_gate_enabled:
+        try:
+            validate_leaf_gate_model(MODEL_DIR)
+        except Exception:
+            if settings.app_env == "production":
+                raise RuntimeError(
+                    "Production startup blocked: enabled leaf-photo gate is unavailable."
+                ) from None
+            logging.getLogger(__name__).warning(
+                "Leaf gate is enabled but unavailable; photo diagnosis will be marked as demo."
             )
 
     app.state.pool = db.create_pool(database_config) if database_config else None
@@ -112,14 +126,23 @@ def rate_limit_client_ip(request: Request) -> str:
     return peer_address
 
 
+REPLY_PATH = re.compile(r"/api/farmer-reports/R-\d{4}-\d{6}/reply")
+
+
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
-    """Protect the model-heavy photo route from repeated requests by client IP."""
-    if request.method == "POST" and request.url.path == "/api/diagnose":
+    """Protect photo, scan and farmer-report uploads from repeated requests by client IP."""
+    path = request.url.path
+    # A farmer's reply (#78) has the report reference in its path: one key for all of them.
+    is_reply = request.method == "POST" and REPLY_PATH.fullmatch(path) is not None
+    if is_reply or (request.method == "POST"
+                    and path in ("/api/diagnose", "/api/scans", "/api/farmer-reports")):
+        # Per-route key, so scans don't eat the photo allowance.
         client_ip = rate_limit_client_ip(request)
-        if not request.app.state.rate_limiter.allow(client_ip):
+        route = "/api/farmer-reports/reply" if is_reply else path
+        if not request.app.state.rate_limiter.allow(f"{route}:{client_ip}"):
             return JSONResponse(
-                {"detail": "Too many photo requests. Please try again in a minute."},
+                {"detail": "Too many requests. Please try again in a minute."},
                 status_code=429,
                 headers={"Retry-After": "60"},
             )
@@ -186,10 +209,31 @@ class RecommendRequest(BaseModel):
     water_nearby: Literal["yes", "no", "not_sure"]
 
 
+class ScanRequest(BaseModel):
+    """Photo metadata written after the farmer confirms a choice (Q-08)."""
+
+    crop: Crop
+    chosen_problem_id: str | None = Field(default=None, max_length=60)
+    model_name: str | None = Field(default=None, max_length=100)
+    photo_guess: str | None = Field(default=None, max_length=60)
+    photo_confidence: float | None = Field(default=None, ge=0, le=1)
+    water_nearby: Literal["yes", "no", "not_sure"] | None = None
+
+    @model_validator(mode="after")
+    def problem_ids_belong_to_the_crop(self):
+        # A6.1: problem_id values are "<crop>_<name>"; the route is unauthenticated, so
+        # reject free text that would pollute the dashboard.
+        for value in (self.chosen_problem_id, self.photo_guess):
+            if value and not value.startswith(f"{self.crop}_"):
+                raise ValueError("problem id does not belong to the crop")
+        return self
+
+
 # Plain `def`: the model runs in a worker thread and doesn't block other requests.
 @app.post("/api/diagnose")
 def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
-    # shortcut: the whole upload is received before this check; cap the body size in Caddy (#19).
+    # The whole upload is received before this check: on the server, Caddy cuts bodies off at
+    # 9 MB (deploy/Caddyfile).
     data = photo.file.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         limit_mb = MAX_PHOTO_BYTES // (1024 * 1024)
@@ -198,7 +242,34 @@ def diagnose_photo(photo: UploadFile, crop: Crop = Form()):
         load_photo(data, allowed_formats=API_PHOTO_FORMATS)
     except ValueError as error:
         raise HTTPException(415, str(error)) from error
-    return {"suggestions": diagnose(data, crop)}
+
+    settings = get_settings()
+    is_leaf = True
+    if settings.leaf_gate_enabled:
+        try:
+            is_leaf, _leaf_score = classify_leaf(data)
+        except Exception as error:
+            # Never run the crop classifier when the enabled gate cannot make a decision.
+            logging.getLogger(__name__).warning(
+                "Leaf gate unavailable or failed (%s); diagnosis not run.",
+                type(error).__name__,
+            )
+            if settings.app_env == "production":
+                raise HTTPException(
+                    503, "Photo checking is temporarily unavailable. Please try again later."
+                ) from None
+            return {
+                "state": "UNSUPPORTED", "suggestions": [], "model_name": None,
+                "mock": True, "demo": True,
+            }
+    response = (
+        diagnose(data, crop) if is_leaf
+        else {"state": "UNSUPPORTED", "suggestions": [], "model_name": None}
+    )
+    if settings.app_env == "development":
+        # The ONNX inference is real model execution, but this is still an unverified demo result.
+        response["demo"] = True
+    return response
 
 
 @app.post("/api/symptoms")
@@ -224,13 +295,14 @@ def recommend(request: RecommendRequest, http: Request):
     pool = pool_of(http)
     if pool is not None:
         try:
-            # Rows are passed on as they are: amounts are not rounded and an empty waiting
+            # Values are passed on as they are: amounts are not rounded and an empty waiting
             # time stays null (D-11). No rows: the screen shows the no-pesticide advice.
             treatments, advice = db.allowed_treatments(
                 pool, request.problem_id, request.days_to_harvest, request.water_nearby,
                 request.tank_litres)
         except oracledb.DatabaseError as error:
             refuse(error, {20001, 20002, 20003, 20004})
+        treatments = [db.with_provenance(row) for row in treatments]
         return {"treatments": treatments, "advice": advice, "mock": False}
     if request.problem_id == "tomato_mosaic_virus":  # a problem with no treatment
         return {"treatments": [], "advice": None, "mock": True, "demo": True}
@@ -239,15 +311,47 @@ def recommend(request: RecommendRequest, http: Request):
     if case != mocks.CASE:
         raise HTTPException(501, "No made-up reply for this case until the database is connected: "
                                  "use tomato_early_blight, 16 litres, 3 days.")
-    return {"treatments": mocks.EARLY_BLIGHT, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
+    treatments = [db.with_provenance(row) for row in mocks.EARLY_BLIGHT]
+    return {"treatments": treatments, "advice": mocks.EARLY_BLIGHT_ADVICE, "mock": True, "demo": True}
+
+
+@app.post("/api/scans")
+def save_scan(request: ScanRequest, http: Request):
+    """Persist one demo scan after Q-08's choice; never retain the uploaded photo."""
+    pool = pool_of(http)
+    if pool is None:
+        return {"saved": False, "mock": True}
+
+    try:
+        db.save_scan(
+            pool,
+            crop_id=request.crop,
+            chosen_problem_id=request.chosen_problem_id or None,
+            model_name=request.model_name,
+            photo_guess=request.photo_guess,
+            photo_confidence=request.photo_confidence,
+            water_nearby=request.water_nearby,
+        )
+    except Exception as error:
+        # Scan history is dashboard telemetry, never a dependency of the farmer's answer.
+        # Log only safe metadata: driver messages can contain a DSN or host name.
+        code = db.error_code(error) if isinstance(error, oracledb.DatabaseError) else None
+        logging.getLogger(__name__).warning(
+            "Could not save demo scan (%s, code=%s)", type(error).__name__,
+            code if code is not None else "none",
+        )
+        return {"saved": False, "mock": False}
+    return {"saved": True, "mock": False}
 
 
 @app.get("/api/check-product")
 def check_product(http: Request, q: str = Query(min_length=1, max_length=200)):
     pool = pool_of(http)
+    rows = mocks.check_product(q) if pool is None else db.check_product(pool, q)
+    matches = [db.with_provenance(row) for row in rows]
     if pool is None:
-        return {"matches": mocks.check_product(q), "mock": True, "demo": True}
-    return {"matches": db.check_product(pool, q), "mock": False}
+        return {"matches": matches, "mock": True, "demo": True}
+    return {"matches": matches, "mock": False}
 
 
 @app.get("/api/health")
@@ -257,6 +361,8 @@ def health(http: Request):
 
 
 app.include_router(farmer.router)  # POST /api/farmer/session
+app.include_router(farms.router)  # owner-scoped farms, fields and read-only field history
+app.include_router(reports.router)  # farmer evidence and officer review (Issue #65)
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)

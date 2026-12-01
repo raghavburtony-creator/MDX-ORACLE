@@ -7,6 +7,8 @@ import type {
   ProductMatch,
   RecommendReply,
   RecommendRequest,
+  SaveScanReply,
+  SaveScanRequest,
   SymptomMatch,
   SymptomsReply,
   TreatmentRow,
@@ -64,6 +66,16 @@ export function createHttpClient(baseUrl = ""): ApiClient {
       return parseResponse<CheckProductReply>(
         await fetch(`${baseUrl}/api/check-product?q=${encodeURIComponent(query)}`, {
           cache: "no-store",
+        }),
+      );
+    },
+    async saveScan(request: SaveScanRequest) {
+      return parseResponse<SaveScanReply>(
+        await fetch(`${baseUrl}/api/scans`, {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request),
         }),
       );
     },
@@ -129,12 +141,13 @@ function mockRecommend(request: RecommendRequest): RecommendReply {
 export function createMockClient(): ApiClient {
   return {
     async diagnose(_photo: File, crop: CropId) {
-      if (!cropHasCheckedData(crop)) return { suggestions: [] };
+      if (!cropHasCheckedData(crop)) return { state: "UNSUPPORTED", suggestions: [] };
       return {
+        state: "SUPPORTED",
         suggestions: [
           { problem_id: "tomato_early_blight", confidence: 0.91 },
-          { problem_id: "tomato_late_blight", confidence: 0.78 },
-          { problem_id: "tomato_mosaic_virus", confidence: 0.63 },
+          { problem_id: "tomato_late_blight", confidence: 0.70 },
+          { problem_id: "tomato_mosaic_virus", confidence: 0.40 },
         ],
       };
     },
@@ -167,7 +180,8 @@ export function createMockClient(): ApiClient {
     },
     async checkProduct(query) {
       // Same rules as backend/mocks.py check_product (D-33): under 3 characters no rows, lindane
-      // is BANNED, any other name UNKNOWN (paraquat stays UNKNOWN until #18 loads the list).
+      // is BANNED, any other name UNKNOWN. The mock has no restricted list, so paraquat is UNKNOWN
+      // here although the database shows it as RESTRICTED.
       const typed = query.trim();
       if (typed.length < 3) return { matches: [], mock: true };
       if (typed.toLowerCase() === "lindane") return { matches: [MOCK_LINDANE], mock: true };
@@ -175,6 +189,10 @@ export function createMockClient(): ApiClient {
         matches: [{ matched_name: typed, match_type: null, active_ingredient: null, status: "UNKNOWN", list_name: null }],
         mock: true,
       };
+    },
+    async saveScan(_request: SaveScanRequest) {
+      // Mock mode is deliberately read-only: do not pretend a dashboard row was persisted.
+      return { saved: false, mock: true };
     },
   };
 }

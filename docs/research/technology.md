@@ -36,7 +36,7 @@ flowchart LR
 Farmer phone -> Web app on OCI VM -> Object Storage (photo, only if time allows)
                                   -> Photo AI on the VM (diagnosis)
                                   -> Autonomous AI Database (match, dose, save scan)
-Officer      -> APEX dashboard    -> Autonomous AI Database
+Anyone       -> APEX dashboard    -> Autonomous AI Database
 ```
 
 **Changes from the old architecture picture**
@@ -68,12 +68,12 @@ The photo AI is trained, and the database and its rules are built (#15). "Planne
 | Max 5 slides | Outline below | Planned |
 | GitHub repository link | Created; private for now, make public before submitting | Make public later |
 | Deployed on OCI | Compute VM | Planned |
-| APEX workspace | Officer dashboard | Planned |
+| APEX workspace | Public residue dashboard | Planned |
 | Uses Oracle technology | Table above | Planned |
-| Judges can view prototype | Public HTTPS link, APEX demo login, backup video | Planned |
+| Judges can view prototype | Public HTTPS link, public APEX page, backup video | Planned |
 | Problem statement | Pesticides used on the wrong crop or above legal limits; health and water risks | Sources found (see Reported cases) |
 | Solution and approach | Photo, diagnosis, verified dose, warnings | Planned |
-| Innovation | Local verified data, banned-product check, amount per tank, water warning, officer view | Planned |
+| Innovation | Local verified data, banned-product check, amount per tank, water warning, public residue dashboard | Planned |
 | Green economy | Less waste, lower cost, less pollution (expected, not yet proven) | Planned |
 | Adoption of Oracle technology | Shown on slide 3 and in the demo | Planned |
 | Clear, concise documentation | README: problem, architecture, setup, usage, data sources, limits | To do |

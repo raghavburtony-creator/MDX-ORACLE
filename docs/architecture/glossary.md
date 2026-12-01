@@ -29,4 +29,8 @@ flowchart LR
 | Groupe (chemical family) | Products in the same family work the same way. Rotating families prevents resistance (p.446-450). |
 | Produit biologique | Natural or biological product, e.g. neem, Bt. Marked * if certified organic. |
 | Lutte intégrée (integrated pest management) | Use cultural, biological and physical methods first; chemicals as last resort (p.14). |
+| Pesticide residue | The small amount of pesticide left on produce. The Ministry's test reports say which pesticides were found and how much. |
 | LMR (maximum residue limit) | Legal maximum pesticide left on food, set under the Use of Pesticides Act 2018. |
+| Farmer report | A farmer-confirmed evidence record with a private photo, crop/problem, description and location precision. It starts as `NEW` and is reviewed by an authenticated officer. |
+| Report review | An officer decision recorded with reviewer, timestamp, previous status, decision and notes. `review_pkg` enforces the allowed status transitions. |
+| Location precision | The declared accuracy of a report location. This report endpoint accepts `LOCALITY` or `UNKNOWN`; it does not collect GPS coordinates. |

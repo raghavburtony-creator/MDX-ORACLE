@@ -56,14 +56,17 @@ def test_top_matches_keeps_only_the_chosen_crop_without_inflating_scores():
 @pytest.mark.parametrize("crop", ["tomato", "chilli", "cabbage"])
 def test_mock_mode_replies_for_the_chosen_crop_without_any_model(crop):
     result = d.diagnose(photo_bytes(), crop, mock=True)
-    assert 1 <= len(result) <= 3
-    assert all(r["problem_id"].startswith(crop + "_") for r in result)
-    assert all(0 <= r["confidence"] <= 1 for r in result)
+    assert result["state"] in d.DIAGNOSIS_STATES
+    assert 1 <= len(result["suggestions"]) <= 3
+    assert all(r["problem_id"].startswith(crop + "_") for r in result["suggestions"])
+    assert all(0 <= r["confidence"] <= 1 for r in result["suggestions"])
+    assert result["model_name"] == "mock"
 
 
-def test_unknown_crop_is_refused():
-    with pytest.raises(ValueError, match="lettuce"):
-        d.diagnose(photo_bytes(), "lettuce", mock=True)
+def test_crop_outside_the_model_is_unsupported():
+    assert d.diagnose(photo_bytes(), "lettuce", mock=True) == {
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None
+    }
 
 
 def test_a_file_that_is_not_a_photo_is_refused():
@@ -92,7 +95,9 @@ def test_to_model_input_is_a_batch_of_one_scaled_to_0_1():
 
 
 def test_chilli_gives_no_suggestion_while_our_model_does_not_exist(tmp_path):
-    assert d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path) == []
+    assert d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path) == {
+        "state": "UNSUPPORTED", "suggestions": [], "model_name": None
+    }
 
 
 def test_our_model_is_loaded_from_disk_and_filtered_by_crop(tmp_path):
@@ -115,8 +120,10 @@ def test_our_model_is_loaded_from_disk_and_filtered_by_crop(tmp_path):
 
     result = d.diagnose(photo_bytes(), "chilli", model_dir=tmp_path)
 
-    assert [r["problem_id"] for r in result] == ["chilli_anthracnose", "chilli_healthy"]
-    assert result[0]["confidence"] == pytest.approx(0.3)
+    assert result["state"] == "AMBIGUOUS"
+    assert result["model_name"] == "crop_model.onnx"
+    assert [r["problem_id"] for r in result["suggestions"]] == ["chilli_anthracnose", "chilli_healthy"]
+    assert result["suggestions"][0]["confidence"] == pytest.approx(0.3)
 
 
 def fixed_model(folder, labels, scores):
@@ -141,11 +148,39 @@ def fixed_model(folder, labels, scores):
 def test_our_model_replaces_the_ready_tomato_model_when_it_knows_tomato(tmp_path):
     fixed_model(tmp_path, ["tomato_healthy", "tomato_late_blight"], [0.3, 0.7])
     result = d.diagnose(photo_bytes(), "tomato", model_dir=tmp_path)
-    assert [r["problem_id"] for r in result] == ["tomato_late_blight", "tomato_healthy"]
+    assert [r["problem_id"] for r in result["suggestions"]] == ["tomato_late_blight", "tomato_healthy"]
 
 
 def test_ready_tomato_model_is_used_when_ours_has_no_tomato(tmp_path, monkeypatch):
     fixed_model(tmp_path, ["chilli_healthy"], [1.0])
     monkeypatch.setattr(d, "_tomato_probabilities", lambda image: {"tomato_early_blight": 0.9})
     result = d.diagnose(photo_bytes(), "tomato", model_dir=tmp_path)
-    assert result == [{"problem_id": "tomato_early_blight", "confidence": 0.9}]
+    assert result == {
+        "state": "SUPPORTED",
+        "suggestions": [{"problem_id": "tomato_early_blight", "confidence": 0.9}],
+        "model_name": f"{d.TOMATO_MODEL}@{d.TOMATO_REVISION}",
+    }
+
+
+
+@pytest.mark.parametrize(
+    "suggestions, expected",
+    [
+        ([{"problem_id": "tomato_a", "confidence": 0.50},
+          {"problem_id": "tomato_b", "confidence": 0.45}], "AMBIGUOUS"),
+        ([{"problem_id": "tomato_a", "confidence": 0.60}], "LOW_CONFIDENCE"),
+        ([{"problem_id": "tomato_a", "confidence": 0.90},
+          {"problem_id": "tomato_b", "confidence": 0.05}], "SUPPORTED"),
+        ([], "UNSUPPORTED"),
+    ],
+)
+def test_diagnosis_state_uses_confidence_and_margin(suggestions, expected):
+    assert d.diagnosis_state(suggestions) == expected
+
+
+def test_ambiguous_takes_precedence_over_low_confidence():
+    suggestions = [
+        {"problem_id": "tomato_a", "confidence": 0.50},
+        {"problem_id": "tomato_b", "confidence": 0.45},
+    ]
+    assert d.diagnosis_state(suggestions) == "AMBIGUOUS"

@@ -29,9 +29,9 @@ flowchart LR
 
 1. Crop and problem:
    - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
-   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
-   - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background.
-   - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning.
+   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Not in this demo — tomato only" (D-40).
+   - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background. Before upload, photos exceeding 1024 px on the longest side or 500 KB are resized without cropping and encoded as JPEG at quality 0.85; files within both limits remain unchanged. If the browser cannot decode or encode a photo, the original is sent for the server's normal validation response.
+   - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning. After a photo diagnosis, "This one", "None of these" or "Not sure" triggers one best-effort `POST /api/scans` write; the last two store a null confirmed problem. The photo itself is never saved.
    - "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
 2. Three taps:
    - This screen opens only for a confirmed problem with a FAREI spray treatment. Healthy plants show "No spray needed." locally; problems with no FAREI treatment show "No FAREI treatment listed. Contact FAREI." locally. Neither makes an API request. Virus problems skip the taps but request authoritative non-chemical advice from `POST /api/recommend` using neutral required fields only; if advice is empty or the request fails, show "Contact FAREI for non-chemical steps." with "Start again."
@@ -51,8 +51,8 @@ flowchart LR
 4. Check my product (`frontend/src/screens/check-product.ts`, #12): reached from "Check my product" under the crop list; "Back" returns there. It is not a step of the main flow, but it belongs to the Report tab (the Report tab stays active) and, like the crop list, shows the offline screen when there is no signal.
    - A labelled search box sends the typed name to `GET /api/check-product?q=`. Empty shows "Type a product or chemical name."; under 3 letters shows "Type at least 3 letters." and sends nothing.
    - **Every row** of the reply is shown (one per name and chemical), worst status first: Banned, Phasing out, Restricted, Recommended, Unknown. Each has a status chip, a plain explanation, the matched name, the chemical, how it matched and the legal list's name. A status the screen does not know is shown as Unknown. Values are escaped.
-   - **Wording:** Banned "On the banned list. Do not buy or use it."; Phasing out "Being phased out. Do not buy it." (never "banned" or "illegal", Q-09); Restricted uses the Q-09 line; Recommended "In our tomato data" and nothing more; Unknown "Unknown does not mean safe". No dose or waiting time is shown here.
-   - **No match** ("No match in our lists. This does not mean it is safe.") and **request errors** ("We could not check this product. Do not assume it is safe.") never read as safe. The page ends with the FAREI source line, and a reply with `mock: true` shows "Demo data. Not real advice." (D-33). The frontend mock client follows `backend/mocks.py`: Lindane is Banned, any other name (paraquat, until #18 loads the restricted list) is Unknown, under 3 characters gives no rows.
+   - **Wording:** Banned "On the banned list. Do not buy or use it."; Phasing out "Being phased out. Do not buy it." (never "banned" or "illegal", Q-09); Restricted uses the Q-09 line; Recommended "In our tomato data" and nothing more, and only when the reply's `verification` is VERIFIED ([D-38](../decisions/rules.md#d-38-check-my-product-recommends-only-checked-rows); any other state is shown as Unknown); Unknown "Unknown does not mean safe", then "We could not find it on our lists" only when the reply has no `source`, or "It is in our data but not yet checked by a person" when it has one (#110). Banned, Phasing out and Restricted never show the check state. No dose or waiting time is shown here.
+   - **No match** ("No match in our lists. This does not mean it is safe.") and **request errors** ("We could not check this product. Do not assume it is safe.") never read as safe. The page ends with the FAREI source line, and a reply with `mock: true` shows "Demo data. Not real advice." (D-33). The frontend mock client follows `backend/mocks.py`: Lindane is Banned, any other name is Unknown (including paraquat: the mock has no restricted list, though the database shows it as Restricted), under 3 characters gives no rows.
 
 ### Farmer app shell and report follow-up (D-35; shell in #79, report follow-up under #77–#82)
 
@@ -63,7 +63,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
-| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
+| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
 **Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
@@ -88,7 +88,7 @@ The service worker activates a newly built shell as soon as its files are ready 
 previous version's shell cache. An already open page remains safe because advice is never cached;
 the next navigation or app open uses the new shell.
 
-**Officer link:** the footer shows **“For officers: residue results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
+**Dashboard link:** the footer shows **“Pesticide test results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
 ### Planned trust-state and report changes (#60 and #72)
 

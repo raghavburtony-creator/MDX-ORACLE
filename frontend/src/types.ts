@@ -20,8 +20,29 @@ export interface Suggestion {
   confidence?: number;
 }
 
+export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNSUPPORTED";
+
 export interface DiagnoseReply {
+  state: DiagnosisState;
   suggestions: Array<{ problem_id: string; confidence: number }>;
+  /** Development-mode result; the photo model still runs locally. */
+  demo?: boolean;
+  /** The exact vision model that produced the suggestions, or null if none did. */
+  model_name?: string | null;
+}
+
+export interface SaveScanRequest {
+  crop: CropId;
+  chosen_problem_id: string | null;
+  model_name: string | null;
+  photo_guess: string | null;
+  photo_confidence: number | null;
+  water_nearby: "yes" | "no" | "not_sure" | null;
+}
+
+export interface SaveScanReply {
+  saved: boolean;
+  mock: boolean;
 }
 
 export interface SymptomMatch {
@@ -37,6 +58,7 @@ export interface SymptomsReply {
   matches: SymptomMatch[];
   fallback?: "tap_list";
   mock: boolean;
+  demo?: boolean;
 }
 
 export interface RecommendRequest {
@@ -98,6 +120,10 @@ export interface ProductMatch {
   active_ingredient: string | null;
   status: ProductStatus;
   list_name: string | null;
+  /** Added by the backend (#58, D-32). Absent on a reply from an older backend. */
+  source?: { title: string; page: number | null } | null;
+  verification?: "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
+  verification_label?: string;
 }
 
 export interface CheckProductReply {
@@ -110,4 +136,5 @@ export interface ApiClient {
   symptoms(crop: CropId, text: string): Promise<SymptomsReply>;
   recommend(request: RecommendRequest): Promise<RecommendReply>;
   checkProduct(query: string): Promise<CheckProductReply>;
+  saveScan(request: SaveScanRequest): Promise<SaveScanReply>;
 }

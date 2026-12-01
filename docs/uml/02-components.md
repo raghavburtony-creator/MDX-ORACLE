@@ -21,22 +21,23 @@ flowchart TB
   end
   subgraph adb[Autonomous AI Database 26ai]
     tables[(Governed tables + sources)]
-    vec["Symptom + knowledge Vector Search"]
+    vec["Symptom Vector Search"]
     pkg[PL/SQL advice_pkg + review_pkg]
-    views["v_* + dq_* read-only views"]
-    apexapp["Seven-page APEX app"]
-    analytics["Select AI / analytics_ro"]
+    views["v_* read-only views"]
+    publicpage["Public APEX residue page (D-41), runs as analytics_ro"]
   end
   obj[Private OCI Object Storage]
-  browser[Authenticated officer browser]
+  visitor[Any browser, no sign-in]
   env[EnvironmentalDataProvider]
   screens -->|HTTPS| caddy --> api
   api --> photoai
-  api -->|python-oracledb| pkg
+  api -->|python-oracledb advice queries| pkg
+  api -->|scan insert| tables
   api -->|private photo storage| obj
   pkg --> tables
   pkg --> vec
-  tables --> views --> apexapp
-  views --> analytics
+  tables --> views
+  views -->|three Ministry views| publicpage
+  visitor -->|HTTPS| publicpage
   env --> api
 ```

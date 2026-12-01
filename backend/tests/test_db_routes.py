@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from backend import db
 from backend.app import app
 from backend.tests.fake_db import (PRODUCT_COLUMNS, SYMPTOM_COLUMNS, csv_rows, driver_error,
-                                   oracle_error)
+                                   oracle_error, source_title)
 
 WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato plants"
 
@@ -20,7 +20,13 @@ WHITEFLY_TEXT = "small white flies come out in a cloud when I shake my tomato pl
 def legal_row(ingredient):
     row = next(r for r in csv_rows("substance_status") if r["active_ingredient"] == ingredient)
     return (row["active_ingredient"], "ingredient", row["active_ingredient"], row["status"],
-            row["list_name"])
+            row["list_name"], row["source_id"], source_title(row["source_id"]),
+            row["verification_status"])
+
+
+def answered(row):
+    """The row as the route returns it: the database columns plus the provenance fields."""
+    return db.with_provenance(dict(zip(PRODUCT_COLUMNS, row)))
 
 
 def symptom_row(rank, problem_id, distance):
@@ -37,22 +43,32 @@ def test_check_product_lindane_is_banned(live, pool):
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [legal_row("Lindane")])
     reply = live.get("/api/check-product", params={"q": "lindane"}).json()
     assert reply["mock"] is False
-    assert reply["matches"] == [dict(zip(PRODUCT_COLUMNS, legal_row("Lindane")))]
+    assert reply["matches"] == [answered(legal_row("Lindane"))]
     assert reply["matches"][0]["status"] == "BANNED"
 
 
-@pytest.mark.parametrize("typed", ["paraquat", "zzz"])
+def test_check_product_paraquat_is_restricted(live, pool):
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [legal_row("Paraquat Dichloride")])
+    matches = live.get("/api/check-product", params={"q": "paraquat"}).json()["matches"]
+    assert matches == [answered(legal_row("Paraquat Dichloride"))]
+    assert matches[0]["status"] == "RESTRICTED"
+
+
+@pytest.mark.parametrize("typed", ["zzz"])
 def test_check_product_unknown_name_gives_one_unknown_row(live, pool, typed):
-    # No restricted list is loaded yet, so paraquat is UNKNOWN until #18 (db/README.md).
-    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [(typed, None, None, "UNKNOWN", None)])
+    row = (typed, None, None, "UNKNOWN", None, None, None, "UNKNOWN")
+    pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, [row])
     matches = live.get("/api/check-product", params={"q": typed}).json()["matches"]
     assert matches == [{"matched_name": typed, "match_type": None, "active_ingredient": None,
-                        "status": "UNKNOWN", "list_name": None}]
+                        "status": "UNKNOWN", "list_name": None, "source_id": None,
+                        "source_title": None, "verification_status": "UNKNOWN", "source": None,
+                        "verification": "UNKNOWN", "verification_label": "Status not confirmed"}]
 
 
 def test_check_product_keeps_every_row_in_the_database_order(live, pool):
     rows = [legal_row("Lindane"), legal_row("Acetamiprid"),
-            ("Azoxystrobin", "ingredient", "Azoxystrobin", "RECOMMENDED", None)]
+            ("Azoxystrobin", "ingredient", "Azoxystrobin", "RECOMMENDED", None,
+             "FAREI_GUIDE_2019", source_title("FAREI_GUIDE_2019"), "VERIFIED")]
     pool.answers[db.CHECK_PRODUCT] = (PRODUCT_COLUMNS, rows)
     matches = live.get("/api/check-product", params={"q": "x y z"}).json()["matches"]
     assert [m["status"] for m in matches] == ["BANNED", "PHASE_OUT", "RECOMMENDED"]

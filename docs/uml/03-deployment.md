@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and authenticated APEX app run.
+- **In plain words:** Where the VM, private photo bucket, governed Autonomous AI Database and public APEX residue page run (one dashboard, D-41).
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -21,8 +21,8 @@ flowchart LR
   end
   gh[(GitHub repo)]
   phone["Farmer phone<br/>installed TypeScript PWA"]
-  phone -->|HTTPS app shell and live /api only| vm
-  vm -->|TLS, no wallet| db
+  phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
+  vm -->|"TLS without wallet; VM IP allow-listed (/32)"| db
   vm -.->|instance principal| bucket
   db --> views["Approved v_* views"]
   analytics_ro["analytics_ro: SELECT only"] --> views

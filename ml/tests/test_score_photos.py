@@ -2,12 +2,20 @@ import diagnose as d
 import score_photos as e
 
 
-def reply(*pairs):
-    return [{"problem_id": pid, "confidence": c} for pid, c in pairs]
+def reply(*pairs, state="SUPPORTED"):
+    return {
+        "state": state,
+        "suggestions": [
+            {"problem_id": pid, "confidence": c} for pid, c in pairs
+        ],
+    }
 
 
-def test_every_test_folder_maps_to_a_problem_the_model_can_name():
-    assert set(e.FOLDERS.values()) <= set(d.TOMATO_LABELS.values())
+def test_the_model_names_exactly_the_tomato_problems_in_the_test_folders():
+    """D-40: the prototype supports tomato only, so the model does too."""
+    import json
+    labels = set(json.loads((d.MODEL_DIR / "labels.json").read_text(encoding="utf-8")))
+    assert labels == {problem for problem in e.FOLDERS.values() if problem.startswith("tomato_")}
 
 
 def test_score_counts_first_place_and_top_three_per_problem():
@@ -43,7 +51,8 @@ def test_evaluate_folder_scores_each_photo_against_its_folder(tmp_path):
     (folder / "001.jpg").write_bytes(b"good")
     (folder / "002.jpg").write_bytes(b"broken")
 
-    def predict(photo):
+    def predict(photo, crop):
+        assert crop == "tomato"
         if photo == b"broken":
             raise ValueError("not a photo")
         return reply(("tomato_late_blight", 0.7))
@@ -52,3 +61,67 @@ def test_evaluate_folder_scores_each_photo_against_its_folder(tmp_path):
 
     assert records == [("tomato_late_blight", reply(("tomato_late_blight", 0.7)))]
     assert [path.name for path in skipped] == ["002.jpg"]
+
+
+def test_score_reports_top1_top3_and_ece_for_state_envelopes():
+    records = [
+        ("tomato_early_blight", reply(("tomato_early_blight", 0.9))),
+        ("tomato_healthy", reply(("tomato_leaf_mold", 0.6), state="LOW_CONFIDENCE")),
+    ]
+    result = e.score(records)
+    assert result["total"] == 2
+    assert result["top1_accuracy"] == 0.5
+    assert result["top3_accuracy"] == 0.5
+    assert result["ece"] == 0.35
+    assert result["per_crop"]["tomato"] == {"total": 2, "first": 1, "top3": 1}
+
+
+def test_score_measures_rejection_of_unsupported_photos():
+    unsupported = [
+        (None, reply(state="UNSUPPORTED")),
+        (None, reply(state="LOW_CONFIDENCE")),
+    ]
+    result = e.score([], unsupported_records=unsupported)
+    assert result["unsupported_rejection"] == 0.5
+    assert result["unsupported_total"] == 2
+
+
+def test_reply_parts_rejects_legacy_list_shape():
+    import pytest
+    with pytest.raises(TypeError, match="state envelope"):
+        e._reply_parts([])
+
+
+def test_evaluation_aborts_when_a_test_image_is_in_training(tmp_path):
+    training = tmp_path / "train"
+    held_out = tmp_path / "test"
+    training.mkdir()
+    held_out.mkdir()
+    (training / "train.jpg").write_bytes(b"same image")
+    (held_out / "test.jpg").write_bytes(b"same image")
+    import pytest
+    with pytest.raises(ValueError, match="also occur in training"):
+        e.assert_no_training_overlap(held_out, training)
+
+
+def test_evaluation_hash_guard_accepts_distinct_images(tmp_path):
+    training = tmp_path / "train"
+    held_out = tmp_path / "test"
+    training.mkdir()
+    held_out.mkdir()
+    (training / "train.jpg").write_bytes(b"training image")
+    (held_out / "test.jpg").write_bytes(b"held-out image")
+    assert e.assert_no_training_overlap(held_out, training) == 1
+
+
+def test_ece_is_not_measured_when_there_are_no_predictions():
+    assert e.expected_calibration_error([]) is None
+    assert e.expected_calibration_error([
+        ("tomato_healthy", reply(state="UNSUPPORTED")),
+    ]) is None
+
+
+def test_report_labels_missing_ece_as_not_measured(capsys):
+    result = e.score([])
+    e.print_report(result)
+    assert "Expected calibration error (10 bins): NOT MEASURED" in capsys.readouterr().out

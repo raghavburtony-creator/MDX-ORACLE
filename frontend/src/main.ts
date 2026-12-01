@@ -1,6 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
 import { createApiClient } from "./api";
+import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
 import { renderEmptyState } from "./components/empty-state";
@@ -19,12 +20,15 @@ import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
 import { createRequestGuard } from "./app/request-guard";
+import { isDemoReply } from "./app/demo";
+import { canReachSameOriginApi } from "./app/network";
 import { createRouter, type TabRoute } from "./app/router";
 import { getFarmerKey } from "./storage/farmer-key";
 import type {
   CropId,
   ProblemRecord,
   RecommendReply,
+  SaveScanRequest,
   Suggestion,
   SuggestionOrigin,
   TapAnswers,
@@ -49,6 +53,25 @@ let currentRenderer: (() => HTMLElement) | null = null;
 let router: ReturnType<typeof createRouter> | null = null;
 const requests = createRequestGuard();
 let offlineRetry: (() => void) | null = null;
+let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_nearby"> & {
+  saved: boolean;
+}) | null = null;
+
+function savePendingScan(chosenProblemId: string | null): void {
+  if (!crop || !pendingScan || pendingScan.saved) return;
+  pendingScan.saved = true;
+  const request: SaveScanRequest = {
+    crop,
+    chosen_problem_id: chosenProblemId,
+    model_name: pendingScan.model_name,
+    photo_guess: pendingScan.photo_guess,
+    photo_confidence: pendingScan.photo_confidence,
+    // Q-08 saves at the farmer's choice, before the later water question is asked.
+    water_nearby: null,
+  };
+  // Dashboard telemetry is best-effort and must never interrupt the farmer's flow.
+  void api.saveScan(request).catch(() => undefined);
+}
 
 function show(renderer: () => HTMLElement, options: { keepPosition?: boolean } = {}): void {
   currentRenderer = renderer;
@@ -136,8 +159,9 @@ function showHelp(): void {
 }
 
 function showCrop(): void {
+  pendingScan = null;
   requests.invalidate();
-  if (!navigator.onLine) return showOffline(showCrop);
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCrop);
   const install = isInstalled()
     ? undefined
     : {
@@ -158,7 +182,7 @@ function showCheckProduct(): void {
     activeRoute = "report";
     renderNavigation();
   }
-  if (!navigator.onLine) return showOffline(showCheckProduct);
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCheckProduct);
   show(() => renderCheckProductScreen((query) => api.checkProduct(query), showCrop));
 }
 
@@ -169,6 +193,7 @@ function showProblemType(): void {
 }
 
 function showPhoto(): void {
+  pendingScan = null;
   show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
 }
 
@@ -177,11 +202,18 @@ async function analysePhoto(file: File): Promise<void> {
   const ticket = requests.begin();
   showLoading("loading.photo");
   try {
-    const reply = await api.diagnose(file, crop);
+    const upload = await shrinkPhoto(file);
+    const reply = await api.diagnose(upload, crop);
     if (!requests.isCurrent(ticket)) return;
+    pendingScan = {
+      model_name: reply.model_name ?? null,
+      photo_guess: reply.suggestions[0]?.problem_id ?? null,
+      photo_confidence: reply.suggestions[0]?.confidence ?? null,
+      saved: false,
+    };
     const suggestions = photoSuggestions(reply.suggestions);
     if (suggestions.length === 0) return showTyping();
-    showConfirmation(suggestions, "photo");
+    showConfirmation(suggestions, "photo", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
@@ -199,26 +231,50 @@ async function searchSymptoms(text: string): Promise<void> {
     const reply = await api.symptoms(crop, text);
     if (!requests.isCurrent(ticket)) return;
     if (reply.fallback === "tap_list" || reply.matches.length === 0) return showTapList();
-    showConfirmation(typedSuggestions(reply.matches), "typing");
+    showConfirmation(typedSuggestions(reply.matches), "typing", isDemoReply(reply));
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showTyping);
   }
 }
 
-function showConfirmation(suggestions: Suggestion[], origin: SuggestionOrigin): void {
+function showConfirmation(
+  suggestions: Suggestion[],
+  origin: SuggestionOrigin,
+  demo = false,
+): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
-    onChoose: showHandoff,
-    onNone: () => (nextAfterNone(origin) === "typing" ? showTyping() : showTapList()),
-    onNotSure: showContact,
+    onChoose: (suggestion) => {
+      savePendingScan(suggestion.problemId);
+      showHandoff(suggestion);
+    },
+    onNone: () => {
+      savePendingScan(null);
+      return nextAfterNone(origin) === "typing" ? showTyping() : showTapList();
+    },
+    onNotSure: () => {
+      savePendingScan(null);
+      showContact();
+    },
     onRetryPhoto: showPhoto,
     onType: showTyping,
-  }));
+  }, demo));
 }
 
 function showTapList(): void {
   if (!crop) return showCrop();
-  show(() => renderTapList(problemsForCrop(crop as CropId), showHandoffFromProblem, showContact, showTyping));
+  show(() => renderTapList(
+    problemsForCrop(crop as CropId),
+    (problem) => {
+      savePendingScan(problem.id);
+      showHandoffFromProblem(problem);
+    },
+    () => {
+      savePendingScan(null);
+      showContact();
+    },
+    showTyping,
+  ));
 }
 
 function showHandoffFromProblem(problem: ProblemRecord): void {
@@ -315,7 +371,7 @@ function showLoading(messageKey: "loading.photo" | "loading.symptoms" | "loading
 }
 
 function showError(error: unknown, retry: () => void): void {
-  if (!navigator.onLine) {
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) {
     showOffline(retry);
     return;
   }
@@ -334,7 +390,7 @@ function showError(error: unknown, retry: () => void): void {
 
 function showOffline(retry: () => void): void {
   const onRetry = () => {
-    if (navigator.onLine) retry();
+    if (canReachSameOriginApi(navigator.onLine, window.location.hostname)) retry();
     else window.location.reload();
   };
   show(() => renderOfflineScreen(onRetry));
@@ -369,6 +425,11 @@ window.addEventListener("pwa-install-state", () => {
 });
 
 window.addEventListener("offline", () => {
+  // A local Uvicorn server is still reachable over loopback without Wi-Fi.
+  if (canReachSameOriginApi(false, window.location.hostname)) {
+    if (activeRoute === "home") showHome();
+    return;
+  }
   if (activeRoute === "report") showOffline(showCrop);
   else if (activeRoute === "home") showHome();
 });
