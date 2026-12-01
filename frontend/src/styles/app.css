@@ -204,3 +204,15 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   .home-hero { border-radius: 1.5rem; }
   .home-weather-card, .home-section, .home-notices { margin-inline: 0; }
 }
+
+
+/* Field photography from the supplied reference: keep it behind the welcome copy only. */
+.home-hero {
+  background-color: #123f2b;
+  background-image:
+    linear-gradient(100deg, rgb(7 34 23 / 82%) 0%, rgb(7 48 31 / 65%) 58%, rgb(7 48 31 / 42%) 100%),
+    url("../assets/farmland-home-background.webp");
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
