@@ -108,6 +108,6 @@ The current prototype screens use the 75% “Not sure” warning and do not rece
 
 These are target behaviours owned by #72, not claims about the current prototype.
 
-Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The shell provides English and first-pass French interface labels; safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it (D-36). Kreol is not in the prototype.
+Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English. First-pass French interface strings remain in the source for later review, but are not selectable in this demo (D-36 amendment). Safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it. Kreol is not in the prototype.
 
 Example photos must be our own or openly licensed with credit, never FAREI's.
