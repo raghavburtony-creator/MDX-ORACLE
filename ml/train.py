@@ -3,9 +3,13 @@
     python train.py                          all three crops (use a GPU, e.g. Google Colab)
     python train.py --crops chilli cabbage   only these crops
     python train.py --epochs 1               quick check that everything runs
+    python train.py --extra a b              also train on the photos in a/ and b/
+    python train.py --model efficientnet_b2  a larger model
 
 It downloads the photos, trains, tests on photos kept aside, and writes
 models/crop_model.onnx and models/labels.json for diagnose.py.
+An --extra folder holds one folder of .jpg photos per problem name. They are used
+for training only, so check first that none of them is a test photo.
 
 Photo sets (credit them in the README):
     tomato   PlantDoc, CC BY 4.0
@@ -59,6 +63,24 @@ TOMATO_FOLDERS = {
     "Tomato leaf yellow virus": "tomato_yellow_leaf_curl_virus",
     "Tomato mold leaf": "tomato_leaf_mold",
 }
+
+# PlantDoc training photos that show the same picture as a PlantDoc test photo
+# (checked by eye, 1 Dec 2026). Trained on, they would make the test score too good.
+PLANTDOC_TEST_COPIES = frozenset({
+    "tomato_bacterial_spot/0069.jpg",
+    "tomato_early_blight/0039.jpg",
+    "tomato_late_blight/0055.jpg",
+    "tomato_septoria_leaf_spot/0031.jpg",
+    "tomato_septoria_leaf_spot/0042.jpg",
+    "tomato_septoria_leaf_spot/0079.jpg",
+    "tomato_septoria_leaf_spot/0120.jpg",
+    "tomato_septoria_leaf_spot/0130.jpg",
+    "tomato_yellow_leaf_curl_virus/0002.jpg",
+    "tomato_yellow_leaf_curl_virus/0045.jpg",
+    "tomato_yellow_leaf_curl_virus/0065.jpg",
+})
+
+MODELS = ("mobilenet_v3_large", "efficientnet_b2")
 
 
 # ---------------------------------------------------------------- which photo is what
@@ -118,6 +140,39 @@ def split(items, seed, test_share=0.2):
     random.Random(seed).shuffle(shuffled)
     count = round(len(shuffled) * test_share)
     return shuffled[count:], shuffled[:count]
+
+
+def extra_photos(folders, known):
+    """(path, problem_id) for every photo in DIR/<problem_id>/*.jpg.
+
+    Stops on anything unexpected, so a wrong path can't quietly train on less.
+    """
+    items = []
+    for folder in map(Path, folders):
+        problems = sorted(p for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []
+        if not problems:
+            sys.exit(f"No photos found in {folder}")
+        for problem in problems:
+            if problem.name not in known:
+                sys.exit(f"Unknown problem name: {problem}")
+            paths = sorted(problem.glob("*.jpg"))
+            if not paths:
+                sys.exit(f"No photos found in {problem}")
+            items += [(path, problem.name) for path in paths]
+    return items
+
+
+def training_items(found, crops, extra):
+    """The photos to train on: those found, less copies of test photos, plus the extra ones."""
+    items = found
+    if "tomato" in crops:
+        items = [(path, problem) for path, problem in found
+                 if f"{problem}/{path.name}" not in PLANTDOC_TEST_COPIES]
+        left_out = len(found) - len(items)
+        if left_out != len(PLANTDOC_TEST_COPIES):
+            sys.exit(f"Found {left_out} of the {len(PLANTDOC_TEST_COPIES)} copies of test "
+                     "photos to leave out. Use a fresh --work folder.")
+    return items + extra_photos(extra, {problem for _, problem in found})
 
 
 # ---------------------------------------------------------------- download and prepare
@@ -246,7 +301,7 @@ def prepare(work, crops):
 
 # ---------------------------------------------------------------- train, test, export
 
-def train(work, crops, epochs, output):
+def train(work, crops, epochs, output, extra=(), model_name=MODELS[0]):
     import torch
     from torch import nn
     from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
@@ -259,11 +314,14 @@ def train(work, crops, epochs, output):
                 found += [(path, folder.name) for path in sorted(folder.glob("*.jpg"))]
         return found
 
-    train_items, test_items = photos("train"), photos("test")
+    train_items = training_items(photos("train"), crops, extra)
+    test_items = photos("test")
     labels = sorted({problem for _, problem in train_items})
     for problem in labels:
         counts = [sum(p == problem for _, p in items) for items in (train_items, test_items)]
         print(f"{problem:<32} train {counts[0]:>5}   test {counts[1]:>4}")
+    print(f"{len(labels)} problem names, {len(train_items)} training photos, "
+          f"{len(test_items)} test photos, model {model_name}")
 
     # Evaluation must prepare photos exactly like diagnose.to_model_input.
     plain = transforms.Compose([
@@ -315,7 +373,8 @@ def train(work, crops, epochs, output):
             return self.network((x - self.mean) / self.std)
 
     # Start from a model that already knows general pictures (transfer learning).
-    network = models.mobilenet_v3_large(weights=models.MobileNet_V3_Large_Weights.DEFAULT)
+    # Every model in MODELS has .features and ends in .classifier[-1].
+    network = getattr(models, model_name)(weights="DEFAULT")
     network.classifier[-1] = nn.Linear(network.classifier[-1].in_features, len(labels))
     model = Normalised(network).to(device)
     loss_of = nn.CrossEntropyLoss(label_smoothing=0.05)
@@ -377,19 +436,26 @@ def report(test_items, output):
     (output / "accuracy.txt").write_text(text + "\n", encoding="utf-8")
 
 
-def main():
+def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--crops", nargs="+", default=["tomato", "chilli", "cabbage"],
                         choices=["tomato", "chilli", "cabbage"])
     parser.add_argument("--epochs", type=int, default=16)
     parser.add_argument("--work", type=Path, default=HERE / "data" / "training")
     parser.add_argument("--output", type=Path, default=HERE / "models")
-    arguments = parser.parse_args()
+    parser.add_argument("--extra", type=Path, nargs="+", default=[],
+                        help="folders of <problem_id>/*.jpg photos, used for training only")
+    parser.add_argument("--model", choices=MODELS, default=MODELS[0])
+    return parser.parse_args(argv)
 
+
+def main():
+    arguments = parse_arguments()
     arguments.work.mkdir(parents=True, exist_ok=True)
     random.seed(1)
     prepare(arguments.work, arguments.crops)
-    test_items = train(arguments.work, arguments.crops, arguments.epochs, arguments.output)
+    test_items = train(arguments.work, arguments.crops, arguments.epochs, arguments.output,
+                       arguments.extra, arguments.model)
     report(test_items, arguments.output)
 
 

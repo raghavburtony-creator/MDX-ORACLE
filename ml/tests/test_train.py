@@ -41,6 +41,82 @@ def test_chilli_ignores_words_in_the_dataset_title():
     assert t.chilli_problem(f"{title}/Leaf Curl Disease.zip/1.jpg") == "chilli_leaf_curl_virus"
 
 
+def photo_files(root, *names):
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"photo")
+    return root
+
+
+def plantdoc_items(folder):
+    """Training photos as train() finds them: the copies of test photos and two others."""
+    names = sorted(t.PLANTDOC_TEST_COPIES) + [
+        "tomato_healthy/0001.jpg",
+        "tomato_early_blight/0001.jpg",
+    ]
+    return [(folder / name, name.split("/")[0]) for name in names]
+
+
+def test_the_eleven_copies_of_test_photos_are_never_trained_on(tmp_path):
+    assert len(t.PLANTDOC_TEST_COPIES) == 11
+    items = t.training_items(plantdoc_items(tmp_path), ["tomato"], [])
+    assert items == [
+        (tmp_path / "tomato_healthy/0001.jpg", "tomato_healthy"),
+        (tmp_path / "tomato_early_blight/0001.jpg", "tomato_early_blight"),
+    ]
+
+
+def test_training_stops_if_a_listed_copy_is_not_there(tmp_path):
+    found = plantdoc_items(tmp_path)[1:]
+    with pytest.raises(SystemExit, match="test photo"):
+        t.training_items(found, ["tomato"], [])
+
+
+def test_the_tomato_list_is_not_needed_without_tomato(tmp_path):
+    found = [(tmp_path / "chilli_healthy/00001.jpg", "chilli_healthy")]
+    assert t.training_items(found, ["chilli"], []) == found
+
+
+def test_extra_photos_are_added_to_the_training_photos(tmp_path):
+    first = photo_files(tmp_path / "a", "tomato_healthy/a_2.jpg", "tomato_healthy/a_1.jpg")
+    second = photo_files(tmp_path / "b", "tomato_early_blight/b_1.jpg")
+    items = t.training_items(plantdoc_items(tmp_path), ["tomato"], [first, second])
+    assert items[2:] == [
+        (first / "tomato_healthy/a_1.jpg", "tomato_healthy"),
+        (first / "tomato_healthy/a_2.jpg", "tomato_healthy"),
+        (second / "tomato_early_blight/b_1.jpg", "tomato_early_blight"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "files, message",
+    [
+        ([], "No photos"),
+        (["tomato_healthy/notes.txt"], "No photos"),
+        (["slif/tomato_healthy/1.jpg"], "Unknown problem name"),
+        (["tomato_healthy/1.jpg", "tomato_wilt/1.jpg"], "Unknown problem name"),
+    ],
+)
+def test_training_stops_on_a_wrong_extra_folder(tmp_path, files, message):
+    extra = photo_files(tmp_path / "extra", *files)
+    with pytest.raises(SystemExit, match=message):
+        t.training_items(plantdoc_items(tmp_path), ["tomato"], [extra])
+
+
+def test_training_stops_if_an_extra_folder_is_missing(tmp_path):
+    with pytest.raises(SystemExit, match="No photos"):
+        t.training_items(plantdoc_items(tmp_path), ["tomato"], [tmp_path / "gone"])
+
+
+def test_the_model_stays_mobilenet_unless_another_is_asked_for():
+    plain = t.parse_arguments([])
+    assert (plain.model, plain.extra) == ("mobilenet_v3_large", [])
+    chosen = t.parse_arguments(["--model", "efficientnet_b2", "--extra", "x", "y"])
+    assert chosen.model == "efficientnet_b2"
+    assert [str(folder) for folder in chosen.extra] == ["x", "y"]
+
+
 def zipped(files):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:

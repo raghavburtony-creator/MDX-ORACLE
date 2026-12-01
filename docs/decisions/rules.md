@@ -53,7 +53,7 @@ flowchart LR
 
 ### Q-03 Which score the 75% rule uses
 
-**Status:** Decided, 29 Nov 2026 (the user). The 75% rule uses the raw score returned by `diagnose()`, not rescaled within the crop: the tested choice (24 of 30 right at 75% or more, `ml/score_photos.py`).
+**Status:** Decided, 29 Nov 2026 (the user). The 75% rule uses the raw score returned by `diagnose()`, not rescaled within the crop: the tested choice (24 of 30 right at 75% or more on the 28 Nov model, `ml/score_photos.py`; 10 of those 69 photos were later found in its training photos, and the 1 Dec model scores 24 of 29).
 
 ### Q-04 How the best product is chosen
 

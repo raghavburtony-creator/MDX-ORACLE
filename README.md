@@ -33,7 +33,7 @@ More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/res
 
 ## Photo AI results
 
-Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not trained on: **36 right first time (52%), 56 in the top 3 (81%)**. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
+Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in its training photos: **41 right first time (59%), 56 in the top 3 (81%)**. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
 
 ## Repo map
 
@@ -56,7 +56,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 
 ```sh
 pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0
-python -m pytest ml/tests      # 36 pass, 3 skip without torch
+python -m pytest ml/tests      # 74 pass, 3 skip without torch
 python ml/try_photo.py tomato  # opens a file picker
 ```
 
@@ -157,6 +157,6 @@ Git may check out the symlinks in `.claude/skills/` as plain text files, so Clau
 
 ## Data sources and licence
 
-Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc and two Mendeley datasets (CC BY 4.0). Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own code is under the MIT licence ([LICENSE](LICENSE), [Q-15](docs/decisions/process.md#q-15-project-licence)); data and imported files keep their own terms.
+Treatments and doses: FAREI Guide Agricole 2019 (the PDF and its photos are never committed). Legal lists: the DCC Act 2004 banned list and the DCCB phase-out list. Residue results: the Ministry's Pesticides Regulatory Office. Training photos: PlantDoc, SLIF-Tomato and a Mendeley set from Pakistan (CC BY 4.0); the first model also used two other Mendeley datasets. Full credits and terms: [NOTICE.md](NOTICE.md) and [sources.md](docs/research/sources.md). The project's own code is under the MIT licence ([LICENSE](LICENSE), [Q-15](docs/decisions/process.md#q-15-project-licence)); data and imported files keep their own terms.
 
 Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app.

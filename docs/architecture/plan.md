@@ -51,7 +51,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 ### A15.3 Where we are
 | Part | State |
 |---|---|
-| Photo AI (`ml/`) | **Trained and working** on a laptop: 36 of 69 tomato test photos right first, 56 in top 3 |
+| Photo AI (`ml/`) | **Trained and working** on a laptop (tomato model of 1 Dec): 41 of 69 tomato test photos right first, 56 in top 3 |
 | App flow | Agreed version in [user-flow.md](user-flow.md) (A3) |
 | GitHub repo | Created; private for now |
 | Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (47 of 47 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |
