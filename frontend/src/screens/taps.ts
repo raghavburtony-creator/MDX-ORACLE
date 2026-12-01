@@ -50,7 +50,6 @@ export function renderTapsScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">${t("common.stepTwo")} · ${escapeHtml(problemName)}</p>
       <h2 id="taps-title" class="section-title">${t("taps.title")}</h2>
       <p class="section-intro">${t("taps.intro")}</p>
     </div>
