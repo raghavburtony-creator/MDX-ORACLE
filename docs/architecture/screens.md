@@ -65,7 +65,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
-**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
