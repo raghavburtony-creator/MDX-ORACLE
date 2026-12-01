@@ -4,11 +4,25 @@
 -- The phone's own id for one submission. A repeated Idempotency-Key from the same farmer
 -- returns the first report instead of a second row. Unique per farmer, not global: one
 -- farmer's key can never match, or reveal, another farmer's report.
-ALTER TABLE farmer_reports ADD IF NOT EXISTS (client_submission_id VARCHAR2(64 CHAR));
+-- Oracle has no ADD IF NOT EXISTS for a column, so look for it first (as 07_provenance.sql does).
+DECLARE
+  found NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO found FROM user_tab_columns
+   WHERE table_name = 'FARMER_REPORTS' AND column_name = 'CLIENT_SUBMISSION_ID';
+  IF found = 0 THEN
+    EXECUTE IMMEDIATE
+      'ALTER TABLE farmer_reports ADD (client_submission_id VARCHAR2(64 CHAR))';
+  END IF;
+END;
+/
 
--- NULL keys (a report sent without the header) never collide in a unique index.
+-- Oracle indexes (owner_hash, NULL), so a plain two-column unique index would allow one report
+-- without a key per farmer. The owner is indexed only when there is a key.
 CREATE UNIQUE INDEX IF NOT EXISTS farmer_reports_submission_ux
-  ON farmer_reports(owner_hash, client_submission_id);
+  ON farmer_reports (
+    CASE WHEN client_submission_id IS NOT NULL THEN owner_hash END,
+    client_submission_id);
 
 -- The farmer's answer to a NEEDS_INFO request. report_reviews is officer-only, so a farmer
 -- answer needs its own table. Writing a reply never changes the report status: only

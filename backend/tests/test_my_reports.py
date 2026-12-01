@@ -307,6 +307,20 @@ def test_reply_while_needs_info_is_201_and_shows_in_the_timeline(env):
     assert pool.commits == 1
 
 
+def test_open_request_closes_once_the_farmer_has_answered(env):
+    http, pool, _ = env
+    report = pool.add_report(auth.owner_id(KEY_A))
+    pool.add_review(report, "NEEDS_INFO", "First question.", hours=1)
+    url = f"/api/farmer-reports/{ref_of(report)}"
+    reply = http.post(url + "/reply", headers=bearer(), json={"body": "First answer"})
+    assert reply.status_code == 201 and reply.json()["open_request"] is None
+    assert http.get(url, headers=bearer()).json()["open_request"] is None
+    # review_pkg goes through UNDER_REVIEW before the officer can ask again.
+    pool.add_review(report, "UNDER_REVIEW", None, hours=19)
+    pool.add_review(report, "NEEDS_INFO", "Second question.", hours=20)
+    assert http.get(url, headers=bearer()).json()["open_request"]["note"] == "Second question."
+
+
 def test_a_second_reply_waits_until_the_officer_asks_again(env):
     http, pool, _ = env
     report = pool.add_report(auth.owner_id(KEY_A))

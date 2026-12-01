@@ -428,6 +428,8 @@ def _detail(pool, report: dict) -> dict:
     noted = [event for event in events if event["kind"] == "review" and event["note"]]
     asked = [event for event in events
              if event["kind"] == "review" and event["status"] == "NEEDS_INFO"]
+    # A reply never changes the status, so the status alone cannot tell whether it was answered.
+    answered = bool(asked) and any(row["created_at"] > asked[-1]["at"] for row in replies)
     return {
         "ref": make_ref(report["ref_year"], report["report_id"]),
         "crop": report["crop_id"], "problem_id": report["problem_id"],
@@ -439,7 +441,7 @@ def _detail(pool, report: dict) -> dict:
                            "note": noted[-1]["note"]} if noted else None),
         # Only while the officer is still waiting for the farmer's answer.
         "open_request": ({"at": asked[-1]["at"], "note": asked[-1]["note"]}
-                         if report["status"] == "NEEDS_INFO" and asked else None),
+                         if report["status"] == "NEEDS_INFO" and asked and not answered else None),
     }
 
 
