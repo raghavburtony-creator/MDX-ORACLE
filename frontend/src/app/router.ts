@@ -7,6 +7,17 @@ export function routeFromHash(hash: string): TabRoute {
   return ROUTES.includes(segment) ? segment : "home";
 }
 
+/** The part after the tab, e.g. the report reference in `#/my-reports/R-2026-000123`. */
+export function subPathFromHash(hash: string): string | null {
+  const second = hash.replace(/^#\/?/, "").split("?", 1)[0]?.split("/")[1];
+  if (!second) return null;
+  try {
+    return decodeURIComponent(second);
+  } catch {
+    return null;
+  }
+}
+
 export function createRouter(onRoute: (route: TabRoute) => void): {
   navigate: (route: TabRoute) => void;
   destroy: () => void;

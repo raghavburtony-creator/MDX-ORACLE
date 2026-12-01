@@ -27,3 +27,13 @@ describe("app tab routes", () => {
     router.destroy();
   });
 });
+
+describe("sub path of a tab (#80)", () => {
+  it("reads the report reference after the tab and leaves the tab route alone", async () => {
+    const { subPathFromHash, routeFromHash } = await import("./router");
+    expect(subPathFromHash("#/my-reports/R-2026-000100")).toBe("R-2026-000100");
+    expect(routeFromHash("#/my-reports/R-2026-000100")).toBe("my-reports");
+    expect(subPathFromHash("#/my-reports")).toBeNull();
+    expect(subPathFromHash("#/my-reports/%E0%A4%A")).toBeNull();
+  });
+});

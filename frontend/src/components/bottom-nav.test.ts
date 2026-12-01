@@ -29,3 +29,12 @@ describe("four-tab bottom navigation", () => {
     expect(navigate).toHaveBeenCalledWith("my-reports");
   });
 });
+
+describe("My Reports update dot (#80)", () => {
+  it("shows the dot with words only when asked, and only on My Reports", () => {
+    const withDot = renderBottomNav("home", vi.fn(), { reportsBadge: true });
+    expect(withDot.querySelectorAll(".bottom-nav__dot")).toHaveLength(1);
+    expect(withDot.querySelector('[data-route="my-reports"] .visually-hidden')?.textContent).toBe("New update");
+    expect(renderBottomNav("home", vi.fn()).querySelector(".bottom-nav__dot")).toBeNull();
+  });
+});
