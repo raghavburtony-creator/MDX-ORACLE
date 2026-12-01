@@ -84,7 +84,10 @@ export function renderWeatherCard(fetcher: Fetcher = fetch): HTMLElement {
   const heading = document.createElement("h3");
   heading.id = "home-weather-title";
   heading.textContent = t("home.weather");
-  card.append(heading);
+  const context = document.createElement("span");
+  context.className = "weather-card__context";
+  context.textContent = t("weather.context");
+  card.append(heading, context);
   const loading = document.createElement("p");
   loading.className = "weather-card__state";
   loading.setAttribute("role", "status");
