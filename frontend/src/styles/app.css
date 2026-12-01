@@ -89,3 +89,12 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   outline: 0;
   box-shadow: var(--focus-ring);
 }
+
+/* Result order (brief section 8) and bilingual safety lines (D-43). */
+.result-heading { color: var(--color-brand-text); font-size: var(--font-size-heading); line-height: var(--line-height-tight); margin: 0; }
+.result-card__step { color: var(--color-brand-text); font-size: var(--font-size-small); font-weight: 800; letter-spacing: 0.04em; margin: var(--space-2) 0 0; text-transform: uppercase; }
+.safety-original { color: inherit; display: block; font-size: var(--font-size-small); font-style: italic; font-weight: 400; margin-block-start: var(--space-1); opacity: 1; }
+.call-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.call-row .button { flex: 1 1 6rem; }
+.button--danger { background: var(--color-danger-border); color: var(--color-background); }
+.button, .choice-card__label, .bottom-nav a, .bottom-nav button { overflow-wrap: anywhere; }

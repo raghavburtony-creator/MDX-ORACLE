@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { en, type MessageKey } from "./en";
 import { fr } from "./fr";
-import { isFrenchReviewed, language, setLanguage, t } from "./index";
+import { mfe } from "./mfe";
+import { isFrenchReviewed, language, setLanguage, startupLanguage, t, tSafe } from "./index";
 
 afterEach(() => {
   setLanguage("en");
@@ -50,5 +51,46 @@ describe("farmer app wording", () => {
     expect(fr[key]).toBeNull();
     setLanguage("fr");
     expect(t(key, { litres: "{litres}", family: "{family}", days: "{days}", unit: "{unit}", first: "{first}", second: "{second}" })).toBe(en[key]);
+  });
+});
+
+describe("Kreol Morisien (D-43)", () => {
+  it("has the same keys as English", () => {
+    expect(Object.keys(mfe).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it("switches labels, sets lang=mfe and persists", () => {
+    setLanguage("mfe");
+    expect(t("nav.home")).toBe("Lakaz");
+    expect(document.documentElement.lang).toBe("mfe");
+    expect(window.localStorage.getItem("crop-helper-language")).toBe("mfe");
+  });
+
+  it("keeps placeholders in every Kreol string", () => {
+    for (const key of Object.keys(en) as MessageKey[]) {
+      const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+      const kreol = mfe[key];
+      if (kreol !== null) expect(placeholders(kreol), key).toEqual(placeholders(en[key]));
+    }
+  });
+
+  it("always shows the English original beneath Kreol safety text", () => {
+    setLanguage("mfe");
+    const html = tSafe("result.safetyRaincoat");
+    expect(html).toContain(mfe["result.safetyRaincoat"]);
+    expect(html).toContain(`<span class="safety-original" lang="en">${en["result.safetyRaincoat"]}</span>`);
+  });
+
+  it("shows only English in English, escaped", () => {
+    expect(tSafe("result.mixIn", { product: "<b>X</b>" })).toBe("Mix in &lt;b&gt;X&lt;/b&gt;");
+  });
+
+  it("resets a saved French choice to English at startup but keeps Kreol", () => {
+    setLanguage("fr");
+    startupLanguage();
+    expect(language()).toBe("en");
+    setLanguage("mfe");
+    startupLanguage();
+    expect(language()).toBe("mfe");
   });
 });

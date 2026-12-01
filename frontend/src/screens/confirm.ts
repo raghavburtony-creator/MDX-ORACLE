@@ -70,7 +70,7 @@ export function renderConfirmScreen(
     content.className = "safety-banner__content";
     const text = document.createElement("p");
     const strong = document.createElement("strong");
-    strong.textContent = "Demo output. Not a verified diagnosis.";
+    strong.textContent = t("confirm.demo");
     text.append(strong);
     content.append(text);
     banner.append(icon, content);

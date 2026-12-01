@@ -36,7 +36,7 @@ export function renderCropScreen(
     <div class="choice-grid" data-crop-list></div>
     ${
       onCheckProduct
-        ? `<aside class="state-card" aria-labelledby="check-product-title"><h3 id="check-product-title" class="state-title">Already have a product?</h3><p>Check if it is banned, being phased out or restricted.</p><button type="button" class="button button--secondary" data-check-product>Check my product</button></aside>`
+        ? `<aside class="state-card" aria-labelledby="check-product-title"><h3 id="check-product-title" class="state-title">${t("crop.checkTitle")}</h3><p>${t("crop.checkBody")}</p><button type="button" class="button button--secondary" data-check-product>${t("crop.checkButton")}</button></aside>`
         : ""
     }
   `;
