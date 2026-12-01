@@ -38,7 +38,7 @@ class OpenMeteoProvider:
         with urlopen(request, timeout=self.timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
         current = payload["current"]
-        observed = datetime.fromisoformat(current["time"]).astimezone(timezone.utc)
+        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc) - __import__("datetime").timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
         values = {
             "temperature_c": current.get("temperature_2m"),
             "precipitation_mm": current.get("precipitation"),
