@@ -29,7 +29,7 @@ export function renderConfirmScreen(
   section.setAttribute("aria-labelledby", "confirm-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">${t("common.stepThree")}</p>
+      <p class="step-label">${t("common.stepTwo")}</p>
       <h2 id="confirm-title" class="section-title">${t("confirm.title")}</h2>
       <p class="section-intro">${t("confirm.intro")}</p>
     </div>
