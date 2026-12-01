@@ -43,7 +43,15 @@ The prototype needs no paid service.
 
 Always Free limits: the database stops after 7 days without use (restart it in the console; open the app the day before the pitch). Ampere capacity in London is sometimes full, so retry or use the micro VM.
 
-**Check before the demo:** open `/api/health` on the app's address. `"database": "ok"` means the app and the database answer; `down` means the app can't query it (check that the database isn't stopped, that the VM's IP is on its access list, and the `DB_` values); `mock` means the `DB_` settings are missing ([A8](endpoints.md)).
+**Check before the demo:** from `/opt/cropapp` on the VM, run the read-only production check:
+
+```sh
+.venv/bin/python -m backend.production_smoke
+```
+
+It calls the loopback API and requires `/api/health` to report `database: ok`, then requires `/api/check-product?q=lindane` to return a `BANNED` match with `mock: false`. It makes only two GET requests and does not read credentials or write to Oracle. To check the HTTPS endpoint from another machine, pass its origin as the one argument, for example `python -m backend.production_smoke https://<vm-ip>.sslip.io`; remote HTTP URLs are refused.
+
+A `database: ok` health status means the app and database answer; `down` means the app cannot query it (check that the database is not stopped, that the VM's IP is on its access list, and the `DB_` values); `mock` means the `DB_` settings are missing ([A8](endpoints.md)).
 
 **Working together:** the main account's owner adds the other 4 teammates as users in that account (Identity, then Users and groups), in a group with rights to the project compartment. Everyone works on the same database and VM; the other accounts are backups.
 
