@@ -26,7 +26,8 @@ erDiagram
   treatments }o--o{ substance_status : "checked against"
   residue_samples ||--o{ residue_detections : contains
   crops ||--o{ scans : "chosen in"
-  problems |o..o{ scans : "confirmed in (not enforced)"
+  problems |o--o{ scans : "chosen problem (nullable FK)"
+  problems |o--o{ scans : "photo guess (nullable FK)"
 
   sources {
     text source_id PK
@@ -112,10 +113,11 @@ erDiagram
     int scan_id PK
     timestamp created_at
     text crop_id FK
-    text chosen_problem_id
+    text chosen_problem_id FK
     text model_name
+    text photo_guess FK
     number photo_confidence
-    text water_nearby
+    text water_nearby (yes, no, not_sure)
     char demo_flag
     text data_source
   }

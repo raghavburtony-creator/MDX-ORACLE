@@ -211,11 +211,14 @@ CREATE TABLE scans (
   crop_id            VARCHAR2(30 CHAR)
                      CONSTRAINT scans_crop_fk REFERENCES crops,
   photo_object_name  VARCHAR2(500 CHAR),
-  chosen_problem_id  VARCHAR2(60 CHAR),
+  chosen_problem_id  VARCHAR2(60 CHAR)
+                     CONSTRAINT scans_chosen_problem_fk REFERENCES problems(problem_id),
   model_name         VARCHAR2(100 CHAR),
-  photo_guess        VARCHAR2(60 CHAR),
+  photo_guess        VARCHAR2(60 CHAR)
+                     CONSTRAINT scans_photo_guess_fk REFERENCES problems(problem_id),
   photo_confidence   NUMBER,
-  water_nearby       VARCHAR2(10 CHAR),
+  water_nearby       VARCHAR2(10 CHAR)
+                     CONSTRAINT scans_water_ck CHECK (water_nearby IN ('yes', 'no', 'not_sure')),
   demo_flag          CHAR(1)
                      CONSTRAINT scans_demo_ck CHECK (demo_flag IN ('Y', 'N')),
   data_source        VARCHAR2(30 CHAR)  DEFAULT 'APP'  -- ASSUMPTION: rows come from the app
