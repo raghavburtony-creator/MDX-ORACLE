@@ -16,8 +16,13 @@ function submit(element: HTMLElement): void {
 describe("three-tap screen", () => {
   it("uses the A3 step number", () => {
     const element = renderTapsScreen("Early blight", vi.fn(), vi.fn());
-    expect(element.textContent).toContain("Step 2");
-    expect(element.textContent).not.toContain("Step 4");
+    expect(element.textContent).not.toContain("Step 2");
+    expect(element.textContent).not.toContain("Step 3");
+    expect(element.textContent).toContain("Today");
+    expect(element.textContent).toContain("1–2 days");
+    expect(element.textContent).toContain("3–6 days");
+    expect(element.textContent).toContain("7–13 days");
+    expect(element.textContent).toContain("14 days or more");
   });
 
   it("maps the harvest ranges and water answer to the A8 request values", () => {
