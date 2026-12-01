@@ -148,6 +148,7 @@ erDiagram
   crops ||--o{ farmer_reports : concerns
   problems ||--o{ farmer_reports : farmer_confirms
   farmer_reports ||--o{ report_reviews : reviewed_by
+  farmer_reports ||--o{ report_replies : answered_by
 
   farmer_reports {
     int report_id PK
@@ -166,6 +167,7 @@ erDiagram
     text status
     text data_source
     char demo_flag
+    text client_submission_id
   }
   report_reviews {
     int review_id PK
@@ -176,6 +178,12 @@ erDiagram
     text previous_status
     text decision
     text notes
+  }
+  report_replies {
+    int reply_id PK
+    int report_id FK
+    text body
+    timestamp created_at
   }
 ```
 
