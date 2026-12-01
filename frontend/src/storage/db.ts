@@ -1,6 +1,7 @@
 const DATABASE_NAME = "mdx-oracle-drafts";
 const DATABASE_VERSION = 1;
 const DRAFTS_STORE = "drafts";
+const databasePromises = new WeakMap<IDBFactory, Promise<IDBDatabase>>();
 
 export interface DraftStore<T extends { submission_id: string }> {
   get(submissionId: string): Promise<T | undefined>;
@@ -27,7 +28,10 @@ function transactionComplete(transaction: IDBTransaction): Promise<void> {
 }
 
 function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  const existing = databasePromises.get(factory);
+  if (existing) return existing;
+
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = factory.open(DATABASE_NAME, DATABASE_VERSION);
 
     request.onupgradeneeded = () => {
@@ -39,7 +43,10 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 
     request.onsuccess = () => {
       const database = request.result;
-      database.onversionchange = () => database.close();
+      database.onversionchange = () => {
+        database.close();
+        databasePromises.delete(factory);
+      };
       resolve(database);
     };
     request.onerror = () =>
@@ -47,6 +54,12 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
     request.onblocked = () =>
       reject(new Error("Local draft storage is blocked by another open tab"));
   });
+
+  databasePromises.set(factory, opening);
+  void opening.catch(() => {
+    if (databasePromises.get(factory) === opening) databasePromises.delete(factory);
+  });
+  return opening;
 }
 
 /**
