@@ -89,7 +89,7 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 ### A15.6 If we run late, drop in this order
 1. Extra dashboard charts (keep at least one APEX page: it's required)
 
-**Not building:** spray diary, whole-field amounts, bee and weather reminders, chemical-family check, French and Kreol.
+**Not building:** spray diary, whole-field amounts, bee and weather reminders, chemical-family check and French. Kreol Morisien is in (D-43).
 
 ### A15.7 Build order
 See the roles and checklists in [roles.md](roles.md) (A16) and the build steps in [build-steps.md](build-steps.md) (A17).
