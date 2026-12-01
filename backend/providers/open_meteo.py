@@ -69,7 +69,7 @@ class OpenMeteoProvider:
         observations = [
             EnvironmentalObservation(
                 self.locality, observed, SOURCE_ID, metrics[key][0],
-                value, metrics[key][1], "OBSERVED", "LOCALITY",
+                value, metrics[key][1], "OBSERVED", "LOCALITY", "LOCALITY",
             )
             for key, value in values.items()
             if value is not None
