@@ -30,7 +30,7 @@ describe("farmer report form (#72)", () => {
     await vi.waitFor(() => expect(element.querySelector("[data-report-sent]")).not.toBeNull());
 
     expect(submit).toHaveBeenCalledOnce();
-    const values = submitted[0];
+    const values = submitted[0]!;
     expect(values.description).toBe("Brown spots on the lower leaves.");
     expect(values.photo.name).toBe("leaf.jpg");
     expect(values.locality).toBe("Moka");
