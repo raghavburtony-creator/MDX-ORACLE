@@ -123,14 +123,14 @@ describe("result screen", () => {
     expect(render([]).textContent).toContain("No FAREI treatment listed. Contact FAREI.");
   });
 
-  it("case 4: an empty waiting time is unknown, never 0", () => {
+  it("case 4: an empty waiting time uses the FAREI wording, never 0", () => {
     const element = render([row({ phi_days: null, reentry_hours: null })]);
     expect(element.querySelector('[data-wait="harvest"] dd')?.textContent).toBe(
       "Not in our data. Ask FAREI before spraying",
     );
     expect(element.querySelector('[data-wait="reentry"] dd')?.textContent).toBe("Not in our data. Ask FAREI before spraying");
-    expect(daysText(null)).toBe("unknown");
-    expect(hoursText(null)).toBe("unknown");
+    expect(daysText(null)).toBe("Not in our data. Ask FAREI before spraying");
+    expect(hoursText(null)).toBe("Not in our data. Ask FAREI before spraying");
     expect(daysText(0)).toBe("0 days");
   });
 
