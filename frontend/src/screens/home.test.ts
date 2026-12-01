@@ -7,6 +7,7 @@ describe("Home screen", () => {
     expect(screen.textContent).toContain("Report a crop problem");
     expect(screen.textContent).toContain("No reports yet");
     expect(screen.textContent).toContain("Weather");
+    expect(screen.querySelector(".weather-card")).not.toBeNull();
     expect(screen.textContent).toContain("Notices");
     expect(screen.textContent).not.toMatch(/#\d{3,}|REF[- ]\d+/i);
   });
