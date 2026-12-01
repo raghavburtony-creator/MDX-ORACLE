@@ -80,11 +80,39 @@ class OpenMeteoProvider:
 
 
 def _number(value):
+        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc) - timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
+        values = {
+            "temperature_c": current.get("temperature_2m"),
+            "precipitation_mm": current.get("precipitation"),
+            "humidity_pct": current.get("relative_humidity_2m"),
+            "wind_m_s": _wind_m_s(current.get("wind_speed_10m"), payload.get("current_units", {}).get("wind_speed_10m", "m/s")),
+        }
+        metrics = {"temperature_c": ("TEMPERATURE", "°C"), "precipitation_mm": ("PRECIPITATION", "mm"),
+                   "humidity_pct": ("HUMIDITY", "%"), "wind_m_s": ("WIND", "m/s")}
+        observations = [EnvironmentalObservation(self.locality, observed, SOURCE_ID, metrics[k][0], float(v), metrics[k][1], "OBSERVED", "LOCALITY")
+                        for k, v in values.items() if isinstance(v, (int, float))]
+        hourly = payload.get("hourly", {})
+        times = hourly.get("time", [])
+        forecast = []
+        for index, timestamp in enumerate(times):
+            if index >= 24 or index % 8:
+                continue
+            dt = datetime.fromisoformat(timestamp)
+            temp = _at(hourly, "temperature_2m", index)
+            rain = _at(hourly, "precipitation", index)
+            forecast.append({"label": dt.strftime("%a %H:%M"), "temperature_c": temp, "precipitation_mm": rain})
+        return WeatherSnapshot(self.locality, observed, values, forecast, "Open-Meteo", SOURCE_URL, observations)
+
+
+def _at(data, key, index):
+    values = data.get(key, [])
+    value = values[index] if index < len(values) else None
     return float(value) if isinstance(value, (int, float)) else None
 
 
 def _wind_m_s(value, unit):
     if value is None:
+    if not isinstance(value, (int, float)):
         return None
     if unit in {"km/h", "kmh"}:
         return float(value) / 3.6

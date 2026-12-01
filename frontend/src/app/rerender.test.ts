@@ -22,15 +22,16 @@ describe("language re-render helpers", () => {
     expect(second.querySelector("input")!.value).toBe("copper");
   });
 
-  it("returns focus to the rebuilt language select without scrolling the page", () => {
+  it("does not look for or focus a language selector in the English-only demo", () => {
     const mount = document.createElement("div");
     document.body.append(mount);
     mount.replaceChildren(renderPageHeader());
     const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
     setLanguage("fr");
     mount.replaceChildren(renderPageHeader());
+    expect(mount.querySelector("[data-language]")).toBeNull();
     focusLanguageSelect(mount);
-    expect(document.activeElement).toBe(mount.querySelector("[data-language]"));
+    expect(document.activeElement).toBe(document.body);
     expect(scroll).not.toHaveBeenCalled();
     scroll.mockRestore();
   });
