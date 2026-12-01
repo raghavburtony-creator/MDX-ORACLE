@@ -98,7 +98,7 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 
 ### Farmer app shell and report follow-up (D-35; target in #77–#82)
 
-Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
+The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English under the D-36 demo amendment. Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
 
 No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
