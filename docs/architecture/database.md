@@ -108,3 +108,8 @@ The ten core tables remain the base. The expansion adds the following governed f
 - Chilli (p.367-370): `chilli_fire_ant`, `chilli_leaf_miner`, `chilli_mites`, `chilli_thrips`, `chilli_aphid`
 
 The problem names are in `ml/README.md`; the photo model returns only the tomato disease and healthy-leaf names (D-40). `tomato_target_spot` is also in the data: only the ready-made model in `ml/diagnose.py` returns it, so it is not in `ml/models/labels.json`. Acetamiprid and lufénuron stay in the table so the app can show them as hidden.
+
+
+### Environmental observation cache (#70)
+
+The additive `db/15_env.sql` migration creates `env_observations` with locality text, observation timestamp, provider source, metric, numeric value, unit, quality and location precision. Locality remains plain text under D-42; no spatial ID, geometry or coordinate is added. The first adapter is Open-Meteo. Temperature is °C, precipitation mm, humidity %, and wind m/s. Satellite/NDVI is not implemented.
