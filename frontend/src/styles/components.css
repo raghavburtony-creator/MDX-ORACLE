@@ -214,6 +214,8 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   font-weight: 700;
   margin-block-start: var(--space-2);
   padding: var(--space-1) var(--space-3);
+}
+
 /* Farmer report submission form (#72). */
 .screen form.stack label { font-weight: 700; }
 .screen form.stack input[type="file"],
