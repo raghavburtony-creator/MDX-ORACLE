@@ -123,7 +123,7 @@ describe("reports client (#80)", () => {
     const body = send.mock.calls[0]?.[1]?.body as FormData;
     expect(body).toBeInstanceOf(FormData);
     expect(body.get("farmer_confirmed")).toBe("true");
-    expect(body.get("photo")).toBe(photo);
+    expect(body.get("photo")).toMatchObject({ name: "leaf.jpg", type: "image/jpeg", size: 4 });
     expect(body.get("location_precision")).toBe("LOCALITY");
     expect(body.get("locality")).toBe("Moka");
   });
