@@ -20,7 +20,10 @@ describe("Home weather card", () => {
 
     expect(card.textContent).toContain("Weather unavailable");
     expect(card.textContent).not.toContain("°C");
-    expect(fetcher).toHaveBeenCalledWith("/api/weather", { cache: "no-store" });
+    expect(fetcher).toHaveBeenCalledWith("/api/weather", {
+      cache: "no-store",
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it("shows Weather unavailable for a network failure, without stale data", async () => {
@@ -73,7 +76,22 @@ describe("Home weather card", () => {
 
     expect(card.querySelector('[role="status"]')?.textContent).toBe("Loading weather…");
     await vi.waitFor(() => expect(card.textContent).toContain("Weather unavailable"));
-    expect(fetcher).toHaveBeenCalledWith("/api/weather", { cache: "no-store" });
+    expect(fetcher).toHaveBeenCalledWith("/api/weather", {
+      cache: "no-store",
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it("shows Weather unavailable when the request times out", async () => {
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      throw new DOMException("The operation timed out", "TimeoutError");
+    });
+    const card = cardShell();
+
+    await refreshWeatherCard(card, fetcher);
+
+    expect(card.textContent).toContain("Weather unavailable");
   });
 
   it("does not display malformed or unnormalised provider data", async () => {
