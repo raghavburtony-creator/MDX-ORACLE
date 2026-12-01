@@ -56,6 +56,8 @@ export interface ReportListItem {
 export interface ReportListReply {
   reports: ReportListItem[];
   mock?: boolean;
+  /** Fixture reply (D-33); the screens show the demo banner only when this is true. */
+  demo?: boolean;
 }
 
 export interface TimelineEvent {
@@ -78,6 +80,8 @@ export interface ReportDetail {
   officer_reply: { at: string; status: string | null; note: string | null } | null;
   open_request: { at: string; note: string | null } | null;
   mock?: boolean;
+  /** Fixture reply (D-33); the screens show the demo banner only when this is true. */
+  demo?: boolean;
 }
 
 export interface ReportsClient {

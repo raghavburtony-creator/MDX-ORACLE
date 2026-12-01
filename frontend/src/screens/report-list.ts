@@ -1,4 +1,5 @@
 import { renderStatusPill } from "../components/report-status";
+import { isDemoReply } from "../app/demo";
 import { formatWhen } from "../components/report-timeline";
 import { renderEmptyState } from "../components/empty-state";
 import { CROPS } from "../data";
@@ -73,7 +74,7 @@ export function renderReportListScreen(options: ReportListOptions): HTMLElement 
         if (mine !== attempt) return;
         options.onLoaded?.(reply.reports);
         const parts: HTMLElement[] = [];
-        if (reply.mock === true) {
+        if (isDemoReply(reply)) {
           const demo = document.createElement("p");
           demo.className = "safety-banner safety-banner--info";
           demo.textContent = t("myReports.demo");

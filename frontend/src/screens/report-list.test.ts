@@ -46,7 +46,7 @@ describe("My Reports list", () => {
     const empty = renderReportListScreen({ load: async () => ({ reports: [] }), onOpen: vi.fn() });
     await flush();
     expect(empty.textContent).toContain("No reports yet");
-    const demo = renderReportListScreen({ load: async () => ({ reports: [itemOf()], mock: true }), onOpen: vi.fn() });
+    const demo = renderReportListScreen({ load: async () => ({ reports: [itemOf()], mock: true, demo: true }), onOpen: vi.fn() });
     await flush();
     expect(demo.textContent).toContain("Demo data, not a real report.");
   });

@@ -108,10 +108,30 @@ describe("My Reports detail", () => {
   });
 
   it("tells the badge the report was opened, flags demo data and escapes text", async () => {
-    const { screen, onOpened } = screenFor(detailOf("NEW", { mock: true, description: "<b>bold</b>" }));
+    const { screen, onOpened } = screenFor(detailOf("NEW", { mock: true, demo: true, description: "<b>bold</b>" }));
     await flush();
     expect(onOpened).toHaveBeenCalledWith("R-2026-000100", "2026-11-30T08:00:00+00:00");
     expect(screen.textContent).toContain("Demo data, not a real report.");
     expect(screen.querySelector("b")).toBeNull();
+  });
+
+  it("shows the demo banner only when the backend says demo (D-33)", async () => {
+    const { screen } = screenFor(detailOf("NEW", { mock: true }));
+    await flush();
+    expect(screen.textContent).not.toContain("Demo data, not a real report.");
+  });
+
+  it("NEEDS_INFO already answered (open_request null) has no form and shows the officer's reply", async () => {
+    const { screen } = screenFor({ ...needsInfo, open_request: null });
+    await flush();
+    expect(screen.querySelector("form")).toBeNull();
+    expect(screen.textContent).toContain("Send the underside of the leaf.");
+  });
+
+  it("while the request is open the officer's note is shown in the banner and timeline, not in a third card", async () => {
+    const { screen } = screenFor(needsInfo);
+    await flush();
+    const count = (screen.textContent ?? "").split("Send the underside of the leaf.").length - 1;
+    expect(count).toBe(2);
   });
 });

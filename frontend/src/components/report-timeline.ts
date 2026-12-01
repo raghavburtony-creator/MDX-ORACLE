@@ -25,15 +25,15 @@ export function renderReportTimeline(events: readonly TimelineEvent[]): HTMLElem
 
     const head = document.createElement("p");
     head.className = "report-timeline__head";
-    const when = document.createElement("time");
-    when.dateTime = event.at;
-    when.textContent = formatWhen(event.at);
+    const time = document.createElement("time");
+    time.dateTime = event.at;
+    time.textContent = formatWhen(event.at);
     const what = document.createElement("strong");
     what.textContent =
       event.kind === "reply"
         ? t("report.you")
         : statusWording(event.kind === "submitted" ? "NEW" : event.status);
-    head.append(what, " · ", when);
+    head.append(what, " · ", time);
     item.append(head);
 
     // Only a review has an officer note and only a reply has the farmer's words.

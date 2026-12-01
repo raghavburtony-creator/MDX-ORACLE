@@ -12,7 +12,7 @@ describe("report status wording (A9)", () => {
       "An officer is looking at it",
       "The officer needs more details",
       "Checked by an officer",
-      "Not confirmed",
+      "The officer could not confirm it",
       "Closed",
     ]);
   });

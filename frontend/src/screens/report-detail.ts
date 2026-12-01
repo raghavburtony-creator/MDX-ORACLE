@@ -1,4 +1,5 @@
 import { ApiError } from "../api";
+import { isDemoReply } from "../app/demo";
 import { renderStatusPill } from "../components/report-status";
 import { formatWhen, renderReportTimeline } from "../components/report-timeline";
 import { CROPS, problemById } from "../data";
@@ -77,7 +78,7 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     status.append(renderStatusPill(detail.status));
     parts.push(heading, status);
 
-    if (detail.mock === true) {
+    if (isDemoReply(detail)) {
       const demo = document.createElement("p");
       demo.className = "safety-banner safety-banner--info";
       demo.textContent = t("myReports.demo");
@@ -100,10 +101,14 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     facts.append(field(t("report.problem"), `${crop} · ${problem}`));
     facts.append(field(t("report.description"), detail.description));
     if (detail.locality) facts.append(field(t("report.locality"), detail.locality));
-    facts.append(field(t("myReports.sent", { date: "" }).trim(), formatWhen(detail.created_at)));
+    facts.append(field(t("report.sentOn"), formatWhen(detail.created_at)));
     parts.push(facts);
 
-    if (detail.officer_reply) {
+    // The officer is waiting for an answer only while a request is open; once the farmer
+    // has answered, the backend sends open_request: null and the form goes away (#137).
+    const asking = detail.status === "NEEDS_INFO" && Boolean(detail.open_request);
+    // While asking, the request banner already shows the officer's note.
+    if (detail.officer_reply && !asking) {
       const reply = document.createElement("section");
       reply.className = "state-card";
       const title = document.createElement("h3");
@@ -120,8 +125,7 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     timelineTitle.textContent = t("report.timeline");
     parts.push(timelineTitle, renderReportTimeline(detail.timeline));
 
-    // The form appears only while the officer is waiting for an answer.
-    if (detail.status === "NEEDS_INFO") parts.push(renderReplyForm(detail));
+    if (asking) parts.push(renderReplyForm(detail));
     body.replaceChildren(...parts);
     // The button that was pressed is gone: focus the message so it is read out.
     const message = body.querySelector<HTMLElement>("[data-notice]");
