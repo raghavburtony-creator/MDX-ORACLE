@@ -1,5 +1,5 @@
 """Open-Meteo adapter. Coordinates must be explicitly configured; never guessed."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from urllib.parse import urlencode
@@ -38,17 +38,26 @@ class OpenMeteoProvider:
         with urlopen(request, timeout=self.timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
         current = payload["current"]
-        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc) - __import__("datetime").timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
+        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc)
+        observed -= timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
+        wind = _wind_m_s(current.get("wind_speed_10m"), payload.get("current_units", {}).get("wind_speed_10m", "m/s"))
         values = {
-            "temperature_c": current.get("temperature_2m"),
-            "precipitation_mm": current.get("precipitation"),
-            "humidity_pct": current.get("relative_humidity_2m"),
-            "wind_m_s": current.get("wind_speed_10m"),
+            "temperature_c": _number(current.get("temperature_2m")),
+            "precipitation_mm": _number(current.get("precipitation")),
+            "humidity_pct": _number(current.get("relative_humidity_2m")),
+            "wind_m_s": wind,
         }
-        metrics = {"temperature_c": ("TEMPERATURE", "°C"), "precipitation_mm": ("PRECIPITATION", "mm"),
-                   "humidity_pct": ("HUMIDITY", "%"), "wind_m_s": ("WIND", "m/s")}
-        observations = [EnvironmentalObservation(self.locality, observed, SOURCE_ID, metrics[k][0], float(v), metrics[k][1], "OBSERVED", "LOCALITY")
-                        for k, v in values.items() if isinstance(v, (int, float))]
+        metrics = {
+            "temperature_c": ("TEMPERATURE", "°C"),
+            "precipitation_mm": ("PRECIPITATION", "mm"),
+            "humidity_pct": ("HUMIDITY", "%"),
+            "wind_m_s": ("WIND", "m/s"),
+        }
+        observations = [
+            EnvironmentalObservation(self.locality, observed, SOURCE_ID, metrics[key][0],
+                value, metrics[key][1], "OBSERVED", "LOCALITY")
+            for key, value in values.items() if value is not None
+        ]
         hourly = payload.get("hourly", {})
         times = hourly.get("time", [])
         forecast = []
@@ -56,13 +65,28 @@ class OpenMeteoProvider:
             if index >= 24 or index % 8:
                 continue
             dt = datetime.fromisoformat(timestamp)
-            temp = _at(hourly, "temperature_2m", index)
-            rain = _at(hourly, "precipitation", index)
-            forecast.append({"label": dt.strftime("%a %H:%M"), "temperature_c": temp, "precipitation_mm": rain})
+            forecast.append({
+                "label": dt.strftime("%a %H:%M"),
+                "temperature_c": _at(hourly, "temperature_2m", index),
+                "precipitation_mm": _at(hourly, "precipitation", index),
+            })
         return WeatherSnapshot(self.locality, observed, values, forecast, "Open-Meteo", SOURCE_URL, observations)
+
+
+def _number(value):
+    return float(value) if isinstance(value, (int, float)) else None
+
+
+def _wind_m_s(value, unit):
+    if value is None:
+        return None
+    if unit in {"km/h", "kmh"}:
+        return float(value) / 3.6
+    if unit in {"m/s", "ms"}:
+        return float(value)
+    raise ValueError("Unsupported wind speed unit.")
 
 
 def _at(data, key, index):
     values = data.get(key, [])
-    value = values[index] if index < len(values) else None
-    return float(value) if isinstance(value, (int, float)) else None
+    return _number(values[index]) if index < len(values) else None
