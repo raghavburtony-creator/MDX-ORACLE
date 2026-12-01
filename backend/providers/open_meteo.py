@@ -38,7 +38,8 @@ class OpenMeteoProvider:
         with urlopen(request, timeout=self.timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
         current = payload["current"]
-        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc)
+        local_current = datetime.fromisoformat(current["time"])
+        observed = local_current.replace(tzinfo=timezone.utc)
         observed -= timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
         wind = _wind_m_s(current.get("wind_speed_10m"), payload.get("current_units", {}).get("wind_speed_10m", "m/s"))
         values = {
@@ -61,15 +62,20 @@ class OpenMeteoProvider:
         hourly = payload.get("hourly", {})
         times = hourly.get("time", [])
         forecast = []
+        # Open-Meteo's hourly array starts at local midnight. Skip past hours and
+        # choose the next three-hourly points after the current observation.
+        next_time = local_current + timedelta(hours=3)
         for index, timestamp in enumerate(times):
-            if index >= 24 or index % 8:
-                continue
             dt = datetime.fromisoformat(timestamp)
+            if dt < next_time or (dt - next_time).total_seconds() % (3 * 3600):
+                continue
             forecast.append({
                 "label": dt.strftime("%a %H:%M"),
                 "temperature_c": _at(hourly, "temperature_2m", index),
                 "precipitation_mm": _at(hourly, "precipitation", index),
             })
+            if len(forecast) == 3:
+                break
         return WeatherSnapshot(self.locality, observed, values, forecast, "Open-Meteo", SOURCE_URL, observations)
 
 
