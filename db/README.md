@@ -40,7 +40,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 
 On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-30-november-2026-18)): 12 of 12 in step 5, 47 of 47 in step 7, 18 of 20 in step 10, 19 of 19 in step 12a and 9 of 9 in step 13. Steps 3 (18 of 18) and 12 (9 of 9) were last run after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and not repeated. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
-## Farmer reports (#65)
+## Farmer reports
 
 Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. The migration is safe to run again.
 
