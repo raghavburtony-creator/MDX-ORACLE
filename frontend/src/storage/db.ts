@@ -33,6 +33,7 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = factory.open(DATABASE_NAME, DATABASE_VERSION);
+    let settled = false;
 
     request.onupgradeneeded = () => {
       const database = request.result;
@@ -43,16 +44,27 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 
     request.onsuccess = () => {
       const database = request.result;
+      if (settled) {
+        database.close();
+        return;
+      }
+      settled = true;
       database.onversionchange = () => {
         database.close();
         databasePromises.delete(factory);
       };
       resolve(database);
     };
-    request.onerror = () =>
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
       reject(request.error ?? new Error("Could not open local draft storage"));
-    request.onblocked = () =>
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
       reject(new Error("Local draft storage is blocked by another open tab"));
+    };
   });
 
   databasePromises.set(factory, opening);
@@ -69,10 +81,9 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 export async function openDraftStore<T extends { submission_id: string }>(
   factory: IDBFactory = indexedDB,
 ): Promise<DraftStore<T>> {
-  const database = await openDatabase(factory);
-
   return {
     async get(submissionId) {
+      const database = await openDatabase(factory);
       const transaction = database.transaction(DRAFTS_STORE, "readonly");
       const done = transactionComplete(transaction);
       const result = requestResult(
@@ -83,6 +94,7 @@ export async function openDraftStore<T extends { submission_id: string }>(
     },
 
     async put(draft) {
+      const database = await openDatabase(factory);
       const transaction = database.transaction(DRAFTS_STORE, "readwrite");
       const done = transactionComplete(transaction);
       transaction.objectStore(DRAFTS_STORE).put(draft);
@@ -90,6 +102,7 @@ export async function openDraftStore<T extends { submission_id: string }>(
     },
 
     async getAll() {
+      const database = await openDatabase(factory);
       const transaction = database.transaction(DRAFTS_STORE, "readonly");
       const done = transactionComplete(transaction);
       const result = requestResult(
@@ -100,6 +113,7 @@ export async function openDraftStore<T extends { submission_id: string }>(
     },
 
     async delete(submissionId) {
+      const database = await openDatabase(factory);
       const transaction = database.transaction(DRAFTS_STORE, "readwrite");
       const done = transactionComplete(transaction);
       transaction.objectStore(DRAFTS_STORE).delete(submissionId);
