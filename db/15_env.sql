@@ -17,4 +17,9 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLCODE != -955 THEN RAISE; END IF;
 END;
 /
-CREATE INDEX env_observations_time_ix ON env_observations (locality, observed_at);
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE INDEX env_observations_time_ix ON env_observations (locality, observed_at)';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
