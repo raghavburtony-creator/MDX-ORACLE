@@ -3,9 +3,10 @@
 -- These views do not change the imported Ministry records or recalculate legal flags.
 --
 -- SECURITY: do not use CROPAPP as the APEX parsing schema. CROPAPP owns the source
--- tables and has write access. After Issue #67 provisions analytics_ro, add these
--- views to its explicit SELECT allow-list and use analytics_ro as the APEX parsing
--- schema. Until then, keep any APEX application private and un-deployed.
+-- tables and has write access. The parsing schema is analytics_ro (#67), which gets
+-- SELECT on the three Ministry views only, not on v_apex_demo_reports (D-39,
+-- db/12b_roles_grants.sql). Until it exists, keep any APEX application private and
+-- un-deployed.
 
 CREATE OR REPLACE VIEW v_apex_residue_monthly AS
 WITH flags_per_sample AS (

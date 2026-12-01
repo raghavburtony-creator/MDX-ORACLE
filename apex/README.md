@@ -8,7 +8,7 @@
 
 Under **D-39** the one-page residue dashboard is public: no sign-in and no authorization scheme. It shows Ministry residue results only. Do not add the DEMO DATA region (`v_apex_demo_reports`) to the public page. It is the only dashboard (**D-41**); the seven-page officer app (#73) is dropped. **D-31** still applies to the officer-only API routes.
 
-The APEX parsing schema must be a read-only account, not `CROPAPP`. `CROPAPP` owns the prototype tables and has write privileges. Issue #67 owns the `analytics_ro` account, officer authorization and its explicit SELECT allow-list. Before importing/deploying this application, add the three Ministry `v_apex_*` views (monthly, pesticides by crop, locality) from this folder to #67's allow-list and use `analytics_ro` as the APEX parsing schema. Until #67 provides that configuration, keep the app private; do not make it public before then.
+The APEX parsing schema must be a read-only account, not `CROPAPP`. `CROPAPP` owns the prototype tables and has write privileges. Issue #67 owns the `analytics_ro` account, officer authorization and its explicit SELECT allow-list. Before importing/deploying this application, add the three Ministry `v_apex_*` views (monthly, pesticides by crop, locality) from this folder to #67's allow-list and use `analytics_ro` as the APEX parsing schema. Until #67 provides that configuration, keep the app private; do not make it public before then. The account and its three view grants were [set up on both databases on 1 December 2026](../db/README.md#run-on-both-databases-1-december-2026-67); officer authorization is not built.
 
 ## Data views
 
@@ -31,15 +31,15 @@ The exact APEX region SQL is in `queries/`. Configure the first page with:
 
 1. In Database Actions, run `00_dashboard_views.sql` as `CROPAPP`.
 2. Run `check_dashboard_views.sql` as `CROPAPP`. Every parity query must return **no rows**. Separately run `db/check_residue.sql`; its expected sample-level counts are the source baseline.
-3. Complete #67's `analytics_ro` user, role authorization and allow-list grants for the three Ministry views. Do not grant APEX or reporting users direct write access to `CROPAPP` tables.
-4. In the APEX workspace mapped to `analytics_ro`, create the app with the page public (no authentication, no authorization scheme), per D-39. Make it public only once #67's grants are in place.
+3. Complete #67's `analytics_ro` user, role authorization and allow-list grants for the three Ministry views. Do not grant APEX or reporting users direct write access to `CROPAPP` tables. The account's scripts and their run order: [db/README.md](../db/README.md#read-only-dashboard-account-67).
+4. In the APEX workspace mapped to `analytics_ro`, create the app with the page public (no authentication, no authorization scheme), per D-39. Make it public only once #67's grants are in place. To create the workspace, choose the existing database user `ANALYTICS_RO` and give the workspace administrator a different user name, as in the [test on the spare database](../db/README.md#run-on-both-databases-1-december-2026-67).
 5. Create the first residue-monitoring page from the region SQL above. Confirm the APEX chart's monthly counts against `db/check_residue.sql`, and confirm the locality report contains no rank or map.
 6. Export the created application from SQLcl. Oracle documents the command `apex export -applicationid <application-id> -split -skipExportDate -expOriginalIds`. Commit the generated export under this directory (for example, `apex/f<application-id>/`); the export is the deployable APEX artifact, not these query files alone.
 7. In a private browser window, verify that the page loads with no sign-in and shows no DEMO DATA region.
 
 ## Validation not yet run
 
-- The SQL views and parity queries have **not** been executed on `cropdb` or a scratch database in this task.
-- No APEX workspace was accessed; no application export was generated.
+- The SQL views and parity queries ran on `cropdbscratch` and `cropdb` on 1 December 2026 with no differences ([results](../db/README.md#run-on-both-databases-1-december-2026-67)).
+- A test workspace was created on `cropdbscratch` only. No application was built, and no application export was generated.
 - No chart or private-window test was run.
 - The checked-in data file `db/check_residue.sql` remains the authoritative expected sample-level baseline; do not state that this dashboard has been live-validated until the APEX regions are compared in the real workspace.
