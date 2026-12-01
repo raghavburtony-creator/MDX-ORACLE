@@ -73,14 +73,16 @@ export function hiddenReasonText(row: TreatmentRow): string {
   return "Hidden: not safe to show";
 }
 
-/** Empty is "unknown", never 0 (D-11). */
+/** Missing values stay unknown, never 0; use the same farmer-facing wording everywhere. */
+export const MISSING_WAITING_TIME = "Not in our data. Ask FAREI before spraying";
+
 export function daysText(value: number | null): string {
-  if (value === null) return "unknown";
+  if (value === null) return MISSING_WAITING_TIME;
   return `${formatNumber(value)} ${value === 1 ? "day" : "days"}`;
 }
 
 export function hoursText(value: number | null): string {
-  if (value === null) return "unknown";
+  if (value === null) return MISSING_WAITING_TIME;
   return `${formatNumber(value)} ${value === 1 ? "hour" : "hours"}`;
 }
 
@@ -156,7 +158,7 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
       ${lines}
       <dl class="wait-list">
         <div data-wait="reentry"><dt>Wait before going back in</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
-        <div data-wait="harvest"><dt>Wait before harvest</dt><dd>${escapeHtml(row.phi_days === null ? "unknown. Ask FAREI before spraying" : daysText(row.phi_days))}</dd></div>
+        <div data-wait="harvest"><dt>Wait before harvest</dt><dd>${escapeHtml(daysText(row.phi_days))}</dd></div>
       </dl>
       ${interval ? `<p data-interval>${escapeHtml(interval)}</p>` : ""}
       ${row.notes?.trim() ? `<p data-notes>${escapeHtml(row.notes.trim())}</p>` : ""}
