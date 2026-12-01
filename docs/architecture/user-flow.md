@@ -114,8 +114,8 @@ The report loop is farmer-confirmed submission (#72) → owner-scoped list/detai
 | Idempotent report APIs, list/detail, timeline and reply | #78 |
 | Four-tab shell, Home entry point and EN/FR wording | #79 |
 | My Reports screens, update badge and optional push | #80 |
-| Home/Help, weather, notices, My crops and notes | #82; #70, #58, #64, #61 |
-| Locality map and end-to-end integration tests | #62, #74 |
+| Home/Help, weather, notices, My crops and notes | #82; #70, #58, #61 (#64 closed, D-42) |
+| Locality map (#62) and integration tests (#74) | closed, not built (D-42) |
 
 ### Photo-state extension (planned under #60 and #72; not in the current code)
 
