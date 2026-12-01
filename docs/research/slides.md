@@ -125,7 +125,7 @@ Record the backup only after that exact app flow works. Suggested 2:30 sequence:
 | Question | Answer |
 |---|---|
 | Does AI choose the pesticide? | No. It suggests a problem; the farmer confirms; database rules and source rows govern treatment. |
-| How accurate is the model? | On 69 held-out tomato photos, 56 were correct in the top three and 36 first. This is a small test set, not a farmer pilot or diagnosis guarantee. |
+| How accurate is the model? | On 69 tomato photos not found in its training photos, 56 were correct in the top three and 41 first. This is a small test set, not a farmer pilot or diagnosis guarantee. |
 | What happens with an uncertain photo? | The farmer can reject the suggestions and use typed symptoms or contact FAREI; no pesticide follows an unconfirmed guess. |
 | How are legal changes handled? | Product-status data is kept separately and checked against the applicable legal lists; authorities must review and refresh it. |
 | Does 16 m mean the legal spraying distance? | No. It is an input in this farmer flow, not a legal buffer-distance claim. |

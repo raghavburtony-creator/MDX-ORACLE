@@ -33,17 +33,24 @@ def upload(data, crop="tomato", name="leaf.jpg"):
     return client.post("/api/diagnose", files={"photo": (name, data)}, data={"crop": crop})
 
 
-@pytest.mark.parametrize("crop", ["tomato", "chilli", "cabbage"])
-def test_a_photo_gets_up_to_three_suggestions_from_the_real_model(crop):
-    response = upload(photo(), crop)
+def test_a_photo_gets_up_to_three_suggestions_from_the_real_model():
+    response = upload(photo(), "tomato")
     assert response.status_code == 200
     reply = response.json()
     assert reply["state"] in {"SUPPORTED", "LOW_CONFIDENCE", "AMBIGUOUS", "UNSUPPORTED"}
     suggestions = reply["suggestions"]
     assert 1 <= len(suggestions) <= 3
     for item in suggestions:
-        assert item["problem_id"] in LABELS and item["problem_id"].startswith(crop)
+        assert item["problem_id"] in LABELS and item["problem_id"].startswith("tomato")
         assert 0 <= item["confidence"] <= 1
+
+
+@pytest.mark.parametrize("crop", ["chilli", "cabbage"])
+def test_a_crop_outside_the_model_gets_no_suggestion(crop):
+    response = upload(photo(), crop)
+    assert response.status_code == 200
+    reply = response.json()
+    assert (reply["state"], reply["suggestions"]) == ("UNSUPPORTED", [])
 
 
 def test_a_text_file_is_refused_even_when_named_like_a_photo():

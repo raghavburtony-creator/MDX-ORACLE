@@ -20,7 +20,7 @@ The labelled test folder uses the class-folder names in score_photos.py. The non
 
 The evaluator computes SHA-256 hashes for every image in the training, labelled held-out and non-leaf folders. It exits before inference if an exact image appears in more than one set. It reports top-1 accuracy, top-3 accuracy, unsupported rejection rate, 10-bin top-1 expected calibration error (ECE), and per-crop top-1 / top-3 results.
 
-The chilli and cabbage split in train.py first removes duplicate source-file bytes, then makes a deterministic 80/20 split. The tomato PlantDoc source already separates train/ and test/. The runtime SHA-256 check is the final guard against accidental overlap after preparation or image conversion.
+The chilli and cabbage split in train.py first removes duplicate source-file bytes, then makes a deterministic 80/20 split. The tomato PlantDoc source already separates train/ and test/. The runtime SHA-256 check is the final guard against accidental overlap after preparation or image conversion. It does not cover photos added with `train.py --extra`, which are not in that training folder, and it finds exact file copies only: check added photos against the test photos before training.
 
 ## Important limitation
 
