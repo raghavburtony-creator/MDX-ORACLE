@@ -82,6 +82,8 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 
 The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
 
+**Local report drafts (#81, Part 1):** the IndexedDB storage layer now supports saving the report's text, crop, locality choice, current step, creation time and stable submission ID. The report screens are not wired to it yet; that integration, reload restoration in the live flow, the farmer-confirmed send queue and online/offline notice belong to Part 2.
+
 **Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
 
 The service worker activates a newly built shell as soon as its files are ready and removes the

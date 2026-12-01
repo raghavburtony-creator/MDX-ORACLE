@@ -48,6 +48,7 @@ flowchart LR
 - Store report photos through `backend/storage.py`: local disk in development (`REPORT_LOCAL_DIR`) and a private OCI Object Storage bucket in production, using the VM instance principal. Configure `OCI_REGION`, `OCI_OBJECT_STORAGE_NAMESPACE` and `OCI_OBJECT_STORAGE_BUCKET`. The application never creates the bucket; provision it separately. Do not place OCI keys in the VM, expose public object URLs or commit private photos to Git.
 - **Implemented under #59:** `backend/app.py` accepts JPEG, PNG and WebP, limits uploads to 8 MB, and decodes them with Pillow before model inference. It returns 413 for oversize uploads and 415 for unreadable or unsupported images. The route also applies a default 30-requests-per-minute per-client-IP limit and returns 429 when exceeded.
 - Apply the documented photo/report retention policy when implemented; do not retain photo bytes in unrelated local or browser storage.
+- **Offline report drafts (#81, Part 1):** the new storage layer is allow-listed to the crop, typed description, locality choice, step, creation time, draft state and stable submission ID in a dedicated IndexedDB store. It deliberately excludes a report photo, `File`, `Blob` and image bytes. The report screens are not connected to this storage yet; when integrated, drafts will be local to that browser installation and can be lost if its site data is cleared. Saving locally is not report submission.
 
 ### Network, privacy and location
 
