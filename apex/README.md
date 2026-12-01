@@ -17,13 +17,13 @@ Run `00_dashboard_views.sql` as `CROPAPP` after the source tables and residue se
 | View | Purpose | Important behaviour |
 |---|---|---|
 | `v_apex_residue_monthly` | Above-limit and not-recommended counts by report month | Counts samples, not detection rows. If a sample has several detections, it contributes once to each matching sample count. Samples with no detection remain in the total and the no-detection count. |
-| `v_apex_pesticides_by_crop` | Most-found pesticide/crop pairs | Counts stored detection rows and preserves the Ministry's flags. The chart query displays the 12 most frequent pairs; it is not a pesticide-safety ranking. |
+| `v_apex_pesticides_by_crop` | Pesticide/crop pairs by stored detection-row count | Counts stored detection rows and preserves the Ministry's flags. The chart shows only pairs with `detection_count > 1`; a one-row pair is omitted from this chart, not treated as safe or absent from the Ministry records. This is a display filter, not a risk threshold or pesticide-safety ranking. |
 | `v_apex_locality_summary` | Sample counts and flags by source locality | Sorts alphabetically only. No rank, map, percentage comparison or claim that locality strings are verified village boundaries. |
 | `v_apex_demo_reports` | Optional counts from app scans | Filters to `scans.demo_flag = 'Y'` and returns a `DEMO DATA` label. Keep this region separate from Ministry residue figures. |
 
 The exact APEX region SQL is in `queries/`. Configure the first page with:
-1. A chart region over `queries/01_monthly_residue_chart.sql` with one series for `ABOVE_LIMIT_SAMPLES` and one for `NOT_RECOMMENDED_SAMPLES`. Show `SAMPLE_COUNT` in the tooltip or a nearby note.
-2. A bar chart over `queries/02_pesticides_by_crop_chart.sql`, with pesticide/crop labels and the detection count.
+1. A chart region over `queries/01_monthly_residue_chart.sql` with `MONTH_WITH_COUNT` as the category label, one series for `ABOVE_LIMIT_SAMPLES` and one for `NOT_RECOMMENDED_SAMPLES`. Show `SAMPLE_COUNT` in the tooltip or a nearby note.
+2. A bar chart over `queries/02_pesticides_by_crop_chart.sql`, using `CROP_PESTICIDE` as the category label and `DETECTION_COUNT` as the value. Add a visible note: “This chart shows pairs with more than one stored detection row. Single-row pairs are omitted from this chart; that does not mean they are safe or absent from the Ministry records.”
 3. A report/table over `queries/03_locality_summary.sql`. Keep the alphabetical order; do not add a ranking, choropleth or village comparison.
 4. The demo-reports region (`queries/04_demo_reports.sql`) is not part of the public page (D-39).
 
