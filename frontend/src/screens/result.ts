@@ -155,8 +155,8 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
       <div class="metric-grid">${amountBlock}${partnerBlock}</div>
       ${lines}
       <dl class="wait-list">
-        <div data-wait="reentry"><dt>Wait before going back in</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
-        <div data-wait="harvest"><dt>Wait before harvest</dt><dd>${escapeHtml(row.phi_days === null ? "unknown. Ask FAREI before spraying" : daysText(row.phi_days))}</dd></div>
+        <div data-wait="reentry"><dt>Wait before going back in</dt><dd>${escapeHtml(row.reentry_hours === null ? "Not in our data. Ask FAREI before spraying" : hoursText(row.reentry_hours))}</dd></div>
+        <div data-wait="harvest"><dt>Wait before harvest</dt><dd>${escapeHtml(row.phi_days === null ? "Not in our data. Ask FAREI before spraying" : daysText(row.phi_days))}</dd></div>
       </dl>
       ${interval ? `<p data-interval>${escapeHtml(interval)}</p>` : ""}
       ${row.notes?.trim() ? `<p data-notes>${escapeHtml(row.notes.trim())}</p>` : ""}
