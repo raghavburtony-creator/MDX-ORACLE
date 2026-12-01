@@ -126,9 +126,9 @@ describe("result screen", () => {
   it("case 4: an empty waiting time is unknown, never 0", () => {
     const element = render([row({ phi_days: null, reentry_hours: null })]);
     expect(element.querySelector('[data-wait="harvest"] dd')?.textContent).toBe(
-      "unknown. Ask FAREI before spraying",
+      "Not in our data. Ask FAREI before spraying",
     );
-    expect(element.querySelector('[data-wait="reentry"] dd')?.textContent).toBe("unknown");
+    expect(element.querySelector('[data-wait="reentry"] dd')?.textContent).toBe("Not in our data. Ask FAREI before spraying");
     expect(daysText(null)).toBe("unknown");
     expect(hoursText(null)).toBe("unknown");
     expect(daysText(0)).toBe("0 days");
