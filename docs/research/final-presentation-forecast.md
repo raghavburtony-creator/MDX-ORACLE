@@ -1,5 +1,7 @@
 # MDX-ORACLE — final presentation forecast
 
+> **Out of date since 1 Dec 2026:** D-41 dropped the officer app (#73) and D-42 closed #56, #62–#64, #66, #68, #69, #74, #104 and #106. Issue counts and the platform plan below are a 30 Nov snapshot; don't quote them in the pitch.
+
 **Purpose:** five-slide target-state competition deck, to be used as the final product pitch only after the corresponding issues are implemented, merged, deployed and tested.
 
 ## GitHub snapshot: 30 November 2026

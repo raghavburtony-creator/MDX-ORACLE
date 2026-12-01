@@ -63,7 +63,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
-| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
+| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
 **Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
 
