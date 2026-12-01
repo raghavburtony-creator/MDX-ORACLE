@@ -97,7 +97,10 @@ export function renderWeatherCard(fetcher: Fetcher = fetch): HTMLElement {
 /** Fetch fresh weather only; failures never fall back to cached readings. */
 export async function refreshWeatherCard(card: HTMLElement, fetcher: Fetcher = fetch): Promise<void> {
   try {
-    const response = await fetcher("/api/weather", { cache: "no-store" });
+    const response = await fetcher("/api/weather", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!response.ok) {
       unavailable(card);
       return;
