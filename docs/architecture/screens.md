@@ -66,7 +66,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
-**Farmer identity (#77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check, key storage on the phone, the owner hash and owner filtering are built (#77, #65, #78).
+**Farmer identity (#77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Built: the session route, token check and key storage on the phone (#77), the owner hash on report submission (#65), and the owner-filtered list, detail and reply (#78).
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
@@ -97,17 +97,13 @@ the next navigation or app open uses the new shell.
 
 **Dashboard link:** the footer shows **“Pesticide test results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
-### Planned trust-state and report changes (#60 and #72)
+### Photo trust states and farmer reports (#60 and #72)
 
-The current prototype screens use the 75% “Not sure” warning and do not receive a photo `state`. Once #60 adds the state field, #72 updates the farmer screens as follows:
+The confirmation screen consumes the photo model's D-34 state. **SUPPORTED** uses “Possible issue”; **LOW_CONFIDENCE** and **AMBIGUOUS** use “Not sure” and keep up to three suggestions for the farmer to compare; **UNSUPPORTED** says “We can't recognise this photo” and offers typing or another photo. An ambiguous state is shown even when the top score is above 75%. These thresholds are assumptions, not proof that an unrelated photo will be rejected: the leaf-photo gate remains switched off for the 4 December build (D-37).
 
-- SUPPORTED candidate: use the heading **“Possible issue”**; never say “definite” or “definitely”.
-- LOW_CONFIDENCE or AMBIGUOUS: show **“Not sure”** and keep up to three candidates available for farmer confirmation.
-- UNSUPPORTED: show **“We can't recognise this photo”** and offer typing instead.
-- Every treatment result shows its source and whether it has been checked, e.g. “Source: FAREI Guide Agricole 2019, p.N · Checked / Not yet checked”.
-- The optional “Send report to an officer” flow sends a farmer-confirmed report to `/api/farmer-reports` with locality-level location only; no GPS by default.
+Each treatment card shows its source title and printed page when supplied by the backend, plus its verification state. “Checked” is reserved for `VERIFIED`; `UNVERIFIED` and `UNDER_REVIEW` say “Not yet checked”; absent or unknown provenance says “Status not confirmed”. A missing source is shown as “Source not confirmed”, never inferred as verified.
 
-These are target behaviours owned by #72, not claims about the current prototype.
+The optional “Send report to an officer” form is available after a farmer has confirmed a problem, including no-spray advice outcomes (but not a healthy plant). It asks for a short description and a photo reattached by the farmer: the diagnosis photo is not retained by the browser flow. A locality is optional. The form sends `LOCALITY` only when the farmer enters a locality name; otherwise it sends `UNKNOWN`. It never requests GPS coordinates. The server confirms submission with 201/200 and returns a report reference before the screen says “Sent for review”; failed submissions keep the text and allow retry with the same idempotency key. The report then appears in My Reports.
 
 Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English. First-pass French interface strings remain in the source for later review, but are not selectable in this demo (D-36 amendment). Safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it. Kreol is not in the prototype.
 

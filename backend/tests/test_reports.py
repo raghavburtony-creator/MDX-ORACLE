@@ -10,7 +10,7 @@ from backend.config import RateLimiter
 from backend.tests.fake_db import oracle_error
 from backend.app import app
 from backend.storage import LocalPhotoStorage
-from backend.routes.reports import INSERT_REPORT, LIST_REPORTS, GET_PHOTO, GET_REPORT, LIST_REVIEWS, REVIEW_REPORT
+from backend.routes.reports import INSERT_REPORT, LIST_REPORTS, GET_PHOTO, GET_REPORT, LIST_REVIEWS, REVIEW_REPORT, PROBLEM_EXISTS
 
 KEY = "0123456789abcdef0123456789abcdef"
 
@@ -38,7 +38,11 @@ class Cursor:
     def execute(self, sql, binds):
         self.pool.calls.append((sql, dict(binds)))
         self.rows = []
-        if sql == INSERT_REPORT:
+        if sql == PROBLEM_EXISTS:
+            self.description = [("PROBLEM_ID",)]
+            if binds["crop_id"] == "tomato" and binds["problem_id"] in {"tomato_early_blight", "tomato_cutworm"}:
+                self.rows = [(binds["problem_id"],)]
+        elif sql == INSERT_REPORT:
             if self.pool.insert_error:
                 raise self.pool.insert_error
             self.pool.inserted = dict(binds)
@@ -169,6 +173,24 @@ def test_farmer_submits_confirmed_report_and_photo_is_private(client):
     assert len(list(root.iterdir())) == 1
     assert "token" not in str(pool.inserted)
     assert KEY not in str(pool.inserted)  # the raw farmer key never reaches the database (#77)
+
+
+def test_farmer_can_confirm_a_manual_problem_not_predicted_by_the_photo_model(client):
+    http, pool, _ = client
+    data = form_data() | {"problem_id": "tomato_cutworm"}
+    response = post_report(http, data=data)
+    assert response.status_code == 201
+    assert pool.inserted["problem_id"] == "tomato_cutworm"
+    assert pool.inserted["ai_candidate"] == "tomato_early_blight"
+
+
+def test_farmer_cannot_submit_a_problem_missing_from_the_selected_crop(client):
+    http, pool, root = client
+    data = form_data() | {"problem_id": "tomato_unknown", "ai_candidate": ""}
+    response = post_report(http, data=data)
+    assert response.status_code == 422
+    assert pool.inserted is None
+    assert list(root.iterdir()) == []
 
 
 def test_farmer_route_requires_a_valid_farmer_token(client):

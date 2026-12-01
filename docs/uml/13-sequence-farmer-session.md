@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Sequence: the farmer key and token.
-- **In plain words:** The phone makes a random key once, swaps it for a token that lasts 24 hours, and sends the token with each farmer request. The My Reports screens use it for the farmer's own report routes.
+- **In plain words:** The phone makes a random key once, swaps it for a token that lasts 24 hours, and sends the token with each farmer request. The My Reports screens (#80) use it for the farmer's own report routes (#78).
 - **Related files:** [endpoints.md (A8)](../architecture/endpoints.md) · [security.md (A12)](../architecture/security.md) · [decisions: rules (D-35)](../decisions/rules.md)
 - **Diagram:** this page is the diagram (below).
 

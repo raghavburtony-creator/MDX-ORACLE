@@ -7,6 +7,8 @@ import type {
   ProductMatch,
   ReportDetail,
   ReportListReply,
+  ReportSubmissionReply,
+  ReportSubmissionRequest,
   ReportsClient,
   RecommendReply,
   RecommendRequest,
@@ -92,6 +94,27 @@ export type SendFarmerRequest = (path: `/api/${string}`, init?: RequestInit) => 
 export function createReportsClient(send: SendFarmerRequest): ReportsClient {
   const path = (ref: string) => `/api/farmer-reports/${encodeURIComponent(ref)}` as const;
   return {
+    async submit(request: ReportSubmissionRequest): Promise<ReportSubmissionReply> {
+      const form = new FormData();
+      form.append("crop", request.crop);
+      form.append("problem_id", request.problem_id);
+      form.append("description", request.description);
+      form.append("farmer_confirmed", "true");
+      form.append("photo", request.photo, request.photo.name);
+      if (request.ai_candidate) form.append("ai_candidate", request.ai_candidate);
+      if (request.ai_confidence !== undefined && request.ai_confidence !== null) {
+        form.append("ai_confidence", String(request.ai_confidence));
+      }
+      if (request.locality) form.append("locality", request.locality);
+      form.append("location_precision", request.location_precision);
+      return parseResponse<ReportSubmissionReply>(
+        await send("/api/farmer-reports", {
+          method: "POST",
+          headers: { "Idempotency-Key": request.idempotency_key },
+          body: form,
+        }),
+      );
+    },
     async list() {
       return parseResponse<ReportListReply>(await send("/api/farmer-reports/mine"));
     },

@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11) and Check my product (#12) are on `dev`; device-key identity (#77) and the My Reports routes and screens (#78, #80) are on `dev` too; the rest of #72–#82 may still be in progress. The photo response still has confidence scores only and uses the 75% warning; D-34's states are implemented by #60 and farmer-facing copy by #72.
+> **Current versus planned:** on `dev`: the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11), Check my product (#12), photo states and farmer-facing trust wording (#60, #72), report submission (#72), the farmer key (#77), My Reports routes and screens (#78, #80), the Home weather card (#82 part 1; its `/api/weather` route is #70) and the local draft store (#81 part 1). Not built: using the draft store and a send-when-ready queue (#81 part 2), and the notices, Help and My crops parts of #82. The leaf-photo gate remains off for the 4 December prototype (D-37).
 
 ```mermaid
 flowchart TD
@@ -29,11 +29,13 @@ flowchart TD
   B -->|Insects or holes| D[Type what you see]
   C --> C1{Photo returned suggestions?}
   C1 -->|no| D
-  C1 -->|yes| E{"Current: top-1 at least 75%? Target #60: D-34 state + margin"}
-  E -->|yes / SUPPORTED target| G
-  E -->|no / LOW_CONFIDENCE or AMBIGUOUS target| N["Not sure warning"]
-  C --> U["UNSUPPORTED target (#60)"]
-  U --> U1["We cannot recognise this photo (#72)"]
+  C1 -->|yes| E{"D-34 photo state"}
+  E -->|SUPPORTED| SP["Possible issue: compare up to 3 suggestions"]
+  SP --> G
+  E -->|LOW_CONFIDENCE or AMBIGUOUS| N["Not sure: compare up to 3 suggestions"]
+  N --> G
+  C --> U["UNSUPPORTED"]
+  U --> U1["We cannot recognise this photo"]
   U1 --> D
   N -->|Try another photo| C
   N -->|Describe it instead| D
@@ -68,8 +70,9 @@ flowchart TD
   X3 --> OUTCOME
   OUTCOME --> SEND{Send a farmer-confirmed report?}
   SEND -->|no| DONE["Return to the app"]
-  SEND -->|yes| POST["Submit report (#72, #78)"]
-  POST --> LIST
+  SEND -->|yes| POST["Report form: description + reattached photo + optional locality (no GPS)"]
+  POST -->|201/200 confirmed| SENT["Sent for review + report reference"]
+  SENT --> LIST
   LIST --> DETAIL["Detail: current status, timeline and officer reply"]
   DETAIL --> NEEDS{Status is NEEDS_INFO?}
   NEEDS -->|yes| REPLY["Reply on the same report"]
