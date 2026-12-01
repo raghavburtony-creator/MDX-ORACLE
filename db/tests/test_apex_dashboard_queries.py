@@ -90,5 +90,5 @@ def test_chart_queries_expose_apex_labels_and_explicit_pair_filter():
     assert re.search(r"\bAS\s+crop_pesticide\b", pesticide, re.I)
     assert re.search(r"\bWHERE\s+detection_count\s*>\s*1\b", pesticide, re.I)
     assert not re.search(r"\bFETCH\s+FIRST\b", pesticide, re.I)
-    assert "not a risk threshold" in pesticide.lower()
+    assert "or a risk threshold" in pesticide.lower()
     assert "not a safety determination" in pesticide.lower()
