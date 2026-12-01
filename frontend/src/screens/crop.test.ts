@@ -20,6 +20,10 @@ describe("PWA entry controls", () => {
     expect(camera?.getAttribute("capture")).toBe("environment");
     expect(upload?.accept).toBe("image/*");
     expect(upload?.hasAttribute("capture")).toBe(false);
+    expect(camera?.parentElement?.classList.contains("photo-file-control")).toBe(true);
+    expect(upload?.parentElement?.classList.contains("photo-file-control")).toBe(true);
+    camera?.focus();
+    expect(camera?.parentElement?.matches(":focus-within")).toBe(true);
   });
 });
 
