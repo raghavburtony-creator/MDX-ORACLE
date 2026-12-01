@@ -38,7 +38,7 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
-| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision; optional `Idempotency-Key` header | `report_id`, `ref`, `NEW`, `Awaiting verification` (201). A repeated key from the same farmer returns the first report: 200, same `ref`, no new row (FARMER) |
+| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem (validated against that crop in `problems`), description, optional AI candidate/confidence and locality precision; optional `Idempotency-Key` header | `report_id`, `ref`, `NEW`, `Awaiting verification` (201). A repeated key from the same farmer returns the first report: 200, same `ref`, no new row (FARMER). `ai_candidate`, when present, must be a photo-model label; the confirmed problem may also come from the manual list |
 | `GET /api/farmer-reports/mine` | — | the caller's own reports, newest first: `ref`, crop, date, short description, status, last update (FARMER) |
 | `GET /api/farmer-reports/{ref}` | — | the report, its status `timeline`, the officer's last note and the open NEEDS_INFO request; another farmer's `ref` is 404 (FARMER) |
 | `POST /api/farmer-reports/{ref}/reply` | JSON `body`, 1 to 1000 characters | 201 and the updated detail; 409 unless the status is NEEDS_INFO and the officer is still waiting for the answer (FARMER) |
