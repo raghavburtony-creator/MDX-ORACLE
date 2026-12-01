@@ -1,6 +1,6 @@
 # Decisions: app rules
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-37 to D-39, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
+> **Part of:** [Decision log](README.md) · **Entries:** D-11 to D-18, D-31 to D-35, D-37 to D-39, D-43, Q-03 to Q-13, Q-18 to Q-20 · **Details in:** [user-flow.md](../architecture/user-flow.md) (A3), [photo-ai.md](../architecture/photo-ai.md) (A4), [advice-rules.md](../architecture/advice-rules.md) (A7), [screens.md](../architecture/screens.md) (A9), [security.md](../architecture/security.md) (A12), [expansion.md](../architecture/expansion.md) (A21)
 
 **At a glance**
 
@@ -128,6 +128,11 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 ### D-39 The one-page residue dashboard is public
 
 **Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. Amended by D-41, 1 Dec 2026: this is the only dashboard; the seven-page officer app (#73) is dropped. D-31 still applies to the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
+
+
+### D-43 Farmers see every officer note on their own report
+
+**Status:** Decided, 1 Dec 2026 (repo owner; suggested by Bhantoo on PR #137). For the 4 December build, the My Reports timeline shows every `report_reviews.notes` value to the farmer who owns the report. Officers therefore write notes for the farmer and never put internal remarks in that field. A separate `farmer_note` column is not built (D-42). Detail: [A8](../architecture/endpoints.md), [A9](../architecture/screens.md#a9-farmer-screens).
 
 ### Q-18 Where the symptom sentences come from
 
