@@ -180,3 +180,10 @@ These routes require `Authorization: Bearer <FARMER token>`. The owner id is tak
 | `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
 
 Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. Sourced locality geometry (#62) is not built (D-42). The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
+
+
+### Environmental context (#70)
+
+`GET /api/weather` fetches fresh Open-Meteo current conditions and a short forecast through the backend. It returns location label, ISO observation time, current temperature (°C), precipitation (mm), humidity (%) and wind (m/s), up to three forecast entries, and Open-Meteo attribution. Missing configuration, provider errors and observations older than three hours return 503; the frontend then displays “Weather unavailable” and never falls back to an old reading. `GET /api/weather/history?days=7` reads cached observations only (1–30 days). Both replies are labelled Context. Weather is not a cause, diagnosis or treatment input.
+
+Set `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` on the server. Coordinates are explicit deployment configuration, not inferred from locality text. The server needs outbound HTTPS access to `api.open-meteo.com`. The Open-Meteo API is free for non-commercial use and attribution is required; see [NOTICE.md](../../NOTICE.md).
