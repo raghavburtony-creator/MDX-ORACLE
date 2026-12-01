@@ -1,0 +1,96 @@
+const DATABASE_NAME = "mdx-oracle-drafts";
+const DATABASE_VERSION = 1;
+const DRAFTS_STORE = "drafts";
+
+export interface DraftStore<T extends { submission_id: string }> {
+  get(submissionId: string): Promise<T | undefined>;
+  put(draft: T): Promise<void>;
+  getAll(): Promise<T[]>;
+  delete(submissionId: string): Promise<void>;
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed"));
+  });
+}
+
+function transactionComplete(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction failed"));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction was aborted"));
+  });
+}
+
+function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = factory.open(DATABASE_NAME, DATABASE_VERSION);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(DRAFTS_STORE)) {
+        database.createObjectStore(DRAFTS_STORE, { keyPath: "submission_id" });
+      }
+    };
+
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () =>
+      reject(request.error ?? new Error("Could not open local draft storage"));
+    request.onblocked = () =>
+      reject(new Error("Local draft storage is blocked by another open tab"));
+  });
+}
+
+/**
+ * Open the one-store IndexedDB wrapper. The factory parameter keeps the storage
+ * boundary replaceable in tests; production uses the browser's IndexedDB.
+ */
+export async function openDraftStore<T extends { submission_id: string }>(
+  factory: IDBFactory = indexedDB,
+): Promise<DraftStore<T>> {
+  const database = await openDatabase(factory);
+
+  return {
+    async get(submissionId) {
+      const transaction = database.transaction(DRAFTS_STORE, "readonly");
+      const done = transactionComplete(transaction);
+      const result = requestResult(
+        transaction.objectStore(DRAFTS_STORE).get(submissionId) as IDBRequest<T | undefined>,
+      );
+      const [draft] = await Promise.all([result, done]);
+      return draft;
+    },
+
+    async put(draft) {
+      const transaction = database.transaction(DRAFTS_STORE, "readwrite");
+      const done = transactionComplete(transaction);
+      transaction.objectStore(DRAFTS_STORE).put(draft);
+      await done;
+    },
+
+    async getAll() {
+      const transaction = database.transaction(DRAFTS_STORE, "readonly");
+      const done = transactionComplete(transaction);
+      const result = requestResult(
+        transaction.objectStore(DRAFTS_STORE).getAll() as IDBRequest<T[]>,
+      );
+      const [drafts] = await Promise.all([result, done]);
+      return drafts;
+    },
+
+    async delete(submissionId) {
+      const transaction = database.transaction(DRAFTS_STORE, "readwrite");
+      const done = transactionComplete(transaction);
+      transaction.objectStore(DRAFTS_STORE).delete(submissionId);
+      await done;
+    },
+  };
+}
