@@ -6,11 +6,11 @@ type DaysToHarvest = RecommendRequest["days_to_harvest"];
 type WaterNearby = RecommendRequest["water_nearby"];
 
 const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
-  { label: "0", value: 0 },
-  { label: "1–2", value: 1 },
-  { label: "3–6", value: 3 },
-  { label: "7–13", value: 7 },
-  { label: "14+", value: 14 },
+  { label: "Today", value: 0 },
+  { label: "1–2 days", value: 1 },
+  { label: "3–6 days", value: 3 },
+  { label: "7–13 days", value: 7 },
+  { label: "14 days or more", value: 14 },
 ];
 
 const WATER_CHOICES: ReadonlyArray<{ key: "taps.yes" | "taps.no" | "taps.notSure"; value: WaterNearby }> = [
