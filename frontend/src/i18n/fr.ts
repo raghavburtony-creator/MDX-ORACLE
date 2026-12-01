@@ -23,6 +23,7 @@ export const fr: Record<MessageKey, string | null> = {
   "home.noReports": "Aucun signalement pour le moment",
   "home.noReportsMessage": "Vos signalements apparaîtront ici lorsque le suivi sera disponible.",
   "home.weather": "Météo",
+  "weather.context": "Contexte",
   "weather.loading": "Chargement de la météo…",
   "weather.unavailable": "Météo indisponible",
   "weather.notAvailable": "Non disponible",

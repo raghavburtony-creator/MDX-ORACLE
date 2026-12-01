@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend import db, mocks
 from backend.config import RateLimiter, get_settings
-from backend.routes import farmer, farms, reports
+from backend.routes import farmer, farms, reports, weather
 from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
 from ml.leaf_gate import LeafGateUnavailableError, classify_leaf, validate_leaf_gate_model
 
@@ -363,6 +363,7 @@ def health(http: Request):
 app.include_router(farmer.router)  # POST /api/farmer/session
 app.include_router(farms.router)  # owner-scoped farms, fields and read-only field history
 app.include_router(reports.router)  # farmer evidence and officer review (Issue #65)
+app.include_router(weather.router)  # environmental context only (Issue #70)
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)

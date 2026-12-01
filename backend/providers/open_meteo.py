@@ -28,47 +28,91 @@ class OpenMeteoProvider:
             raise RuntimeError("Weather coordinates are invalid.") from None
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise RuntimeError("Weather coordinates are invalid.")
+
         params = urlencode({
-            "latitude": lat, "longitude": lon,
+            "latitude": lat,
+            "longitude": lon,
             "current": "temperature_2m,precipitation,relative_humidity_2m,wind_speed_10m",
             "hourly": "temperature_2m,precipitation,relative_humidity_2m,wind_speed_10m",
-            "forecast_days": 2, "timezone": "auto", "wind_speed_unit": "ms",
+            "forecast_days": 2,
+            "timezone": "auto",
+            "wind_speed_unit": "ms",
         })
-        request = Request(f"{BASE_URL}?{params}", headers={"Accept": "application/json", "User-Agent": "MDX-ORACLE/1.0"})
+        request = Request(
+            f"{BASE_URL}?{params}",
+            headers={"Accept": "application/json", "User-Agent": "MDX-ORACLE/1.0"},
+        )
         with urlopen(request, timeout=self.timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
+
         current = payload["current"]
-        observed = datetime.fromisoformat(current["time"]).replace(tzinfo=timezone.utc) - timedelta(seconds=int(payload.get("utc_offset_seconds", 0)))
+        local_current = datetime.fromisoformat(current["time"])
+        observed = local_current.replace(tzinfo=timezone.utc) - timedelta(
+            seconds=int(payload.get("utc_offset_seconds", 0))
+        )
+        current_units = payload.get("current_units", {})
         values = {
-            "temperature_c": current.get("temperature_2m"),
-            "precipitation_mm": current.get("precipitation"),
-            "humidity_pct": current.get("relative_humidity_2m"),
-            "wind_m_s": _wind_m_s(current.get("wind_speed_10m"), payload.get("current_units", {}).get("wind_speed_10m", "m/s")),
+            "temperature_c": _number(current.get("temperature_2m")),
+            "precipitation_mm": _number(current.get("precipitation")),
+            "humidity_pct": _number(current.get("relative_humidity_2m")),
+            "wind_m_s": _wind_m_s(
+                current.get("wind_speed_10m"),
+                current_units.get("wind_speed_10m", "m/s"),
+            ),
         }
-        metrics = {"temperature_c": ("TEMPERATURE", "°C"), "precipitation_mm": ("PRECIPITATION", "mm"),
-                   "humidity_pct": ("HUMIDITY", "%"), "wind_m_s": ("WIND", "m/s")}
-        observations = [EnvironmentalObservation(self.locality, observed, SOURCE_ID, metrics[k][0], float(v), metrics[k][1], "OBSERVED", "LOCALITY")
-                        for k, v in values.items() if isinstance(v, (int, float))]
+        metrics = {
+            "temperature_c": ("TEMPERATURE", "°C"),
+            "precipitation_mm": ("PRECIPITATION", "mm"),
+            "humidity_pct": ("HUMIDITY", "%"),
+            "wind_m_s": ("WIND", "m/s"),
+        }
+        observations = [
+            EnvironmentalObservation(
+                self.locality, observed, SOURCE_ID, metrics[key][0],
+                value, metrics[key][1], "OBSERVED", "LOCALITY", "LOCALITY",
+            )
+            for key, value in values.items()
+            if value is not None
+        ]
+
         hourly = payload.get("hourly", {})
         times = hourly.get("time", [])
+        # Forecast from three hours after the current local observation,
+        # then every three hours. Open-Meteo's array begins at local midnight.
+        next_time = local_current + timedelta(hours=3)
         forecast = []
         for index, timestamp in enumerate(times):
-            if index >= 24 or index % 8:
+            point_time = datetime.fromisoformat(timestamp)
+            if point_time < next_time:
                 continue
-            dt = datetime.fromisoformat(timestamp)
-            temp = _at(hourly, "temperature_2m", index)
-            rain = _at(hourly, "precipitation", index)
-            forecast.append({"label": dt.strftime("%a %H:%M"), "temperature_c": temp, "precipitation_mm": rain})
-        return WeatherSnapshot(self.locality, observed, values, forecast, "Open-Meteo", SOURCE_URL, observations)
+            hours_from_start = (point_time - next_time).total_seconds() / 3600
+            if hours_from_start % 3:
+                continue
+            forecast.append({
+                "label": point_time.strftime("%a %H:%M"),
+                "temperature_c": _at(hourly, "temperature_2m", index),
+                "precipitation_mm": _at(hourly, "precipitation", index),
+            })
+            if len(forecast) == 3:
+                break
+
+        return WeatherSnapshot(
+            self.locality, observed, values, forecast, "Open-Meteo", SOURCE_URL, observations
+        )
+
+
+def _number(value):
+    return float(value) if isinstance(value, (int, float)) else None
 
 
 def _at(data, key, index):
     values = data.get(key, [])
-    value = values[index] if index < len(values) else None
-    return float(value) if isinstance(value, (int, float)) else None
+    return _number(values[index]) if index < len(values) else None
 
 
 def _wind_m_s(value, unit):
+    if value is None:
+        return None
     if not isinstance(value, (int, float)):
         return None
     if unit in {"km/h", "kmh"}:

@@ -25,6 +25,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
+| 3f | `15_env.sql` | `CROPAPP` | Additive environmental observation cache (#70); safe to run again. Then run `check_env.sql`: expect 5 PASS lines |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 4a | `10_scans_fk.sql` | `CROPAPP` | Existing databases only: after step 4, prints any scan rows that would violate the new rules, then adds the two problem foreign keys and water check. Safe to run again. Skip on a new database built from the updated `01_tables.sql` |
 | 5 | `check_tables.sql` | `CROPAPP` | After steps 2 and 4 (and 4a on an existing database). Every line should say PASS (24) |
@@ -475,3 +476,10 @@ Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`
 | [Live smoke test](#live-smoke-test), from a laptop, once, against the database set in `.env` | 9 of 9 passed |
 
 `02_advice_pkg.sql` and `06_seed_residue.sql` did not change and were not run; `check_tables.sql` and `check_residue.sql` were not repeated. The app on the server was not part of this check.
+
+
+## Environmental observations (#70)
+
+Run `15_env.sql` as `CROPAPP` to create the additive `env_observations` cache, then run `check_env.sql`; every line should say PASS (5). Locality is plain text by design (D-42); this migration creates no locality IDs, geometry or coordinates. The backend writes Open-Meteo current observations using bind variables. Cached rows carry source, metric, unit, quality and locality precision. The weather route returns 503 when location configuration is missing, the provider fails, or the observation is older than three hours. The read-only history endpoint returns cached observations only.
+
+Configure `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` in the server environment. These are deployment settings, not committed defaults. Coordinates must be supplied by the deployment owner; the application never guesses them. Open-Meteo attribution is shown in the farmer card. Weather is labelled Context and never supplies cause, product, dose or spray advice.

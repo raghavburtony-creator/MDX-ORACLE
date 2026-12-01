@@ -98,7 +98,7 @@ The report workflow still uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED
 
 ### A21.10 Environmental data as context only
 
-Use an `EnvironmentalDataProvider` interface so weather, satellite and future providers can be swapped without changing consumers. The first implementation is Open-Meteo. Cache observations in `env_observations` with locality, observation time, source, metric, value, unit, quality and location precision. Normalise temperature to °C, precipitation to mm, humidity to %, and wind to m/s. Expose current conditions, forecast and history with a clear **Context** label.
+Use an `EnvironmentalDataProvider` interface so weather, satellite and future providers can be swapped without changing consumers. The first implementation is Open-Meteo. Cache observations in `env_observations` with locality text, observation time, source, metric, value, unit, quality and location precision. Under D-42, locality remains plain text: do not add `locality_id`, geometry or coordinate columns. The Open-Meteo location coordinates are explicit server configuration, not inferred from locality. Normalise temperature to °C, precipitation to mm, humidity to %, and wind to m/s. Expose current conditions, forecast and cached history with a clear **Context** label. The current route returns 503 if the provider is unavailable or the observation is older than three hours; never serve stale observations.
 
 Weather is background information only. It never names a cause, chooses a product, changes a dose or produces spray advice. Do not claim that weather caused a disease or residue finding. Satellite/NDVI processing is future work, not part of the first provider.
 
