@@ -8,6 +8,7 @@ from backend.providers.open_meteo import OpenMeteoProvider
 
 router = APIRouter()
 FRESHNESS_SECONDS = 3 * 60 * 60
+logger = logging.getLogger(__name__)
 
 
 def _cache(pool, snapshot):
@@ -53,20 +54,26 @@ def get_weather(request: Request):
         age = (datetime.now(timezone.utc) - snapshot.observed_at).total_seconds()
         if age < -300 or age > FRESHNESS_SECONDS:
             raise HTTPException(503, "Weather context is temporarily unavailable.")
-        _cache(getattr(request.app.state, "pool", None), snapshot)
-        return {
-            "location_label": snapshot.locality,
-            "observed_at": snapshot.observed_at.isoformat(),
-            "current": {**snapshot.current, "condition": None},
-            "forecast": snapshot.forecast[:3],
-            "source": {"name": snapshot.source_name, "url": snapshot.source_url},
-            "context_label": "Context",
-        }
     except HTTPException:
         raise
     except Exception as error:
-        logging.getLogger(__name__).warning("Weather provider unavailable (%s).", type(error).__name__)
+        logger.warning("Weather provider unavailable (%s).", type(error).__name__)
         raise HTTPException(503, "Weather context is temporarily unavailable.") from None
+
+    # Oracle is a best-effort history cache: a write failure must not hide fresh data.
+    try:
+        _cache(getattr(request.app.state, "pool", None), snapshot)
+    except Exception as error:
+        logger.warning("Weather cache write failed (%s).", type(error).__name__)
+
+    return {
+        "location_label": snapshot.locality,
+        "observed_at": snapshot.observed_at.isoformat(),
+        "current": {**snapshot.current, "condition": None},
+        "forecast": snapshot.forecast[:3],
+        "source": {"name": snapshot.source_name, "url": snapshot.source_url},
+        "context_label": "Context",
+    }
 
 
 @router.get("/api/weather/history")
@@ -82,5 +89,5 @@ def weather_history(request: Request, days: int = Query(default=7, ge=1, le=30))
     except HTTPException:
         raise
     except Exception as error:
-        logging.getLogger(__name__).warning("Weather history unavailable (%s).", type(error).__name__)
+        logger.warning("Weather history unavailable (%s).", type(error).__name__)
         raise HTTPException(503, "Weather context is temporarily unavailable.") from None
