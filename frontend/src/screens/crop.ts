@@ -62,7 +62,7 @@ export function renderCropScreen(
       <span class="choice-card__mark" aria-hidden="true">${available ? "✓" : "–"}</span>
       <span>
         <span class="choice-card__label">${escapeHtml(crop.name)}</span>
-        <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.comingSoon"))}</span>
+        <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.notInDemo"))}</span>
       </span>
     `;
     if (available) button.addEventListener("click", () => onChoose(crop.id));

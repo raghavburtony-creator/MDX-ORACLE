@@ -2,6 +2,8 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P7–P7.1 · **Read with:** [../organisers.md](../organisers.md) (slide structure), [evidence.md](evidence.md) (P4)
 
+> **Out of date since 1 Dec 2026:** D-41 dropped the officer app (#73) and D-42 closed #56, #62–#64, #66, #68, #69, #74, #104 and #106. Issue counts and the platform plan below are a 30 Nov snapshot; don't quote them in the pitch.
+
 **At a glance**
 
 - **What it is:** The draft description and the 5 slides (P7).
@@ -20,7 +22,7 @@ flowchart LR
 
 ## P7 Draft description
 
-> MDX-ORACLE is a Mauritius-focused crop decision-support prototype. A photo model suggests likely leaf problems, and Oracle AI Database Vector Search matches typed symptom descriptions. The farmer confirms the problem. Database rules—not generative AI—apply product-status and harvest-wait checks to FAREI-derived treatment rows and return the corresponding amount per sprayer tank. A product lookup checks a name against the loaded legal-status data. The current repository contains the photo-model and database/API paths; the complete phone journey, public deployment and APEX officer dashboard are still being finished and must not be described as live until each is tested. The goal is to make source-based crop guidance easier to use while reducing avoidable pesticide use.
+> MDX-ORACLE is a Mauritius-focused crop decision-support prototype. A photo model suggests likely leaf problems, and Oracle AI Database Vector Search matches typed symptom descriptions. The farmer confirms the problem. Database rules—not generative AI—apply product-status and harvest-wait checks to FAREI-derived treatment rows and return the corresponding amount per sprayer tank. A product lookup checks a name against the loaded legal-status data. The current repository contains the photo-model and database/API paths; the complete phone journey, public deployment and APEX residue dashboard are still being finished and must not be described as live until each is tested. The goal is to make source-based crop guidance easier to use while reducing avoidable pesticide use.
 
 Remove any feature from this text that is not working at submission.
 
@@ -65,7 +67,7 @@ These numbers are for this product only. Every product has its own dose in the d
 | Autonomous AI Database | All data and rules | Managed, one place for the web app and the dashboard |
 | AI Vector Search with in-database embedding model | Matches typed symptoms by meaning | No separate vector store or outside AI service |
 | PL/SQL | Legal filter and dose | Same rules for every app that uses the database |
-| APEX | Planned officer dashboard | Not ready for the current live demo; show only after deployment and data checks |
+| APEX | Planned residue dashboard | Not ready for the current live demo; show only after deployment and data checks |
 | OCI Compute | Intended app host for the backend and photo AI | Deployment PR #48 was open on 30 Nov 2026; verify the public HTTPS link before claiming it is live |
 
 **Indicators** (targets are proposals; report only measured results)
@@ -89,7 +91,7 @@ The tracker has **50 open issues**. The counts below include the two epic parent
 | Trusted platform (#56) | 19 (epic + 18 children) | #57–60 are the P0 gates: decisions/spec sync, provenance and verification, production hardening/no silent mocks, and explicit photo-AI states with held-out evaluation. #61–67 add farm/field, spatial, staged ingestion, knowledge, report review, data quality and roles. #68–74 add cited officer assistance, controlled analytics, weather context, farmOS adapter, farmer-screen trust/reporting, APEX officer pages and integration tests. |
 | Farmer PWA (#75) | 8 (epic + 7 children) | #76–78 establish the flow decision, device identity and My Reports APIs with safe retries; #79–80 add Home/Report/My Reports/Help navigation and follow-up screens; #81–82 add offline text drafts, weather/notices, Help and My Crops. |
 
-**Near-term delivery order:** finish and verify the phone MVP (#7, #10, #11); finish the live deployment and restrict DB access (#19, #20); complete the officer demo view and data checks (#21, #22); publish the repo and pitch assets (#23, #24); prove the real backend-to-cropdb path (#34). Keep the laptop mock path as a clearly labelled fallback (#43), never as live data. Other MVP work includes #12–13, #17–18, #35–38, #40, #45–46 and #55; potato (#37) and some data/backup tasks are explicitly lower priority or conditional.
+**Near-term delivery order:** finish and verify the phone MVP (#7, #10, #11); finish the live deployment and restrict DB access (#19, #20); complete the residue dashboard and data checks (#21, #22); publish the repo and pitch assets (#23, #24); prove the real backend-to-cropdb path (#34). Keep the laptop mock path as a clearly labelled fallback (#43), never as live data. Other MVP work includes #12–13, #17–18, #35–38, #40, #45–46 and #55; potato (#37) and some data/backup tasks are explicitly lower priority or conditional.
 
 The platform expansion starts with #57 before its dependent P0 work (#58–60), then uses verified sources and production controls as prerequisites for its data, reporting and officer modules. The farmer PWA sequence is #76 → #77 → #78 → (#79 and #80) → #81 → #82. Do not promise dates or feature completion beyond the issue priorities and dependencies.
 
@@ -125,7 +127,7 @@ Record the backup only after that exact app flow works. Suggested 2:30 sequence:
 | Question | Answer |
 |---|---|
 | Does AI choose the pesticide? | No. It suggests a problem; the farmer confirms; database rules and source rows govern treatment. |
-| How accurate is the model? | On 69 held-out tomato photos, 56 were correct in the top three and 36 first. This is a small test set, not a farmer pilot or diagnosis guarantee. |
+| How accurate is the model? | On 69 tomato photos not found in its training photos, 56 were correct in the top three and 41 first. This is a small test set, not a farmer pilot or diagnosis guarantee. |
 | What happens with an uncertain photo? | The farmer can reject the suggestions and use typed symptoms or contact FAREI; no pesticide follows an unconfirmed guess. |
 | How are legal changes handled? | Product-status data is kept separately and checked against the applicable legal lists; authorities must review and refresh it. |
 | Does 16 m mean the legal spraying distance? | No. It is an input in this farmer flow, not a legal buffer-distance claim. |

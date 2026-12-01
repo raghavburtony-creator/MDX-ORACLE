@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Use case diagram: who uses the app and for what.
-- **In plain words:** Farmers check a problem and a product; officers look at residue results.
+- **In plain words:** Farmers check a problem and a product; anyone can see the residue results on the one public dashboard (D-41). Officer review runs through signed-in API routes, with no APEX screen.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -13,8 +13,10 @@
 flowchart LR
   farmer([Farmer])
   officer([OFFICER])
-  reviewer([DATA_REVIEWER])
-  admin([ADMIN])
+  anyone([Anyone with the link])
+  subgraph publicpage["Public APEX page, no sign-in"]
+    trends[See Ministry residue results]
+  end
   subgraph app[Crop and pesticide app]
     crop[Choose a crop]
     photo[Photograph a leaf]
@@ -26,25 +28,14 @@ flowchart LR
     report[Send farmer report]
     history[See own report history]
   end
-  subgraph apex[Authenticated APEX officer app]
-    residue[Explore monitoring]
-    map[Explore locality aggregates]
+  subgraph api["Officer API routes, signed in (no APEX screen, D-41)"]
     review[Review farmer reports]
-    sources[Check source registry]
-    dq[Drill into data quality]
-    knowledge[Search knowledge and ask cited questions]
   end
   farmer --> crop --> photo --> confirm
   crop --> type --> confirm
   confirm --> taps --> result
   farmer --> check
   farmer --> report --> history
-  officer --> residue
+  anyone --> trends
   officer --> review
-  reviewer --> sources
-  reviewer --> dq
-  admin --> residue
-  admin --> sources
-  officer --> map
-  officer --> knowledge
 ```

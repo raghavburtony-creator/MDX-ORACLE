@@ -32,18 +32,18 @@ The evaluator reports top-1, top-3, unsupported rejection, expected calibration 
 
 ## A4 Photo AI
 
-Our own model: **MobileNetV3-Large**, transfer learning from ImageNet, 16 classes for tomato, chilli and cabbage, trained in Google Colab on 28 Nov 2026 with `ml/train.py`, exported to ONNX (`ml/models/`, about 17 MB). Details, problem names, data credits and limits are in `ml/README.md`.
+Our own model: **MobileNetV3-Large**, transfer learning from ImageNet, 8 tomato classes (D-40), trained in Google Colab on 1 Dec 2026 with `ml/train.py` on 1,967 photos, exported to ONNX (`ml/models/`, about 17 MB). Details, problem names, data credits and limits are in `ml/README.md`.
 
 ```
 diagnose(photo_bytes, crop) -> {"state": "...", "suggestions": [...], "model_name": "... or null"}  # up to 3
 ```
 
-| Test (laptop, 69 PlantDoc tomato photos not trained on) | Result |
+| Test (laptop, 69 PlantDoc tomato photos not found in its training photos) | Result |
 |---|---|
-| Right first time | 36 (52%) |
+| Right first time | 41 (59%) |
 | Right in the top 3 | 56 (81%) |
 
-Weak on mosaic virus, bacterial spot and healthy leaves. Chilli scored 99-100% only on photos from its training collection, so don't quote it as real-world accuracy. Cabbage test sets are very small. No insects, spider mites or target spot: those use typed symptoms.
+Weak on mosaic virus and bacterial spot. It replaced the 28 Nov model after scoring 35 against 29 right first on the 59 photos neither had trained on ([ml/README.md](../../ml/README.md)). Chilli and cabbage get no photo suggestion (UNSUPPORTED). No insects, spider mites or target spot: those use typed symptoms.
 
 The ready-made model wellCh4n is only a fallback when `ml/models` is missing; it scored 26 of 69 first time. Replacing our model means replacing the files in `ml/models`; keep a backup.
 
@@ -51,4 +51,4 @@ The ready-made model wellCh4n is only a fallback when `ml/models` is missing; it
 
 A separate binary gate must run before crop diagnosis. Its inference wrapper is `ml/leaf_gate.py`; its manifest, provenance, split and evaluation contract is documented in [ml/LEAF_GATE_DATASET.md](../../ml/LEAF_GATE_DATASET.md). Missing model files raise an explicit unavailable error: the crop classifier must never be used as a substitute for leaf detection.
 
-**Status of this implementation:** the wrapper, manifest validation and false-accept/false-reject metric helpers are added, but the team-labelled images have not yet been supplied. Therefore no detector has been trained, no threshold has been selected, no held-out performance can be reported, and the live diagnosis path is not yet wired to this gate. These are required before issue #104's acceptance criteria can be marked complete.
+**Status of this implementation:** the wrapper, manifest validation and false-accept/false-reject metric helpers are added, but the team-labelled images have not yet been supplied. Therefore no detector has been trained, no threshold has been selected, no held-out performance can be reported. The live diagnosis path is wired to the gate behind `LEAF_GATE_ENABLED` (#106), which is off by default. These are required before issue #104's acceptance criteria can be marked complete. For the 4 December prototype the gate stays off (D-37, amended 1 Dec 2026): non-leaf photos are not reliably rejected, and the demo uses tomato leaf photos tested in advance.

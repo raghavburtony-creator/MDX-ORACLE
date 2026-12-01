@@ -25,7 +25,7 @@ flowchart LR
 ### A15.1 The app
 **The agreed list of what we build, and what we don't, is in [overview.md](overview.md#a1-what-we-are-building) (A1).**
 
-A farmer takes or uploads a photo of a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. Officers see Ministry residue results on an Oracle APEX dashboard.
+A farmer takes or uploads a photo of a diseased leaf, or types what they see (insects, holes). AI suggests the problem. The farmer confirms. The app shows FAREI's treatment, the amount per sprayer tank and the waiting times, and blocks banned and phased-out pesticides. A public Oracle APEX page shows the Ministry residue results.
 
 **Scope boundary:** A15 records the 4 December competition prototype. The wider post-prototype platform is specified separately in [A21](expansion.md) and tracked by [epic #56](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/56); it must not be mistaken for features already delivered in this timeline.
 
@@ -45,13 +45,13 @@ The detailed rules are in [user-flow.md](user-flow.md#a3-final-user-flow) (A3). 
 
 **Rules for everyone**
 - AI only names the problem. Treatments and doses come from the database, typed from the [FAREI Guide Agricole 2019 PDF](https://farei.mu/farei2021/wp-content/uploads/2024/08/Guide_Agricole_2019.pdf) with the page number. PDF page = printed page + 7.
-- The prototype supports tomato only (D-40). Chilli and cabbage show "Coming soon" and can't be chosen. Don't hard-code tomato.
+- The prototype supports tomato only (D-40). Chilli and cabbage show "Not in this demo — tomato only" and can't be chosen. Don't hard-code tomato.
 - Never put in GitHub: passwords, `.env`, a picture of the organisers' submission guidelines slide, FAREI's PDF or photos.
 
 ### A15.3 Where we are
 | Part | State |
 |---|---|
-| Photo AI (`ml/`) | **Trained and working** on a laptop: 36 of 69 tomato test photos right first, 56 in top 3 |
+| Photo AI (`ml/`) | **Trained and working** on a laptop (tomato model of 1 Dec): 41 of 69 tomato test photos right first, 56 in top 3 |
 | App flow | Agreed version in [user-flow.md](user-flow.md) (A3) |
 | GitHub repo | Created; private for now |
 | Database | `cropdb` (Always Free): 9 tables created and checked on 28 Nov. Tomato data, legal lists and symptom sentences loaded 29 Nov; `advice_pkg` (47 of 47 checks) and symptom search (18 of 20) run on it ([db/README.md](../../db/README.md)). Early blight and whitefly treatments checked against the PDF by Dhruv on 29 Nov; the rest not yet checked |

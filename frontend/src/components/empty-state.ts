@@ -32,6 +32,6 @@ export function renderPlaceholderState(title: string, description: string): HTML
   return renderEmptyState({ title, description });
 }
 
-export function comingSoonText(): string {
-  return t("common.comingSoon");
+export function notInDemoText(): string {
+  return t("common.notInDemo");
 }

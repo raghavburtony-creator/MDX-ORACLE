@@ -11,10 +11,11 @@ def reply(*pairs, state="SUPPORTED"):
     }
 
 
-def test_every_test_folder_maps_to_a_problem_the_model_can_name():
+def test_the_model_names_exactly_the_tomato_problems_in_the_test_folders():
+    """D-40: the prototype supports tomato only, so the model does too."""
     import json
     labels = set(json.loads((d.MODEL_DIR / "labels.json").read_text(encoding="utf-8")))
-    assert set(e.FOLDERS.values()) <= labels
+    assert labels == {problem for problem in e.FOLDERS.values() if problem.startswith("tomato_")}
 
 
 def test_score_counts_first_place_and_top_three_per_problem():

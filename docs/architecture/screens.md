@@ -23,13 +23,13 @@ flowchart LR
 
 ## A9 Farmer screens
 
-**Current shell (#79):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, and reserved weather/notice slots for #82. Help is a clear placeholder until #82 provides its real content, and My Reports shows the farmer's own reports from #78 (see the My Reports screens below); no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
+**Current shell (#79) and weather card (#82 Part 1):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, a live weather card and a reserved notice slot. The weather card calls only `GET /api/weather` through the FastAPI backend, uses `cache: "no-store"`, shows the source and last-updated time, and labels weather as background information. A failed, unavailable or malformed response displays **“Weather unavailable”**; no old reading is reused. Until #70 supplies the route, the card will remain unavailable. Help is a clear placeholder until #82 provides its real content, and My Reports shows the farmer's own reports from #78 (see the My Reports screens below); no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
 
 **Language:** the shared shell and interface labels support English and French; the selection is stored on the device. First-pass French interface strings in `frontend/src/i18n/fr.ts` are marked **TO REVIEW**. The water-safety question, FAREI-derived advice, pesticide guidance, emergency text and other safety-critical copy remain in English until a fluent reviewer checks it against the source. Unreviewed strings fall back to English (D-36). Kreol is not included.
 
 1. Crop and problem:
    - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
-   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
+   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Not in this demo — tomato only" (D-40).
    - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background. Before upload, photos exceeding 1024 px on the longest side or 500 KB are resized without cropping and encoded as JPEG at quality 0.85; files within both limits remain unchanged. If the browser cannot decode or encode a photo, the original is sent for the server's normal validation response.
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning. After a photo diagnosis, "This one", "None of these" or "Not sure" triggers one best-effort `POST /api/scans` write; the last two store a null confirmed problem. The photo itself is never saved.
    - "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
@@ -63,7 +63,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
-| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
+| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
 **Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
 
@@ -92,7 +92,7 @@ The service worker activates a newly built shell as soon as its files are ready 
 previous version's shell cache. An already open page remains safe because advice is never cached;
 the next navigation or app open uses the new shell.
 
-**Officer link:** the footer shows **“For officers: residue results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
+**Dashboard link:** the footer shows **“Pesticide test results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
 ### Planned trust-state and report changes (#60 and #72)
 

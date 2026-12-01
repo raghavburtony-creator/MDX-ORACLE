@@ -115,7 +115,7 @@ Questions for the data checker:
 
 ## Not loaded
 - Additional MCAF restricted products (none with an explicit restricted marking were found in the site search beyond Paraquat 276 SL). Residue reports for other months.
-- Chilli and cabbage crop data: both show "Coming soon" in the 4 December prototype ([D-40](../docs/decisions/scope.md#d-40-the-prototype-supports-tomato-only)).
+- Chilli and cabbage crop data: both show "Not in this demo — tomato only" in the 4 December prototype ([D-40](../docs/decisions/scope.md#d-40-the-prototype-supports-tomato-only)).
 - Tomato anthracnose, powdery mildew, Stemphylium, bacterial canker and fruit fly (not among the app's problems), except where FAREI shares a row with bacterial spot.
 - Late blight's weekly prevention schedule, and the weedkiller.
 - Risk weeks: FAREI shows risk periods as month bars; they were not converted.

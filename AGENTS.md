@@ -2,7 +2,7 @@
 
 Instructions for every coding agent in this repo, **Claude Code and Codex**. Edit this file, not `CLAUDE.md` (which imports it). Codex reads only this file.
 
-Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, taps three answers, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. Officers see the Ministry's residue test results on an Oracle APEX dashboard. Team of 5 in Mauritius. **In-person pitch: Friday 4 December 2026.** We only need a **working prototype**.
+Project: a **crop and pesticide app** for the Island Innovation Challenge 2026 (Oracle × Middlesex University Mauritius). A farmer photographs a diseased leaf or describes a pest, confirms the problem, taps three answers, and gets FAREI's recommended treatment, the amount per sprayer tank and the waiting times. Banned and phased-out pesticides are blocked. A public Oracle APEX page shows the Ministry's residue test results. Team of 5 in Mauritius. **In-person pitch: Friday 4 December 2026.** We only need a **working prototype**.
 
 ## Read these first
 
@@ -43,11 +43,12 @@ Files depend on each other. **When you change a file, check and update its relat
 - **AI only names the problem.** The farmer confirms. The database chooses products and amounts.
 - Legal lists: banned (73 chemicals, DCC Act 2004) and DCCB phase-out (about 25, 2023), both on the UCT SAPReF site. No official list of all registered products was found. The 2019 guide recommends some now-phased-out chemicals (acetamiprid, lufénuron); the app must hide them.
 - The official **Pesticides Code of Practice** (Pesticides Regulatory Office) gives **no buffer distance in metres**. Never invent one. The app's 16 m warning trigger is our cautious choice from the widest river reserve (3, 8, 16 m, Forestry Service); never call it a legal spraying distance.
-- **D-04 superseded by D-28:** Oracle Spatial is in scope for cited district/locality aggregation with explicit location precision. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
-- **Q-01 superseded by D-30:** report photos use a private Object Storage bucket; Select AI is limited to approved read-only `v_*` views.
+- **D-04 superseded by D-28, amended by D-42:** no Spatial aggregation or map is built. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
+- **Q-01 superseded by D-30, amended by D-42:** report photos use a private Object Storage bucket; Select AI is not built.
+- **D-42:** the 4 December build is the whole project; there is no roadmap after the pitch. Don't plan or build closed A21 work.
 - **D-32:** every authoritative record carries provenance and a verification state; UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
 - **D-33:** production fails closed without DB settings or the required photo model; mock answers are development-only and visibly marked as demo data.
-- Officer/APEX data are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes.
+- Officer data and the officer-only API routes are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes. **D-41:** there is one dashboard, the public one-page residue page (D-39); the seven-page officer app is dropped.
 - Evidence: the Ministry's Pesticides Regulatory Office residue reports. In May-June 2026, 7 of 78 samples were above the legal limit and 34 had pesticides not recommended for that crop. The main problem is **wrong crop or too high a dose**, not banned products.
 - **Don't claim pesticides cause the rise in cancer in Mauritius** (not proven). Cite IARC classifications instead (e.g. lindane Group 1).
 - Arpent = 4,220.87 m²; perche = 42.2087 m² (FAREI p.viii).

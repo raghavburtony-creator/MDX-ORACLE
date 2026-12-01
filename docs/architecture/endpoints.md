@@ -38,7 +38,10 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
-| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision | `report_id`, `NEW`, `Awaiting verification` (FARMER) |
+| `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem, description, AI candidate/confidence and locality precision; optional `Idempotency-Key` header | `report_id`, `ref`, `NEW`, `Awaiting verification` (201). A repeated key from the same farmer returns the first report: 200, same `ref`, no new row (FARMER) |
+| `GET /api/farmer-reports/mine` | — | the caller's own reports, newest first: `ref`, crop, date, short description, status, last update (FARMER) |
+| `GET /api/farmer-reports/{ref}` | — | the report, its status `timeline`, the officer's last note and the open NEEDS_INFO request; another farmer's `ref` is 404 (FARMER) |
+| `POST /api/farmer-reports/{ref}/reply` | JSON `body`, 1 to 1000 characters | 201 and the updated detail; 409 unless the status is NEEDS_INFO and the officer is still waiting for the answer (FARMER) |
 | `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
 | `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
 | `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
@@ -56,6 +59,28 @@ server error.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
+**Weather context (#82 Part 1):** `GET /api/weather` is the only frontend weather source; the browser never calls Open-Meteo directly. The same-origin farmer-app route is public and does not require a FARMER token: it returns only general environmental context, not farmer-owned records. The card shows current temperature (°C), rain (mm), humidity (%), wind (m/s), up to three short-forecast entries, locality label, last-updated time and provider attribution. The card treats these values as context only, never as a cause or treatment recommendation. It requests with `cache: "no-store"` and a 10-second timeout; HTTP errors, network failures, timeouts or malformed replies show “Weather unavailable”, never an old reading. The response contract expected by the card is:
+
+```json
+{
+  "location_label": "string",
+  "observed_at": "ISO-8601 string",
+  "current": {
+    "temperature_c": "number|null",
+    "precipitation_mm": "number|null",
+    "humidity_pct": "number|null",
+    "wind_m_s": "number|null",
+    "condition": "string|null"
+  },
+  "forecast": [{ "label": "string", "temperature_c": "number|null", "precipitation_mm": "number|null" }],
+  "source": { "name": "string", "url": "string|null" }
+}
+```
+
+The #70 route must return **503** when its provider is unavailable or its observation is older than the freshness limit agreed and documented by the #70 owner; it must not serve an old cached observation. The #70 owner must document that maximum age in the route contract. The frontend shows “Weather unavailable” for 503. This is the frontend contract for #70 to implement; it is not evidence that the backend route already exists.
+
+
+
 | Request | Request body | Reply |
 |---|---|---|
 | `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}], "model_name": string or null}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
@@ -63,6 +88,7 @@ server error.
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 | `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes. `chosen_problem_id` and `photo_guess` must start with the crop id, else 422 |
+| `GET /api/weather` (#70) | No request body; locality is resolved by the backend; no FARMER token | Current conditions, short forecast, `observed_at`, source attribution and normalised metric units (see Weather context below) |
 
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
@@ -85,7 +111,9 @@ server error.
 - The session route needs no database and its reply has no `mock` flag.
 - **Farmer report submission (#65):** `POST /api/farmer-reports` requires a FARMER token and a farmer-confirmed problem. The multipart photo is revalidated as JPEG, PNG or WebP up to 8 MB, then stored through the private storage interface; only its opaque object name and content type are kept in Oracle. The report starts as `NEW` and the reply says `Awaiting verification`. Location precision is `LOCALITY` or `UNKNOWN`; no GPS coordinates are accepted. The route stores the token's owner hash and never accepts an owner id from the client.
 
-**Officer review (#65):** the queue and photo route require OFFICER, DATA_REVIEWER or ADMIN. The queue omits owner hashes and object names. Review decisions call `review_pkg`; invalid transitions return 409 and missing reports return 404. The package writes reviewer id, role, timestamp, previous status, decision and notes in `report_reviews`. Allowed transitions: NEW → UNDER_REVIEW / NEEDS_INFO / VERIFIED / REJECTED; UNDER_REVIEW → NEEDS_INFO / VERIFIED / REJECTED; NEEDS_INFO → UNDER_REVIEW / VERIFIED / REJECTED; VERIFIED → RESOLVED. REJECTED and RESOLVED are terminal. `RESOLVED` cannot be applied directly to NEW. Farmer list/detail/reply routes remain #78.
+**Officer review (#65):** the queue and photo route require OFFICER, DATA_REVIEWER or ADMIN. The queue omits owner hashes and object names. Review decisions call `review_pkg`; invalid transitions return 409 and missing reports return 404. The package writes reviewer id, role, timestamp, previous status, decision and notes in `report_reviews`. Allowed transitions: NEW → UNDER_REVIEW / NEEDS_INFO / VERIFIED / REJECTED; UNDER_REVIEW → NEEDS_INFO / VERIFIED / REJECTED; NEEDS_INFO → UNDER_REVIEW / VERIFIED / REJECTED (NEEDS_INFO → NEEDS_INFO is refused: an officer sets UNDER_REVIEW before asking again); VERIFIED → RESOLVED. REJECTED and RESOLVED are terminal. `RESOLVED` cannot be applied directly to NEW.
+
+**My Reports (#78):** the three farmer routes filter every query by the token's owner hash. A `ref` that is not the caller's, has the wrong year or is malformed is **404**, never 403, so existence is not leaked. The reference is `R-<year>-<report number, 6 digits>`, worked out from the report and not stored. `Idempotency-Key` is 8 to 64 letters, digits or hyphens (else 422) and is unique per farmer: a repeat returns the first report before the photo is read or stored, and two sends that race are settled by the unique index (ORA-00001). The `timeline` lists the submission, each officer decision (status, date, note) and each farmer reply in time order; it never shows the reviewer id, owner hash, object name or the AI candidate. A reply is written only while the status is NEEDS_INFO and only once per officer request (both checks are part of the INSERT; a second reply is 409 until the officer asks again, so one farmer cannot flood the officer's view), and it never changes the status: only `review_pkg` does, and the officer moves the report on. Without database settings the three routes still answer with one sample report flagged `"mock": true`; a reply then writes nothing. Like the other development fixtures (D-33) these replies carry both `mock: true` and `demo: true`. All dates on these routes are UTC and end in `Z`, so a phone in Mauritius shows them in local time. Failures log only the error type and Oracle number, never an answer, a description or a key.
 
 **Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
@@ -100,7 +128,7 @@ The following routes extend the five farmer-facing core requests. They are **pla
 | `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
 | `POST /api/knowledge/ask` | OFFICER / DATA_REVIEWER / ADMIN | Ask the retrieval-grounded knowledge assistant |
 | `POST /api/analytics/ask` | OFFICER / DATA_REVIEWER / ADMIN | Run one controlled, read-only analytics query |
-| `GET /api/weather` | Authenticated app client | Return labelled environmental context, never treatment advice |
+| `GET /api/weather` | Public same-origin farmer app; no FARMER token | Return general environmental context, never treatment advice |
 
 Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
 
@@ -150,4 +178,4 @@ These routes require `Authorization: Bearer <FARMER token>`. The owner id is tak
 | `DELETE /api/fields/{field_id}` | — | **204** or **404** |
 | `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
 
-Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. #62 owns sourced locality geometry and the broader precision model. The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
+Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. Sourced locality geometry (#62) is not built (D-42). The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.

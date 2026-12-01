@@ -1,10 +1,10 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-42 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40: the prototype and expanded platform boundary.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40 to D-42: the prototype and expanded platform boundary.
 - **In plain words:** The 4 December prototype stays bounded and supports tomato only, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
@@ -42,11 +42,11 @@ flowchart LR
 
 ### D-27 The project scope expands to the A21 platform
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-01. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-01. Narrowed by D-42, 1 Dec 2026: there is no roadmap after the pitch; the closed A21 parts are not built. Beyond the 4 December prototype, MDX-ORACLE's target includes the governed data, farm/field, spatial, reporting, knowledge, analytics and environmental-context capabilities in [A21](../architecture/expansion.md#a21-platform-expansion). The prototype remains a separately defined delivery slice in A1.1.
 
 ### D-28 Oracle Spatial is in scope; the 16 m question stays
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes D-04. Use cited district and locality boundaries with explicit location precision for geographic aggregation. EXACT locations require measured coordinates; do not invent coordinates. The farmer's 16 m water question remains a separate answer and is not replaced by GPS or treated as a legal buffer. Detail: [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes D-04. Amended by D-42, 1 Dec 2026: no Spatial aggregation or map is built (#62 closed); locality stays a plain text value. The 16 m question below still applies. Use cited district and locality boundaries with explicit location precision for geographic aggregation. EXACT locations require measured coordinates; do not invent coordinates. The farmer's 16 m water question remains a separate answer and is not replaced by GPS or treated as a legal buffer. Detail: [A21.3](../architecture/expansion.md#a213-spatial-data-and-location-precision).
 
 ### D-29 Farm/field and environmental data are context
 
@@ -59,4 +59,12 @@ flowchart LR
 
 ### D-40 The prototype supports tomato only
 
-**Status:** Decided, 30 Nov 2026 (team). Supersedes D-02; amends D-03. The 4 December prototype supports tomato only. Chilli and cabbage stay on the crop screen as "Coming soon" and can't be chosen. The chilli part of D-03 does not apply to the prototype. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
+**Status:** Decided, 30 Nov 2026 (team). Supersedes D-02; amends D-03. The 4 December prototype supports tomato only. Chilli and cabbage stay on the crop screen, disabled, labelled "Not in this demo — tomato only" (amended 1 Dec 2026 by the team: the "Coming soon" label is removed). The chilli part of D-03 does not apply to the prototype. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
+
+### D-41 One dashboard: the public residue page
+
+**Status:** Decided, 1 Dec 2026 (team). Amends D-31 and D-39. The project has one dashboard: the public one-page residue page of #21 (D-39), with no sign-in. The seven-page APEX officer app (#73) is dropped and is not built or presented as a second dashboard; #73 is closed as not planned. D-31 role authentication still applies to the officer-only API routes and to farmer-versus-officer separation. Officer features that only had a screen in the officer app (review, data quality, the officer assistant, Select AI, the map) have no screen until the team decides otherwise. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
+
+### D-42 The 4 December build is the whole project
+
+**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built". Detail: [A21](../architecture/expansion.md#a21-platform-expansion).
