@@ -27,7 +27,7 @@ Each row names where the fallback is written down. Nothing here is a new decisio
 | Always Free database stops after 7 days without use | Restart in the console; open the app the day before the pitch | A11.1 |
 | Ampere capacity in London is full | Retry, or use the AMD micro VM | A11.1 |
 | The main account has a problem on 4 Dec | Rebuild on the backup account from the GitHub scripts (about 1-2 hours; practise once before 2 Dec) | A11.1 |
-| Chilli test scores look far better than real life (chilli is "Coming soon", D-40) | Don't quote them as real-world accuracy | A4 |
+| Chilli test scores look far better than real life (chilli is not in this demo, D-40) | Don't quote them as real-world accuracy | A4 |
 
 **Operational risks recorded 30 Nov 2026** (current implementation and deployment gaps; these are not claims that a fix is already deployed).
 
@@ -51,6 +51,6 @@ Keep the **[verify]** marker in the text until someone has checked the item, the
 | Emergency numbers SAMU 114 or 999 | A9, P2.6 | Open: confirm before the demo |
 | Oracle's `all_MiniLM_L12_v2` ONNX download link and loading it on the Always Free database | A5 | Checked 29 Nov (Bhantoo's run): loaded on `cropdb` through the link in `db/04_embeddings.sql` |
 | 26ai is offered when creating the Always Free database | A11.1 | Checked 28 Nov (Bhantoo): `cropdb` is 26ai, Always Free, London |
-| Chilli leaf curl: FAREI doesn't name "leaf curl" | [ml/README.md](../../ml/README.md) | Open, not needed for the 4 December prototype (chilli is "Coming soon", D-40): team to confirm before chilli is added |
+| Chilli leaf curl: FAREI doesn't name "leaf curl" | [ml/README.md](../../ml/README.md) | Open, not needed for the 4 December prototype (chilli is not in this demo, D-40): team to confirm before chilli is added |
 | Whether Codex can use subagent files | [process.md](../decisions/process.md#d-24-claude-code-and-codex-share-the-rules-and-skills) | Open |
 | Mauritius pesticide use per hectare (year and value) | P4.2 | Open: check on Our World in Data |

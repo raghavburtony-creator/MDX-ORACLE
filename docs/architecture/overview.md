@@ -13,9 +13,8 @@ flowchart LR
   P["Farmer phone: installable TypeScript PWA"] --> V["OCI VM: FastAPI + photo model"]
   V --> DB["Autonomous AI Database: governed tables, views, advice_pkg, Vector Search"]
   DB --> STORE["Private Object Storage: report photos"]
-  DB --> KNOW["Knowledge + read-only analytics"]
-  O["Authenticated officer"] --> APEX["Seven-page APEX app"]
-  APEX --> DB
+  A["Anyone, no sign-in"] --> APEX["Public APEX residue page (D-41)"]
+  APEX -->|analytics_ro, SELECT only| DB
 ```
 
 ## A1 What we are building
@@ -23,7 +22,7 @@ flowchart LR
 Agreed 28 Nov 2026. Every other document follows this list.
 
 **Prototype for 4 December**
-1. Choose a crop: tomato. Chilli and cabbage are on the screen as "Coming soon" and can't be chosen (D-40).
+1. Choose a crop: tomato. Chilli and cabbage are on the screen as "Not in this demo — tomato only" and can't be chosen (D-40).
 2. Show the problem: photograph a diseased leaf, or type what you see (insects, holes).
 3. Confirm: pick one of up to 3 suggestions. Below 75% sure, the app warns "Not sure".
 4. No spray for a virus or a healthy plant. If FAREI lists no treatment: "Contact FAREI".
@@ -34,7 +33,7 @@ Agreed 28 Nov 2026. Every other document follows this list.
 9. Residue dashboard (Oracle APEX), public with no sign-in ([D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public)): the Ministry's pesticide test results.
 
 **Not building now (next steps)**
-- Chilli and cabbage (shown as "Coming soon", D-40)
+- Chilli and cabbage (shown as "Not in this demo — tomato only", D-40)
 - Spray diary (a record of each spraying)
 - Whole-field amounts (method in [calculation.md](calculation.md), A13)
 - Bee and weather reminders
@@ -54,7 +53,7 @@ We only need a **working prototype** that judges can open and that meets the gui
 
 | Part | Prototype version |
 |---|---|
-| Crops | Tomato (p.425-437) only (D-40). Chilli and cabbage show "Coming soon". Screens, requests and tables work for any crop |
+| Crops | Tomato (p.425-437) only (D-40). Chilli and cabbage show "Not in this demo — tomato only". Screens, requests and tables work for any crop |
 | Data | Tomato diseases and pests from the FAREI PDF, plus the banned list (73) and phase-out list |
 | Diagnosis | Photo AI for leaf diseases; text search for pests and as backup |
 | Questions | Tank size, days to harvest, water within 16 m |

@@ -8,7 +8,16 @@ const TABS: ReadonlyArray<{ route: TabRoute; key: "nav.home" | "nav.report" | "n
   { route: "help", key: "nav.help", icon: "?" },
 ];
 
-export function renderBottomNav(activeRoute: TabRoute, onNavigate: (route: TabRoute) => void): HTMLElement {
+export interface BottomNavOptions {
+  /** A dot on My Reports: a report changed since the farmer last opened it (#80). */
+  reportsBadge?: boolean;
+}
+
+export function renderBottomNav(
+  activeRoute: TabRoute,
+  onNavigate: (route: TabRoute) => void,
+  options: BottomNavOptions = {},
+): HTMLElement {
   const nav = document.createElement("nav");
   nav.className = "bottom-nav";
   nav.setAttribute("aria-label", t("nav.label"));
@@ -18,6 +27,7 @@ export function renderBottomNav(activeRoute: TabRoute, onNavigate: (route: TabRo
       <a class="bottom-nav__item${active ? " is-active" : ""}" href="#/${route}" data-route="${route}" ${active ? 'aria-current="page"' : ""}>
         <span class="bottom-nav__icon" aria-hidden="true">${icon}</span>
         <span class="bottom-nav__label">${t(key)}</span>
+        ${route === "my-reports" && options.reportsBadge ? `<span class="bottom-nav__dot" aria-hidden="true"></span><span class="visually-hidden">${t("myReports.updateBadge")}</span>` : ""}
       </a>
     `;
   }).join("");

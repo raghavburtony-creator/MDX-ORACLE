@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** The VM holds the protected `.env`, runs FastAPI behind Caddy, and reaches `cropdb` over allow-listed TCPS without a wallet; the private photo bucket, the governed Autonomous AI Database and the APEX pages (public residue page, signed-in officer app) are separate.
+- **In plain words:** The VM holds the protected `.env`, runs FastAPI behind Caddy, and reaches `cropdb` over allow-listed TCPS without a wallet; the private photo bucket, the governed Autonomous AI Database and the public APEX residue page (one dashboard, D-41) are separate.
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 

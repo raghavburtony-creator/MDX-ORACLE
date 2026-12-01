@@ -26,7 +26,7 @@ flowchart LR
 
    **Model-loading privileges:** after `04_embeddings.sql` has successfully loaded the ONNX model, sign in as `ADMIN` and run `db/00c_revoke_model_grants.sql`. This removes the temporary `DB_DEVELOPER_ROLE`, `DBMS_CLOUD` and `DATA_PUMP_DIR` privileges from `cropapp`. Only run `db/00b_model_grants.sql` again when the model must actually be downloaded/loaded again; revoke the grants again afterwards. D-26 keeps `cropapp` as the prototype schema/backend account; a separate least-privilege backend user was deferred as a good-to-have.
 6. Built screens: set any public `VITE_*` build values, build `frontend/` (Vite reads them at build time) and copy `frontend/dist` before running `setup.sh` (README, Deploy). FastAPI serves the built app plus `/manifest.webmanifest` and `/sw.js`; Caddy supplies the HTTPS required for installation and refuses request bodies over 9 MB (the photo limit is 8 MB). The service worker stores only the app shell and icons, never `/api/*` replies.
-7. The 4 December prototype has its one-page APEX residue dashboard. Its read-only SQL assets are in [apex/](../../apex/README.md) and its design is in [A10](dashboard.md). The APEX application is public with no sign-in under [D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public) and shows Ministry residue results only; the officer app of #73 stays under [D-31](../decisions/rules.md#d-31-authenticated-officer-roles-replace-the-public-apex-page) and [A12](security.md). Use `analytics_ro`, not `CROPAPP`, as the parsing schema after #67 creates it and grants the approved views. The live app and export are not yet in the repository; do not publish the dashboard before `analytics_ro` exists. The expanded seven-page officer app is tracked by issue #73.
+7. The 4 December prototype has its one-page APEX residue dashboard. Its read-only SQL assets are in [apex/](../../apex/README.md) and its design is in [A10](dashboard.md). The APEX application is public with no sign-in under [D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public) and shows Ministry residue results only. It is the only dashboard ([D-41](../decisions/scope.md#d-41-one-dashboard-the-public-residue-page)). Use `analytics_ro`, not `CROPAPP`, as the parsing schema after #67 creates it and grants the approved views. The live app and export are not yet in the repository; do not publish the dashboard before `analytics_ro` exists.
 
 ### A11.1 Accounts and budget
 
@@ -43,7 +43,15 @@ The prototype needs no paid service.
 
 Always Free limits: the database stops after 7 days without use (restart it in the console; open the app the day before the pitch). Ampere capacity in London is sometimes full, so retry or use the micro VM.
 
-**Check before the demo:** open `/api/health` on the app's address. `"database": "ok"` means the app and the database answer; `down` means the app can't query it (check that the database isn't stopped, that the VM's IP is on its access list, and the `DB_` values); `mock` means the `DB_` settings are missing ([A8](endpoints.md)).
+**Check before the demo:** from `/opt/cropapp` on the VM, run the read-only production check:
+
+```sh
+.venv/bin/python -m backend.production_smoke
+```
+
+It calls the loopback API and requires `/api/health` to report `database: ok`, then requires `/api/check-product?q=lindane` to return a `BANNED` match with `mock: false`. It makes only two GET requests and does not read credentials or write to Oracle. To check the HTTPS endpoint from another machine, pass its origin as the one argument, for example `python -m backend.production_smoke https://<vm-ip>.sslip.io`; remote HTTP URLs are refused.
+
+A `database: ok` health status means the app and database answer; `down` means the app cannot query it (check that the database is not stopped, that the VM's IP is on its access list, and the `DB_` values); `mock` means the `DB_` settings are missing ([A8](endpoints.md)).
 
 **Working together:** the main account's owner adds the other 4 teammates as users in that account (Identity, then Users and groups), in a group with rights to the project compartment. Everyone works on the same database and VM; the other accounts are backups.
 

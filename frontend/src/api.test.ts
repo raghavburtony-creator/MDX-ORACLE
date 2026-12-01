@@ -88,3 +88,25 @@ describe("mock API client", () => {
     expect(reply).toMatchObject({ matches: [], fallback: "tap_list" });
   });
 });
+
+describe("reports client (#80)", () => {
+  it("calls the three farmer routes and encodes the reference", async () => {
+    const { createReportsClient } = await import("./api");
+    const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(JSON.stringify({ reports: [] }), { status: 200 }));
+    const client = createReportsClient(send);
+    await client.list();
+    await client.detail("R-2026-000100");
+    await client.reply("R-2026-000100", "Photo sent.");
+    expect(send.mock.calls[0]?.[0]).toBe("/api/farmer-reports/mine");
+    expect(send.mock.calls[1]?.[0]).toBe("/api/farmer-reports/R-2026-000100");
+    expect(send.mock.calls[2]?.[0]).toBe("/api/farmer-reports/R-2026-000100/reply");
+    expect(send.mock.calls[2]?.[1]).toMatchObject({ method: "POST", body: JSON.stringify({ body: "Photo sent." }) });
+  });
+
+  it("turns a failed reply into an ApiError with its status, never mock rows", async () => {
+    const { createReportsClient, ApiError } = await import("./api");
+    const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(JSON.stringify({ detail: "No." }), { status: 409 }));
+    await expect(createReportsClient(send).reply("R-2026-000100", "x")).rejects.toMatchObject({ status: 409 });
+    await expect(createReportsClient(send).list()).rejects.toBeInstanceOf(ApiError);
+  });
+});

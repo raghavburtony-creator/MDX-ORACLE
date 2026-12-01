@@ -5,6 +5,7 @@ Run from the repo root:  uvicorn backend.app:app --reload
 """
 
 import logging
+import re
 import socket
 from ipaddress import ip_address
 from contextlib import asynccontextmanager
@@ -125,15 +126,23 @@ def rate_limit_client_ip(request: Request) -> str:
     return peer_address
 
 
+REPLY_PATH = re.compile(r"/api/farmer-reports/R-\d{4}-\d{6}/reply")
+
+
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
     """Protect photo, scan and farmer-report uploads from repeated requests by client IP."""
-    if request.method == "POST" and request.url.path in ("/api/diagnose", "/api/scans", "/api/farmer-reports"):
+    path = request.url.path
+    # A farmer's reply (#78) has the report reference in its path: one key for all of them.
+    is_reply = request.method == "POST" and REPLY_PATH.fullmatch(path) is not None
+    if is_reply or (request.method == "POST"
+                    and path in ("/api/diagnose", "/api/scans", "/api/farmer-reports")):
         # Per-route key, so scans don't eat the photo allowance.
         client_ip = rate_limit_client_ip(request)
-        if not request.app.state.rate_limiter.allow(f"{request.url.path}:{client_ip}"):
+        route = "/api/farmer-reports/reply" if is_reply else path
+        if not request.app.state.rate_limiter.allow(f"{route}:{client_ip}"):
             return JSONResponse(
-                {"detail": "Too many photo requests. Please try again in a minute."},
+                {"detail": "Too many requests. Please try again in a minute."},
                 status_code=429,
                 headers={"Retry-After": "60"},
             )

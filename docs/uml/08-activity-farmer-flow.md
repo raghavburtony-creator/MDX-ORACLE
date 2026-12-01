@@ -14,14 +14,14 @@
 ```mermaid
 flowchart TD
   APP["Four tabs: Home, Report, My Reports, Help"] --> TAB{Choose a tab}
-  TAB -->|Report| A["Choose crop: tomato (chilli and cabbage: Coming soon)"]
+  TAB -->|Report| A["Choose crop: tomato (chilli and cabbage: Not in this demo)"]
   TAB -->|Home| HOME["Home: report button, latest report and context"]
   TAB -->|My Reports| LIST["List this farmer reports"]
   TAB -->|Help| HELP["Verified information and support"]
   HOME -->|Report a crop problem| A
   A -->|Check my product| CP["Check my product: type a product name, see its legal status. Back returns to the crop list"]
   A --> A1{Checked problem data exists?}
-  A1 -->|no| A2["Disabled: Coming soon"]
+  A1 -->|no| A2["Disabled: Not in this demo — tomato only"]
   A1 -->|yes| B{What do you see?}
   B -->|Spots on leaves| M{Photo or typing?}
   M -->|photo| C[Take or upload a photo]

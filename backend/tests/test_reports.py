@@ -16,8 +16,11 @@ KEY = "0123456789abcdef0123456789abcdef"
 
 
 class OutVar:
+    def __init__(self, value=42):
+        self.value = value
+
     def getvalue(self):
-        return [42]
+        return [self.value]
 
 
 class Cursor:
@@ -71,7 +74,9 @@ class Cursor:
         return self.rows
 
     def var(self, _type):
-        return OutVar()
+        # The first out variable is the report id, the second its year (Issue #78).
+        self.vars = getattr(self, "vars", 0) + 1
+        return OutVar(42 if self.vars == 1 else 2026)
 
 
 class Connection:
@@ -154,7 +159,8 @@ def test_farmer_submits_confirmed_report_and_photo_is_private(client):
     response = post_report(http)
     assert response.status_code == 201
     assert response.json() == {
-        "report_id": 42, "status": "NEW", "message": "Awaiting verification"
+        "report_id": 42, "ref": "R-2026-000042", "status": "NEW",
+        "message": "Awaiting verification"
     }
     assert pool.commits == 1
     assert pool.inserted["owner_hash"] == auth.owner_id(KEY)

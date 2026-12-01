@@ -23,13 +23,13 @@ flowchart LR
 
 ## A9 Farmer screens
 
-**Current shell (#79):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, and reserved weather/notice slots for #82. My Reports and Help are clear placeholders until #80 and #82 provide their real content; no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
+**Current shell (#79) and weather card (#82 Part 1):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, a live weather card and a reserved notice slot. The weather card calls only `GET /api/weather` through the FastAPI backend, uses `cache: "no-store"`, shows the source and last-updated time, and labels weather as background information. A failed, unavailable or malformed response displays **“Weather unavailable”**; no old reading is reused. Until #70 supplies the route, the card will remain unavailable. Help is a clear placeholder until #82 provides its real content, and My Reports shows the farmer's own reports from #78 (see the My Reports screens below); no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
 
 **Language:** the shared shell and interface labels support English and French; the selection is stored on the device. First-pass French interface strings in `frontend/src/i18n/fr.ts` are marked **TO REVIEW**. The water-safety question, FAREI-derived advice, pesticide guidance, emergency text and other safety-critical copy remain in English until a fluent reviewer checks it against the source. Unreviewed strings fall back to English (D-36). Kreol is not included.
 
 1. Crop and problem:
    - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
-   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Coming soon".
+   - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Not in this demo — tomato only" (D-40).
    - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background. Before upload, photos exceeding 1024 px on the longest side or 500 KB are resized without cropping and encoded as JPEG at quality 0.85; files within both limits remain unchanged. If the browser cannot decode or encode a photo, the original is sent for the server's normal validation response.
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning. After a photo diagnosis, "This one", "None of these" or "Not sure" triggers one best-effort `POST /api/scans` write; the last two store a null confirmed problem. The photo itself is never saved.
    - "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
@@ -56,16 +56,16 @@ flowchart LR
 
 ### Farmer app shell and report follow-up (D-35; shell in #79, report follow-up under #77–#82)
 
-The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports remains a placeholder until #78/#80 supply report data and actions; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
+The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports is built by #80 on the #78 routes; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
 | Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
-| My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
-| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 and #64 |
+| My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
+| Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
-**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
@@ -75,12 +75,18 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | UNDER_REVIEW | An officer is looking at it |
 | NEEDS_INFO | The officer needs more details |
 | VERIFIED | Checked by an officer |
-| REJECTED | Not confirmed |
+| REJECTED | The officer could not confirm it |
 | RESOLVED | Closed |
 
-“Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
+“Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO with an open officer request, goes away once the farmer has answered, and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
+
+**My Reports screens (#80).** *List* (`#/my-reports`): one row per report with reference, crop, sent date, short description, status in words and last update. States: loading, an honest empty state, and a **failure shown as an error with Try again, never as made-up rows**. A reply from a backend without a database carries `mock: true` and `demo: true`; the screen checks `demo` (D-33) and says "Demo data, not a real report." *Detail* (`#/my-reports/<reference>`, Back returns to the list): the confirmed problem, what the farmer wrote, the status timeline in time order (submission, each officer decision with its note, each farmer answer), and the officer's last note. The **reply form shows only while the status is NEEDS_INFO and the officer's request is open** (`open_request`), and it goes away once the farmer has answered; while it shows, the officer's note appears once, in the request banner; it sends to the same report, keeps the farmer's text if sending fails, never retries by itself, and on a 409 (the officer has moved on) reloads the report and says so. A status outside the six #65 names reads "Status not confirmed". Server text is always shown as text, never as HTML. **Tab dot:** the My Reports tab shows a dot, with the hidden words "New update", when a report's last update is later than the last update the farmer saw. The phone keeps that server time in local storage under `crop-helper-reports-seen` (reference and time only, no report text); the phone's own clock is never compared, and the farmer's own answer does not count as news. A report never opened counts as changed only if it was updated after it was sent, so a report just sent has no dot. The dot is checked at app start and on each tab change; a failed check shows no dot and no error.
+
+**Web push (not built for the prototype, #80 part 3).** Push alerts would need a push service, server keys and a stored subscription per phone, which is more than the prototype needs: the tab dot above covers "something changed" while the app is open. If it is added later it must be opt-in, explain why before asking, and show one generic line such as "You have an update on a report". **A lock-screen notification never carries report text, the reference, the crop, or an officer's note.** The farmer opens the app to read anything.
 
 The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
+
+**Local report drafts (#81, Part 1):** the IndexedDB storage layer now supports saving the report's text, crop, locality choice, current step, creation time and stable submission ID. The report screens are not wired to it yet; that integration, reload restoration in the live flow, the farmer-confirmed send queue and online/offline notice belong to Part 2.
 
 **Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
 

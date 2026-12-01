@@ -158,3 +158,38 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
 .more-options > summary::-webkit-details-marker { display: none; }
 .more-options[open] > summary { margin-block-end: var(--space-3); }
 .safety-banner a { align-items: center; color: inherit; display: inline-flex; font-weight: 800; min-block-size: var(--touch-target-min); min-inline-size: var(--touch-target-min); justify-content: center; text-decoration: underline; }
+
+/* My Reports (#80): status pill, list rows, timeline, tab dot. Status is always words. */
+.status-pill { background: var(--color-info-background); border: var(--border-width) solid var(--color-info-border); border-radius: 999px; color: var(--color-info-text); display: inline-block; font-size: var(--font-size-small); font-weight: 800; padding: var(--space-1) var(--space-2); }
+.status-pill--needs-info { background: var(--color-warning-background); border-color: var(--color-warning-border); color: var(--color-warning-text); }
+.status-pill--verified { background: var(--color-brand-soft); border-color: var(--color-brand-text); color: var(--color-brand-text); }
+.status-pill--rejected { background: var(--color-danger-background); border-color: var(--color-danger-border); color: var(--color-danger-text); }
+.report-list { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+.report-row { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); color: inherit; cursor: pointer; display: grid; gap: var(--space-2); inline-size: 100%; min-block-size: var(--touch-target-min); padding: var(--space-3); text-align: start; }
+.report-row__top { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.report-row__update { background: var(--color-warning-background); border: var(--border-width) solid var(--color-warning-border); border-radius: 999px; color: var(--color-warning-text); font-size: var(--font-size-small); font-weight: 800; padding: var(--space-1) var(--space-2); }
+.report-row__description, .report-row__top strong { overflow-wrap: anywhere; }
+.report-facts { display: grid; gap: var(--space-3); margin: 0; }
+.report-facts dt { color: var(--color-text-muted); font-size: var(--font-size-small); font-weight: 700; }
+.report-facts dd { margin: 0; overflow-wrap: anywhere; }
+.report-timeline { border-inline-start: 0.1875rem solid var(--color-border); display: grid; gap: var(--space-4); list-style: none; margin: 0; padding: 0; padding-inline-start: var(--space-4); }
+.report-timeline__head, .report-timeline__note { margin: 0; overflow-wrap: anywhere; }
+.report-timeline__note { margin-block-start: var(--space-1); }
+.report-timeline__who { font-weight: 800; }
+.report-reply__count { color: var(--color-text-muted); font-size: var(--font-size-small); margin: 0; }
+.bottom-nav__item { position: relative; }
+.bottom-nav__dot { background: var(--color-warning-border); border: 0.125rem solid var(--color-background); border-radius: 50%; block-size: 0.75rem; inline-size: 0.75rem; inset-block-start: 0.25rem; inset-inline-end: calc(50% - 1.5rem); position: absolute; }
+
+/* Home weather context card */
+.weather-card { align-content: start; }
+.weather-card__state, .weather-card__location, .weather-card__condition,
+.weather-card__updated, .weather-card__source, .weather-card__disclaimer { margin-block: var(--space-2) 0; }
+.weather-card__metrics { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-3) 0 0; }
+.weather-card__metrics > div { min-inline-size: 0; }
+.weather-card__metrics dt { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.weather-card__metrics dd { font-size: 1.125rem; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.weather-card__forecast { margin-block: var(--space-2) 0; padding-inline-start: 1.25rem; }
+.weather-card__forecast li { margin-block: var(--space-1); overflow-wrap: anywhere; }
+.weather-card__updated, .weather-card__source { color: var(--color-text-muted); font-size: var(--font-size-small); overflow-wrap: anywhere; }
+.weather-card__source a { color: var(--color-brand-text); }
+.weather-card__disclaimer { background: var(--color-info-background); border-radius: var(--radius-small); color: var(--color-info-text); font-size: var(--font-size-small); padding: var(--space-2); }
