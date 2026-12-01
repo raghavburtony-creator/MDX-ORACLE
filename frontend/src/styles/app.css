@@ -13,7 +13,7 @@
 .eyebrow, .step-label { color: var(--color-brand-text); font-size: var(--font-size-small); font-weight: 800; letter-spacing: 0.04em; margin: 0 0 var(--space-1); text-transform: uppercase; }
 html { scroll-padding-block-end: calc(7.5rem + env(safe-area-inset-bottom)); }
 body { padding-block-end: calc(7.5rem + env(safe-area-inset-bottom)); }
-.screen { display: grid; gap: var(--space-6); min-block-size: calc(100svh - 13rem); padding-block: var(--space-4); }
+.screen { align-content: start; display: grid; gap: var(--space-6); min-block-size: calc(100svh - 13rem); padding-block: var(--space-4); }
 .screen > * { min-inline-size: 0; }
 .screen .section-intro { margin-block-end: 0; }
 .home-screen { gap: var(--space-4); }
@@ -75,4 +75,17 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   .suggestion-card { grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.2fr); }
   .suggestion-card__content { padding: var(--space-4); }
   .install-hint { grid-template-columns: 1fr auto; }
+}
+
+
+/* Issue #139: keep the report header compact on narrow phones. */
+@media (max-width: 29.999rem) {
+  .page-header__copy .eyebrow,
+  .page-header__subtitle { display: none; }
+}
+
+/* The visually-hidden file input keeps keyboard focus inside its visible label group. */
+.photo-file-control:focus-within .button {
+  outline: 0;
+  box-shadow: var(--focus-ring);
 }

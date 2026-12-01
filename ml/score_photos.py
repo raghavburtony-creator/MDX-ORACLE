@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from diagnose import SUPPORTED_THRESHOLD, diagnose  # noqa: E402
+from diagnose import MODEL_DIR, SUPPORTED_THRESHOLD, diagnose  # noqa: E402
 
 FOLDERS = {
     # PlantDoc class folders, retained for the standalone tomato test download.
@@ -66,15 +66,45 @@ def image_hashes(root):
     }
 
 
-def assert_no_training_overlap(evaluation_dir, training_dir):
-    """Fail closed if an evaluation image overlaps training or the set is empty."""
+def read_training_hashes(path):
+    """Read the path-free SHA-256 manifest emitted by train.py."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Training hash manifest does not exist: {path}")
+
+    hashes = set()
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        digest = line.split(maxsplit=1)[0].lower()
+        if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
+            raise ValueError(f"Invalid SHA-256 digest in {path} at line {line_number}")
+        hashes.add(digest)
+
+    if not hashes:
+        raise ValueError(f"No SHA-256 hashes found in training manifest: {path}")
+    return hashes
+
+
+def assert_no_training_overlap(evaluation_dir, training_dir, training_hash_file=None):
+    """Fail closed if an evaluation image overlaps any supplied training source."""
     evaluation = image_hashes(evaluation_dir)
-    training = image_hashes(training_dir)
     if not evaluation:
         raise ValueError(f"No evaluation images found in {evaluation_dir}")
-    if not training:
-        raise ValueError(f"No training images found in {training_dir}")
-    overlap = sorted(set(evaluation) & set(training))
+
+    training_dirs = (
+        [training_dir] if isinstance(training_dir, (str, Path)) else list(training_dir)
+    )
+    training = {}
+    for directory in training_dirs:
+        training.update(image_hashes(directory))
+
+    manifest_hashes = read_training_hashes(training_hash_file) if training_hash_file else set()
+    if not training and not manifest_hashes:
+        raise ValueError("No training images or training hash manifest were supplied.")
+
+    overlap = sorted(set(evaluation) & (set(training) | manifest_hashes))
     if overlap:
         examples = [str(evaluation[digest]) for digest in overlap[:3]]
         raise ValueError(
@@ -214,8 +244,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path, help="labelled held-out photos, one folder per class")
     parser.add_argument(
-        "--training-dir", type=Path,
-        default=Path(__file__).resolve().parent / "data" / "training" / "photos" / "train",
+        "--training-dir", type=Path, action="append",
+        help="training photo directory; repeat for each source passed to train.py --extra",
+    )
+    parser.add_argument(
+        "--training-hashes", type=Path,
+        help="SHA-256 manifest emitted by train.py; defaults to ml/models/training_images.sha256",
     )
     parser.add_argument(
         "--unsupported-dir", type=Path,
@@ -224,10 +258,25 @@ def main():
     parser.add_argument("--unsupported-crop", choices=("tomato", "chilli", "cabbage"), default="tomato")
     args = parser.parse_args()
 
+    training_dirs = args.training_dir or [
+        Path(__file__).resolve().parent / "data" / "training" / "photos" / "train"
+    ]
+    training_hash_file = args.training_hashes
+    if training_hash_file is None:
+        model_manifest = MODEL_DIR / "training_images.sha256"
+        if model_manifest.is_file():
+            training_hash_file = model_manifest
+        else:
+            print(
+                "Warning: no model training hash manifest found; checks cover only "
+                "--training-dir. Repeat --training-dir for every source used with --extra.",
+                file=sys.stderr,
+            )
+
     try:
-        assert_no_training_overlap(args.folder, args.training_dir)
+        assert_no_training_overlap(args.folder, training_dirs, training_hash_file)
         if args.unsupported_dir is not None:
-            assert_no_training_overlap(args.unsupported_dir, args.training_dir)
+            assert_no_training_overlap(args.unsupported_dir, training_dirs, training_hash_file)
             assert_no_training_overlap(args.unsupported_dir, args.folder)
     except (FileNotFoundError, ValueError) as error:
         sys.exit(str(error))

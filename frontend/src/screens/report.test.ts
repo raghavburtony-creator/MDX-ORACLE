@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderReportScreen } from "./report";
+
+function fillForm(element: HTMLElement, file = new File(["leaf"], "leaf.jpg", { type: "image/jpeg" })) {
+  const form = element.querySelector("form");
+  const photo = element.querySelector<HTMLInputElement>("[name=photo]");
+  const description = element.querySelector<HTMLTextAreaElement>("[name=description]");
+  const locality = element.querySelector<HTMLInputElement>("[name=locality]");
+  if (!form || !photo || !description || !locality) throw new Error("Report form is incomplete.");
+  Object.defineProperty(photo, "files", { configurable: true, value: [file] });
+  description.value = "Brown spots on the lower leaves.";
+  locality.value = "Moka";
+  return { form, photo, description, locality };
+}
+
+describe("farmer report form (#72)", () => {
+  it("sends the farmer-confirmed problem with a reattached photo and locality only", async () => {
+    const submitted: import("./report").ReportFormValues[] = [];
+    const submit = vi.fn(async (values: import("./report").ReportFormValues) => {
+      submitted.push(values);
+      return { report_id: 42, ref: "R-2026-000042", status: "NEW", message: "Awaiting verification" };
+    });
+    const onView = vi.fn();
+    const element = renderReportScreen("Early blight", submit, vi.fn(), onView);
+    expect(element.textContent).toContain("Choose the photo again");
+    expect(element.textContent).toContain("Do not enter GPS coordinates");
+    const { form } = fillForm(element);
+
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(element.querySelector("[data-report-sent]")).not.toBeNull());
+
+    expect(submit).toHaveBeenCalledOnce();
+    const values = submitted[0]!;
+    expect(values.description).toBe("Brown spots on the lower leaves.");
+    expect(values.photo.name).toBe("leaf.jpg");
+    expect(values.locality).toBe("Moka");
+    expect(values.idempotency_key).toMatch(/^[0-9a-f-]{32,36}$/);
+    expect(element.textContent).toContain("Sent for review");
+    expect(element.textContent).toContain("R-2026-000042");
+    element.querySelector<HTMLButtonElement>("[data-report-sent] + button")?.click();
+    expect(onView).toHaveBeenCalledOnce();
+  });
+
+  it("rejects unsupported files before calling the API", () => {
+    const submit = vi.fn();
+    const element = renderReportScreen("Early blight", submit, vi.fn(), vi.fn());
+    const { form } = fillForm(element, new File(["not a photo"], "notes.txt", { type: "text/plain" }));
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    expect(submit).not.toHaveBeenCalled();
+    expect(element.textContent).toContain("Choose a readable JPEG, PNG or WebP photo under 8 MB.");
+  });
+
+  it("keeps the farmer's text after a server error and reuses the same submission key", async () => {
+    const submitted: import("./report").ReportFormValues[] = [];
+    const submit = vi.fn(async (values: import("./report").ReportFormValues) => { submitted.push(values); throw new Error("connection detail"); });
+    const element = renderReportScreen("Early blight", submit, vi.fn(), vi.fn());
+    const { form, description } = fillForm(element);
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(element.textContent).toContain("Your report was not sent."));
+    expect(description.value).toBe("Brown spots on the lower leaves.");
+    const firstKey = submitted[0]?.idempotency_key ?? "";
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    const secondKey = submitted[1]?.idempotency_key ?? "";
+    expect(secondKey).toBe(firstKey);
+  });
+});

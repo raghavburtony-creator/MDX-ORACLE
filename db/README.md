@@ -20,26 +20,28 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 |---|---|---|---|
 | 1 | `00_app_user.sql` | `ADMIN` | Once per database. Replace `<password>` in the worksheet first |
 | 2 | `01_tables.sql` | `CROPAPP` | To create the tables. **Running it again deletes all their rows** |
-| 3 | `check_tables.sql` | `CROPAPP` | After step 2. Every line should say PASS (18) |
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
+| 3f | `15_env.sql` | `CROPAPP` | Additive environmental observation cache (#70); safe to run again. Then run `check_env.sql`: expect 5 PASS lines |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
-| 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
-| 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
-| 7 | `check_advice.sql` | `CROPAPP` | After steps 4 and 6. Every line should say PASS (47), including paraquat = RESTRICTED and lindane = BANNED. Its test rows are rolled back |
-| 8 | `00b_model_grants.sql` | `ADMIN` | Temporary: only when the model must be downloaded/loaded. Then sign `CROPAPP` out and in again |
-| 9 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
-| 9a | `00c_revoke_model_grants.sql` | `ADMIN` | Immediately after step 9 succeeds. Removes the temporary elevated grants from `CROPAPP` |
-| 10 | `check_symptoms.sql` | `CROPAPP` | After steps 6, 9 and 9a. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
-| 11 | `06_seed_residue.sql` | `CROPAPP` | After step 4 (the samples point at its sources). Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
-| 12 | `check_residue.sql` | `CROPAPP` | After steps 6 and 11. Every PASS/FAIL line should say PASS (9); the list at the end is information |
-| 12a | `check_provenance.sql` | `CROPAPP` | After steps 6 and 11. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
-| 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
+| 4a | `10_scans_fk.sql` | `CROPAPP` | Existing databases only: after step 4, prints any scan rows that would violate the new rules, then adds the two problem foreign keys and water check. Safe to run again. Skip on a new database built from the updated `01_tables.sql` |
+| 5 | `check_tables.sql` | `CROPAPP` | After steps 2 and 4 (and 4a on an existing database). Every line should say PASS (24) |
+| 6 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
+| 7 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
+| 8 | `check_advice.sql` | `CROPAPP` | After steps 4 and 7. Every line should say PASS (47), including paraquat = RESTRICTED and lindane = BANNED. Its test rows are rolled back |
+| 9 | `00b_model_grants.sql` | `ADMIN` | Temporary: only when the model must be downloaded/loaded. Then sign `CROPAPP` out and in again |
+| 10 | `04_embeddings.sql` | `CROPAPP` | Loads the text model (about 133 MB, first run only) and fills the embeddings. **Run again after every step 4** |
+| 10a | `00c_revoke_model_grants.sql` | `ADMIN` | Immediately after step 10 succeeds. Removes the temporary elevated grants from `CROPAPP` |
+| 11 | `check_symptoms.sql` | `CROPAPP` | After steps 7, 10 and 10a. The first lines should say PASS; then 20 test sentences, target 16 in the top 3 |
+| 12 | `06_seed_residue.sql` | `CROPAPP` | After step 4 (the samples point at its sources). Empties and refills the two residue tables. Safe to run again. All or nothing. No embeddings needed |
+| 13 | `check_residue.sql` | `CROPAPP` | After steps 7 and 12. Every PASS/FAIL line should say PASS (9); the list at the end is information |
+| 13a | `check_provenance.sql` | `CROPAPP` | After steps 7 and 12. Every line should say PASS (19), including paraquat's MCAF source and UNVERIFIED status. Its test row is rolled back |
+| 14 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 12). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
-On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-30-november-2026-18)): 12 of 12 in step 5, 47 of 47 in step 7, 18 of 20 in step 10, 19 of 19 in step 12a and 9 of 9 in step 13. Steps 3 (18 of 18) and 12 (9 of 9) were last run after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and not repeated. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-30-november-2026-18)): 12 of 12 in step 6, 47 of 47 in step 8, 18 of 20 in step 11, 19 of 19 in step 13a and 9 of 9 in step 14. The previous 18-line `check_tables.sql` run (before #35) was last recorded after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58); after applying `10_scans_fk.sql`, re-run step 5 and record its 24 checks. Step 13's residue check (9 of 9) was also not repeated. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
 
 ## Farmer reports (#65)
 
@@ -320,8 +322,8 @@ It suggests something even for unrelated text, so always offer "None of these". 
 
 - The app calls `POST /api/scans` once after the farmer's photo choice: "This one", "None of these" or "Not sure" ([Q-08](../docs/decisions/rules.md#q-08-when-a-scan-is-saved)).
 - `scan_id` and `created_at` fill themselves. The backend explicitly sets `demo_flag = 'Y'`; the table has no default.
-- `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` are not checked against `problems`. "None of these" and "Not sure" store a null `chosen_problem_id`.
-- `model_name`, `photo_guess` and `photo_confidence` describe the model's output. `water_nearby` is null at this choice point because the farmer answers the water question later.
+- `crop_id` must exist in `crops` (only `tomato` is loaded). `chosen_problem_id` and `photo_guess` may be null; otherwise each must match `problems.problem_id`. The database enforces both foreign keys and refuses an unknown id with ORA-02291. "None of these" and "Not sure" store a null `chosen_problem_id`.
+- `model_name`, `photo_guess` and `photo_confidence` describe the model's output. `water_nearby` is null at this choice point because the farmer answers the water question later; when supplied, it accepts only `yes`, `no` or `not_sure` (otherwise ORA-02290). Null remains allowed.
 - The insert uses bind variables and does not include `photo_object_name`; photo bytes or a photo URL are never stored. An insert failure is logged without database details and returns a non-blocking `saved: false` response.
 - In mock mode, the endpoint returns `{"saved": false, "mock": true}` and writes no database row.
 
@@ -330,7 +332,7 @@ It suggests something even for unrelated text, so always offer "None of these". 
 `backend/tests/test_live_db.py` checks that the backend really talks to `cropdb`: the TLS connection, the three queries above, the routes that use them and the errors -20001, -20006 and -20007. It only reads.
 
 1. Copy `env.example` to `.env` at the repo root and set `DB_USER`, `DB_PASSWORD` and `DB_DSN`. Never commit `.env`. The database access list must allow your IP ([D-26](../docs/decisions/accounts.md#d-26-the-backend-connects-as-cropapp-database-access-is-limited-to-the-server)).
-2. Load the data first (steps 4, 6 and 9 of the run order). From the repo root, with Python 3.12 and `pip install -r backend/requirements.txt`, run:
+2. Load the data first (steps 4, 7 and 10 of the run order). From the repo root, with Python 3.12 and `pip install -r backend/requirements.txt`, run:
 
    ```sh
    python -m pytest backend/tests/test_live_db.py -v --tb=short
@@ -368,9 +370,9 @@ Use this only on a **new, empty database**. It is a rebuild, not a restore into 
    SELECT USER, SYS_CONTEXT('USERENV', 'CON_NAME') AS database_name FROM dual;
    ```
 
-4. Run `01_tables.sql` once, then `check_tables.sql` (18 PASS). On an empty database it still prints "dropped" for each table.
+4. Run `01_tables.sql` once. On an empty database it prints "dropped" for each table; the updated script creates the scan constraints directly.
 5. Skip `05_partner_ingredient.sql` and `07_provenance.sql`: they are only for older schemas.
-6. Run `03_seed_tomato.sql`, then `check_seed.sql` (12 PASS). The expected counts are sources 6, crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
+6. Run `03_seed_tomato.sql`, then `check_tables.sql` (24 PASS) and `check_seed.sql` (12 PASS). The eight photo labels in `ml/models/labels.json` are checked against `problems`. The expected counts are sources 6, crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
 7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (46 PASS).
 8. Run `00b_model_grants.sql` as `ADMIN` (three grants); sign out and back in as `CROPAPP`.
 9. Run `04_embeddings.sql` (the model is downloaded on the first run; 33 of 33 embeddings), then `check_symptoms.sql` (at least 16 of 20).
@@ -474,3 +476,10 @@ Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`
 | [Live smoke test](#live-smoke-test), from a laptop, once, against the database set in `.env` | 9 of 9 passed |
 
 `02_advice_pkg.sql` and `06_seed_residue.sql` did not change and were not run; `check_tables.sql` and `check_residue.sql` were not repeated. The app on the server was not part of this check.
+
+
+## Environmental observations (#70)
+
+Run `15_env.sql` as `CROPAPP` to create the additive `env_observations` cache, then run `check_env.sql`; every line should say PASS (5). Locality is plain text by design (D-42); this migration creates no locality IDs, geometry or coordinates. The backend writes Open-Meteo current observations using bind variables. Cached rows carry source, metric, unit, quality and locality precision. The weather route returns 503 when location configuration is missing, the provider fails, or the observation is older than three hours. The read-only history endpoint returns cached observations only.
+
+Configure `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` in the server environment. These are deployment settings, not committed defaults. Coordinates must be supplied by the deployment owner; the application never guesses them. Open-Meteo attribution is shown in the farmer card. Weather is labelled Context and never supplies cause, product, dose or spray advice.

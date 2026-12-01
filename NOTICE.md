@@ -15,5 +15,6 @@ The project's own code and docs are under the **MIT licence** ([LICENSE](LICENSE
 | The 18 agent definitions in `.claude/agents/` imported from VoltAgent (the files whose project note names it) | MIT, as imported from [VoltAgent/awesome-claude-code-subagents](https://github.com/VoltAgent/awesome-claude-code-subagents) at commit `ed74d11`. Licence text: [.claude/THIRD_PARTY_LICENSES/voltagent-awesome-claude-code-subagents.txt](.claude/THIRD_PARTY_LICENSES/voltagent-awesome-claude-code-subagents.txt) |
 | The repo structure, docs layout and skill design | Modelled on [0ffrian/SphereX](https://github.com/0ffrian/SphereX) (BSD-3-Clause code, CC-BY-4.0 docs). Our skills and agents are rewritten for this project, not copied |
 | Oracle MCP servers (`oci-cloud`, `oci-api`), run with `uvx` and not stored here | Their own licence, from [oracle/mcp](https://github.com/oracle/mcp) |
+| Open-Meteo weather API (queried at runtime; no weather data or provider code is copied into Git) | Open-Meteo data is provided under CC BY 4.0; attribution is shown in the app as “Open-Meteo”. See [Open-Meteo terms](https://open-meteo.com/en/terms) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 
 When you add data, a dataset or an imported file, add its row here (related files map in [docs/README.md](docs/README.md#related-files)).

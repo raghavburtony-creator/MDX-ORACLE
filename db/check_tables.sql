@@ -1,5 +1,5 @@
--- Checks the tables. Run as CROPAPP after 01_tables.sql, or after 07_provenance.sql on an
--- older database (Run script, F5). Every line should say PASS. The test rows are rolled back.
+-- Checks the tables and scan constraints. Run as CROPAPP after 03_seed_tomato.sql (and
+-- 10_scans_fk.sql on an existing database); test rows are rolled back.
 
 SET SERVEROUTPUT ON
 
@@ -83,6 +83,55 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     report(SQLCODE = -2291, 'refuses a source that is not in the registry');
   END;
+  -- Scan problem references are nullable, but any supplied id must exist in problems.
+  BEGIN
+    INSERT INTO scans (crop_id, chosen_problem_id, photo_guess, water_nearby, demo_flag)
+    VALUES ('test_crop', 'foo', NULL, NULL, 'Y');
+    report(FALSE, 'refuses an unknown chosen_problem_id');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2291, 'refuses an unknown chosen_problem_id');
+  END;
+  BEGIN
+    INSERT INTO scans (crop_id, chosen_problem_id, photo_guess, water_nearby, demo_flag)
+    VALUES ('test_crop', NULL, NULL, NULL, 'Y');
+    report(TRUE, 'accepts NULL chosen_problem_id and photo_guess');
+  EXCEPTION WHEN OTHERS THEN
+    report(FALSE, 'accepts NULL chosen_problem_id and photo_guess: ' || SQLERRM);
+  END;
+  BEGIN
+    INSERT INTO scans (crop_id, chosen_problem_id, photo_guess, water_nearby, demo_flag)
+    VALUES ('test_crop', NULL, 'chilli_anthracnose', NULL, 'Y');
+    report(FALSE, 'refuses a photo_guess not loaded for this prototype');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2291, 'refuses a photo_guess not loaded for this prototype');
+  END;
+  BEGIN
+    INSERT INTO scans (crop_id, water_nearby, demo_flag)
+    VALUES ('test_crop', 'maybe', 'Y');
+    report(FALSE, 'refuses an invalid water_nearby value');
+  EXCEPTION WHEN OTHERS THEN
+    report(SQLCODE = -2290, 'refuses an invalid water_nearby value');
+  END;
+  BEGIN
+    FOR water_row IN (
+      SELECT column_value AS water_value
+        FROM TABLE(sys.odcivarchar2list('yes', 'no', 'not_sure'))
+    ) LOOP
+      INSERT INTO scans (crop_id, water_nearby, demo_flag)
+      VALUES ('test_crop', water_row.water_value, 'Y');
+    END LOOP;
+    report(TRUE, 'accepts yes, no and not_sure for water_nearby');
+  EXCEPTION WHEN OTHERS THEN
+    report(FALSE, 'accepts documented water_nearby values: ' || SQLERRM);
+  END;
+  SELECT COUNT(*) INTO found
+    FROM problems
+   WHERE problem_id IN (
+     'tomato_bacterial_spot', 'tomato_early_blight', 'tomato_healthy',
+     'tomato_late_blight', 'tomato_leaf_mold', 'tomato_mosaic_virus',
+     'tomato_septoria_leaf_spot', 'tomato_yellow_leaf_curl_virus'
+   );
+  report(found = 8, 'all 8 tomato photo labels from labels.json exist in problems');
   ROLLBACK;
 END;
 /

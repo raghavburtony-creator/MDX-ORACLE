@@ -23,26 +23,27 @@ flowchart LR
 
 ## A9 Farmer screens
 
-**Current shell (#79):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, and reserved weather/notice slots for #82. My Reports and Help are clear placeholders until #80 and #82 provide their real content; no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
+**Current shell (#79) and weather card (#82 Part 1):** the four fixed bottom tabs are Home, Report, My Reports and Help. Home provides the report action, an honest empty state until the #78 latest-report endpoint exists, network status, a live weather card and a reserved notice slot. The weather card calls only `GET /api/weather` through the FastAPI backend, uses `cache: "no-store"`, shows the source and last-updated time, and labels weather as background information. The card displays the **Context** label, current temperature, precipitation, humidity and wind, up to three future forecast points, source attribution and last-updated time. A failed, unavailable or malformed response displays **“Weather unavailable”**; no old reading is reused. Help is a clear placeholder until #82 provides its real content, and My Reports shows the farmer's own reports from #78 (see the My Reports screens below); no sample report, weather reading or notice is fabricated. The Report tab opens the existing flow above without changing its treatment logic.
 
-**Language:** the shared shell and interface labels support English and French; the selection is stored on the device. First-pass French interface strings in `frontend/src/i18n/fr.ts` are marked **TO REVIEW**. The water-safety question, FAREI-derived advice, pesticide guidance, emergency text and other safety-critical copy remain in English until a fluent reviewer checks it against the source. Unreviewed strings fall back to English (D-36). Kreol is not included.
+**Language:** the demo exposes English only. The French option is hidden because the result and check-product screens are not fully translated; opening the demo always selects English, including when an older device preference stored French. First-pass French strings remain in `frontend/src/i18n/fr.ts` for later review but are not selectable in this demo. Kreol is not included.
 
 1. Crop and problem:
    - Before the crop choices, show a small install hint while the app is running in a browser. Hide it in standalone mode. Android may show the install prompt; iPhone instructions use Share, then Add to Home Screen.
    - Choose a crop. A crop without checked rows in `data/problems.csv` is disabled with "Not in this demo — tomato only" (D-40).
    - "Spots on leaves" offers camera, upload or typing; "Insects or holes" opens typing. Photo hint: one leaf, close up, plain background. Before upload, photos exceeding 1024 px on the longest side or 500 KB are resized without cropping and encoded as JPEG at quality 0.85; files within both limits remain unchanged. If the browser cannot decode or encode a photo, the original is sent for the server's normal validation response.
+   - The visible flow labels are Step 1 on crop selection, Step 2 on the problem-selection/photo/typing screens, and Step 3 on confirmation. The safety-taps screen has no step label.
    - Confirm shows up to three suggestions with descriptions and credited example photos where available. Below 75% it keeps the suggestions visible with the "Not sure" warning. After a photo diagnosis, "This one", "None of these" or "Not sure" triggers one best-effort `POST /api/scans` write; the last two store a null confirmed problem. The photo itself is never saved.
    - "None of these" after a photo opens typing; after typing, or when the backend replies `fallback: tap_list`, it opens the crop's tap-the-problem list. "Not sure" always shows Contact FAREI and no pesticide.
 2. Three taps:
    - This screen opens only for a confirmed problem with a FAREI spray treatment. Healthy plants show "No spray needed." locally; problems with no FAREI treatment show "No FAREI treatment listed. Contact FAREI." locally. Neither makes an API request. Virus problems skip the taps but request authoritative non-chemical advice from `POST /api/recommend` using neutral required fields only; if advice is empty or the request fails, show "Contact FAREI for non-chemical steps." with "Start again."
    - Tank size is 16 L, 20 L, or "Other". Other accepts a whole number from 1 to 50 litres and asks again for anything else.
-   - Days to harvest are 0, 1-2, 3-6, 7-13 or 14+. The screen sends the lower end: 0, 1, 3, 7 or 14.
+   - Days to harvest are labelled **Today**, **1–2 days**, **3–6 days**, **7–13 days** or **14 days or more**. The screen sends the same lower-end values as before: 0, 1, 3, 7 or 14.
    - Water within 16 m (about 20 steps) is Yes, No or Not sure. It sends `yes`, `no` or `not_sure`; the screen states that 16 m is a cautious trigger, not a legal spraying distance.
    - After all three answers, the screen sends `problem_id`, `tank_litres`, `days_to_harvest` and `water_nearby` to `POST /api/recommend` in the A8 shape.
 3. Result (`frontend/src/screens/result.ts`, #11): built from the rows of `POST /api/recommend` in `sort_order`.
    - **One product card** (the first shown row) with its amount per tank, its interval ("Repeat every 7-14 days") and its `notes` (products used taking turns, e.g. Fungus Leaf Control and PF Control 83, p.435). Any other shown rows sit behind "More options" (D-16).
    - **Amount per tank** to at most 2 decimals, with the partner product's amount for mixed pairs. Under every amount: "Spray until the leaves are evenly wet; stop before they drip" and "For a bigger field, refill and add the same amount each time". A row with no amount (bait) shows FAREI's instruction text instead; the screen never calculates one.
-   - **Waiting times:** re-entry hours and days before harvest. An empty value shows "unknown", never 0.
+   - **Waiting times:** re-entry hours and days before harvest. An empty re-entry or harvest waiting-time value shows **“Not in our data. Ask FAREI before spraying”**, never 0.
    - **Hidden products** are listed with the reason: "Hidden: needs N days before harvest", "Hidden: being phased out" (never "banned" or "illegal" for phase-out), "Hidden: on the banned list". A restricted row stays visible with "Restricted: a permit is needed to buy or use this. Check with FAREI before use."
    - **Water** (yes or not sure): the unsprayed-strip line and "16 m is a cautious trigger, not a legal spraying distance".
    - **Pests** (insect, mite): "Spray only when the pests are present. Do not repeat the same product or chemical family (FAREI p.428)."
@@ -56,16 +57,16 @@ flowchart LR
 
 ### Farmer app shell and report follow-up (D-35; shell in #79, report follow-up under #77–#82)
 
-The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports remains a placeholder until #78/#80 supply report data and actions; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
+The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell and Home empty/placeholder states are implemented by #79. My Reports is built by #80 on the #78 routes; Help remains a placeholder until #82 supplies reviewed content. The tabs wrap the existing A3 flow; they are not four different ways to choose a pesticide.
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
 | Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
-| My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply | #78, #80 |
+| My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
-**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
@@ -75,12 +76,18 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | UNDER_REVIEW | An officer is looking at it |
 | NEEDS_INFO | The officer needs more details |
 | VERIFIED | Checked by an officer |
-| REJECTED | Not confirmed |
+| REJECTED | The officer could not confirm it |
 | RESOLVED | Closed |
 
-“Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
+“Checked by an officer” is shown only for VERIFIED; an AI candidate is never described as an officer decision. The reply form appears only while the report is NEEDS_INFO with an open officer request, goes away once the farmer has answered, and submits to the same report (#78, #80). “Sent” appears only after the server confirms report creation with 201/200; a local draft remains “Not sent yet” (#81).
+
+**My Reports screens (#80).** *List* (`#/my-reports`): one row per report with reference, crop, sent date, short description, status in words and last update. States: loading, an honest empty state, and a **failure shown as an error with Try again, never as made-up rows**. A reply from a backend without a database carries `mock: true` and `demo: true`; the screen checks `demo` (D-33) and says "Demo data, not a real report." *Detail* (`#/my-reports/<reference>`, Back returns to the list): the confirmed problem, what the farmer wrote, the status timeline in time order (submission, each officer decision with its note, each farmer answer), and the officer's last note. The **reply form shows only while the status is NEEDS_INFO and the officer's request is open** (`open_request`), and it goes away once the farmer has answered; while it shows, the officer's note appears once, in the request banner; it sends to the same report, keeps the farmer's text if sending fails, never retries by itself, and on a 409 (the officer has moved on) reloads the report and says so. A status outside the six #65 names reads "Status not confirmed". Server text is always shown as text, never as HTML. **Tab dot:** the My Reports tab shows a dot, with the hidden words "New update", when a report's last update is later than the last update the farmer saw. The phone keeps that server time in local storage under `crop-helper-reports-seen` (reference and time only, no report text); the phone's own clock is never compared, and the farmer's own answer does not count as news. A report never opened counts as changed only if it was updated after it was sent, so a report just sent has no dot. The dot is checked at app start and on each tab change; a failed check shows no dot and no error.
+
+**Web push (not built for the prototype, #80 part 3).** Push alerts would need a push service, server keys and a stored subscription per phone, which is more than the prototype needs: the tab dot above covers "something changed" while the app is open. If it is added later it must be opt-in, explain why before asking, and show one generic line such as "You have an update on a report". **A lock-screen notification never carries report text, the reference, the crop, or an officer's note.** The farmer opens the app to read anything.
 
 The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
+
+**Local report drafts (#81, Part 1):** the IndexedDB storage layer now supports saving the report's text, crop, locality choice, current step, creation time and stable submission ID. The report screens are not wired to it yet; that integration, reload restoration in the live flow, the farmer-confirmed send queue and online/offline notice belong to Part 2.
 
 **Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
 
@@ -90,18 +97,14 @@ the next navigation or app open uses the new shell.
 
 **Dashboard link:** the footer shows **“Pesticide test results”** only when `VITE_APEX_OFFICER_URL` was set for the frontend build.
 
-### Planned trust-state and report changes (#60 and #72)
+### Photo trust states and farmer reports (#60 and #72)
 
-The current prototype screens use the 75% “Not sure” warning and do not receive a photo `state`. Once #60 adds the state field, #72 updates the farmer screens as follows:
+The confirmation screen consumes the photo model's D-34 state. **SUPPORTED** uses “Possible issue”; **LOW_CONFIDENCE** and **AMBIGUOUS** use “Not sure” and keep up to three suggestions for the farmer to compare; **UNSUPPORTED** says “We can't recognise this photo” and offers typing or another photo. An ambiguous state is shown even when the top score is above 75%. These thresholds are assumptions, not proof that an unrelated photo will be rejected: the leaf-photo gate remains switched off for the 4 December build (D-37).
 
-- SUPPORTED candidate: use the heading **“Possible issue”**; never say “definite” or “definitely”.
-- LOW_CONFIDENCE or AMBIGUOUS: show **“Not sure”** and keep up to three candidates available for farmer confirmation.
-- UNSUPPORTED: show **“We can't recognise this photo”** and offer typing instead.
-- Every treatment result shows its source and whether it has been checked, e.g. “Source: FAREI Guide Agricole 2019, p.N · Checked / Not yet checked”.
-- The optional “Send report to an officer” flow sends a farmer-confirmed report to `/api/farmer-reports` with locality-level location only; no GPS by default.
+Each treatment card shows its source title and printed page when supplied by the backend, plus its verification state. “Checked” is reserved for `VERIFIED`; `UNVERIFIED` and `UNDER_REVIEW` say “Not yet checked”; absent or unknown provenance says “Status not confirmed”. A missing source is shown as “Source not confirmed”, never inferred as verified.
 
-These are target behaviours owned by #72, not claims about the current prototype.
+The optional “Send report to an officer” form is available after a farmer has confirmed a problem, including no-spray advice outcomes (but not a healthy plant). It asks for a short description and a photo reattached by the farmer: the diagnosis photo is not retained by the browser flow. A locality is optional. The form sends `LOCALITY` only when the farmer enters a locality name; otherwise it sends `UNKNOWN`. It never requests GPS coordinates. The server confirms submission with 201/200 and returns a report reference before the screen says “Sent for review”; failed submissions keep the text and allow retry with the same idempotency key. The report then appears in My Reports.
 
-Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The shell provides English and first-pass French interface labels; safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it (D-36). Kreol is not in the prototype.
+Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English. First-pass French interface strings remain in the source for later review, but are not selectable in this demo (D-36 amendment). Safety-critical and FAREI-derived text remains in English until a fluent reviewer checks it. Kreol is not in the prototype.
 
 Example photos must be our own or openly licensed with credit, never FAREI's.

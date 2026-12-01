@@ -412,7 +412,33 @@ def train(work, crops, epochs, output, extra=(), model_name=MODELS[0]):
     except TypeError:
         torch.onnx.export(exportable, example, str(output / "crop_model.onnx"), **options)
     (output / "labels.json").write_text(json.dumps(labels, indent=2), encoding="utf-8")
+    write_training_hashes(train_items, output)
     return test_items
+
+
+def write_training_hashes(train_items, output):
+    """Write hashes for every image used in training, including all --extra folders.
+
+    File paths are deliberately omitted: the manifest is safe to keep beside a model
+    without exposing a teammate's local directory structure or filenames.
+    """
+    labels_by_hash = {}
+    for path, problem in train_items:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        labels_by_hash.setdefault(digest, set()).add(problem)
+
+    if not labels_by_hash:
+        raise ValueError("Cannot write a training hash manifest for an empty training set.")
+
+    lines = ["# SHA-256  problem_id(s); file paths are intentionally omitted"]
+    lines.extend(
+        f"{digest}  {','.join(sorted(labels_by_hash[digest]))}"
+        for digest in sorted(labels_by_hash)
+    )
+    destination = Path(output) / "training_images.sha256"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return destination
 
 
 def report(test_items, output):

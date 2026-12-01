@@ -3,7 +3,6 @@ import { t } from "../i18n";
 import type { ProblemRecord } from "../types";
 
 
-
 /** Healthy and no-treatment outcomes use fixed local wording; only viruses need lookup. */
 export function needsAdviceLookup(problem: Pick<ProblemRecord, "kind">): boolean {
   return problem.kind === "virus";
@@ -24,6 +23,7 @@ export function renderAdviceScreen(
   problem: Pick<ProblemRecord, "name" | "kind">,
   databaseAdvice: string | null,
   onRestart: () => void,
+  onReport?: () => void,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -40,8 +40,10 @@ export function renderAdviceScreen(
         <p>${t("advice.questionsSkipped")}</p>
       </div>
     </div>
+    ${onReport ? `<button type="button" class="button button--primary" data-report>${t("report.sendToOfficer")}</button>` : ""}
     <button type="button" class="button button--secondary" data-restart>${t("common.startAgain")}</button>
   `;
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);
+  section.querySelector<HTMLButtonElement>("[data-report]")?.addEventListener("click", onReport ?? (() => undefined));
   return section;
 }

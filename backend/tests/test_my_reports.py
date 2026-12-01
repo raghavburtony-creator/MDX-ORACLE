@@ -92,7 +92,15 @@ class Cursor:
         pool = self.pool
         pool.calls.append((sql, dict(binds)))
         owner, rid = binds.get("owner_hash"), binds.get("report_id")
-        if sql == reports.INSERT_REPORT:
+        if sql == reports.PROBLEM_EXISTS:
+            self._answer(
+                [{"problem_id": binds["problem_id"]}]
+                if binds["crop_id"] == "tomato"
+                and binds["problem_id"] == "tomato_early_blight"
+                else [],
+                ("problem_id",),
+            )
+        elif sql == reports.INSERT_REPORT:
             key = binds["client_submission_id"]
             if key and any(r["owner_hash"] == owner and r["client_submission_id"] == key
                            for r in pool.reports):

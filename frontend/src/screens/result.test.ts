@@ -38,6 +38,9 @@ function row(overrides: Partial<TreatmentRow>): TreatmentRow {
     chemical_family: "Strobilurin",
     notes: null,
     source_page: 436,
+    source: { title: "FAREI Guide Agricole 2019", page: 436 },
+    verification: "UNVERIFIED",
+    verification_label: "Not yet checked",
     legal_status: null,
     hide_reason: null,
     restricted_flag: "N",
@@ -123,14 +126,14 @@ describe("result screen", () => {
     expect(render([]).textContent).toContain("No FAREI treatment listed. Contact FAREI.");
   });
 
-  it("case 4: an empty waiting time is unknown, never 0", () => {
+  it("case 4: an empty waiting time uses the FAREI wording, never 0", () => {
     const element = render([row({ phi_days: null, reentry_hours: null })]);
     expect(element.querySelector('[data-wait="harvest"] dd')?.textContent).toBe(
-      "unknown. Ask FAREI before spraying",
+      "Not in our data. Ask FAREI before spraying",
     );
-    expect(element.querySelector('[data-wait="reentry"] dd')?.textContent).toBe("unknown");
-    expect(daysText(null)).toBe("unknown");
-    expect(hoursText(null)).toBe("unknown");
+    expect(element.querySelector('[data-wait="reentry"] dd')?.textContent).toBe("Not in our data. Ask FAREI before spraying");
+    expect(daysText(null)).toBe("Not in our data. Ask FAREI before spraying");
+    expect(hoursText(null)).toBe("Not in our data. Ask FAREI before spraying");
     expect(daysText(0)).toBe("0 days");
   });
 
@@ -140,6 +143,24 @@ describe("result screen", () => {
     expect(card?.textContent).toContain(SPRAY_LINE);
     expect(card?.textContent).toContain(BIGGER_FIELD_LINE);
     expect(element.querySelector("[data-source]")?.textContent).toBe(SOURCE_LINE);
+  });
+
+  it("shows the source page and the row's verification state on each treatment card", () => {
+    const checked = render([row({ verification: "VERIFIED", verification_label: "Checked" })]);
+    expect(checked.querySelector("[data-source-verification]")?.textContent)
+      .toBe("Source: FAREI Guide Agricole 2019, p.436 · Checked");
+
+    const unknown = render([row({ source: null, source_page: null, verification: "UNKNOWN", verification_label: "Status not confirmed" })]);
+    expect(unknown.querySelector("[data-source-verification]")?.textContent)
+      .toBe("Source not confirmed · Status not confirmed");
+  });
+
+  it("offers report submission without changing the treatment result", () => {
+    const onReport = vi.fn();
+    const element = renderResultScreen(blight, { treatments: [row({})], advice: null, mock: false }, answers, vi.fn(), onReport);
+    element.querySelector<HTMLButtonElement>("[data-report]")?.click();
+    expect(element.textContent).toContain("Send report to an officer");
+    expect(onReport).toHaveBeenCalledOnce();
   });
 
   it("shows the restricted warning", () => {

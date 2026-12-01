@@ -5,6 +5,11 @@ import type {
   CropId,
   DiagnoseReply,
   ProductMatch,
+  ReportDetail,
+  ReportListReply,
+  ReportSubmissionReply,
+  ReportSubmissionRequest,
+  ReportsClient,
   RecommendReply,
   RecommendRequest,
   SaveScanReply,
@@ -76,6 +81,52 @@ export function createHttpClient(baseUrl = ""): ApiClient {
           cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(request),
+        }),
+      );
+    },
+  };
+}
+
+// The sender is the signed-in farmer fetch (#77): it adds the token. Real backend only, never
+// mock rows: a failure must reach the screen as an error (#80).
+export type SendFarmerRequest = (path: `/api/${string}`, init?: RequestInit) => Promise<Response>;
+
+export function createReportsClient(send: SendFarmerRequest): ReportsClient {
+  const path = (ref: string) => `/api/farmer-reports/${encodeURIComponent(ref)}` as const;
+  return {
+    async submit(request: ReportSubmissionRequest): Promise<ReportSubmissionReply> {
+      const form = new FormData();
+      form.append("crop", request.crop);
+      form.append("problem_id", request.problem_id);
+      form.append("description", request.description);
+      form.append("farmer_confirmed", "true");
+      form.append("photo", request.photo, request.photo.name);
+      if (request.ai_candidate) form.append("ai_candidate", request.ai_candidate);
+      if (request.ai_confidence !== undefined && request.ai_confidence !== null) {
+        form.append("ai_confidence", String(request.ai_confidence));
+      }
+      if (request.locality) form.append("locality", request.locality);
+      form.append("location_precision", request.location_precision);
+      return parseResponse<ReportSubmissionReply>(
+        await send("/api/farmer-reports", {
+          method: "POST",
+          headers: { "Idempotency-Key": request.idempotency_key },
+          body: form,
+        }),
+      );
+    },
+    async list() {
+      return parseResponse<ReportListReply>(await send("/api/farmer-reports/mine"));
+    },
+    async detail(ref) {
+      return parseResponse<ReportDetail>(await send(path(ref)));
+    },
+    async reply(ref, body) {
+      return parseResponse<ReportDetail>(
+        await send(`${path(ref)}/reply`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ body }),
         }),
       );
     },

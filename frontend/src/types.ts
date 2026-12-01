@@ -21,6 +21,7 @@ export interface Suggestion {
 }
 
 export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNSUPPORTED";
+export type VerificationStatus = "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
 
 export interface DiagnoseReply {
   state: DiagnosisState;
@@ -38,6 +39,77 @@ export interface SaveScanRequest {
   photo_guess: string | null;
   photo_confidence: number | null;
   water_nearby: "yes" | "no" | "not_sure" | null;
+}
+
+// Report follow-up (#78, A8). Only the #65 status names exist; anything else is "not confirmed".
+export const REPORT_STATUSES = ["NEW", "UNDER_REVIEW", "NEEDS_INFO", "VERIFIED", "REJECTED", "RESOLVED"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export interface ReportListItem {
+  ref: string;
+  crop: string;
+  created_at: string;
+  description: string;
+  status: string;
+  last_update: string;
+}
+
+export interface ReportListReply {
+  reports: ReportListItem[];
+  mock?: boolean;
+  /** Fixture reply (D-33); the screens show the demo banner only when this is true. */
+  demo?: boolean;
+}
+
+export interface TimelineEvent {
+  kind: "submitted" | "review" | "reply";
+  at: string;
+  status?: string | null;
+  note?: string | null;
+  body?: string | null;
+}
+
+export interface ReportSubmissionRequest {
+  crop: CropId;
+  problem_id: string;
+  description: string;
+  farmer_confirmed: true;
+  photo: File;
+  ai_candidate?: string | null;
+  ai_confidence?: number | null;
+  locality: string | null;
+  location_precision: "LOCALITY" | "UNKNOWN";
+  idempotency_key: string;
+}
+
+export interface ReportSubmissionReply {
+  report_id: number;
+  ref: string;
+  status: string;
+  message: string;
+}
+
+export interface ReportDetail {
+  ref: string;
+  crop: string;
+  problem_id: string;
+  description: string;
+  locality: string | null;
+  created_at: string;
+  status: string;
+  timeline: TimelineEvent[];
+  officer_reply: { at: string; status: string | null; note: string | null } | null;
+  open_request: { at: string; note: string | null } | null;
+  mock?: boolean;
+  /** Fixture reply (D-33); the screens show the demo banner only when this is true. */
+  demo?: boolean;
+}
+
+export interface ReportsClient {
+  submit(request: ReportSubmissionRequest): Promise<ReportSubmissionReply>;
+  list(): Promise<ReportListReply>;
+  detail(ref: string): Promise<ReportDetail>;
+  reply(ref: string, body: string): Promise<ReportDetail>;
 }
 
 export interface SaveScanReply {
@@ -96,6 +168,10 @@ export interface TreatmentRow {
   chemical_family: string | null;
   notes: string | null;
   source_page: number | null;
+  /** Provenance added by #58; absent data must never be presented as checked. */
+  source?: { title: string; page: number | null } | null;
+  verification?: VerificationStatus;
+  verification_label?: string;
   legal_status: "BANNED" | "PHASE_OUT" | "RESTRICTED" | null;
   hide_reason: "BANNED" | "PHASE_OUT" | "HARVEST_WAIT" | null;
   restricted_flag: "Y" | "N" | null;
@@ -122,7 +198,7 @@ export interface ProductMatch {
   list_name: string | null;
   /** Added by the backend (#58, D-32). Absent on a reply from an older backend. */
   source?: { title: string; page: number | null } | null;
-  verification?: "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
+  verification?: VerificationStatus;
   verification_label?: string;
 }
 

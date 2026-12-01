@@ -1,6 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
-import { createApiClient } from "./api";
+import { createApiClient, createReportsClient } from "./api";
+import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
@@ -8,7 +9,7 @@ import { renderEmptyState } from "./components/empty-state";
 import { renderPageHeader } from "./components/page-header";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
-import { language, t } from "./i18n";
+import { language, setLanguage, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
 import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
@@ -22,9 +23,15 @@ import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender"
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
-import { createRouter, type TabRoute } from "./app/router";
+import { createRouter, subPathFromHash, type TabRoute } from "./app/router";
+import { anyUpdate, markSeen } from "./app/seen-reports";
+import { renderReportDetailScreen } from "./screens/report-detail";
+import { renderReportListScreen } from "./screens/report-list";
+import { renderReportScreen } from "./screens/report";
+import { getFarmerKey } from "./storage/farmer-key";
 import type {
   CropId,
+  DiagnosisState,
   ProblemRecord,
   RecommendReply,
   SaveScanRequest,
@@ -45,6 +52,9 @@ const headerMount: HTMLElement = headerElement;
 const navMount: HTMLElement = navElement;
 
 const api = createApiClient();
+// Farmer routes (#77, #78): the signed-in fetch adds the token. No mock rows (#80).
+const reports = createReportsClient(createFarmerFetch());
+let reportsBadge = false;
 let crop: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
@@ -55,6 +65,8 @@ let offlineRetry: (() => void) | null = null;
 let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_nearby"> & {
   saved: boolean;
 }) | null = null;
+let reportAiCandidate: string | null = null;
+let reportAiConfidence: number | null = null;
 
 function savePendingScan(chosenProblemId: string | null): void {
   if (!crop || !pendingScan || pendingScan.saved) return;
@@ -103,7 +115,9 @@ function renderHeader(): void {
 }
 
 function renderNavigation(): void {
-  navMount.replaceChildren(renderBottomNav(activeRoute, (route) => router?.navigate(route)));
+  navMount.replaceChildren(
+    renderBottomNav(activeRoute, (route) => router?.navigate(route), { reportsBadge }),
+  );
 }
 
 function renderOfficerLink(): void {
@@ -123,21 +137,51 @@ function showHome(): void {
   show(() => renderHomeScreen(() => router?.navigate("report")));
 }
 
+function setReportsBadge(next: boolean): void {
+  if (next === reportsBadge) return;
+  reportsBadge = next;
+  renderNavigation();
+}
+
+// A failed check just shows no dot: the badge is a hint, never an error.
+let badgeChecks = 0;
+function refreshReportsBadge(): void {
+  const mine = ++badgeChecks; // an older reply must not overwrite a newer one
+  void reports.list().then(
+    (reply) => {
+      if (mine === badgeChecks) setReportsBadge(anyUpdate(reply.reports));
+    },
+    () => undefined,
+  );
+}
+
 function showMyReports(): void {
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.setAttribute("aria-labelledby", "my-reports-title");
-    const heading = document.createElement("h2");
-    heading.id = "my-reports-title";
-    heading.className = "section-title";
-    heading.textContent = t("myReports.title");
-    section.append(heading, renderEmptyState({
-      title: t("myReports.title"),
-      description: t("myReports.placeholder"),
-    }));
-    return section;
-  });
+  const ref = subPathFromHash(window.location.hash);
+  if (ref) return showReport(ref);
+  show(() =>
+    renderReportListScreen({
+      load: () => reports.list(),
+      onOpen: (opened) => {
+        window.location.hash = `#/my-reports/${encodeURIComponent(opened)}`;
+      },
+      onLoaded: (rows) => setReportsBadge(anyUpdate(rows)),
+    }),
+  );
+}
+
+function showReport(ref: string): void {
+  show(() =>
+    renderReportDetailScreen({
+      load: () => reports.detail(ref),
+      send: (body) => reports.reply(ref, body),
+      onBack: () => router?.navigate("my-reports"),
+      // May run after the farmer has left the screen: it then only marks the report as seen.
+      onOpened: (opened, lastUpdate) => {
+        markSeen(opened, lastUpdate);
+        refreshReportsBadge();
+      },
+    }),
+  );
 }
 
 function showHelp(): void {
@@ -159,6 +203,8 @@ function showHelp(): void {
 
 function showCrop(): void {
   pendingScan = null;
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   requests.invalidate();
   if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCrop);
   const install = isInstalled()
@@ -193,6 +239,8 @@ function showProblemType(): void {
 
 function showPhoto(): void {
   pendingScan = null;
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
 }
 
@@ -211,8 +259,12 @@ async function analysePhoto(file: File): Promise<void> {
       saved: false,
     };
     const suggestions = photoSuggestions(reply.suggestions);
+    if (reply.state === "UNSUPPORTED") {
+      showConfirmation(suggestions, "photo", isDemoReply(reply), reply.state);
+      return;
+    }
     if (suggestions.length === 0) return showTyping();
-    showConfirmation(suggestions, "photo", isDemoReply(reply));
+    showConfirmation(suggestions, "photo", isDemoReply(reply), reply.state);
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
@@ -240,6 +292,7 @@ function showConfirmation(
   suggestions: Suggestion[],
   origin: SuggestionOrigin,
   demo = false,
+  diagnosisState?: DiagnosisState,
 ): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
@@ -257,7 +310,7 @@ function showConfirmation(
     },
     onRetryPhoto: showPhoto,
     onType: showTyping,
-  }, demo));
+  }, demo, diagnosisState));
 }
 
 function showTapList(): void {
@@ -277,6 +330,8 @@ function showTapList(): void {
 }
 
 function showHandoffFromProblem(problem: ProblemRecord): void {
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   showHandoff({
     problemId: problem.id,
     name: problem.name,
@@ -286,6 +341,8 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 }
 
 function showHandoff(suggestion: Suggestion): void {
+  reportAiCandidate = lastOrigin === "photo" ? pendingScan?.photo_guess ?? null : null;
+  reportAiConfidence = reportAiCandidate ? pendingScan?.photo_confidence ?? null : null;
   const problem = problemById(suggestion.problemId);
   if (!problem) {
     showContact();
@@ -320,7 +377,32 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
 }
 
 function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
-  show(() => renderResultScreen(problem, reply, answers, showCrop));
+  show(() => renderResultScreen(
+    problem, reply, answers, showCrop,
+    () => showReportSubmission(problem, () => showResult(problem, reply, answers)),
+  ));
+}
+
+function showReportSubmission(problem: ProblemRecord, onBack: () => void): void {
+  if (!crop) return showCrop();
+  const reportCrop = crop;
+  show(() => renderReportScreen(
+    problem.name,
+    (form) => reports.submit({
+      crop: reportCrop,
+      problem_id: problem.id,
+      description: form.description,
+      farmer_confirmed: true,
+      photo: form.photo,
+      ai_candidate: reportAiCandidate,
+      ai_confidence: reportAiConfidence,
+      locality: form.locality,
+      location_precision: form.locality ? "LOCALITY" : "UNKNOWN",
+      idempotency_key: form.idempotency_key,
+    }),
+    onBack,
+    () => router?.navigate("my-reports"),
+  ));
 }
 
 async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
@@ -337,7 +419,12 @@ async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
 }
 
 function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = null): void {
-  show(() => renderAdviceScreen(problem, databaseAdvice, showCrop));
+  show(() => renderAdviceScreen(
+    problem, databaseAdvice, showCrop,
+    problem.kind === "healthy"
+      ? undefined
+      : () => showReportSubmission(problem, () => showAdviceOnly(problem, databaseAdvice)),
+  ));
 }
 
 function showContact(): void {
@@ -404,11 +491,17 @@ function onRouteChange(route: TabRoute): void {
   else if (route === "report") showCrop();
   else if (route === "my-reports") showMyReports();
   else showHelp();
+  if (route !== "my-reports") refreshReportsBadge();
 }
 
+// D-36 demo amendment: force English once at startup, before any screen is rendered.
+setLanguage("en");
 renderHeader();
 renderOfficerLink();
 initializePwa();
+// The farmer key is made on first open (#77). A phone that can't store it can still use the
+// rest of the app, and a farmer request tries again and reports the failure.
+void getFarmerKey().catch(() => undefined);
 router = createRouter(onRouteChange);
 
 window.addEventListener("language-change", () => {

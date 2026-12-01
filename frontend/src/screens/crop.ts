@@ -124,10 +124,14 @@ export function renderPhotoScreen(
       <div class="safety-banner__content"><p class="banner-title"><strong>${t("photo.tipTitle")}</strong></p><p>${t("photo.tipBody")}</p></div>
     </div>
     <div class="stack">
-      <label class="button button--primary" for="camera-photo">${t("photo.take")}</label>
-      <input class="visually-hidden" id="camera-photo" data-camera type="file" accept="image/*" capture="environment" />
-      <label class="button button--secondary" for="upload-photo">${t("photo.upload")}</label>
-      <input class="visually-hidden" id="upload-photo" data-upload type="file" accept="image/*" />
+      <div class="photo-file-control">
+        <label class="button button--primary" for="camera-photo">${t("photo.take")}</label>
+        <input class="visually-hidden" id="camera-photo" data-camera type="file" accept="image/*" capture="environment" />
+      </div>
+      <div class="photo-file-control">
+        <label class="button button--secondary" for="upload-photo">${t("photo.upload")}</label>
+        <input class="visually-hidden" id="upload-photo" data-upload type="file" accept="image/*" />
+      </div>
       <button type="button" class="button button--secondary" data-type>${t("photo.describe")}</button>
     </div>
   `;

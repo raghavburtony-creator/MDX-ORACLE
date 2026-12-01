@@ -1,13 +1,13 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first diagram is the ten core tables, the second is the implemented farm/field family (#61), and the third is still-planned work.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first three diagrams are the core, implemented farm/field (#61), and implemented report (#65) families; the remaining diagram shows still-planned work. The environmental cache (#70) is shown separately below.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and the remaining planned A21 tables.
-- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, and the report, spatial, ingestion, knowledge and environment families still to be added.
+- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and remaining planned A21 tables; the environmental cache is shown separately.
+- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, report records, and remaining planned expansion tables.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
-- **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned.
+- **Diagram:** four diagrams below; the first three represent implemented schema, while the fourth is planned. The environmental cache is a separate implemented diagram below.
 
 ## Core tables
 
@@ -26,7 +26,8 @@ erDiagram
   treatments }o--o{ substance_status : "checked against"
   residue_samples ||--o{ residue_detections : contains
   crops ||--o{ scans : "chosen in"
-  problems |o..o{ scans : "confirmed in (not enforced)"
+  problems |o--o{ scans : "chosen problem (nullable FK)"
+  problems |o--o{ scans : "photo guess (nullable FK)"
 
   sources {
     text source_id PK
@@ -112,10 +113,11 @@ erDiagram
     int scan_id PK
     timestamp created_at
     text crop_id FK
-    text chosen_problem_id
+    text chosen_problem_id FK
     text model_name
+    text photo_guess FK
     number photo_confidence
-    text water_nearby
+    text water_nearby (yes, no, not_sure)
     char demo_flag
     text data_source
   }
@@ -200,7 +202,6 @@ erDiagram
   sources ||--o{ knowledge_documents : sources
   knowledge_documents ||--o{ knowledge_chunks : contains
   ingest_batches ||--o{ ingest_issues : reports
-  localities ||--o{ env_observations : context_for
 
   districts {
     int district_id PK
@@ -232,10 +233,23 @@ erDiagram
     int batch_id FK
     text issue_type
   }
+```
+
+
+## Environmental observation cache (#70, implemented)
+
+```mermaid
+erDiagram
   env_observations {
-    int observation_id PK
-    int locality_id FK
-    text source_id FK
-    text metric
+    text locality PK
+    timestamp observed_at PK
+    text source_id PK
+    text metric PK
+    number value
+    text unit
+    text quality
+    text location_precision
   }
 ```
+
+Locality is a text label, not a spatial key (D-42). Provider coordinates are configuration only and are not stored in this table.

@@ -20,6 +20,13 @@ describe("PWA entry controls", () => {
     expect(camera?.getAttribute("capture")).toBe("environment");
     expect(upload?.accept).toBe("image/*");
     expect(upload?.hasAttribute("capture")).toBe(false);
+    expect(camera?.parentElement?.classList.contains("photo-file-control")).toBe(true);
+    expect(upload?.parentElement?.classList.contains("photo-file-control")).toBe(true);
+    // Focus must be tested while mounted: detached inputs cannot receive focus.
+    document.body.append(screen);
+    camera?.focus();
+    expect(document.activeElement).toBe(camera);
+    screen.remove();
   });
 });
 

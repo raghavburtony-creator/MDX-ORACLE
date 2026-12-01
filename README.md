@@ -33,7 +33,7 @@ More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/res
 
 ## Photo AI results
 
-Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in its training photos: **41 right first time (59%), 56 in the top 3 (81%)**. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
+Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in its training photos: **41 right first time (59%), 56 in the top 3 (81%)**. This is a small test set, not from Mauritius. The model was chosen using 59 of these 69 photos, no plant disease expert has checked their labels, and it has not been tested with farmers. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
 
 ## Repo map
 
@@ -100,7 +100,7 @@ ssh -t ubuntu@<vm-ip> 'sudo bash cropapp-src/deploy/setup.sh <vm-ip>'
 curl -I https://<vm-ip>.sslip.io   # expect 200; https://<vm-ip>.nip.io works too
 ```
 
-Built screens in `frontend/dist` are not committed: before the second command, run `ssh ubuntu@<vm-ip> mkdir -p cropapp-src/frontend` and `scp -r frontend/dist ubuntu@<vm-ip>:cropapp-src/frontend/`. The setup script keeps the backend disabled until the VM-only `DB_USER`, `DB_PASSWORD` and `DB_DSN` are filled in; the HTTPS app endpoint is not ready until then. Complete A11 steps 4 and 5, then run `sudo systemctl enable --now cropapp` on the VM. Check `/api/health` before treating the deployment as live. Logs on the VM: `journalctl -u cropapp`.
+Built screens in `frontend/dist` are not committed: before the second command, run `ssh ubuntu@<vm-ip> mkdir -p cropapp-src/frontend` and `scp -r frontend/dist ubuntu@<vm-ip>:cropapp-src/frontend/`. The setup script keeps the backend disabled until the VM-only `DB_USER`, `DB_PASSWORD` and `DB_DSN` are filled in; the HTTPS app endpoint is not ready until then. Complete A11 steps 4 and 5, then run `sudo systemctl enable --now cropapp` on the VM. Setup also runs `/opt/cropapp/bin/verify-db.sh`, which requires `/api/health` to report `database: ok` and `lindane` to return `BANNED` from the live database. Run it again after any later database/network change with `ssh ubuntu@<vm-ip> '/opt/cropapp/bin/verify-db.sh'`. Logs on the VM: `journalctl -u cropapp`.
 
 ## Setup for coding agents
 

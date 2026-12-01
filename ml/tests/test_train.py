@@ -139,3 +139,25 @@ def test_split_keeps_one_photo_in_five_for_testing_without_overlap():
     assert len(test) == 10
     assert sorted(train + test) == sorted(items)
     assert t.split(items, seed=1) == (train, test)
+
+
+def test_training_hash_manifest_covers_every_source_without_exposing_paths(tmp_path):
+    import hashlib
+
+    main = photo_files(tmp_path / "main", "tomato_healthy/001.jpg")
+    extra = photo_files(tmp_path / "extra", "tomato_early_blight/002.jpg")
+    (main / "tomato_healthy/001.jpg").write_bytes(b"main training image")
+    (extra / "tomato_early_blight/002.jpg").write_bytes(b"extra training image")
+    items = [
+        (main / "tomato_healthy/001.jpg", "tomato_healthy"),
+        (extra / "tomato_early_blight/002.jpg", "tomato_early_blight"),
+    ]
+
+    manifest = t.write_training_hashes(items, tmp_path / "model")
+    content = manifest.read_text(encoding="utf-8")
+
+    assert hashlib.sha256((main / "tomato_healthy/001.jpg").read_bytes()).hexdigest() in content
+    assert hashlib.sha256((extra / "tomato_early_blight/002.jpg").read_bytes()).hexdigest() in content
+    assert "tomato_healthy" in content
+    assert "tomato_early_blight" in content
+    assert str(tmp_path) not in content

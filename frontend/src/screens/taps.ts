@@ -5,12 +5,13 @@ import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
 type DaysToHarvest = RecommendRequest["days_to_harvest"];
 type WaterNearby = RecommendRequest["water_nearby"];
 
+// Fixed English labels are intentional for the English-only 4 Dec demo (D-36 amendment).
 const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
-  { label: "0", value: 0 },
-  { label: "1–2", value: 1 },
-  { label: "3–6", value: 3 },
-  { label: "7–13", value: 7 },
-  { label: "14+", value: 14 },
+  { label: "Today", value: 0 },
+  { label: "1–2 days", value: 1 },
+  { label: "3–6 days", value: 3 },
+  { label: "7–13 days", value: 7 },
+  { label: "14 days or more", value: 14 },
 ];
 
 const WATER_CHOICES: ReadonlyArray<{ key: "taps.yes" | "taps.no" | "taps.notSure"; value: WaterNearby }> = [
@@ -50,7 +51,7 @@ export function renderTapsScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">${t("common.stepTwo")} · ${escapeHtml(problemName)}</p>
+      <p class="supporting-text" data-problem-name>${escapeHtml(problemName)}</p>
       <h2 id="taps-title" class="section-title">${t("taps.title")}</h2>
       <p class="section-intro">${t("taps.intro")}</p>
     </div>

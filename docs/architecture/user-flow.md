@@ -65,7 +65,7 @@ flowchart LR
           |
 4. THREE TAPS
    Tank:               [16 L]  [20 L]  [Other]
-   Days to harvest:    [0]  [1-2]  [3-6]  [7-13]  [14+]
+   Days to harvest:    [Today]  [1–2 days]  [3–6 days]  [7–13 days]  [14 days or more]
    Water within 16 m
    (about 20 steps)?   [Yes]  [No]  [Not sure]
           |
@@ -98,9 +98,9 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 
 ### Farmer app shell and report follow-up (D-35; target in #77–#82)
 
-Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
+The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English under the D-36 demo amendment. Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
 
-No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
 The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65; review runs through the officer API routes, with no APEX screen, D-41). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 
