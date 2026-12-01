@@ -9,8 +9,8 @@ from backend.providers.environment import EnvironmentalObservation, WeatherSnaps
 def snapshot(observed_at=None):
     now = observed_at or datetime.now(timezone.utc)
     rows = [
-        EnvironmentalObservation("Moka", now, "OPEN_METEO", "TEMPERATURE", 24.0, "°C", "OBSERVED", "LOCALITY"),
-        EnvironmentalObservation("Moka", now, "OPEN_METEO", "WIND", 5.0, "m/s", "OBSERVED", "LOCALITY"),
+        EnvironmentalObservation("Moka", now, "OPEN_METEO", "TEMPERATURE", 24.0, "°C", "OBSERVED", "LOCALITY", "LOCALITY"),
+        EnvironmentalObservation("Moka", now, "OPEN_METEO", "WIND", 5.0, "m/s", "OBSERVED", "LOCALITY", "LOCALITY"),
     ]
     return WeatherSnapshot("Moka", now, {"temperature_c": 24.0, "precipitation_mm": 1.0,
         "humidity_pct": 80.0, "wind_m_s": 5.0},
