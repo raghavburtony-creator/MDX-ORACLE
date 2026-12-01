@@ -177,3 +177,54 @@ export function renderTypingScreen(
   section.querySelector<HTMLButtonElement>("[data-back]")?.addEventListener("click", onBack);
   return section;
 }
+
+/**
+ * Step 2b, "Check your photo" (brief section 6). The farmer sees the photo before it is sent and
+ * can retake it without starting again. The object URL is revoked as soon as they choose.
+ */
+export function renderPhotoPreviewScreen(
+  file: File,
+  onUse: (file: File) => void,
+  onRetake: () => void,
+): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "screen stack";
+  section.setAttribute("aria-labelledby", "preview-title");
+  section.innerHTML = `
+    <div>
+      <p class="step-label">${t("common.stepTwo")}</p>
+      <h2 id="preview-title" class="section-title">${t("photo.previewTitle")}</h2>
+      <p class="section-intro">${t("photo.previewIntro")}</p>
+    </div>
+    <figure class="photo-preview">
+      <img data-preview alt="${escapeHtml(t("photo.previewAlt"))}" />
+      <figcaption class="supporting-text">${t("photo.previewTip")}</figcaption>
+    </figure>
+    <div class="stack">
+      <button type="button" class="button button--primary" data-use>${t("photo.use")}</button>
+      <button type="button" class="button button--secondary" data-retake>${t("photo.retake")}</button>
+    </div>
+  `;
+  const image = section.querySelector<HTMLImageElement>("[data-preview]");
+  let url: string | null = null;
+  try {
+    url = URL.createObjectURL(file);
+    if (image) image.src = url;
+  } catch {
+    // A browser without object URLs still lets the farmer send the photo.
+    image?.closest("figure")?.setAttribute("hidden", "");
+  }
+  const release = () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  };
+  section.querySelector<HTMLButtonElement>("[data-use]")?.addEventListener("click", () => {
+    release();
+    onUse(file);
+  });
+  section.querySelector<HTMLButtonElement>("[data-retake]")?.addEventListener("click", () => {
+    release();
+    onRetake();
+  });
+  return section;
+}

@@ -96,5 +96,17 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .safety-original { color: inherit; display: block; font-size: var(--font-size-small); font-style: italic; font-weight: 400; margin-block-start: var(--space-1); opacity: 1; }
 .call-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 .call-row .button { flex: 1 1 6rem; }
-.button--danger { background: var(--color-danger-border); color: var(--color-background); }
+.button--danger, .safety-banner .call-row .button--danger { background: var(--color-danger-border); color: var(--color-background); }
+.language-control { flex-basis: 11rem; }
 .button, .choice-card__label, .bottom-nav a, .bottom-nav button { overflow-wrap: anywhere; }
+
+/* Photo preview (brief section 6). */
+.photo-preview { margin: 0; }
+.photo-preview img { aspect-ratio: 4 / 3; background: var(--color-surface); border-radius: var(--radius-medium); display: block; inline-size: 100%; object-fit: contain; }
+.photo-preview figcaption { margin-block-start: var(--space-2); }
+
+/* Help topics: large tap targets, one open at a time is not enforced. */
+.help-topic { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); }
+.help-topic__summary { align-items: center; cursor: pointer; display: flex; font-weight: 800; min-block-size: var(--touch-target-min); padding: var(--space-2) var(--space-3); }
+.help-topic__body { margin: 0; padding: 0 var(--space-3) var(--space-3) calc(var(--space-3) + 1.25rem); }
+.help-topic__body li + li { margin-block-start: var(--space-2); }

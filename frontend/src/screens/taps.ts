@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n/en";
 import { escapeHtml } from "../html";
 import { t } from "../i18n";
 import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
@@ -5,13 +6,13 @@ import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
 type DaysToHarvest = RecommendRequest["days_to_harvest"];
 type WaterNearby = RecommendRequest["water_nearby"];
 
-// Fixed English labels are intentional for the English-only 4 Dec demo (D-36 amendment).
-const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
-  { label: "Today", value: 0 },
-  { label: "1–2 days", value: 1 },
-  { label: "3–6 days", value: 3 },
-  { label: "7–13 days", value: 7 },
-  { label: "14 days or more", value: 14 },
+// The labels change with the language (D-43); the values sent are always the lower ends.
+const DAYS_CHOICES: ReadonlyArray<{ label: MessageKey; value: DaysToHarvest }> = [
+  { label: "taps.daysToday", value: 0 },
+  { label: "taps.days1to2", value: 1 },
+  { label: "taps.days3to6", value: 3 },
+  { label: "taps.days7to13", value: 7 },
+  { label: "taps.days14plus", value: 14 },
 ];
 
 const WATER_CHOICES: ReadonlyArray<{ key: "taps.yes" | "taps.no" | "taps.notSure"; value: WaterNearby }> = [
@@ -142,7 +143,7 @@ export function renderTapsScreen(
 
   const daysContainer = section.querySelector<HTMLElement>("[data-days-choices]");
   for (const choice of DAYS_CHOICES) {
-    const button = choiceButton(choice.label, `days-${choice.value}`);
+    const button = choiceButton(t(choice.label), `days-${choice.value}`);
     button.addEventListener("click", () => {
       if (daysContainer) selectButton(daysContainer, button);
       daysToHarvest = choice.value;

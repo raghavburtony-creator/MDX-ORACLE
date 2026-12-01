@@ -64,4 +64,29 @@ describe("farmer report form (#72)", () => {
     const secondKey = submitted[1]?.idempotency_key ?? "";
     expect(secondKey).toBe(firstKey);
   });
+
+  it("offline: keeps the words on this phone and never says the report was sent", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const submit = vi.fn();
+    const local = { save: vi.fn(async () => undefined), clear: vi.fn(async () => undefined) };
+    const element = renderReportScreen("Early blight", submit, vi.fn(), vi.fn(), local);
+    const { form } = fillForm(element);
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(element.querySelector<HTMLElement>("[data-saved-local]")?.hidden).toBe(false));
+    expect(submit).not.toHaveBeenCalled();
+    expect(local.save).toHaveBeenCalledWith("Brown spots on the lower leaves.", "Moka");
+    expect(element.textContent).toContain("You are offline. Your report was not sent.");
+    expect(element.querySelector("[data-report-sent]")).toBeNull();
+    online.mockRestore();
+  });
+
+  it("clears the local copy once the server confirms the report", async () => {
+    const local = { save: vi.fn(async () => undefined), clear: vi.fn(async () => undefined) };
+    const submit = vi.fn(async () => ({ report_id: 1, ref: "R-1", status: "NEW", message: "" }));
+    const element = renderReportScreen("Early blight", submit as never, vi.fn(), vi.fn(), local);
+    const { form } = fillForm(element);
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(element.querySelector("[data-report-sent]")).not.toBeNull());
+    expect(local.clear).toHaveBeenCalledOnce();
+  });
 });

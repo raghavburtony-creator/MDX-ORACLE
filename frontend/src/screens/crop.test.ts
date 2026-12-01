@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderCropScreen, renderPhotoScreen } from "./crop";
+import { renderCropScreen, renderPhotoPreviewScreen, renderPhotoScreen } from "./crop";
 
 describe("PWA entry controls", () => {
   it("shows the install hint only when install controls are supplied", () => {
@@ -52,5 +52,23 @@ describe("Crops without checked data", () => {
     }
     expect(byName("Tomato")?.disabled).toBe(false);
     expect(screen.textContent).not.toContain("Coming soon");
+  });
+});
+
+describe("Check your photo (brief section 6)", () => {
+  it("shows the photo and lets the farmer retake or use it", () => {
+    const create = vi.fn(() => "blob:leaf");
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    const file = new File(["leaf"], "leaf.jpg", { type: "image/jpeg" });
+    const onUse = vi.fn();
+    const onRetake = vi.fn();
+    const screen = renderPhotoPreviewScreen(file, onUse, onRetake);
+    expect(screen.querySelector<HTMLImageElement>("[data-preview]")?.getAttribute("src")).toBe("blob:leaf");
+    screen.querySelector<HTMLButtonElement>("[data-use]")?.click();
+    expect(onUse).toHaveBeenCalledWith(file);
+    expect(revoke).toHaveBeenCalledWith("blob:leaf");
+    renderPhotoPreviewScreen(file, onUse, onRetake).querySelector<HTMLButtonElement>("[data-retake]")?.click();
+    expect(onRetake).toHaveBeenCalledOnce();
   });
 });
