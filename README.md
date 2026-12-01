@@ -33,7 +33,7 @@ More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/res
 
 ## Photo AI results
 
-Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in its training photos: **41 right first time (59%), 56 in the top 3 (81%)**. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
+Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in its training photos: **41 right first time (59%), 56 in the top 3 (81%)**. This is a small test set, not from Mauritius. The model was chosen using 59 of these 69 photos, no plant disease expert has checked their labels, and it has not been tested with farmers. The API returns an explicit confidence/margin state and ranked suggestions. Held-out evaluation and the known non-leaf detection limitation are documented in [ml/README.md](ml/README.md).
 
 ## Repo map
 
