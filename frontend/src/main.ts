@@ -27,9 +27,11 @@ import { createRouter, subPathFromHash, type TabRoute } from "./app/router";
 import { anyUpdate, markSeen } from "./app/seen-reports";
 import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
+import { renderReportScreen } from "./screens/report";
 import { getFarmerKey } from "./storage/farmer-key";
 import type {
   CropId,
+  DiagnosisState,
   ProblemRecord,
   RecommendReply,
   SaveScanRequest,
@@ -63,6 +65,8 @@ let offlineRetry: (() => void) | null = null;
 let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_nearby"> & {
   saved: boolean;
 }) | null = null;
+let reportAiCandidate: string | null = null;
+let reportAiConfidence: number | null = null;
 
 function savePendingScan(chosenProblemId: string | null): void {
   if (!crop || !pendingScan || pendingScan.saved) return;
@@ -199,6 +203,8 @@ function showHelp(): void {
 
 function showCrop(): void {
   pendingScan = null;
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   requests.invalidate();
   if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCrop);
   const install = isInstalled()
@@ -233,6 +239,8 @@ function showProblemType(): void {
 
 function showPhoto(): void {
   pendingScan = null;
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
 }
 
@@ -251,8 +259,12 @@ async function analysePhoto(file: File): Promise<void> {
       saved: false,
     };
     const suggestions = photoSuggestions(reply.suggestions);
+    if (reply.state === "UNSUPPORTED") {
+      showConfirmation(suggestions, "photo", isDemoReply(reply), reply.state);
+      return;
+    }
     if (suggestions.length === 0) return showTyping();
-    showConfirmation(suggestions, "photo", isDemoReply(reply));
+    showConfirmation(suggestions, "photo", isDemoReply(reply), reply.state);
   } catch (error) {
     if (requests.isCurrent(ticket)) showError(error, showPhoto);
   }
@@ -280,6 +292,7 @@ function showConfirmation(
   suggestions: Suggestion[],
   origin: SuggestionOrigin,
   demo = false,
+  diagnosisState?: DiagnosisState,
 ): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
@@ -297,7 +310,7 @@ function showConfirmation(
     },
     onRetryPhoto: showPhoto,
     onType: showTyping,
-  }, demo));
+  }, demo, diagnosisState));
 }
 
 function showTapList(): void {
@@ -317,6 +330,8 @@ function showTapList(): void {
 }
 
 function showHandoffFromProblem(problem: ProblemRecord): void {
+  reportAiCandidate = null;
+  reportAiConfidence = null;
   showHandoff({
     problemId: problem.id,
     name: problem.name,
@@ -326,6 +341,8 @@ function showHandoffFromProblem(problem: ProblemRecord): void {
 }
 
 function showHandoff(suggestion: Suggestion): void {
+  reportAiCandidate = lastOrigin === "photo" ? pendingScan?.photo_guess ?? null : null;
+  reportAiConfidence = reportAiCandidate ? pendingScan?.photo_confidence ?? null : null;
   const problem = problemById(suggestion.problemId);
   if (!problem) {
     showContact();
@@ -360,7 +377,32 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
 }
 
 function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
-  show(() => renderResultScreen(problem, reply, answers, showCrop));
+  show(() => renderResultScreen(
+    problem, reply, answers, showCrop,
+    () => showReportSubmission(problem, () => showResult(problem, reply, answers)),
+  ));
+}
+
+function showReportSubmission(problem: ProblemRecord, onBack: () => void): void {
+  if (!crop) return showCrop();
+  const reportCrop = crop;
+  show(() => renderReportScreen(
+    problem.name,
+    (form) => reports.submit({
+      crop: reportCrop,
+      problem_id: problem.id,
+      description: form.description,
+      farmer_confirmed: true,
+      photo: form.photo,
+      ai_candidate: reportAiCandidate,
+      ai_confidence: reportAiConfidence,
+      locality: form.locality,
+      location_precision: form.locality ? "LOCALITY" : "UNKNOWN",
+      idempotency_key: form.idempotency_key,
+    }),
+    onBack,
+    () => router?.navigate("my-reports"),
+  ));
 }
 
 async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
@@ -377,7 +419,12 @@ async function requestAdviceOnly(problem: ProblemRecord): Promise<void> {
 }
 
 function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = null): void {
-  show(() => renderAdviceScreen(problem, databaseAdvice, showCrop));
+  show(() => renderAdviceScreen(
+    problem, databaseAdvice, showCrop,
+    problem.kind === "healthy"
+      ? undefined
+      : () => showReportSubmission(problem, () => showAdviceOnly(problem, databaseAdvice)),
+  ));
 }
 
 function showContact(): void {
