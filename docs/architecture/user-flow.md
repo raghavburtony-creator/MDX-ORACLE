@@ -27,7 +27,9 @@ flowchart LR
 
 ```
 1. CHOOSE CROP
-   [Tomato]    [Chilli]    [Cabbage]
+   [Tomato]    [Chilli]        [Cabbage]
+      |        Coming soon     Coming soon
+      +-----------------------+
                               |
 2. WHAT DO YOU SEE?           |
           +-------------------+-------------------+
@@ -84,7 +86,7 @@ ALSO IN THE APP
    My Reports: own reports, status timeline, reply only for NEEDS_INFO
    Farmer:   Check my product --> Banned / Phasing out / Restricted /
                                   Recommended / Unknown
-   Officer:  APEX dashboard ----> Ministry residue test results
+   Anyone:   Public APEX page ----> Ministry residue test results
 
 WHO BUILDS WHAT (roles in roles.md, A16)
    Screens     what the farmer sees in steps 1 to 6
@@ -148,7 +150,7 @@ Issue #60 adds the model/API states and held-out evaluation. Issue #72 updates t
 
 **Treatments applied differently:** mixed pairs show both amounts; drench shows amount per litre and per tank; dry bait shows FAREI's instruction without a calculation; weedkillers are left out.
 
-**Also:** "Check my product" (type a name, see Banned, Phasing out, Restricted, Recommended or Unknown) and the officer dashboard.
+**Also:** "Check my product" (type a name, see Banned, Phasing out, Restricted, Recommended or Unknown) and the public residue dashboard.
 
 **Not in the prototype:** see "Not building now" at the top.
 

@@ -1,17 +1,19 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29 and D-36: the prototype and expanded platform boundary.
-- **In plain words:** The 4 December prototype stays bounded, while the wider platform adds sourced geography, farm/field context and governed monitoring.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40: the prototype and expanded platform boundary.
+- **In plain words:** The 4 December prototype stays bounded and supports tomato only, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
 ```mermaid
 flowchart LR
   D["D-01 to D-06"] --> A1["A1 what we build"]
   D --> A3["A3 flow"]
+  T["D-40 tomato only"] --> A1
+  T --> A3
 ```
 
 ### D-01 What we build, and what we don't
@@ -20,11 +22,11 @@ flowchart LR
 
 ### D-02 Prototype crops: tomato, chilli and cabbage
 
-**Status:** Accepted, 28 Nov 2026. Build tomato end to end first. A crop shows "Coming soon" only if its data isn't checked in time. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
+**Status:** Accepted, 28 Nov 2026. Superseded by D-40, 30 Nov 2026. Build tomato end to end first. A crop shows "Coming soon" only if its data isn't checked in time. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).
 
 ### D-03 No crop age question
 
-**Status:** Accepted, 28 Nov 2026. Tomato late blight uses FAREI's "en cas d'attaque déclarée" products (p.436); chilli anthracnose gets FAREI's advice and "Contact FAREI" (p.372). Detail: [A1](../architecture/overview.md#a1-what-we-are-building).
+**Status:** Accepted, 28 Nov 2026. Amended by D-40: the chilli part does not apply to the 4 December prototype. Tomato late blight uses FAREI's "en cas d'attaque déclarée" products (p.436); chilli anthracnose gets FAREI's advice and "Contact FAREI" (p.372). Detail: [A1](../architecture/overview.md#a1-what-we-are-building).
 
 ### D-04 No Spatial or GPS: the app asks about water
 
@@ -54,3 +56,7 @@ flowchart LR
 ### D-36 English and French app-shell wording
 
 **Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06 only for the farmer app's shared interface shell: provide English and French navigation, headings, buttons and neutral interface labels, with the choice saved on the device. Kreol remains outside the prototype. First-pass French strings are explicitly marked TO REVIEW and are not approved agricultural guidance. FAREI instructions, pesticide advice, water-distance wording, emergency guidance and other safety-critical text stay in English until a fluent reviewer checks the terminology against the source. Entries set to `null` in the French dictionary fall back to English; non-null French interface strings are draft wording, marked TO REVIEW in the source file, and must not be described as approved until a fluent reviewer confirms them. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
+
+### D-40 The prototype supports tomato only
+
+**Status:** Decided, 30 Nov 2026 (team). Supersedes D-02; amends D-03. The 4 December prototype supports tomato only. Chilli and cabbage stay on the crop screen as "Coming soon" and can't be chosen. The chilli part of D-03 does not apply to the prototype. Don't hard-code tomato. Detail: [A1.1](../architecture/overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec).

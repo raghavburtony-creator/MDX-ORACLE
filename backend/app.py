@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend import db, mocks
 from backend.config import RateLimiter, get_settings
-from backend.routes import farmer, farms
+from backend.routes import farmer, farms, reports
 from ml.diagnose import API_PHOTO_FORMATS, CROPS, MODEL_DIR, diagnose, load_photo
 from ml.leaf_gate import LeafGateUnavailableError, classify_leaf, validate_leaf_gate_model
 
@@ -127,8 +127,8 @@ def rate_limit_client_ip(request: Request) -> str:
 
 @app.middleware("http")
 async def limit_photo_requests(request: Request, call_next):
-    """Protect the photo route and the scan write from repeated requests by client IP."""
-    if request.method == "POST" and request.url.path in ("/api/diagnose", "/api/scans"):
+    """Protect photo, scan and farmer-report uploads from repeated requests by client IP."""
+    if request.method == "POST" and request.url.path in ("/api/diagnose", "/api/scans", "/api/farmer-reports"):
         # Per-route key, so scans don't eat the photo allowance.
         client_ip = rate_limit_client_ip(request)
         if not request.app.state.rate_limiter.allow(f"{request.url.path}:{client_ip}"):
@@ -353,6 +353,7 @@ def health(http: Request):
 
 app.include_router(farmer.router)  # POST /api/farmer/session
 app.include_router(farms.router)  # owner-scoped farms, fields and read-only field history
+app.include_router(reports.router)  # farmer evidence and officer review (Issue #65)
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)

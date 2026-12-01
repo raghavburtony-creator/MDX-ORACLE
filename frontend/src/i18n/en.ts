@@ -27,7 +27,7 @@ export const en = {
   "help.placeholder": "Verified crop information and support details will appear here.",
   "network.online": "You are online",
   "network.offline": "You are offline",
-  "footer.officer": "For officers: residue results",
+  "footer.officer": "Pesticide test results",
   "common.back": "Back",
   "common.stepOne": "Step 1",
   "common.stepTwo": "Step 2",

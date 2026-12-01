@@ -5,7 +5,7 @@
 **At a glance**
 
 - **What it is:** Deployment diagram on OCI.
-- **In plain words:** The VM holds the protected `.env`, runs FastAPI behind Caddy, and reaches `cropdb` over allow-listed TCPS without a wallet; the photo bucket and APEX remain separate.
+- **In plain words:** The VM holds the protected `.env`, runs FastAPI behind Caddy, and reaches `cropdb` over allow-listed TCPS without a wallet; the private photo bucket, the governed Autonomous AI Database and the APEX pages (public residue page, signed-in officer app) are separate.
 - **Related files:** [deployment.md (A11)](../architecture/deployment.md) · [security.md (A12)](../architecture/security.md)
 - **Diagram:** this page is the diagram (below).
 
@@ -22,7 +22,7 @@ flowchart LR
   gh[(GitHub repo)]
   phone["Farmer phone<br/>installed TypeScript PWA"]
   phone -->|"HTTPS app shell and live /api only, vm-ip.sslip.io or vm-ip.nip.io"| vm
-  vm -->|TLS without wallet; VM IP allow-listed (/32)| db
+  vm -->|"TLS without wallet; VM IP allow-listed (/32)"| db
   vm -.->|instance principal| bucket
   db --> views["Approved v_* views"]
   analytics_ro["analytics_ro: SELECT only"] --> views

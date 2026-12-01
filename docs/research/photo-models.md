@@ -47,6 +47,6 @@ Used to train and **test** the photo model, so we can show judges a real accurac
 **Similar projects** (for the "what makes it unique" answer)
 - Apps like Plantix and [Agrio](https://apps.apple.com/gb/app/agrio/id1239193220) already diagnose from photos.
 - Student projects combine detection with AI advice, e.g. [FarmTalk](https://guruvasanth-sureshkumar.github.io/CSCI5541F24-NLP-Nexus.io) (YOLOv8 + RAG) and a [Hugging Face demo](https://huggingface.co/spaces/Vidhi35/Smart-Pest-Disease-Detection-for-Crops/blob/main/app.py) where an LLM suggests remedies.
-- **Our difference:** doses from Mauritius's official FAREI guide, not invented by AI; a banned-product check under Mauritian law; a sprayer-tank calculation; a water warning; and an officer dashboard on Oracle.
+- **Our difference:** doses from Mauritius's official FAREI guide, not invented by AI; a banned-product check under Mauritian law; a sprayer-tank calculation; a water warning; and a public residue dashboard on Oracle.
 
 **Vector Search:** each row has a short symptom description (e.g. "brown rings on lower tomato leaves"). The farmer's **typed** symptoms are matched against these, and the query only returns rows for the selected crop. (The photo model names the problem itself.)

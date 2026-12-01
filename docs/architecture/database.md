@@ -53,7 +53,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **`model_name`:** which photo model actually produced the suggestions, because the model may be replaced. The value is the ONNX file name or the ready-made model identifier plus its fixed revision.
 - **Saved scans (Q-08):** after a photo result, the app writes exactly one row when the farmer chooses "This one", "None of these" or "Not sure". The first records the chosen problem; the latter two leave `chosen_problem_id` null. The backend sets `demo_flag = 'Y'`, leaves `photo_object_name` null and never sends photo bytes to the insert. Saving is best-effort; a database failure does not interrupt the farmer's flow.
 
-**Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and `location_precision` are not built yet (#62). A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
+**Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and sourced geometry are not built yet (#62); fields and reports currently carry locality text with `LOCALITY` or `UNKNOWN` precision. A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
 
 ### Farm and field model (Issue #61, A21.2)
 
@@ -72,6 +72,17 @@ The additive migration `db/07_farm.sql` creates the farm-history family. `farms.
 | `harvests` | harvest_id, cycle_id, harvested_at, quantity, unit | FK to crop_cycles |
 
 Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
+
+### Farmer reports and review (Issue #65)
+
+The additive `db/08_reports.sql` migration creates `farmer_reports` and `report_reviews`, plus the `review_pkg` transition guard. A report stores the SHA-256 farmer owner hash, crop, farmer-confirmed problem, optional AI candidate/confidence, description, opaque private photo object name/content type, locality and precision, submission timestamp, status, data source and demo flag. It does not store photo bytes, the device key, or exact coordinates. The report photo is stored by the backend's `PhotoStorage` interface: local disk in development and private OCI Object Storage in production.
+
+| Table | Key columns | Relationship / privacy |
+|---|---|---|
+| `farmer_reports` | report_id, owner_hash, crop_id, problem_id, ai_candidate, ai_confidence, farmer_confirmed, description, photo_object_name, photo_content_type, locality, location_precision, submitted_at, status, data_source, demo_flag | crop/problem FKs; owner hash comes from signed FARMER token; photo object name is private |
+| `report_reviews` | review_id, report_id, reviewer_id, reviewer_role, reviewed_at, previous_status, decision, notes | FK to report; immutable review history with actor, time, decision and notes |
+
+Status values are `NEW`, `UNDER_REVIEW`, `NEEDS_INFO`, `VERIFIED`, `REJECTED` and `RESOLVED`. Only `review_pkg.review_report` may change a status. It locks the report row, checks the transition, inserts the review history row and updates the report in one transaction. The package rejects NEW → RESOLVED with ORA-20002. `db/check_reports.sql` tests the refused and allowed transition and rolls back its fixture. Run `08_reports.sql` after the #58 provenance and core schema migrations; see [db/README.md](../../db/README.md#farmer-reports-65).
 
 ### Platform expansion schema families (details in [A21](expansion.md))
 

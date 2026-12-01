@@ -6,14 +6,14 @@ A crop and pesticide decision-support app for the Island Innovation Challenge 20
 
 ## How it works
 
-1. **Choose a crop:** tomato, chilli or cabbage.
+1. **Choose a crop:** tomato. Chilli and cabbage are shown as "Coming soon" and can't be chosen yet.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
 3. **Confirm:** pick one of up to 3 possible suggestions. The API returns SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED; #72 owns the farmer-facing wording.
 4. **Three taps:** tank size, days to harvest, water within 16 m.
 5. **Safety checks in the database:** banned and phased-out products are hidden, with the reason; products needing a longer wait before harvest are hidden; near water, natural products come first.
 6. **Result:** FAREI's treatment, the amount per tank, the waiting times, safety steps and the FAREI page number.
 
-Also: **Check my product** (banned, phasing out, restricted, recommended or unknown) and the **officer dashboard** in APEX. The full flow: [user-flow.md](docs/architecture/user-flow.md) (A3) and [the diagram](docs/uml/08-activity-farmer-flow.md).
+Also: **Check my product** (banned, phasing out, restricted, recommended or unknown) and the public **residue dashboard** in APEX. The full flow: [user-flow.md](docs/architecture/user-flow.md) (A3) and [the diagram](docs/uml/08-activity-farmer-flow.md).
 
 **Planned farmer-app shell (D-35, #77–#82):** Home, Report, My Reports and Help. Report keeps the flow above unchanged. My Reports lets a farmer follow their own report and reply only when an officer requests more information. The prototype uses a random key on the phone rather than an account; these additions are planned work, not claims about the current build.
 
@@ -26,7 +26,7 @@ Also: **Check my product** (banned, phasing out, restricted, recommended or unkn
 | Autonomous AI Database | All data and rules | Managed, one place for the web app and the dashboard |
 | AI Vector Search with the in-database embedding model | Matches typed symptoms by meaning | No separate vector store or outside AI service |
 | PL/SQL | Legal filter and dose | Same rules for every app that uses the database |
-| APEX | Officer dashboard | Dashboard on the same data without writing a second app |
+| APEX | Public residue dashboard | Dashboard on the same data without writing a second app |
 | OCI Compute | Hosts the app and photo AI | Public link, Always Free |
 
 More: [overview.md](docs/architecture/overview.md) (A2) and [slides.md](docs/research/slides.md) (P7.1).
@@ -41,10 +41,10 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 |---|---|
 | [docs/](docs/README.md) | Specs, decision log, research and UML diagrams. Start with [docs/README.md](docs/README.md). |
 | [ml/](ml/README.md) | Photo AI: `diagnose()` returns a D-34 state and up to three ranked suggestions |
-| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato so far, not yet fully checked) |
+| [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato only, not yet fully checked) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
-| `apex/` | Read-only residue-dashboard views and APEX region queries; the live authenticated application export is still pending #21 and #67 |
+| `apex/` | Read-only residue-dashboard views and APEX region queries; the live application export is still pending #21 and #67 |
 | `deploy/` | Server setup: the setup script, the systemd service and the Caddy settings |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
@@ -57,7 +57,7 @@ Our own MobileNetV3 model, tested on 69 PlantDoc tomato photos it was not traine
 ```sh
 pip install numpy==2.5.5 pillow==13.0.0 onnxruntime==1.32.0 pytest==9.2.0
 python -m pytest ml/tests      # 36 pass, 3 skip without torch
-python ml/try_photo.py tomato  # opens a file picker; also chilli or cabbage
+python ml/try_photo.py tomato  # opens a file picker
 ```
 
 **Database:** `python -m pytest db/tests` checks the typed data and the loader. Setting up and loading the Oracle database: [db/README.md](db/README.md).
@@ -84,7 +84,7 @@ npm run test:design
 Set `VITE_API_MODE=mock` for the frontend-only mock client. Copy `env.example` to `.env`
 at the repository root before starting Vite or running the build. The optional public
 `VITE_APEX_OFFICER_URL` is read from that root file **at build time** to show the
-officer-dashboard footer link; changing it requires another `npm run build`. After the
+dashboard footer link; changing it requires another `npm run build`. After the
 build, FastAPI serves the app at `http://127.0.0.1:8000/`; installation outside localhost
 needs HTTPS.
 

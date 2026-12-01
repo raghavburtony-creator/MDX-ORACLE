@@ -17,16 +17,16 @@ sequenceDiagram
   participant D as advice_pkg
   F->>S: confirms a problem
   alt healthy
-    S-->>F: "No spray needed." (local; no API request)
+    S-->>F: "No spray needed." (local, no API request)
   else no FAREI treatment
-    S-->>F: "No FAREI treatment listed. Contact FAREI." (local; no API request)
+    S-->>F: "No FAREI treatment listed. Contact FAREI." (local, no API request)
   else virus
-    S->>B: POST /api/recommend (neutral required fields; advice lookup only)
+    S->>B: POST /api/recommend (neutral required fields, advice lookup only)
     B->>D: read problems.non_chem_advice
     D-->>B: authoritative non-chemical advice or empty
     alt advice available
       B-->>S: advice
-      S-->>F: advice only; no spray
+      S-->>F: advice only, no spray
     else request fails or advice is empty
       B-->>S: error or empty advice
       S-->>F: "Contact FAREI for non-chemical steps." + "Start again"
@@ -42,6 +42,6 @@ sequenceDiagram
     D-->>B: every treatment, hidden ones with the reason, shown ones with the amount per tank, source and verification status
     B->>B: add source, verification and label to each row
     B-->>S: allowed and hidden treatment rows
-    S-->>F: show farmer-visible choices only; never count hidden rows
+    S-->>F: show farmer-visible choices only, never count hidden rows
   end
 ```

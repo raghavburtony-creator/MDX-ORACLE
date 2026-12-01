@@ -6,7 +6,7 @@ Creates the app's tables in `cropdb`, loads the data and holds the rules (`advic
 
 - **`01_tables.sql` deletes all table data** if run again. Never re-run it on `cropdb`.
 - **Every run of `03_seed_tomato.sql` empties the symptom search.** Run `04_embeddings.sql` straight after it, or `match_symptoms` raises error -20007.
-- **The loader handles tomato only.** `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so chilli or cabbage rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
+- **The loader handles tomato only**, the prototype's one crop ([D-40](../docs/decisions/scope.md#d-40-the-prototype-supports-tomato-only)). `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so another crop's rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
 - `trade_names` and `substance_status` are **emptied and refilled** on every load. Rows typed straight into Oracle would be lost.
 - **Verification comes from the CSVs.** A row is `VERIFIED` only if a person checked it ([data/README.md](../data/README.md#source-and-verification-columns)); marking it in Oracle is lost at the next load.
 - Never write a password in a file in this repo.
@@ -24,6 +24,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
+| 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
@@ -38,6 +39,10 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 13 | `check_rebuild.sql` | `CROPAPP` | Last (it counts the data loaded by steps 4 and 11). Row counts only, nothing is changed. Every PASS/FAIL line should say PASS (9); `scans` is information |
 
 On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-30-november-2026-18)): 12 of 12 in step 5, 47 of 47 in step 7, 18 of 20 in step 10, 19 of 19 in step 12a and 9 of 9 in step 13. Steps 3 (18 of 18) and 12 (9 of 9) were last run after the [#58 upgrade](#upgrade-of-cropdb-30-november-2026-58) and not repeated. Passing checks mean the data loaded and the rules work, **not** that every typed value is correct.
+
+## Farmer reports (#65)
+
+Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect 2 PASS lines. The script was not run against `cropdb` for this PR; record the dated output here after running it. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.
 
 ## Upgrading a database made before #58
 
@@ -300,7 +305,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data and the APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+The APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Rebuilding in a new database (issue #45)
 
@@ -332,7 +337,7 @@ Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables
 - **Extra database users.** `cropdb` also has a team member's own database user, which no script creates.
 - **Network access.** The access list and the mTLS setting are set in the Oracle console. `cropdb` has an access list: on 30 November it refused a teammate whose public address had changed ("403 IP Address Rejected") until the new address was added.
 - **Passwords and connection settings.** Choose new passwords and update `.env` wherever the backend runs.
-- **An APEX app.** No deployable application export is checked in yet. The first residue-dashboard views and region queries are in [apex/](../apex/README.md); create the authenticated application in the APEX workspace and export it there after #67 provisions the read-only parsing schema and view grants.
+- **An APEX app.** No deployable application export is checked in yet. The first residue-dashboard views and region queries are in [apex/](../apex/README.md); create the public one-page application (D-39) in the APEX workspace and export it there after #67 provisions the read-only parsing schema and view grants.
 
 ### Rebuild test (30 November 2026)
 
