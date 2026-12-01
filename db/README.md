@@ -25,7 +25,6 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables, #58 provenance upgrade and #61 farm migration: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Run `check_reports.sql` only after step 5, when the required tomato seed rows exist |
-| 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
@@ -43,11 +42,11 @@ On our `cropdb` (30 November, after the [#18 reload](#reload-of-both-databases-3
 
 ## Farmer reports (#65)
 
-Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. Run `check_reports.sql` and expect 2 PASS lines. The script was not run against `cropdb` for this PR; record the dated output here after running it. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.
+Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. The migration is safe to run again.
 
-## Farmer reports
+Only after step 5 (`check_seed.sql`), run `check_reports.sql` as `CROPAPP`; it inserts a temporary tomato report and expects both PASS lines. Do not run this check before the tomato seed rows exist. The `08_reports.sql` and `check_reports.sql` scripts have **not yet been run on `cropdb` for PR #129**, so no live Oracle result is claimed. Record the actual dated output here and in the PR body after running both scripts.
 
-Run `08_reports.sql` as `CROPAPP` after the core tables, the #58 provenance upgrade and the #61 farm migration. It creates the report and review tables plus `review_pkg`; it does not create an OCI bucket or store photos in Oracle. After step 5 (`check_seed.sql`), run `check_reports.sql` and expect both PASS lines. The check inserts a temporary tomato report, so it must not run before the tomato seed rows exist. Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration. The `08_reports.sql` and `check_reports.sql` scripts still need to be run on `cropdb`; no live result is claimed here.
+Production photo storage requires a separately provisioned private OCI Object Storage bucket and the VM instance principal; no bucket is created by this migration.
 
 <a id="upgrading-a-database-made-before-58"></a>
 
