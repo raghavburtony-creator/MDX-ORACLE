@@ -63,6 +63,8 @@ describe("Home weather card", () => {
 
     expect(card.textContent).toContain("Moka");
     expect(card.textContent).toContain("24 °C");
+    expect(card.querySelector(".weather-card__current")).not.toBeNull();
+    expect(card.querySelectorAll(".weather-card__metrics > div")).toHaveLength(3);
     expect(card.textContent).toContain("78 %");
     expect(card.textContent).toContain("Weather is background information");
     expect(card.querySelectorAll(".weather-card__forecast li")).toHaveLength(3);

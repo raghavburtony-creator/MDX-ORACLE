@@ -133,3 +133,77 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .photo-guide__verdict--yes { color: var(--color-brand-text); }
 .photo-guide__verdict--no { color: var(--color-danger-text); }
 .suggestion-card__media img[hidden] { display: none; }
+
+
+/* Home refresh: a dark field-green hero, readable weather and a floating tab bar. */
+.home-hero {
+  background: var(--color-brand-text);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+  color: var(--color-background);
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4);
+}
+.home-intro { display: grid; gap: var(--space-4); }
+.home-intro__copy { min-inline-size: 0; }
+.home-intro__eyebrow { color: var(--color-status-recommended-background); margin-block-end: var(--space-2); }
+.home-intro .section-title { color: var(--color-background); font-size: clamp(1.5rem, 6vw, 2rem); }
+.home-intro .section-intro { color: var(--color-background); margin-block-start: var(--space-2); }
+.home-report-action {
+  background: var(--color-status-recommended-background);
+  color: var(--color-brand-text);
+  justify-self: stretch;
+  min-block-size: 3.5rem;
+}
+.weather-card {
+  background: transparent;
+  border: 0;
+  border-block-start: 0.0625rem solid rgb(255 255 255 / 35%);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--color-background);
+  padding: var(--space-4) 0 0;
+}
+.weather-card__header { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; }
+.weather-card__header h3 { color: var(--color-background); font-size: 1.125rem; }
+.weather-card__context {
+  background: var(--color-brand-soft);
+  border: 0;
+  color: var(--color-brand-text);
+  margin: 0;
+}
+.weather-card .weather-card__state { color: var(--color-background); margin-block-start: var(--space-3); }
+.weather-card__content { min-inline-size: 0; }
+.weather-card__current { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; margin-block-start: var(--space-3); }
+.weather-card .weather-card__location, .weather-card .weather-card__condition { color: var(--color-background); margin-block: 0; }
+.weather-card__condition { opacity: 0.9; }
+.weather-card__temperature { display: grid; gap: 0; margin: 0; text-align: end; }
+.weather-card__temperature span { color: var(--color-status-recommended-background); font-size: var(--font-size-small); }
+.weather-card__temperature strong { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.05; }
+.weather-card__metrics { border-block-start: 0.0625rem solid rgb(255 255 255 / 25%); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: var(--space-4); padding-block-start: var(--space-3); }
+.weather-card__metrics dt { color: var(--color-status-recommended-background); font-size: var(--font-size-small); }
+.weather-card__metrics dd { color: var(--color-background); font-size: 1rem; }
+.weather-card__forecast, .weather-card__content h4 { color: var(--color-background); }
+.weather-card__content h4 { margin-block: var(--space-4) 0; }
+.weather-card__forecast { padding-inline-start: var(--space-4); }
+.weather-card .weather-card__updated, .weather-card .weather-card__source { color: var(--color-status-recommended-background); }
+.weather-card__source a { color: var(--color-background); }
+.weather-card .weather-card__disclaimer { background: var(--color-brand-soft); color: var(--color-brand-text); }
+.home-context-grid { grid-template-columns: minmax(0, 1fr); }
+.home-context-card:not(.weather-card) { background: var(--color-background); border-color: var(--color-surface-disabled); border-radius: var(--radius-large); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.home-notices h3 { color: var(--color-brand-text); }
+.bottom-nav {
+  background: var(--color-brand-text);
+  border: 0;
+  border-radius: 999px;
+  bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-card);
+  inline-size: calc(100% - 1.5rem);
+  max-inline-size: calc(var(--content-max) - 2rem);
+  padding: var(--space-1);
+}
+.bottom-nav__item { border-radius: 999px; color: var(--color-background); }
+.bottom-nav__item.is-active { background: var(--color-status-recommended-background); color: var(--color-brand-text); }
+.bottom-nav__dot { border-color: var(--color-brand-text); }
