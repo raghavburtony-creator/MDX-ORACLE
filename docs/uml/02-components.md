@@ -25,10 +25,12 @@ flowchart TB
     pkg[PL/SQL advice_pkg + review_pkg]
     views["v_* + dq_* read-only views"]
     apexapp["Seven-page APEX app"]
-    analytics["Select AI / analytics_ro"]
+    analytics["Select AI (account pending)"]
+    publicpage["Public APEX residue page, runs as analytics_ro"]
   end
   obj[Private OCI Object Storage]
   browser[Authenticated officer browser]
+  visitor[Any browser, no sign-in]
   env[EnvironmentalDataProvider]
   screens -->|HTTPS| caddy --> api
   api --> photoai
@@ -39,5 +41,7 @@ flowchart TB
   pkg --> vec
   tables --> views --> apexapp
   views --> analytics
+  views -->|three Ministry views| publicpage
+  visitor -->|HTTPS| publicpage
   env --> api
 ```

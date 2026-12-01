@@ -65,7 +65,7 @@ The assistant does not answer farmers, invent facts or override the treatment en
 
 ### A21.6 Natural-language analytics
 
-Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and runs as `analytics_ro`, which can SELECT only from allow-listed views.
+Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and needs its own connecting account that can SELECT only from allow-listed views (decision pending: `analytics_ro` has no `CREATE SESSION`).
 
 Before execution, reject anything except one SELECT statement against an allowed view. Reject DML, DDL, multiple statements and non-allow-listed objects. Apply a statement timeout and a maximum of 200 returned rows. Return the SQL, rows, a plain-language explanation and drill-down keys. Natural-language input never receives write permissions or direct access to production tables.
 
