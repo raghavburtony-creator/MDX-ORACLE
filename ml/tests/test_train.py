@@ -146,6 +146,8 @@ def test_training_hash_manifest_covers_every_source_without_exposing_paths(tmp_p
 
     main = photo_files(tmp_path / "main", "tomato_healthy/001.jpg")
     extra = photo_files(tmp_path / "extra", "tomato_early_blight/002.jpg")
+    (main / "tomato_healthy/001.jpg").write_bytes(b"main training image")
+    (extra / "tomato_early_blight/002.jpg").write_bytes(b"extra training image")
     items = [
         (main / "tomato_healthy/001.jpg", "tomato_healthy"),
         (extra / "tomato_early_blight/002.jpg", "tomato_early_blight"),
