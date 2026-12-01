@@ -76,3 +76,16 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   .suggestion-card__content { padding: var(--space-4); }
   .install-hint { grid-template-columns: 1fr auto; }
 }
+
+
+/* Issue #139: keep the report header compact on narrow phones. */
+@media (max-width: 29.999rem) {
+  .page-header__copy .eyebrow,
+  .page-header__subtitle { display: none; }
+}
+
+/* The visually-hidden file input keeps keyboard focus inside its visible label group. */
+.photo-file-control:focus-within .button {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
