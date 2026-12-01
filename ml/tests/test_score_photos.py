@@ -114,6 +114,61 @@ def test_evaluation_hash_guard_accepts_distinct_images(tmp_path):
     assert e.assert_no_training_overlap(held_out, training) == 1
 
 
+def test_evaluation_aborts_when_hash_is_only_in_training_manifest(tmp_path):
+    import hashlib
+    import pytest
+
+    training = tmp_path / "train"
+    held_out = tmp_path / "test"
+    training.mkdir()
+    held_out.mkdir()
+    (training / "train.jpg").write_bytes(b"ordinary training image")
+    held_photo = held_out / "held.jpg"
+    held_photo.write_bytes(b"extra training image")
+    digest = hashlib.sha256(held_photo.read_bytes()).hexdigest()
+    manifest = tmp_path / "training_images.sha256"
+    manifest.write_text(f"{digest}  tomato_early_blight\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="also occur in training"):
+        e.assert_no_training_overlap(held_out, training, manifest)
+
+
+def test_evaluation_checks_every_explicit_training_directory(tmp_path):
+    import pytest
+
+    training = tmp_path / "train"
+    extra = tmp_path / "extra"
+    held_out = tmp_path / "test"
+    for directory in (training, extra, held_out):
+        directory.mkdir()
+    (training / "train.jpg").write_bytes(b"main training image")
+    (extra / "extra.jpg").write_bytes(b"extra training image")
+    (held_out / "test.jpg").write_bytes(b"extra training image")
+
+    with pytest.raises(ValueError, match="also occur in training"):
+        e.assert_no_training_overlap(held_out, [training, extra])
+
+
+def test_training_hash_reader_rejects_malformed_digest(tmp_path):
+    import pytest
+
+    manifest = tmp_path / "training_images.sha256"
+    manifest.write_text("not-a-sha256  tomato_healthy\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Invalid SHA-256 digest"):
+        e.read_training_hashes(manifest)
+
+
+def test_training_hash_reader_rejects_empty_manifest(tmp_path):
+    import pytest
+
+    manifest = tmp_path / "training_images.sha256"
+    manifest.write_text("# empty\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="No SHA-256 hashes"):
+        e.read_training_hashes(manifest)
+
+
 def test_ece_is_not_measured_when_there_are_no_predictions():
     assert e.expected_calibration_error([]) is None
     assert e.expected_calibration_error([
