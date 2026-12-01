@@ -214,4 +214,27 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   font-weight: 700;
   margin-block-start: var(--space-2);
   padding: var(--space-1) var(--space-3);
+/* Farmer report submission form (#72). */
+.screen form.stack label { font-weight: 700; }
+.screen form.stack input[type="file"],
+.screen form.stack input[type="text"],
+.screen form.stack textarea {
+  background: var(--color-background);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  inline-size: 100%;
+  min-block-size: var(--touch-target-min);
+  padding: var(--space-3);
+}
+.screen form.stack textarea { min-block-size: 8rem; resize: vertical; }
+.screen form.stack input[type="file"]::file-selector-button {
+  background: var(--color-brand-soft);
+  border: var(--border-width) solid var(--color-brand-text);
+  border-radius: var(--radius-small);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-weight: 700;
+  margin-inline-end: var(--space-3);
+  min-block-size: 2rem;
+  padding: var(--space-2) var(--space-3);
 }

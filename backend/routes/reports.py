@@ -31,6 +31,13 @@ LABELS_PATH = Path(__file__).resolve().parents[2] / "ml" / "models" / "labels.js
 with LABELS_PATH.open(encoding="utf-8") as labels_file:
     AI_CANDIDATES = frozenset(json.load(labels_file))
 
+# The farmer may confirm a manually selected problem that the photo model does not predict.
+# Validate that choice against the selected crop in the database; only ai_candidate is model-limited.
+PROBLEM_EXISTS = """
+    SELECT problem_id FROM problems
+     WHERE problem_id = :problem_id AND crop_id = :crop_id
+"""
+
 INSERT_REPORT = """
     INSERT INTO farmer_reports
       (owner_hash, crop_id, problem_id, ai_candidate, ai_confidence,
@@ -249,7 +256,11 @@ def submit_report(
         raise HTTPException(422, "Idempotency-Key must be 8 to 64 letters, digits or hyphens.")
     if not farmer_confirmed:
         raise HTTPException(422, "Confirm the reported problem before sending.")
-    if problem_id not in AI_CANDIDATES or not problem_id.startswith(f"{crop}_"):
+    if not problem_id.startswith(f"{crop}_"):
+        raise HTTPException(422, "Choose a known problem for the selected crop.")
+    pool = _pool(request)
+    known_problem = _query(pool, PROBLEM_EXISTS, {"problem_id": problem_id, "crop_id": crop})
+    if not known_problem:
         raise HTTPException(422, "Choose a known problem for the selected crop.")
     if ai_candidate and ai_candidate not in AI_CANDIDATES:
         raise HTTPException(422, "The AI candidate is not a known model label.")
