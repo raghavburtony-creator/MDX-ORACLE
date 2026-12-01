@@ -122,12 +122,12 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A21 | Platform expansion | [expansion.md](expansion.md#a21-platform-expansion) |
 | A21.1 | Provenance and verification | [expansion.md](expansion.md#a211-provenance-and-verification) |
 | A21.2 | Farm and field model | [expansion.md](expansion.md#a212-farm-and-field-model) |
-| A21.3 | Spatial data and location precision | [expansion.md](expansion.md#a213-spatial-data-and-location-precision) |
-| A21.4 | Knowledge corpus and Vector Search | [expansion.md](expansion.md#a214-knowledge-corpus-and-vector-search) |
-| A21.5 | Officer knowledge assistant | [expansion.md](expansion.md#a215-officer-knowledge-assistant) |
-| A21.6 | Natural-language analytics | [expansion.md](expansion.md#a216-natural-language-analytics) |
-| A21.7 | Staged data ingestion | [expansion.md](expansion.md#a217-staged-data-ingestion) |
-| A21.8 | Data quality and drill-down | [expansion.md](expansion.md#a218-data-quality-and-drill-down) |
+| A21.3 | Spatial data and location precision (not built, D-42) | [expansion.md](expansion.md#a213-spatial-data-and-location-precision) |
+| A21.4 | Knowledge corpus and Vector Search (not built, D-42) | [expansion.md](expansion.md#a214-knowledge-corpus-and-vector-search) |
+| A21.5 | Officer knowledge assistant (not built, D-42) | [expansion.md](expansion.md#a215-officer-knowledge-assistant) |
+| A21.6 | Natural-language analytics (not built, D-42) | [expansion.md](expansion.md#a216-natural-language-analytics) |
+| A21.7 | Staged data ingestion (not built, D-42) | [expansion.md](expansion.md#a217-staged-data-ingestion) |
+| A21.8 | Data quality and drill-down (not built, D-42) | [expansion.md](expansion.md#a218-data-quality-and-drill-down) |
 | A21.9 | APEX officer application (dropped, D-41) | [expansion.md](expansion.md#a219-apex-officer-application) |
 | A21.10 | Environmental data as context only | [expansion.md](expansion.md#a2110-environmental-data-as-context-only) |
 | A21.11 | Security, roles and production behaviour | [expansion.md](expansion.md#a2111-security-roles-and-production-behaviour) |

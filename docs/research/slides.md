@@ -2,6 +2,8 @@
 
 > **Part of:** [Research](README.md) · **Sections:** P7–P7.1 · **Read with:** [../organisers.md](../organisers.md) (slide structure), [evidence.md](evidence.md) (P4)
 
+> **Out of date since 1 Dec 2026:** D-41 dropped the officer app (#73) and D-42 closed #56, #62–#64, #66, #68, #69, #74, #104 and #106. Issue counts and the platform plan below are a 30 Nov snapshot; don't quote them in the pitch.
+
 **At a glance**
 
 - **What it is:** The draft description and the 5 slides (P7).

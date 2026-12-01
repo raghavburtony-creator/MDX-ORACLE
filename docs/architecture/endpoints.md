@@ -155,4 +155,4 @@ These routes require `Authorization: Bearer <FARMER token>`. The owner id is tak
 | `DELETE /api/fields/{field_id}` | — | **204** or **404** |
 | `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
 
-Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. #62 owns sourced locality geometry and the broader precision model. The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
+Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. Sourced locality geometry (#62) is not built (D-42). The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
