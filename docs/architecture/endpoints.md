@@ -74,7 +74,7 @@ server error.
 }
 ```
 
-This is the frontend contract for #70 to implement; it is not evidence that the backend route already exists.
+The #70 route must return **503** when its provider is unavailable rather than serving an old cached observation. The frontend shows “Weather unavailable” for that response. This is the frontend contract for #70 to implement; it is not evidence that the backend route already exists.
 
 | Request | Request body | Reply |
 |---|---|---|

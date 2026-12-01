@@ -36,6 +36,7 @@ function parseWeatherReply(value: unknown): WeatherReply | null {
   if (
     typeof data.location_label !== "string" ||
     typeof data.observed_at !== "string" ||
+    !Number.isFinite(Date.parse(data.observed_at)) ||
     !current ||
     !isNumberOrNull(current.temperature_c) ||
     !isNumberOrNull(current.precipitation_mm) ||
