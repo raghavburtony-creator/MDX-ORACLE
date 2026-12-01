@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLanguage } from "../i18n";
+import { language, setLanguage } from "../i18n";
 import { renderPageHeader } from "./page-header";
 
 beforeEach(() => {
@@ -8,16 +8,12 @@ beforeEach(() => {
 });
 
 describe("demo language selector", () => {
-  it("offers English only and resets a previously saved French choice", () => {
-    window.localStorage.setItem("crop-helper-language", "fr");
+  it("hides the entire language control without changing language during rendering", () => {
     setLanguage("fr");
-
     const header = renderPageHeader();
-    const select = header.querySelector<HTMLSelectElement>("[data-language]");
-
-    expect(select?.value).toBe("en");
-    expect(Array.from(select?.options ?? []).map((option) => option.value)).toEqual(["en"]);
-    expect(window.localStorage.getItem("crop-helper-language")).toBe("en");
-    expect(document.documentElement.lang).toBe("en");
+    expect(header.querySelector("[data-language]")).toBeNull();
+    expect(header.querySelector(".language-control")).toBeNull();
+    expect(language()).toBe("fr");
+    expect(window.localStorage.getItem("crop-helper-language")).toBe("fr");
   });
 });
