@@ -193,3 +193,18 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
 .weather-card__updated, .weather-card__source { color: var(--color-text-muted); font-size: var(--font-size-small); overflow-wrap: anywhere; }
 .weather-card__source a { color: var(--color-brand-text); }
 .weather-card__disclaimer { background: var(--color-info-background); border-radius: var(--radius-small); color: var(--color-info-text); font-size: var(--font-size-small); padding: var(--space-2); }
+
+
+/* Weather context label: visible and readable on narrow phone layouts. */
+.weather-card__context {
+  align-self: flex-start;
+  background: var(--color-info-background);
+  border: var(--border-width) solid var(--color-info-border);
+  border-radius: 999px;
+  color: var(--color-info-text);
+  display: inline-flex;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  margin-block-start: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+}
