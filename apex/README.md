@@ -29,6 +29,8 @@ The exact APEX region SQL is in `queries/`. Configure the first page with:
 
 ## Setup and export
 
+**Hosting target:** create the live APEX application on the primary `cropdb` database, using `analytics_ro` after its view grants are in place. `cropdbscratch` is a scratch/spare validation database, not the live dashboard host; its test workspace is not a production deployment. It shares the same OCI account as `cropdb`, so it is not the separate backup account in D-20.
+
 1. In Database Actions, run `00_dashboard_views.sql` as `CROPAPP`.
 2. Run `check_dashboard_views.sql` as `CROPAPP`. Every parity query must return **no rows**. Separately run `db/check_residue.sql`; its expected sample-level counts are the source baseline.
 3. Complete #67's `analytics_ro` user, role authorization and allow-list grants for the three Ministry views. Do not grant APEX or reporting users direct write access to `CROPAPP` tables. The account's scripts and their run order: [db/README.md](../db/README.md#read-only-dashboard-account-67).
