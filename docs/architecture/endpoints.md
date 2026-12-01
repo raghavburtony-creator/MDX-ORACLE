@@ -6,7 +6,7 @@
 
 - **What it is:** The core farmer requests, farmer session, health check and two root PWA files (A8).
 - **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone swaps its random key for a farmer token. Farmers can submit a confirmed report with a validated photo; officers can view the queue, retrieve a photo through an authenticated route and review status through `review_pkg` (#65). One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 11](../uml/README.md)
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 13](../uml/README.md)
 
 ```mermaid
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
   Y --> P["advice_pkg"]
   R --> P
   C --> P
-  K["Phone key"] --> F["POST /api/farmer/session"]
+  K["Phone key in IndexedDB"] --> F["POST /api/farmer/session"]
   F --> TK["FARMER token"]
   TK --> RP["POST /api/farmer-reports"]
   OFF["Officer token"] --> OQ["GET /api/officer/farmer-reports"]
@@ -99,7 +99,7 @@ The #70 route must return **503** when its provider is unavailable or its observ
 
 **Scan persistence** ([Q-08](../decisions/rules.md#q-08-when-a-scan-is-saved), `backend/db.py`): the frontend calls `POST /api/scans` only after the farmer chooses "This one", "None of these" or "Not sure". The first stores the selected `chosen_problem_id`; the latter two send it as null. The model name, top photo guess and confidence describe the diagnosis. `demo_flag` is set to `Y` by the backend, and `photo_object_name` is omitted so no photo is retained. The request is best-effort: no database gives `{"saved": false, "mock": true}`; any insert or connection failure is safely logged and returns `{"saved": false, "mock": false}` with HTTP 200, so the farmer can continue. The save runs once per scan and does not delay or gate the advice flow.
 
-**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) part 1; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
+**Farmer session and token** ([#77](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/77) parts 1 and 3; `backend/auth.py`, `backend/routes/farmer.py`). No accounts: the phone holds a random key and swaps it for a token ([A12](security.md)).
 
 | Request | Request body | Reply |
 |---|---|---|
@@ -109,6 +109,7 @@ The #70 route must return **503** when its provider is unavailable or its observ
 - A badly formed key or body returns **422** with a fixed message that never repeats what was sent. A body that can't be decoded as text returns **400**, which doesn't repeat it either.
 - **503** `{"detail": "Farmer sign-in is not set up on this server."}`: `TOKEN_SIGNING_KEY` is missing or shorter than 32 characters. The session route, and a farmer route that receives a bearer token, answer this; the other requests keep working.
 - The session route needs no database and its reply has no `mock` flag.
+- The phone makes the key on first open and `frontend/src/farmer-session.ts` sends the key and the token ([uml/13](../uml/13-sequence-farmer-session.md)).
 - **Farmer report submission (#65):** `POST /api/farmer-reports` requires a FARMER token and a farmer-confirmed problem. The multipart photo is revalidated as JPEG, PNG or WebP up to 8 MB, then stored through the private storage interface; only its opaque object name and content type are kept in Oracle. The report starts as `NEW` and the reply says `Awaiting verification`. Location precision is `LOCALITY` or `UNKNOWN`; no GPS coordinates are accepted. The route stores the token's owner hash and never accepts an owner id from the client.
 
 **Officer review (#65):** the queue and photo route require OFFICER, DATA_REVIEWER or ADMIN. The queue omits owner hashes and object names. Review decisions call `review_pkg`; invalid transitions return 409 and missing reports return 404. The package writes reviewer id, role, timestamp, previous status, decision and notes in `report_reviews`. Allowed transitions: NEW → UNDER_REVIEW / NEEDS_INFO / VERIFIED / REJECTED; UNDER_REVIEW → NEEDS_INFO / VERIFIED / REJECTED; NEEDS_INFO → UNDER_REVIEW / VERIFIED / REJECTED (NEEDS_INFO → NEEDS_INFO is refused: an officer sets UNDER_REVIEW before asking again); VERIFIED → RESOLVED. REJECTED and RESOLVED are terminal. `RESOLVED` cannot be applied directly to NEW.

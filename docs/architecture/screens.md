@@ -65,7 +65,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
 
-**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
+**Farmer identity (planned under #77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the owner hash and owner filtering are planned.
 
 **Only #65 report statuses are used.** Display the status as text (not colour alone):
 
@@ -85,6 +85,8 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 **Web push (not built for the prototype, #80 part 3).** Push alerts would need a push service, server keys and a stored subscription per phone, which is more than the prototype needs: the tab dot above covers "something changed" while the app is open. If it is added later it must be opt-in, explain why before asking, and show one generic line such as "You have an update on a report". **A lock-screen notification never carries report text, the reference, the crop, or an officer's note.** The farmer opens the app to read anything.
 
 The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
+
+**Local report drafts (#81, Part 1):** the IndexedDB storage layer now supports saving the report's text, crop, locality choice, current step, creation time and stable submission ID. The report screens are not wired to it yet; that integration, reload restoration in the live flow, the farmer-confirmed send queue and online/offline notice belong to Part 2.
 
 **Offline:** the installed app shell opens to **“No signal. Advice needs the internet so it is always up to date.”** with a Try again button. Losing the network replaces any visible result, and the service worker never handles or stores `/api/*` responses. The shell, styles, scripts and icons may be cached; agricultural advice may not.
 

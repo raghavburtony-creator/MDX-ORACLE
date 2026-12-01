@@ -27,6 +27,7 @@ import { createRouter, subPathFromHash, type TabRoute } from "./app/router";
 import { anyUpdate, markSeen } from "./app/seen-reports";
 import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
+import { getFarmerKey } from "./storage/farmer-key";
 import type {
   CropId,
   ProblemRecord,
@@ -449,6 +450,9 @@ function onRouteChange(route: TabRoute): void {
 renderHeader();
 renderOfficerLink();
 initializePwa();
+// The farmer key is made on first open (#77). A phone that can't store it can still use the
+// rest of the app, and a farmer request tries again and reports the failure.
+void getFarmerKey().catch(() => undefined);
 router = createRouter(onRouteChange);
 
 window.addEventListener("language-change", () => {

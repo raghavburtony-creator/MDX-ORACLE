@@ -88,6 +88,7 @@ flowchart LR
 | [uml/10-sequence-save-scan.md](uml/10-sequence-save-scan.md) | — | Sequence: best-effort scan persistence after the farmer's choice. |
 | [uml/11-sequence-report-review.md](uml/11-sequence-report-review.md) | — | Sequence: farmer report submission and officer review. |
 | [uml/12-sequence-my-reports.md](uml/12-sequence-my-reports.md) | — | Sequence: the farmer's list, detail with timeline and reply (#78). |
+| [uml/13-sequence-farmer-session.md](uml/13-sequence-farmer-session.md) | — | Sequence: the farmer key and token. |
 
 ## Event and background
 
