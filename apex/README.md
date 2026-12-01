@@ -6,7 +6,7 @@
 
 ## Security boundary
 
-Under **D-39** the one-page residue dashboard is public: no sign-in and no authorization scheme. It shows Ministry residue results only. Do not add the DEMO DATA region (`v_apex_demo_reports`) to the public page. **D-31** still applies to the seven-page officer app (#73) and the officer-only API routes.
+Under **D-39** the one-page residue dashboard is public: no sign-in and no authorization scheme. It shows Ministry residue results only. Do not add the DEMO DATA region (`v_apex_demo_reports`) to the public page. It is the only dashboard (**D-41**); the seven-page officer app (#73) is dropped. **D-31** still applies to the officer-only API routes.
 
 The APEX parsing schema must be a read-only account, not `CROPAPP`. `CROPAPP` owns the prototype tables and has write privileges. Issue #67 owns the `analytics_ro` account, officer authorization and its explicit SELECT allow-list. Before importing/deploying this application, add the three Ministry `v_apex_*` views (monthly, pesticides by crop, locality) from this folder to #67's allow-list and use `analytics_ro` as the APEX parsing schema. Until #67 provides that configuration, keep the app private; do not make it public before then.
 

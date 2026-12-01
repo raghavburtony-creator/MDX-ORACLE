@@ -83,19 +83,9 @@ Every summary count must equal the matching records available for drill-down. Ma
 
 ### A21.9 APEX officer application
 
-The expanded APEX application has seven pages:
+**Dropped by [D-41](../decisions/scope.md#d-41-one-dashboard-the-public-residue-page), 1 Dec 2026.** The project has one dashboard: the public residue page (A10, D-39). The seven-page officer app (National Overview, Monitoring Explorer, Geographic Monitor, Farmer Reports and review, Knowledge Centre, Data Quality, Source Registry) is not built; issue #73 is closed as not planned.
 
-1. **National Overview** — national indicators and links to the records behind every metric.
-2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
-3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
-4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
-5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
-6. **Data Quality** — governed metrics with record-level drill-down.
-7. **Source Registry** — source title, publisher, document/version, dates and verification status.
-
-The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
-
-Every metric links to an Interactive Report filtered to the records it counts. Label demo rows visibly. Map locality aggregates only; never expose a farmer's exact location or identity on the map. Pages read from governed `v_*` and `dq_*` views and use `review_pkg` for permitted review transitions; do not reproduce database logic in APEX.
+The report workflow still uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted (D-31). Those officer routes have no APEX screen.
 
 ### A21.10 Environmental data as context only
 

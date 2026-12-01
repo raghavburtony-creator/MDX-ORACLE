@@ -34,7 +34,7 @@ export const en = {
   "common.stepThree": "Step 3",
   "common.startAgain": "Start again",
   "common.tryAgain": "Try again",
-  "common.comingSoon": "Coming soon — checked data is not ready",
+  "common.notInDemo": "Not in this demo — tomato only",
   "install.title": "Install the app",
   "install.body": "Keep Crop Helper on your home screen. On iPhone, use Share → Add to Home Screen.",
   "install.button": "Install",

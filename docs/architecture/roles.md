@@ -61,7 +61,7 @@ If text search isn't working by Tuesday, switch to a tap-the-problem list.
 **Done when:** all four requests work against the real database.
 
 #### 4. Screens (TypeScript, phone first) — name: Shruti (`@shruti-beegoo`)
-- [ ] Screen 1: crop (tomato, chilli, cabbage; chilli and cabbage show "Coming soon" and can't be chosen, D-40); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
+- [ ] Screen 1: crop (tomato, chilli, cabbage; chilli and cabbage show "Not in this demo — tomato only" and can't be chosen, D-40); "Spots on leaves" (take a photo, upload a photo, or type) or "Insects or holes" (type); photo hint: one leaf, plain background
 - [ ] Confirm: up to 3 problems with example photo and description; below 75% show "Not sure"; "This one", "None of these", "Not sure" (contact FAREI, no pesticide)
 - [ ] Skip screen 2 for virus, healthy or no FAREI treatment: go straight to the advice
 - [ ] Screen 2, taps only: tank 16 L / 20 L / other; days to harvest 0 / 1-2 / 3-6 / 7-13 / 14+; water within 16 m (about 20 steps) yes / no / not sure
