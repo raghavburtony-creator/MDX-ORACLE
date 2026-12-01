@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createMockClient } from "../api";
+import { setLanguage } from "../i18n";
 import type { RecommendReply, TapAnswers, TreatmentRow } from "../types";
 import {
   BIGGER_FIELD_LINE,
@@ -235,5 +236,22 @@ describe("result screen", () => {
     const difenoconazole = reply.treatments.find((item) => item.active_ingredient === "Difenoconazole");
     expect(difenoconazole?.hide_reason).toBe("HARVEST_WAIT");
     expect(difenoconazole?.amount_per_tank).toBeNull();
+  });
+
+  it("Kreol: shows Kreol safety lines with the English original, numbers and names unchanged (D-43)", () => {
+    setLanguage("mfe");
+    try {
+      const element = render([row({})], {}, { tank_litres: 16, days_to_harvest: 3, water_nearby: "yes" });
+      const text = element.textContent ?? "";
+      expect(text).toContain("Ki pou fer");
+      expect(text).toContain("Azoxystrobin 250 SC");
+      expect(text).toContain("16 mL");
+      expect(text).toContain(SPRAY_LINE);
+      expect(text).toContain("Spre ziska ki bann fey mouye");
+      expect(element.querySelector("[data-water] .safety-original")?.textContent).toContain("16 m");
+      expect(element.querySelector("[data-source] .safety-original")?.textContent).toBe(SOURCE_LINE);
+    } finally {
+      setLanguage("en");
+    }
   });
 });

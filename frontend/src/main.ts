@@ -5,15 +5,21 @@ import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
-import { renderEmptyState } from "./components/empty-state";
 import { renderPageHeader } from "./components/page-header";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
 import { escapeHtml } from "./html";
-import { language, setLanguage, t } from "./i18n";
+import { language, startupLanguage, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
-import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
-import { renderCropScreen, renderPhotoScreen, renderProblemTypeScreen, renderTypingScreen } from "./screens/crop";
+import { nextAfterNone, renderConfirmScreen, renderProblemCheckScreen, renderTapList } from "./screens/confirm";
+import {
+  renderCropScreen,
+  renderPhotoPreviewScreen,
+  renderPhotoScreen,
+  renderProblemTypeScreen,
+  renderTypingScreen,
+} from "./screens/crop";
+import { renderHelpScreen } from "./screens/help";
 import { renderHomeScreen } from "./screens/home";
 import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
@@ -29,6 +35,7 @@ import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
 import { renderReportScreen } from "./screens/report";
 import { getFarmerKey } from "./storage/farmer-key";
+import { createSubmissionId, deleteDraft, listDrafts, saveDraft } from "./storage/drafts";
 import type {
   CropId,
   DiagnosisState,
@@ -134,7 +141,16 @@ function renderOfficerLink(): void {
 }
 
 function showHome(): void {
-  show(() => renderHomeScreen(() => router?.navigate("report")));
+  show(() =>
+    renderHomeScreen(() => router?.navigate("report"), {
+      loadReports: () => reports.list(),
+      onOpenReport: (ref) => {
+        window.location.hash = `#/my-reports/${encodeURIComponent(ref)}`;
+      },
+      onAllReports: () => router?.navigate("my-reports"),
+      countUnsent: async () => (await listDrafts()).filter((draft) => draft.state !== "Sending").length,
+    }),
+  );
 }
 
 function setReportsBadge(next: boolean): void {
@@ -185,20 +201,7 @@ function showReport(ref: string): void {
 }
 
 function showHelp(): void {
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.setAttribute("aria-labelledby", "help-title");
-    const heading = document.createElement("h2");
-    heading.id = "help-title";
-    heading.className = "section-title";
-    heading.textContent = t("help.title");
-    section.append(heading, renderEmptyState({
-      title: t("help.title"),
-      description: t("help.placeholder"),
-    }));
-    return section;
-  });
+  show(() => renderHelpScreen(() => router?.navigate("report")));
 }
 
 function showCrop(): void {
@@ -241,7 +244,12 @@ function showPhoto(): void {
   pendingScan = null;
   reportAiCandidate = null;
   reportAiConfidence = null;
-  show(() => renderPhotoScreen(analysePhoto, showTyping, showProblemType));
+  show(() => renderPhotoScreen(showPhotoPreview, showTyping, showProblemType));
+}
+
+function showPhotoPreview(file: File): void {
+  // Re-rendering for a language change keeps the same file, so the farmer does not lose it.
+  show(() => renderPhotoPreviewScreen(file, (chosen) => void analysePhoto(chosen), showPhoto));
 }
 
 async function analysePhoto(file: File): Promise<void> {
@@ -296,10 +304,8 @@ function showConfirmation(
 ): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
-    onChoose: (suggestion) => {
-      savePendingScan(suggestion.problemId);
-      showHandoff(suggestion);
-    },
+    // Step 4 asks again before treatment; the scan is saved only at that final answer (Q-08).
+    onChoose: (suggestion) => showProblemCheck(suggestion, () => showConfirmation(suggestions, origin, demo, diagnosisState)),
     onNone: () => {
       savePendingScan(null);
       return nextAfterNone(origin) === "typing" ? showTyping() : showTapList();
@@ -311,6 +317,20 @@ function showConfirmation(
     onRetryPhoto: showPhoto,
     onType: showTyping,
   }, demo, diagnosisState));
+}
+
+function showProblemCheck(suggestion: Suggestion, onBack: () => void): void {
+  show(() => renderProblemCheckScreen(suggestion, {
+    onYes: () => {
+      savePendingScan(suggestion.problemId);
+      showHandoff(suggestion);
+    },
+    onBack,
+    onNotSure: () => {
+      savePendingScan(null);
+      showContact();
+    },
+  }));
 }
 
 function showTapList(): void {
@@ -386,6 +406,23 @@ function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapA
 function showReportSubmission(problem: ProblemRecord, onBack: () => void): void {
   if (!crop) return showCrop();
   const reportCrop = crop;
+  // One local copy per report attempt; it holds text only, never the photo (storage/drafts.ts).
+  const draftId = createSubmissionId();
+  const createdAt = new Date().toISOString();
+  const local = {
+    save: async (description: string, locality: string | null) => {
+      await saveDraft({
+        submission_id: draftId,
+        crop: reportCrop,
+        description,
+        locality_choice: locality,
+        step_reached: "report",
+        created_at: createdAt,
+        state: "Needs attention",
+      });
+    },
+    clear: () => deleteDraft(draftId),
+  };
   show(() => renderReportScreen(
     problem.name,
     (form) => reports.submit({
@@ -402,6 +439,7 @@ function showReportSubmission(problem: ProblemRecord, onBack: () => void): void 
     }),
     onBack,
     () => router?.navigate("my-reports"),
+    local,
   ));
 }
 
@@ -494,8 +532,8 @@ function onRouteChange(route: TabRoute): void {
   if (route !== "my-reports") refreshReportsBadge();
 }
 
-// D-36 demo amendment: force English once at startup, before any screen is rendered.
-setLanguage("en");
+// D-36 and D-43: a saved French choice resets to English at startup; Kreol is kept.
+startupLanguage();
 renderHeader();
 renderOfficerLink();
 initializePwa();

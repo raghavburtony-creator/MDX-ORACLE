@@ -24,3 +24,35 @@ describe("Home screen", () => {
     expect(screen.querySelector('[role="status"]')?.textContent).toBe("You are online");
   });
 });
+
+describe("Home latest report and unsent copies", () => {
+  const row = (ref: string, last: string) => ({
+    ref, crop: "tomato", status: "NEEDS_INFO", description: `Report ${ref}`,
+    created_at: "2026-11-30T08:00:00Z", last_update: last,
+  });
+
+  it("shows the newest report from the existing route", async () => {
+    const onOpen = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), {
+      loadReports: async () => ({ reports: [row("A1", "2026-11-30T09:00:00Z"), row("B2", "2026-12-01T09:00:00Z")] } as never),
+      onOpenReport: onOpen,
+      onAllReports: vi.fn(),
+    });
+    await vi.waitFor(() => expect(screen.querySelector(".report-row")).not.toBeNull());
+    expect(screen.textContent).toContain("Report B2");
+    expect(screen.textContent).not.toContain("Report A1");
+    screen.querySelector<HTMLButtonElement>(".report-row")?.click();
+    expect(onOpen).toHaveBeenCalledWith("B2");
+  });
+
+  it("falls back to the empty state when the load fails", async () => {
+    const screen = renderHomeScreen(vi.fn(), { loadReports: async () => Promise.reject(new Error("x")), onOpenReport: vi.fn() });
+    await vi.waitFor(() => expect(screen.textContent).toContain("No reports yet"));
+  });
+
+  it("says unsent reports are only on this phone", async () => {
+    const screen = renderHomeScreen(vi.fn(), { countUnsent: async () => 2 });
+    await vi.waitFor(() => expect(screen.querySelector("[data-unsent]")).not.toBeNull());
+    expect(screen.textContent).toContain("only on this phone, not with an officer");
+  });
+});

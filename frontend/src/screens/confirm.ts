@@ -1,6 +1,7 @@
 import { EXAMPLE_IMAGES } from "../example-images";
 import { escapeHtml } from "../html";
 import { t } from "../i18n";
+import { stepProgressHtml } from "../components/step-progress";
 import type { DiagnosisState, ProblemRecord, Suggestion, SuggestionOrigin } from "../types";
 
 export function needsLowConfidenceWarning(suggestions: Suggestion[]): boolean {
@@ -43,9 +44,8 @@ export function renderConfirmScreen(
     : t("confirm.intro");
 
   const headingBlock = document.createElement("div");
-  const step = document.createElement("p");
-  step.className = "step-label";
-  step.textContent = t("common.stepThree");
+  const step = document.createElement("div");
+  step.innerHTML = stepProgressHtml(3);
   const title = document.createElement("h2");
   title.id = "confirm-title";
   title.className = "section-title";
@@ -70,7 +70,7 @@ export function renderConfirmScreen(
     content.className = "safety-banner__content";
     const text = document.createElement("p");
     const strong = document.createElement("strong");
-    strong.textContent = "Demo output. Not a verified diagnosis.";
+    strong.textContent = t("confirm.demo");
     text.append(strong);
     content.append(text);
     banner.append(icon, content);
@@ -140,7 +140,7 @@ export function renderConfirmScreen(
   return section;
 }
 
-function renderSuggestion(suggestion: Suggestion, onChoose: () => void): HTMLElement {
+function renderSuggestion(suggestion: Suggestion, onChoose?: () => void): HTMLElement {
   const article = document.createElement("article");
   article.className = "result-card suggestion-card";
   const image = EXAMPLE_IMAGES[suggestion.problemId];
@@ -154,7 +154,7 @@ function renderSuggestion(suggestion: Suggestion, onChoose: () => void): HTMLEle
     <div class="stack suggestion-card__content">
       <div class="result-card__header"><h3 class="card-title">${safeName}</h3>${score}</div>
       <p>${safeDescription}</p>
-      <button type="button" class="button button--primary">${t("confirm.choose")}</button>
+      ${onChoose ? `<button type="button" class="button button--primary">${t("confirm.choose")}</button>` : ""}
     </div>
   `;
   const media = article.querySelector<HTMLElement>("[data-media]");
@@ -174,8 +174,41 @@ function renderSuggestion(suggestion: Suggestion, onChoose: () => void): HTMLEle
     media.className += " image-unavailable";
     media.textContent = t("confirm.noPhoto");
   }
-  article.querySelector("button")?.addEventListener("click", onChoose);
+  if (onChoose) article.querySelector("button")?.addEventListener("click", onChoose);
   return article;
+}
+
+/**
+ * Step 4 (brief section 6): the farmer confirms the chosen problem before any treatment is
+ * looked up. "Yes" is the only way forward to the treatment questions; "I'm not sure" never
+ * leads to a pesticide.
+ */
+export function renderProblemCheckScreen(
+  suggestion: Suggestion,
+  handlers: { onYes: () => void; onBack: () => void; onNotSure: () => void },
+): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "screen stack";
+  section.setAttribute("aria-labelledby", "problem-check-title");
+  const heading = document.createElement("div");
+  heading.innerHTML = `${stepProgressHtml(4)}<h2 id="problem-check-title" class="section-title">${t("problemCheck.title")}</h2><p class="section-intro">${t("problemCheck.intro")}</p>`;
+  section.append(heading, renderSuggestion(suggestion));
+  const actions = document.createElement("div");
+  actions.className = "stack confirmation-actions";
+  const yes = actionButton(t("problemCheck.yes"), "button button--primary", handlers.onYes);
+  yes.setAttribute("data-yes", "");
+  const back = actionButton(t("problemCheck.back"), "button button--secondary", handlers.onBack);
+  back.setAttribute("data-other", "");
+  const notSure = actionButton(t("problemCheck.notSure"), "button button--secondary", handlers.onNotSure);
+  notSure.setAttribute("data-not-sure", "");
+  notSure.setAttribute("aria-describedby", "problem-check-not-sure");
+  const help = document.createElement("p");
+  help.id = "problem-check-not-sure";
+  help.className = "supporting-text";
+  help.textContent = t("problemCheck.notSureHelp");
+  actions.append(yes, back, notSure, help);
+  section.append(actions);
+  return section;
 }
 
 function actionButton(text: string, className: string, onClick: () => void): HTMLButtonElement {

@@ -1,4 +1,5 @@
-import { t } from "../i18n";
+import { t, tSafe } from "../i18n";
+import type { MessageKey } from "../i18n/en";
 import { escapeHtml } from "../html";
 import type { ProblemRecord, RecommendReply, TapAnswers, TreatmentRow } from "../types";
 
@@ -25,6 +26,14 @@ export const EMERGENCY_NUMBERS_VERIFIED = false;
 
 // Safety steps from FAREI p.29-31 as summarised in docs/research/agriculture.md P2.3.
 // The rinse-water step is left out: FAREI and the Ministry's Code of Practice differ (P2.3 item 8).
+export const SAFETY_STEP_KEYS: ReadonlyArray<MessageKey> = [
+  "result.safetyRaincoat",
+  "result.safetyHalfFill",
+  "result.safetyWind",
+  "result.safetyWash",
+  "result.safetyStore",
+];
+
 export const SAFETY_STEPS: ReadonlyArray<string> = [
   "Wear a raincoat, gloves, boots, goggles and a mask (p.29-30).",
   "Half fill the sprayer with water, add the product, then top up. Never prepare more than needed (p.29).",
@@ -44,7 +53,7 @@ export function productName(row: TreatmentRow): string {
   const ingredient = [row.active_ingredient, row.active_ingredient_2]
     .filter((part): part is string => Boolean(part?.trim()))
     .join(" + ");
-  const base = ingredient || "Product";
+  const base = ingredient || t("result.productFallback");
   return row.formulation?.trim() ? `${base} ${row.formulation.trim()}` : base;
 }
 
@@ -58,42 +67,58 @@ export function isHidden(row: TreatmentRow): boolean {
 }
 
 /** "Being phased out" for PHASE_OUT, never "banned" or "illegal" (Q-09, D-15). */
-export function hiddenReasonText(row: TreatmentRow): string {
+function hiddenReason(row: TreatmentRow): { key: MessageKey; values: Record<string, string> } {
   // Legal status wins over a harvest wait, so a phase-out reason is never lost.
   const reason =
     row.legal_status === "PHASE_OUT" || row.legal_status === "BANNED"
       ? row.legal_status
       : (row.hide_reason ?? row.legal_status);
-  if (reason === "PHASE_OUT") return "Hidden: being phased out";
-  if (reason === "BANNED") return "Hidden: on the banned list";
+  if (reason === "PHASE_OUT") return { key: "result.hiddenPhaseOut", values: {} };
+  if (reason === "BANNED") return { key: "result.hiddenBanned", values: {} };
   if (reason === "HARVEST_WAIT") {
     return row.phi_days === null
-      ? "Hidden: needs more days before harvest"
-      : `Hidden: needs ${formatNumber(row.phi_days)} ${row.phi_days === 1 ? "day" : "days"} before harvest`;
+      ? { key: "result.hiddenWaitMissing", values: {} }
+      : {
+          key: "result.hiddenWait",
+          values: {
+            days: formatNumber(row.phi_days),
+            unit: t(row.phi_days === 1 ? "result.day" : "result.days"),
+          },
+        };
   }
-  return "Hidden: not safe to show";
+  return { key: "result.hiddenNotSafe", values: {} };
+}
+
+export function hiddenReasonText(row: TreatmentRow): string {
+  const { key, values } = hiddenReason(row);
+  return t(key, values);
+}
+
+function hiddenReasonHtml(row: TreatmentRow): string {
+  const { key, values } = hiddenReason(row);
+  return tSafe(key, values);
 }
 
 /** Missing values stay unknown, never 0; use the same farmer-facing wording everywhere. */
 export const MISSING_WAITING_TIME = "Not in our data. Ask FAREI before spraying";
 
 export function daysText(value: number | null): string {
-  if (value === null) return MISSING_WAITING_TIME;
-  return `${formatNumber(value)} ${value === 1 ? "day" : "days"}`;
+  if (value === null) return t("result.missingWait");
+  return `${formatNumber(value)} ${t(value === 1 ? "result.day" : "result.days")}`;
 }
 
 export function hoursText(value: number | null): string {
-  if (value === null) return MISSING_WAITING_TIME;
-  return `${formatNumber(value)} ${value === 1 ? "hour" : "hours"}`;
+  if (value === null) return t("result.missingWait");
+  return `${formatNumber(value)} ${t(value === 1 ? "result.hour" : "result.hours")}`;
 }
 
 export function intervalText(row: TreatmentRow): string | null {
   const { interval_min_days: min, interval_max_days: max } = row;
   if (min === null && max === null) return null;
   if (min === null || max === null || min === max) {
-    return `Repeat every ${formatNumber((min ?? max) as number)} days`;
+    return t("result.repeatEvery", { interval: formatNumber((min ?? max) as number) });
   }
-  return `Repeat every ${formatNumber(min)}-${formatNumber(max)} days`;
+  return t("result.repeatEvery", { interval: `${formatNumber(min)}-${formatNumber(max)}` });
 }
 
 function amountText(value: number | null, unit: string | null): string | null {
@@ -116,29 +141,36 @@ function hiddenList(hidden: readonly TreatmentRow[]): string {
   const items = hidden
     .map(
       (row) =>
-        `<li data-hidden-row><strong>${escapeHtml(productName(row))}</strong> <span>${escapeHtml(hiddenReasonText(row))}</span><small data-source-verification>${escapeHtml(sourceAndVerificationText(row))}</small></li>`,
+        `<li data-hidden-row><strong>${escapeHtml(productName(row))}</strong> <span>${hiddenReasonHtml(row)}</span><small data-source-verification>${escapeHtml(sourceAndVerificationText(row))}</small></li>`,
     )
     .join("");
-  return `<section class="hidden-products" aria-labelledby="hidden-title"><h3 id="hidden-title" class="banner-title">Hidden products: do not use</h3><ul class="plain-list">${items}</ul></section>`;
+  return `<section class="hidden-products" aria-labelledby="hidden-title"><h3 id="hidden-title" class="banner-title">${tSafe("result.hiddenTitle")}</h3><ul class="plain-list">${items}</ul></section>`;
 }
 
 export function verificationText(row: TreatmentRow): string {
   switch (row.verification) {
-    case "VERIFIED": return "Checked";
+    case "VERIFIED": return t("result.checked");
     case "UNVERIFIED":
-    case "UNDER_REVIEW": return "Not yet checked";
-    case "SUPERSEDED": return "Superseded";
-    default: return "Status not confirmed";
+    case "UNDER_REVIEW": return t("result.notYetChecked");
+    case "SUPERSEDED": return t("result.superseded");
+    default: return t("result.statusNotConfirmed");
   }
 }
 
 export function sourceAndVerificationText(row: TreatmentRow): string {
   const title = row.source?.title?.trim()
-    || (row.source_page !== null ? "FAREI Guide Agricole 2019" : null);
+    || (row.source_page !== null ? t("result.sourceName") : null);
   const page = row.source?.page ?? row.source_page;
   const pageText = page === null ? "" : `, p.${page}`;
-  const sourceText = title ? `Source: ${title}${pageText}` : "Source not confirmed";
+  const sourceText = title
+    ? t("result.sourceWithTitle", { title, page: pageText })
+    : t("result.sourceNotConfirmed");
   return `${sourceText} · ${verificationText(row)}`;
+}
+
+/** A safety banner. `body` is HTML that is already escaped. */
+function banner(tone: string, icon: string, body: string, attrs = "", role = "note"): string {
+  return `<div class="safety-banner safety-banner--${tone}" role="${role}" ${attrs}><span class="safety-banner__icon" aria-hidden="true">${icon}</span><div class="safety-banner__content">${body}</div></div>`;
 }
 
 function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): string {
@@ -147,38 +179,54 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
   const interval = intervalText(row);
   const ingredient = [row.active_ingredient, row.active_ingredient_2].filter(Boolean).join(" + ");
   const provenance = sourceAndVerificationText(row);
-  const amountBlock = amount
-    ? `<div class="metric" data-amount><span class="metric-label">Amount for one ${formatNumber(tankLitres)} L tank</span><span class="metric-value">${escapeHtml(amount)}</span></div>`
-    : `<div class="metric" data-amount><span class="metric-label">Amount for one ${formatNumber(tankLitres)} L tank</span><span class="metric-value metric-value--text">${escapeHtml(row.instruction_text?.trim() || "Not in our data. Ask FAREI.")}</span></div>`;
+  const tank = { litres: formatNumber(tankLitres) };
+  const amountValue = amount
+    ? `<span class="metric-value">${escapeHtml(amount)}</span>`
+    : row.instruction_text?.trim()
+      ? `<span class="metric-value metric-value--text">${escapeHtml(row.instruction_text.trim())}</span>`
+      : `<span class="metric-value metric-value--text">${tSafe("result.amountNotAvailable")}</span>`;
+  const amountBlock = `<div class="metric" data-amount><span class="metric-label">${tSafe("result.amountForTank", tank)}</span>${amountValue}</div>`;
+  const partnerLabel = row.partner_name
+    ? `<span class="metric-label">${escapeHtml(t("result.mixIn", { product: row.partner_name }))}</span>`
+    : "";
   const partnerBlock =
     row.partner_name && partnerAmount
-      ? `<div class="metric" data-partner><span class="metric-label">Mix in ${escapeHtml(row.partner_name)}</span><span class="metric-value">${escapeHtml(partnerAmount)}</span></div>`
+      ? `<div class="metric" data-partner>${partnerLabel}<span class="metric-value">${escapeHtml(partnerAmount)}</span></div>`
       : row.partner_name
-        ? `<div class="metric" data-partner><span class="metric-label">Mix in ${escapeHtml(row.partner_name)}</span><span class="metric-value metric-value--text">Amount not in our data</span></div>`
+        ? `<div class="metric" data-partner>${partnerLabel}<span class="metric-value metric-value--text">${tSafe("result.partnerAmountMissing")}</span></div>`
         : "";
   const restricted =
     row.restricted_flag === "Y" || row.legal_status === "RESTRICTED"
-      ? `<div class="safety-banner safety-banner--restricted" role="note"><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p><strong>${escapeHtml(RESTRICTED_LINE)}</strong></p></div></div>`
+      ? banner("restricted", "!", `<p><strong>${tSafe("result.restrictedLine")}</strong></p>`)
       : "";
   const lines = amount
-    ? `<ul class="safety-lines"><li>${SPRAY_LINE}</li><li>${BIGGER_FIELD_LINE}</li></ul>`
+    ? `<ul class="safety-lines"><li>${tSafe("result.sprayLine")}</li><li>${tSafe("result.biggerFieldLine")}</li></ul>`
     : "";
+  const typeLabel = t(
+    row.product_type === "biological"
+      ? "result.productTypeBiological"
+      : row.product_type === "chemical"
+        ? "result.productTypeChemical"
+        : "result.productTypeOther",
+  );
   return `
     <article class="result-card" data-product-card${primary ? " data-primary" : ""}>
       <div class="result-card__header">
         <div>
           <h3 class="state-title">${escapeHtml(productName(row))}</h3>
           ${ingredient && row.product_name ? `<p>${escapeHtml(ingredient)}</p>` : ""}
-          ${row.chemical_family ? `<p>Chemical family: ${escapeHtml(row.chemical_family)}</p>` : ""}
+          ${row.chemical_family ? `<p>${escapeHtml(t("result.chemicalFamily", { family: row.chemical_family }))}</p>` : ""}
         </div>
-        <span class="status-chip ${row.product_type === "biological" ? "status-chip--recommended" : "status-chip--unknown"}">${escapeHtml(row.product_type === "biological" ? "Biological" : row.product_type === "chemical" ? "Chemical" : "Product")}</span>
+        <span class="status-chip ${row.product_type === "biological" ? "status-chip--recommended" : "status-chip--unknown"}">${escapeHtml(typeLabel)}</span>
       </div>
       ${restricted}
+      <p class="result-card__step" aria-hidden="true">${escapeHtml(t("result.howMuch"))}</p>
       <div class="metric-grid">${amountBlock}${partnerBlock}</div>
       ${lines}
+      <p class="result-card__step" aria-hidden="true">${escapeHtml(t("result.when"))}</p>
       <dl class="wait-list">
-        <div data-wait="reentry"><dt>Wait before going back in</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
-        <div data-wait="harvest"><dt>Wait before harvest</dt><dd>${escapeHtml(daysText(row.phi_days))}</dd></div>
+        <div data-wait="reentry"><dt>${tSafe("result.waitReentry")}</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
+        <div data-wait="harvest"><dt>${tSafe("result.waitHarvest")}</dt><dd>${escapeHtml(daysText(row.phi_days))}</dd></div>
       </dl>
       ${interval ? `<p data-interval>${escapeHtml(interval)}</p>` : ""}
       ${row.notes?.trim() ? `<p data-notes>${escapeHtml(row.notes.trim())}</p>` : ""}
@@ -191,6 +239,11 @@ export function resultKind(rows: readonly TreatmentRow[]): ResultKind {
   return splitRows(rows).shown.length === 0 ? "all-hidden" : "treatments";
 }
 
+/**
+ * Farmer order (brief section 8): what to do (product), how much and when (inside the card),
+ * then safety, why, and the source. The water and pest warnings sit in Safety, before the
+ * general steps, so they are never below the fold of a long card list.
+ */
 export function renderResultScreen(
   problem: Pick<ProblemRecord, "name" | "kind">,
   reply: RecommendReply,
@@ -199,46 +252,39 @@ export function renderResultScreen(
   onReport?: () => void,
 ): HTMLElement {
   const section = document.createElement("section");
-  section.className = "screen stack";
+  section.className = "screen stack result-screen";
   section.setAttribute("aria-labelledby", "result-title");
   const kind = resultKind(reply.treatments);
   const { shown, hidden } = splitRows(reply.treatments);
+  const advice = reply.advice?.trim() || "";
   const parts: string[] = [];
 
-  parts.push(`<div><p class="step-label">Result</p><h2 id="result-title" class="section-title">${escapeHtml(problem.name)}</h2></div>`);
+  parts.push(`<div><p class="step-label">${escapeHtml(t("result.title"))}</p><h2 id="result-title" class="section-title">${escapeHtml(problem.name)}</h2></div>`);
 
   if (reply.mock) {
-    parts.push(
-      `<div class="safety-banner safety-banner--warning" role="note" data-demo><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p><strong>Demo data. Not real advice.</strong></p></div></div>`,
-    );
+    parts.push(banner("warning", "!", `<p><strong>${tSafe("result.demoData")}</strong></p>`, "data-demo"));
   }
 
   if (kind === "no-rows") {
-    const advice = reply.advice?.trim() || NO_TREATMENT_ADVICE;
     parts.push(
-      `<div class="safety-banner safety-banner--info" role="status" data-no-rows><span class="safety-banner__icon" aria-hidden="true">i</span><div class="safety-banner__content"><p><strong>Advice only. No spray.</strong></p><p>${escapeHtml(advice)}</p></div></div>`,
+      banner(
+        "info",
+        "i",
+        `<p><strong>${tSafe("result.adviceOnly")}</strong></p><p>${advice ? escapeHtml(advice) : tSafe("result.noTreatmentAdvice")}</p>`,
+        "data-no-rows",
+        "status",
+      ),
     );
   } else if (kind === "all-hidden") {
-    const message = answers.days_to_harvest === 0 ? HARVEST_FIRST : NO_SAFE_OPTION;
-    parts.push(
-      `<div class="safety-banner safety-banner--danger" role="alert" data-all-hidden><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p><strong>${escapeHtml(message)}</strong></p></div></div>`,
-    );
-    if (reply.advice?.trim()) parts.push(`<p data-advice>${escapeHtml(reply.advice.trim())}</p>`);
+    const key = answers.days_to_harvest === 0 ? "result.harvestFirst" : "result.noSafeOption";
+    parts.push(banner("danger", "!", `<p><strong>${tSafe(key)}</strong></p>`, "data-all-hidden", "alert"));
   } else {
-    if (answers.water_nearby !== "no") {
-      parts.push(
-        `<div class="safety-banner safety-banner--water" role="note" data-water><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p>${escapeHtml(WATER_LINE)}</p><p>16 m is a cautious trigger, not a legal spraying distance.</p></div></div>`,
-      );
-    }
-    if (problem.kind === "insect" || problem.kind === "mite") {
-      parts.push(`<p data-pest-note><strong>${escapeHtml(PEST_LINE)}</strong></p>`);
-    }
-    if (reply.advice?.trim()) parts.push(`<p data-advice>${escapeHtml(reply.advice.trim())}</p>`);
+    parts.push(`<h3 class="result-heading" data-what>${escapeHtml(t("result.whatToDo"))}</h3>`);
     const [first, ...others] = shown;
     if (first) parts.push(productCard(first, answers.tank_litres, true));
     if (others.length > 0) {
       parts.push(
-        `<details class="more-options" data-more-options><summary class="button button--secondary">More options (${others.length})</summary><div class="stack">${others.map((row) => productCard(row, answers.tank_litres, false)).join("")}</div></details>`,
+        `<details class="more-options" data-more-options><summary class="button button--secondary">${escapeHtml(t("result.moreOptions", { count: others.length }))}</summary><div class="stack">${others.map((row) => productCard(row, answers.tank_litres, false)).join("")}</div></details>`,
       );
     }
   }
@@ -246,19 +292,33 @@ export function renderResultScreen(
   parts.push(hiddenList(hidden));
 
   if (kind !== "no-rows") {
+    const warnings: string[] = [];
+    if (kind === "treatments" && answers.water_nearby !== "no") {
+      warnings.push(
+        banner("water", "!", `<p>${tSafe("result.waterLine")}</p><p>${tSafe("result.waterNote")}</p>`, "data-water"),
+      );
+    }
+    if (kind === "treatments" && (problem.kind === "insect" || problem.kind === "mite")) {
+      warnings.push(`<p data-pest-note><strong>${tSafe("result.pestLine")}</strong></p>`);
+    }
     parts.push(
-      `<section aria-labelledby="safety-title" data-safety><h3 id="safety-title" class="banner-title">Staying safe</h3><ul class="plain-list">${SAFETY_STEPS.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ul></section>`,
+      `<section class="stack" aria-labelledby="safety-title" data-safety><h3 id="safety-title" class="banner-title">${tSafe("result.safetyTitle")}</h3>${warnings.join("")}<ul class="plain-list">${SAFETY_STEP_KEYS.map((key) => `<li>${tSafe(key)}</li>`).join("")}</ul></section>`,
     );
+    if (advice) {
+      parts.push(
+        `<section aria-labelledby="why-title" data-why><h3 id="why-title" class="banner-title">${escapeHtml(t("result.why"))}</h3><p data-advice>${escapeHtml(advice)}</p></section>`,
+      );
+    }
   }
 
   parts.push(
-    `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">Feeling unwell after spraying?</h3><p>Call SAMU <a href="tel:114">114</a> or <a href="tel:999">999</a>.</p>${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>These numbers are still to be confirmed.</p>`}</div></section>`,
+    `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">${tSafe("result.emergencyTitle")}</h3><p>${tSafe("result.emergencyCall", { first: "114", second: "999" })}</p><p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p>${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>${tSafe("result.emergencyUnverified")}</p>`}</div></section>`,
   );
-  parts.push(`<p class="supporting-text" data-source>${escapeHtml(SOURCE_LINE)}</p>`);
+  parts.push(`<p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>`);
   if (onReport) {
-    parts.push(`<button type="button" class="button button--primary" data-report>${t("report.sendToOfficer")}</button>`);
+    parts.push(`<button type="button" class="button button--primary" data-report>${escapeHtml(t("report.sendToOfficer"))}</button>`);
   }
-  parts.push(`<button type="button" class="button button--secondary" data-restart>Start again</button>`);
+  parts.push(`<button type="button" class="button button--secondary" data-restart>${escapeHtml(t("common.startAgain"))}</button>`);
 
   section.innerHTML = parts.join("");
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);

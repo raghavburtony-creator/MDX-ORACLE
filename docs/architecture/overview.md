@@ -38,7 +38,7 @@ Agreed 28 Nov 2026. Every other document follows this list.
 - Whole-field amounts (method in [calculation.md](calculation.md), A13)
 - Bee and weather reminders
 - "Don't repeat the same chemical family" check
-- French and Kreol
+- French (Kreol Morisien is in, D-43)
 
 **No crop age question.** FAREI's weekly schedule for tomato late blight (p.435-436) is for prevention on healthy plants. Our farmer already sees the disease, so:
 - Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.

@@ -1,6 +1,7 @@
 import { escapeHtml } from "../html";
+import { t, tSafe } from "../i18n";
+import type { MessageKey } from "../i18n/en";
 import type { CheckProductReply, ProductMatch, ProductStatus } from "../types";
-import { SOURCE_LINE } from "./result";
 
 // Fixed wording for "Check my product" (A9, D-15, Q-09). The status always comes from the reply;
 // the screen only explains it. Phase-out never says "banned" or "illegal" (Q-09).
@@ -20,30 +21,42 @@ interface StatusText {
   label: string;
   chip: string;
   explanation: string;
+  labelKey: MessageKey;
+  explanationKey: MessageKey;
 }
 
 export const STATUS_TEXT: Record<ProductStatus, StatusText> = {
   BANNED: {
+    labelKey: "check.bannedLabel",
+    explanationKey: "check.bannedExplanation",
     label: "Banned",
     chip: "banned",
     explanation: "On the banned list. Do not buy or use it. Ask FAREI what to use instead.",
   },
   PHASE_OUT: {
+    labelKey: "check.phaseOutLabel",
+    explanationKey: "check.phaseOutExplanation",
     label: "Phasing out",
     chip: "phase-out",
     explanation: "Being phased out. Do not buy it. Ask FAREI what to use instead.",
   },
   RESTRICTED: {
+    labelKey: "check.restrictedLabel",
+    explanationKey: "result.restrictedLine",
     label: "Restricted",
     chip: "restricted",
     explanation: "Restricted: a permit is needed to buy or use this. Check with FAREI before use.",
   },
   RECOMMENDED: {
+    labelKey: "check.recommendedLabel",
+    explanationKey: "check.recommendedExplanation",
     label: "Recommended",
     chip: "recommended",
     explanation: `${RECOMMENDED_LINE}. This only means FAREI lists it for a tomato problem we cover. It does not mean it suits your crop. Check the label and ask FAREI.`,
   },
   UNKNOWN: {
+    labelKey: "check.unknownLabel",
+    explanationKey: "check.unknownExplanation",
     label: "Unknown",
     chip: "unknown",
     explanation: `${UNKNOWN_LINE}. We could not find it on our lists. Check the label and ask FAREI before use.`,
@@ -84,36 +97,37 @@ function matchCard(match: ProductMatch): string {
   const status = shownStatus(match);
   const text = STATUS_TEXT[status];
   // Unknown with a source: never "not on our lists" (it is). Without one, the old wording stays.
-  const explanation = status === "UNKNOWN" && match.source?.title ? UNCHECKED_EXPLANATION : text.explanation;
-  const name = match.matched_name?.trim() || match.active_ingredient?.trim() || "This product";
+  const explanationKey: MessageKey =
+    status === "UNKNOWN" && match.source?.title ? "check.uncheckedExplanation" : text.explanationKey;
+  const name = match.matched_name?.trim() || match.active_ingredient?.trim() || t("check.thisProduct");
   const ingredient = match.active_ingredient?.trim();
   const details = [
     ingredient && ingredient.toLowerCase() !== name.toLowerCase()
-      ? `<p data-ingredient>Chemical: ${escapeHtml(ingredient)}</p>`
+      ? `<p data-ingredient>${escapeHtml(t("check.chemical", { name: ingredient }))}</p>`
       : "",
-    match.match_type ? `<p data-match-type>Matched as: ${escapeHtml(match.match_type)}</p>` : "",
-    match.list_name?.trim() ? `<p data-list-name>List: ${escapeHtml(match.list_name.trim())}</p>` : "",
+    match.match_type ? `<p data-match-type>${escapeHtml(t("check.matchedAs", { type: match.match_type }))}</p>` : "",
+    match.list_name?.trim() ? `<p data-list-name>${escapeHtml(t("check.list", { name: match.list_name.trim() }))}</p>` : "",
   ].join("");
   return `
     <article class="result-card" data-match data-status="${status}">
       <div class="result-card__header">
         <h3 class="state-title">${escapeHtml(name)}</h3>
-        <span class="status-chip status-chip--${text.chip}" data-status-label>${escapeHtml(text.label)}</span>
+        <span class="status-chip status-chip--${text.chip}" data-status-label>${escapeHtml(t(text.labelKey))}</span>
       </div>
-      <p data-explanation>${escapeHtml(explanation)}</p>
+      <p data-explanation>${tSafe(explanationKey)}</p>
       ${details}
     </article>`;
 }
 
 export function renderMatches(reply: CheckProductReply): string {
   const demo = reply.mock
-    ? `<div class="safety-banner safety-banner--warning" role="note" data-demo><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p><strong>Demo data. Not real advice.</strong></p></div></div>`
+    ? `<div class="safety-banner safety-banner--warning" role="note" data-demo><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><p><strong>${tSafe("result.demoData")}</strong></p></div></div>`
     : "";
   const body =
     reply.matches.length === 0
-      ? `<div class="safety-banner safety-banner--info" data-no-match><span class="safety-banner__icon" aria-hidden="true">i</span><div class="safety-banner__content"><p><strong>${escapeHtml(NO_MATCH_MESSAGE)}</strong></p></div></div>`
+      ? `<div class="safety-banner safety-banner--info" data-no-match><span class="safety-banner__icon" aria-hidden="true">i</span><div class="safety-banner__content"><p><strong>${tSafe("check.noMatch")}</strong></p></div></div>`
       : sortMatches(reply.matches).map(matchCard).join("");
-  return `${demo}${body}<p class="supporting-text" data-source>${escapeHtml(SOURCE_LINE)}</p>`;
+  return `${demo}${body}<p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>`;
 }
 
 export function renderCheckProductScreen(
@@ -125,18 +139,18 @@ export function renderCheckProductScreen(
   section.setAttribute("aria-labelledby", "check-title");
   section.innerHTML = `
     <div>
-      <h2 id="check-title" class="section-title">Check my product</h2>
-      <p class="section-intro">Type a product name or the chemical on the label. We show if it is banned, being phased out or restricted.</p>
+      <h2 id="check-title" class="section-title">${escapeHtml(t("check.title"))}</h2>
+      <p class="section-intro">${escapeHtml(t("check.intro"))}</p>
     </div>
     <form class="stack" data-check-form novalidate>
-      <label class="field-label" for="product-query">Product or chemical name</label>
+      <label class="field-label" for="product-query">${escapeHtml(t("check.field"))}</label>
       <input id="product-query" name="q" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="product-hint product-error" />
-      <p id="product-hint" class="supporting-text">At least ${MIN_LENGTH} letters, for example Lindane.</p>
+      <p id="product-hint" class="supporting-text">${escapeHtml(t("check.hint", { min: MIN_LENGTH }))}</p>
       <p id="product-error" class="field-error" role="alert" data-error hidden></p>
-      <button type="submit" class="button button--primary">Check</button>
+      <button type="submit" class="button button--primary">${escapeHtml(t("check.submit"))}</button>
     </form>
-    <div class="stack" data-results aria-live="polite" aria-label="Result" tabindex="-1"></div>
-    <button type="button" class="button button--secondary" data-back>Back</button>
+    <div class="stack" data-results aria-live="polite" aria-label="${escapeHtml(t("check.results"))}" tabindex="-1"></div>
+    <button type="button" class="button button--secondary" data-back>${escapeHtml(t("common.back"))}</button>
   `;
 
   const form = section.querySelector<HTMLFormElement>("[data-check-form]");
@@ -159,12 +173,12 @@ export function renderCheckProductScreen(
     event.preventDefault();
     const query = input.value.trim();
     results.replaceChildren();
-    if (query.length === 0) return setError(EMPTY_MESSAGE);
-    if (query.length < MIN_LENGTH) return setError(SHORT_MESSAGE);
+    if (query.length === 0) return setError(t("check.empty"));
+    if (query.length < MIN_LENGTH) return setError(t("check.short", { min: MIN_LENGTH }));
     setError(null);
     const ticket = ++latest;
     submit.disabled = true;
-    results.innerHTML = `<div class="state-card loading-row" data-loading><span class="spinner" aria-hidden="true"></span><p>Checking…</p></div>`;
+    results.innerHTML = `<div class="state-card loading-row" data-loading><span class="spinner" aria-hidden="true"></span><p>${escapeHtml(t("check.checking"))}</p></div>`;
     try {
       const reply = await check(query);
       if (ticket !== latest) return;
@@ -172,7 +186,7 @@ export function renderCheckProductScreen(
     } catch {
       if (ticket !== latest) return;
       // Fail closed: never imply the product is safe when the check did not run.
-      results.innerHTML = `<div class="state-card state-card--error" data-failed><p>${escapeHtml(ERROR_MESSAGE)}</p></div>`;
+      results.innerHTML = `<div class="state-card state-card--error" data-failed><p>${tSafe("check.error")}</p></div>`;
     } finally {
       if (ticket === latest) submit.disabled = false;
     }

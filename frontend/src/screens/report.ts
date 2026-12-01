@@ -10,6 +10,15 @@ export interface ReportFormValues {
 
 export type SubmitFarmerReport = (values: ReportFormValues) => Promise<ReportSubmissionReply>;
 
+/**
+ * Keeps the farmer's words on this phone while a report is not sent (brief section 10).
+ * Only text is kept: the photo never goes into local storage (storage/drafts.ts).
+ */
+export interface LocalReportCopy {
+  save: (description: string, locality: string | null) => Promise<void>;
+  clear: () => Promise<void>;
+}
+
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -25,6 +34,7 @@ export function renderReportScreen(
   submit: SubmitFarmerReport,
   onBack: () => void,
   onViewMyReports: () => void,
+  local?: LocalReportCopy,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -106,6 +116,44 @@ export function renderReportScreen(
   error.setAttribute("role", "alert");
   error.hidden = true;
 
+  // "Saved on this device" is a different state from "Sent": it never says the server has it.
+  const saved = document.createElement("div");
+  saved.className = "safety-banner safety-banner--warning";
+  saved.setAttribute("role", "status");
+  saved.setAttribute("data-saved-local", "");
+  saved.hidden = true;
+  const savedContent = document.createElement("div");
+  savedContent.className = "safety-banner__content";
+  const savedTitle = document.createElement("p");
+  const savedStrong = document.createElement("strong");
+  savedTitle.append(savedStrong);
+  const savedBody = document.createElement("p");
+  savedContent.append(savedTitle, savedBody);
+  saved.append(savedContent);
+
+  function showNotSent(offline: boolean): void {
+    savedStrong.textContent = offline ? t("report.offlineNotSent") : t("report.submitError");
+    savedBody.textContent = t("report.savedLocal");
+    saved.hidden = false;
+  }
+
+  async function keepLocalCopy(): Promise<boolean> {
+    if (!local) return false;
+    try {
+      await local.save(description.value.trim(), locality.value.trim() || null);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const onOnline = () => {
+    if (!section.isConnected) return window.removeEventListener("online", onOnline);
+    if (saved.hidden) return;
+    savedStrong.textContent = t("report.backOnline");
+  };
+  window.addEventListener("online", onOnline);
+
   const actions = document.createElement("div");
   actions.className = "stack";
   const submitButton = document.createElement("button");
@@ -119,7 +167,7 @@ export function renderReportScreen(
   backButton.addEventListener("click", onBack);
   actions.append(submitButton, backButton);
 
-  form.append(photoField, descriptionField, localityField, error, actions);
+  form.append(photoField, descriptionField, localityField, error, saved, actions);
   section.append(heading, form);
 
   const idempotencyKey = createSubmissionId();
@@ -141,6 +189,17 @@ export function renderReportScreen(
       return;
     }
 
+    if (!navigator.onLine) {
+      // Do not pretend to send: keep the words here and say plainly that nothing left the phone.
+      if (await keepLocalCopy()) showNotSent(true);
+      else {
+        error.textContent = t("report.submitError");
+        error.hidden = false;
+      }
+      return;
+    }
+
+    saved.hidden = true;
     submitButton.disabled = true;
     submitButton.textContent = t("report.sending");
     try {
@@ -154,6 +213,8 @@ export function renderReportScreen(
         throw new Error("The server did not confirm a report reference.");
       }
 
+      void local?.clear().catch(() => undefined);
+      window.removeEventListener("online", onOnline);
       const success = document.createElement("div");
       success.className = "safety-banner safety-banner--info";
       success.setAttribute("role", "status");
@@ -177,8 +238,11 @@ export function renderReportScreen(
       viewButton.addEventListener("click", onViewMyReports);
       section.replaceChildren(heading, success, viewButton);
     } catch {
-      error.textContent = t("report.submitError");
-      error.hidden = false;
+      if (await keepLocalCopy()) showNotSent(!navigator.onLine);
+      else {
+        error.textContent = t("report.submitError");
+        error.hidden = false;
+      }
       submitButton.disabled = false;
       submitButton.textContent = t("report.submit");
     }
