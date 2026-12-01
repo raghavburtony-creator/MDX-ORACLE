@@ -3,8 +3,10 @@ import { escapeHtml } from "../html";
 import { t } from "../i18n";
 import { stepProgressHtml } from "../components/step-progress";
 
+import { ICONS } from "../components/icons";
+
 /** A picture for each crop card (brief section 6). Decoration only: the name is the label. */
-const CROP_ICONS: Readonly<Record<string, string>> = { tomato: "🍅", chilli: "🌶️", cabbage: "🥬" };
+const CROP_ICONS: Readonly<Record<string, string>> = { tomato: ICONS.tomato, chilli: ICONS.chilli, cabbage: ICONS.cabbage };
 import type { CropId } from "../types";
 
 export interface InstallControls {
@@ -63,7 +65,7 @@ export function renderCropScreen(
     button.className = "choice-card";
     button.disabled = !available;
     button.innerHTML = `
-      <span class="crop-card__icon" aria-hidden="true">${CROP_ICONS[crop.id] ?? "🌱"}</span>
+      <span class="crop-card__icon" aria-hidden="true">${CROP_ICONS[crop.id] ?? ICONS.plant}</span>
       <span>
         <span class="choice-card__label">${escapeHtml(crop.name)}</span>
         <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.notInDemo"))}</span>
@@ -127,14 +129,14 @@ export function renderPhotoScreen(
     <div class="stack">
       <div class="photo-file-control">
         <label class="button button--primary camera-action" for="camera-photo">
-          <span class="camera-action__icon" aria-hidden="true">📷</span>
+          <span class="camera-action__icon" aria-hidden="true">${ICONS.camera}</span>
           <span>${t("photo.take")}</span>
           <span class="camera-action__help">${t("photo.takeHelp")}</span>
         </label>
         <input class="visually-hidden" id="camera-photo" data-camera type="file" accept="image/*" capture="environment" />
       </div>
       <div class="photo-file-control">
-        <label class="button button--secondary" for="upload-photo">🖼️ ${t("photo.upload")}</label>
+        <label class="button button--secondary" for="upload-photo"><span class="button__icon" aria-hidden="true">${ICONS.gallery}</span>${t("photo.upload")}</label>
         <input class="visually-hidden" id="upload-photo" data-upload type="file" accept="image/*" />
       </div>
       <button type="button" class="text-action" data-type>${t("photo.describe")}</button>
@@ -142,9 +144,9 @@ export function renderPhotoScreen(
     <section aria-labelledby="photo-guide-title" class="stack" data-photo-guide>
       <h3 id="photo-guide-title" class="banner-title">${t("photo.guideTitle")}</h3>
       <ul class="photo-guide">
-        <li><span class="photo-guide__frame" aria-hidden="true">🍃</span><span class="photo-guide__verdict photo-guide__verdict--yes">✓ ${t("photo.guideYes")}</span><span>${t("photo.guideGood")}</span></li>
-        <li><span class="photo-guide__frame photo-guide__frame--far" aria-hidden="true">🌿🌿🌿</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideFar")}</span></li>
-        <li><span class="photo-guide__frame photo-guide__frame--dark" aria-hidden="true">🍃</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideDark")}</span></li>
+        <li><span class="photo-guide__frame" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--yes">✓ ${t("photo.guideYes")}</span><span>${t("photo.guideGood")}</span></li>
+        <li><span class="photo-guide__frame photo-guide__frame--far" aria-hidden="true">${ICONS.leaves}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideFar")}</span></li>
+        <li><span class="photo-guide__frame photo-guide__frame--dark" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideDark")}</span></li>
       </ul>
       <p class="supporting-text">${t("photo.tipBody")}</p>
     </section>
