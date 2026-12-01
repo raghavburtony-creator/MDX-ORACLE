@@ -65,7 +65,7 @@ flowchart LR
           |
 4. THREE TAPS
    Tank:               [16 L]  [20 L]  [Other]
-   Days to harvest:    [0]  [1-2]  [3-6]  [7-13]  [14+]
+   Days to harvest:    [Today]  [1–2 days]  [3–6 days]  [7–13 days]  [14 days or more]
    Water within 16 m
    (about 20 steps)?   [Yes]  [No]  [Not sure]
           |
