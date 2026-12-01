@@ -3,6 +3,7 @@
 Farmer routes are owner-bound to the signed device identity. Officer routes expose no owner
 hash or storage object name. Every review state change goes through Oracle review_pkg.
 """
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 import logging
@@ -50,14 +51,15 @@ FIND_BY_KEY = """
 # Issue #78: the farmer's own reports. Every query filters by owner_hash from the token.
 MY_REPORTS = """
     SELECT r.report_id, EXTRACT(YEAR FROM r.submitted_at) AS ref_year, r.crop_id,
-           r.submitted_at, SUBSTR(r.description, 1, 80) AS description, r.status,
-           GREATEST(
+           SYS_EXTRACT_UTC(r.submitted_at) AS submitted_at,
+           SUBSTR(r.description, 1, 80) AS description, r.status,
+           SYS_EXTRACT_UTC(GREATEST(
              r.submitted_at,
              NVL((SELECT MAX(v.reviewed_at) FROM report_reviews v
                    WHERE v.report_id = r.report_id), r.submitted_at),
              NVL((SELECT MAX(p.created_at) FROM report_replies p
                    WHERE p.report_id = r.report_id), r.submitted_at)
-           ) AS last_update
+           )) AS last_update
       FROM farmer_reports r
      WHERE r.owner_hash = :owner_hash
      ORDER BY r.submitted_at DESC, r.report_id DESC
@@ -65,18 +67,19 @@ MY_REPORTS = """
 """
 MY_REPORT = """
     SELECT report_id, EXTRACT(YEAR FROM submitted_at) AS ref_year, crop_id, problem_id,
-           description, locality, location_precision, submitted_at, status
+           description, locality, location_precision,
+           SYS_EXTRACT_UTC(submitted_at) AS submitted_at, status
       FROM farmer_reports
      WHERE report_id = :report_id AND owner_hash = :owner_hash
 """
 # reviewer_id is never selected: the farmer sees the decision, date and note only.
 MY_REVIEWS = """
-    SELECT reviewed_at, decision, notes
+    SELECT SYS_EXTRACT_UTC(reviewed_at) AS reviewed_at, decision, notes
       FROM report_reviews WHERE report_id = :report_id
      ORDER BY reviewed_at, review_id
 """
 MY_REPLIES = """
-    SELECT created_at, body
+    SELECT SYS_EXTRACT_UTC(created_at) AS created_at, body
       FROM report_replies WHERE report_id = :report_id
      ORDER BY created_at, reply_id
 """
@@ -148,6 +151,19 @@ def _query(pool, sql: str, binds: dict):
         cursor.execute(sql, binds)
         columns = [column[0].lower() for column in cursor.description]
         return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def _as_utc(value):
+    """A naive datetime from SYS_EXTRACT_UTC is UTC: tag it, so the JSON ends in Z and a phone in
+    Mauritius does not read it as local time (4 hours early)."""
+    if isinstance(value, datetime) and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def _query_utc(pool, sql: str, binds: dict):
+    """_query for the farmer's own reports: every datetime comes back timezone-aware UTC."""
+    return [{key: _as_utc(value) for key, value in row.items()} for row in _query(pool, sql, binds)]
 
 
 def _pool(request: Request):
@@ -407,7 +423,7 @@ def _mock_list():
 def _own_report(pool, ref: str, owner_hash: str):
     """The caller's report for this reference, else 404 (never 403: existence is not leaked)."""
     match = REF_PATTERN.fullmatch(ref)
-    rows = _query(pool, MY_REPORT, {"report_id": int(match.group(2)), "owner_hash": owner_hash}) \
+    rows = _query_utc(pool, MY_REPORT, {"report_id": int(match.group(2)), "owner_hash": owner_hash}) \
         if match else []
     if not rows or int(rows[0]["ref_year"]) != int(match.group(1)):
         raise HTTPException(404, "Report not found.")
@@ -416,8 +432,8 @@ def _own_report(pool, ref: str, owner_hash: str):
 
 def _detail(pool, report: dict) -> dict:
     """The report, its timeline and the officer's last words. Never reviewer ids or owner hash."""
-    reviews = _query(pool, MY_REVIEWS, {"report_id": report["report_id"]})
-    replies = _query(pool, MY_REPLIES, {"report_id": report["report_id"]})
+    reviews = _query_utc(pool, MY_REVIEWS, {"report_id": report["report_id"]})
+    replies = _query_utc(pool, MY_REPLIES, {"report_id": report["report_id"]})
     events = [{"kind": "submitted", "at": report["submitted_at"], "status": "NEW", "note": None}]
     events += [{"kind": "review", "at": row["reviewed_at"], "status": row["decision"],
                 "note": row["notes"]} for row in reviews]
@@ -452,7 +468,7 @@ def my_reports(request: Request, claims: dict = Depends(auth.require_farmer)):
     pool = getattr(request.app.state, "pool", None)
     if pool is None:
         return _mock_list()
-    rows = _query(pool, MY_REPORTS, {"owner_hash": claims["sub"]})
+    rows = _query_utc(pool, MY_REPORTS, {"owner_hash": claims["sub"]})
     return {"reports": [{
         "ref": make_ref(row["ref_year"], row["report_id"]), "crop": row["crop_id"],
         "created_at": row["submitted_at"], "description": row["description"],

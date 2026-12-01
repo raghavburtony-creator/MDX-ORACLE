@@ -52,4 +52,4 @@ sequenceDiagram
   end
 ```
 
-A reply never changes the report status; only `review_pkg` does (see [11](11-sequence-report-review.md)). The timeline shows decisions, dates, officer notes and farmer replies, never the reviewer id, owner hash or photo object name. With no database the routes answer with one sample report flagged `mock: true`.
+A reply never changes the report status; only `review_pkg` does (see [11](11-sequence-report-review.md)). The timeline shows decisions, dates, officer notes and farmer replies, never the reviewer id, owner hash or photo object name. With no database the routes answer with one sample report flagged `mock: true` and `demo: true`.

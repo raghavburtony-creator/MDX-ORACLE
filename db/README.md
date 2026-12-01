@@ -25,7 +25,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
 | 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
-| 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 4 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
+| 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 5 | `check_seed.sql` | `CROPAPP` | After step 4. Every line should say PASS (12) |
 | 6 | `02_advice_pkg.sql` | `CROPAPP` | Safety rules, amount per tank, product check, symptom search. The last query should show no rows. Run again after step 2 |
@@ -52,7 +52,7 @@ Run on `cropdb` as `CROPAPP` in Database Actions on 1 December 2026, finishing a
 | `08_reports.sql` | 2 tables, 3 indexes and `review_pkg` (specification and body) created, no error |
 | `check_reports.sql` | 2 of 2 PASS |
 | `09_my_reports.sql` | Column added, `report_replies` and 2 indexes created, no error |
-| `check_my_reports.sql` | 4 of 4 PASS |
+| `check_my_reports.sql` | 4 of 4 PASS on 1 Dec (before the no-key case); the script now expects 5 PASS, rerun it on `cropdb` |
 | Two reports without a key from one farmer (typed in the worksheet, rolled back) | Both accepted; stored time zone offset `+00:00` |
 | Rows afterwards in `farmer_reports`, `report_reviews`, `report_replies` | 0, 0, 0 |
 

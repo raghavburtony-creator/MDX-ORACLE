@@ -1,5 +1,5 @@
 -- My Reports checks (Issue #78). Run as CROPAPP after db/09_my_reports.sql.
--- All fixture writes are rolled back. Expect 4 PASS lines.
+-- All fixture writes are rolled back. Expect 5 PASS lines.
 
 SET SERVEROUTPUT ON
 DECLARE
@@ -41,6 +41,16 @@ BEGIN
   VALUES
     (l_other, 'tomato', 'tomato_early_blight', 'Y', 'Temporary other farmer',
      'UNKNOWN', 'APP', 'N', 'check-my-reports-1');
+
+  -- Reports sent without a key are never treated as repeats of each other.
+  FOR l_n IN 1 .. 2 LOOP
+    INSERT INTO farmer_reports
+      (owner_hash, crop_id, problem_id, farmer_confirmed, description,
+       location_precision, data_source, demo_flag)
+    VALUES
+      (l_owner, 'tomato', 'tomato_early_blight', 'Y', 'Temporary no-key report ' || l_n,
+       'UNKNOWN', 'APP', 'N');
+  END LOOP;
 
   -- A reply is stored and does not change the status.
   INSERT INTO report_replies (report_id, body) VALUES (l_report_id, 'Temporary answer');
@@ -102,6 +112,7 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('PASS: the reply guard allows only the owner while NEEDS_INFO.');
   DBMS_OUTPUT.PUT_LINE('PASS: a second reply is refused until the officer asks again.');
   DBMS_OUTPUT.PUT_LINE('PASS: a repeated key from the same farmer is refused; another farmer may reuse it.');
+  DBMS_OUTPUT.PUT_LINE('PASS: two reports without a key are both accepted.');
   DBMS_OUTPUT.PUT_LINE('PASS: a farmer reply is stored and leaves the status unchanged.');
   ROLLBACK;
 END;

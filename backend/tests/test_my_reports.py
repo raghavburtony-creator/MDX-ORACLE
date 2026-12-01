@@ -245,6 +245,19 @@ def test_detail_lists_three_status_changes_in_order_with_dates(env):
     assert body["open_request"] is None  # no longer waiting for the farmer
 
 
+def test_times_are_sent_as_utc_even_when_the_driver_returns_naive_values(env, monkeypatch):
+    # python-oracledb gives naive datetimes; SYS_EXTRACT_UTC makes them UTC and the route tags them.
+    monkeypatch.setitem(globals(), "START", datetime(2026, 11, 30, 8, 0))
+    http, pool, _ = env
+    report = pool.add_report(auth.owner_id(KEY_A))
+    pool.add_review(report, "UNDER_REVIEW", None, hours=1)
+    listed = http.get("/api/farmer-reports/mine", headers=bearer()).json()["reports"][0]
+    detail = http.get(f"/api/farmer-reports/{ref_of(report)}", headers=bearer()).json()
+    stamps = [listed["created_at"], listed["last_update"], detail["created_at"],
+              *[e["at"] for e in detail["timeline"]]]
+    assert stamps and all(t.endswith("Z") or t.endswith("+00:00") for t in stamps), stamps
+
+
 def test_open_request_shows_only_while_needs_info(env):
     http, pool, _ = env
     report = pool.add_report(auth.owner_id(KEY_A))
