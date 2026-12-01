@@ -1,5 +1,6 @@
 import { renderEmptyState } from "../components/empty-state";
 import { renderNetworkStatus } from "../components/network-status";
+import { renderWeatherCard } from "../components/weather-card";
 import { t } from "../i18n";
 
 export function renderHomeScreen(onReport: () => void): HTMLElement {
@@ -33,16 +34,15 @@ export function renderHomeScreen(onReport: () => void): HTMLElement {
 
   const context = document.createElement("div");
   context.className = "home-context-grid";
-  context.innerHTML = `
-    <section class="home-context-card">
-      <h3>${t("home.weather")}</h3>
-      <p>${t("home.weatherPlaceholder")}</p>
-    </section>
-    <section class="home-context-card">
-      <h3>${t("home.notices")}</h3>
-      <p>${t("home.noticesPlaceholder")}</p>
-    </section>
-  `;
+  context.append(renderWeatherCard());
+  const notices = document.createElement("section");
+  notices.className = "home-context-card";
+  const noticesHeading = document.createElement("h3");
+  noticesHeading.textContent = t("home.notices");
+  const noticesMessage = document.createElement("p");
+  noticesMessage.textContent = t("home.noticesPlaceholder");
+  notices.append(noticesHeading, noticesMessage);
+  context.append(notices);
   section.append(context);
   return section;
 }

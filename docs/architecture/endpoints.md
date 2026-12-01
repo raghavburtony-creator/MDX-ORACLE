@@ -59,6 +59,28 @@ server error.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
+**Weather context (#82 Part 1):** `GET /api/weather` is the only frontend weather source; the browser never calls Open-Meteo directly. The same-origin farmer-app route is public and does not require a FARMER token: it returns only general environmental context, not farmer-owned records. The card shows current temperature (°C), rain (mm), humidity (%), wind (m/s), up to three short-forecast entries, locality label, last-updated time and provider attribution. The card treats these values as context only, never as a cause or treatment recommendation. It requests with `cache: "no-store"` and a 10-second timeout; HTTP errors, network failures, timeouts or malformed replies show “Weather unavailable”, never an old reading. The response contract expected by the card is:
+
+```json
+{
+  "location_label": "string",
+  "observed_at": "ISO-8601 string",
+  "current": {
+    "temperature_c": "number|null",
+    "precipitation_mm": "number|null",
+    "humidity_pct": "number|null",
+    "wind_m_s": "number|null",
+    "condition": "string|null"
+  },
+  "forecast": [{ "label": "string", "temperature_c": "number|null", "precipitation_mm": "number|null" }],
+  "source": { "name": "string", "url": "string|null" }
+}
+```
+
+The #70 route must return **503** when its provider is unavailable or its observation is older than the freshness limit agreed and documented by the #70 owner; it must not serve an old cached observation. The #70 owner must document that maximum age in the route contract. The frontend shows “Weather unavailable” for 503. This is the frontend contract for #70 to implement; it is not evidence that the backend route already exists.
+
+
+
 | Request | Request body | Reply |
 |---|---|---|
 | `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}], "model_name": string or null}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
@@ -66,6 +88,7 @@ server error.
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 | `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes. `chosen_problem_id` and `photo_guess` must start with the crop id, else 422 |
+| `GET /api/weather` (#70) | No request body; locality is resolved by the backend; no FARMER token | Current conditions, short forecast, `observed_at`, source attribution and normalised metric units (see Weather context below) |
 
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
@@ -106,7 +129,7 @@ The following routes extend the five farmer-facing core requests. They are **pla
 | `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
 | `POST /api/knowledge/ask` | OFFICER / DATA_REVIEWER / ADMIN | Ask the retrieval-grounded knowledge assistant |
 | `POST /api/analytics/ask` | OFFICER / DATA_REVIEWER / ADMIN | Run one controlled, read-only analytics query |
-| `GET /api/weather` | Authenticated app client | Return labelled environmental context, never treatment advice |
+| `GET /api/weather` | Public same-origin farmer app; no FARMER token | Return general environmental context, never treatment advice |
 
 Role checks are enforced in the backend, not by hiding UI controls. Analytics uses a restricted allow-list of views; the assistant cites retrieved chunks only. Detailed privacy, status and data contracts are in [A21](expansion.md).
 

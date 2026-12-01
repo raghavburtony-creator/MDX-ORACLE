@@ -158,3 +158,18 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
 .more-options > summary::-webkit-details-marker { display: none; }
 .more-options[open] > summary { margin-block-end: var(--space-3); }
 .safety-banner a { align-items: center; color: inherit; display: inline-flex; font-weight: 800; min-block-size: var(--touch-target-min); min-inline-size: var(--touch-target-min); justify-content: center; text-decoration: underline; }
+
+
+/* Home weather context card */
+.weather-card { align-content: start; }
+.weather-card__state, .weather-card__location, .weather-card__condition,
+.weather-card__updated, .weather-card__source, .weather-card__disclaimer { margin-block: var(--space-2) 0; }
+.weather-card__metrics { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-3) 0 0; }
+.weather-card__metrics > div { min-inline-size: 0; }
+.weather-card__metrics dt { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.weather-card__metrics dd { font-size: 1.125rem; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.weather-card__forecast { margin-block: var(--space-2) 0; padding-inline-start: 1.25rem; }
+.weather-card__forecast li { margin-block: var(--space-1); overflow-wrap: anywhere; }
+.weather-card__updated, .weather-card__source { color: var(--color-text-muted); font-size: var(--font-size-small); overflow-wrap: anywhere; }
+.weather-card__source a { color: var(--color-brand-text); }
+.weather-card__disclaimer { background: var(--color-info-background); border-radius: var(--radius-small); color: var(--color-info-text); font-size: var(--font-size-small); padding: var(--space-2); }
