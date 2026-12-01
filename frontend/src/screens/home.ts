@@ -93,17 +93,34 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   section.className = "screen stack home-screen";
   section.setAttribute("aria-labelledby", "home-title");
   section.append(renderNetworkStatus());
+
+  // Keep the welcome copy and live weather together as one visual hero.
+  const hero = document.createElement("section");
+  hero.className = "home-hero";
   const intro = document.createElement("div");
-  intro.className = "stack home-intro";
-  intro.innerHTML = `
-    <div>
-      <h2 id="home-title" class="section-title">${t("home.title")}</h2>
-      <p class="section-intro">${t("home.intro")}</p>
-    </div>
-    <button type="button" class="button button--primary home-report-action">${t("home.reportAction")}</button>
-  `;
-  intro.querySelector("button")?.addEventListener("click", onReport);
-  section.append(intro);
+  intro.className = "home-intro";
+  const copy = document.createElement("div");
+  copy.className = "home-intro__copy";
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow home-intro__eyebrow";
+  eyebrow.textContent = t("home.eyebrow");
+  const title = document.createElement("h2");
+  title.id = "home-title";
+  title.className = "section-title";
+  title.textContent = t("home.title");
+  const description = document.createElement("p");
+  description.className = "section-intro";
+  description.textContent = t("home.intro");
+  copy.append(eyebrow, title, description);
+
+  const reportAction = document.createElement("button");
+  reportAction.type = "button";
+  reportAction.className = "button button--primary home-report-action";
+  reportAction.textContent = t("home.reportAction");
+  reportAction.addEventListener("click", onReport);
+  intro.append(copy, reportAction);
+  hero.append(intro, renderWeatherCard());
+  section.append(hero);
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";
@@ -126,17 +143,14 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
     () => undefined,
   );
 
-  const context = document.createElement("div");
-  context.className = "home-context-grid";
-  context.append(renderWeatherCard());
   const notices = document.createElement("section");
-  notices.className = "home-context-card";
+  notices.className = "home-context-card home-notices";
   const noticesHeading = document.createElement("h3");
+  noticesHeading.className = "home-section__title";
   noticesHeading.textContent = t("home.notices");
   const noticesMessage = document.createElement("p");
   noticesMessage.textContent = t("home.noticesPlaceholder");
   notices.append(noticesHeading, noticesMessage);
-  context.append(notices);
-  section.append(context);
+  section.append(notices);
   return section;
 }
