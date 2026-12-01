@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The governed platform roadmap beyond the 4 December farmer prototype, including the farmer app and report-follow-up contract (A21).
+- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. Since D-42 there is no roadmap after the pitch: A21.3 to A21.9 are not built.
 - **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
 - **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
 
@@ -13,11 +13,8 @@ flowchart LR
   SRC["Sources + verification"] --> DB["Governed Oracle data"]
   FARMER["Farmer PWA: Home / Report / My Reports / Help"] --> FARM["Owner-scoped farmer reports"]
   FARM["Farms, fields, reports"] --> DB
-  GEO["Locality geography"] --> DB
-  ING["Staging + validation"] --> DB
   DB --> V["Read-only views"]
-  V --> APEX["Officer APEX app"]
-  V --> AI["Cited assistant + safe analytics"]
+  V --> APEX["Public residue page (D-41)"]
   ENV["Weather context"] --> DB
 ```
 
@@ -25,7 +22,7 @@ flowchart LR
 
 **Purpose:** extend the crop-diagnosis prototype into a provenance-aware agricultural decision-support and monitoring platform for Mauritius. AI identifies; Oracle verifies, stores, governs and explains. The farmer confirms a problem; database rules remain the only source of product choice, dose and waiting-time results.
 
-**Status:** this is a specification and roadmap, not a statement that the expansion is deployed. The 4 December prototype scope remains in [A1.1](overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec); implementation is tracked under [platform expansion epic #56](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/56) and its child issues.
+**Status:** this is a specification, not a statement that the expansion is deployed. Under [D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project) there is no roadmap after the pitch: the 4 December build in [A1.1](overview.md#a11-prototype-scope-what-we-actually-build-by-4-dec) is the whole project. Sections A21.3 to A21.9 are **not built** and stay only as a record; the remaining sections are tracked by their own issues.
 
 **Architecture boundary:** keep the existing FastAPI application and Oracle database. Extend them with governed tables, service modules, protected object storage and APEX pages. Do not split the application into microservices or duplicate the existing `advice_pkg`, farmer API or symptom-search implementation.
 
@@ -47,11 +44,15 @@ The mapper keeps upstream identifiers as `source_id`, `farm_source_id`, `field_s
 
 ### A21.3 Spatial data and location precision
 
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #62 closed as not planned).** Kept as a record only.
+
 Use sourced district and locality boundaries in Oracle Spatial (`SDO_GEOMETRY`) with spatial indexes. Store `locality_id` and `location_precision` on relevant samples, reports and fields. Precision values are `EXACT`, `APPROXIMATE`, `LOCALITY` and `UNKNOWN`. EXACT requires measured coordinates; never infer or invent coordinates. Unmatched locality names stay UNKNOWN and are listed for review. Auction and supermarket samples have UNKNOWN farm location.
 
 Officer-facing privacy views expose locality-level aggregates only and no farmer identity. GPS is not collected by default. The farmer's existing 16 m water question remains a separate answer; Spatial does not replace it or create a legal spraying buffer distance.
 
 ### A21.4 Knowledge corpus and Vector Search
+
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #64 closed as not planned).** Kept as a record only.
 
 Keep the existing symptom Vector Search use case separate. Add a second corpus for approved agricultural documents, including the FAREI 2019 PDF and Ministry residue reports. Store document metadata in `knowledge_documents` and page-aware chunks in `knowledge_chunks`; each chunk carries its document, page, section, source, version and verification status, with an embedding and vector index.
 
@@ -59,11 +60,15 @@ Only VERIFIED or UNDER_REVIEW documents are searchable. Every search result retu
 
 ### A21.5 Officer knowledge assistant
 
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #68 closed as not planned).** Kept as a record only.
+
 Provide an officer-only retrieval assistant over the knowledge corpus. Answers may use only retrieved chunks. Each citation must identify a chunk actually retrieved for that request; reject an answer rather than return a fabricated or unresolvable citation. When no suitable chunk is found, answer: **“No approved source covers this.”**
 
 The assistant does not answer farmers, invent facts or override the treatment engine. Any dose, re-entry or pre-harvest question is answered from `advice_pkg` and its FAREI page, never generated text.
 
 ### A21.6 Natural-language analytics
+
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #69 closed as not planned).** Kept as a record only.
 
 Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and needs its own connecting account that can SELECT only from allow-listed views (decision pending: `analytics_ro` has no `CREATE SESSION`).
 
@@ -71,11 +76,15 @@ Before execution, reject anything except one SELECT statement against an allowed
 
 ### A21.7 Staged data ingestion
 
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #63 closed as not planned).** Kept as a record only.
+
 External residue reports, legal lists and future feeds enter staging tables first. Keep batch metadata and row-level issues, then use `ingest_pkg.validate` and `ingest_pkg.promote`; only promote may move accepted rows into production tables.
 
 Validation flags missing sources, duplicates, invalid dates, unknown crops, unknown products or chemicals, missing locations, inconsistent units, invalid legal statuses and conflicting records. Each check needs a failing test fixture. Copy official `above_limit` and `not_recommended` flags from the published report; do not recalculate or reinterpret them during ingestion. Every promoted row keeps its provenance and review history.
 
 ### A21.8 Data quality and drill-down
+
+**Not built ([D-42](../decisions/scope.md#d-42-the-4-december-build-is-the-whole-project); #66 closed as not planned).** Kept as a record only.
 
 Expose a `dq_summary` view with per-table totals and counts for verified, unverified, under-review, missing-source, missing-location, unknown-product, duplicate-candidate and invalid-value records. `dq_records` identifies the underlying record and issue for each count. The officer-only `/api/data-quality` route and APEX page use these governed views.
 

@@ -38,7 +38,7 @@ flowchart LR
 
 ### D-30 Private photo storage and read-only Select AI are in scope
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-01. Store report photos in a private OCI Object Storage bucket through a storage interface. Select AI may query only approved read-only `v_*` views; it never gets production-table write access. Detail: [A21.4](../architecture/expansion.md#a214-knowledge-corpus-and-vector-search), [A21.6](../architecture/expansion.md#a216-natural-language-analytics), [A12](../architecture/security.md#a12-security-and-privacy).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-01. Amended by D-42, 1 Dec 2026: the Select AI part is not built (#69 closed); private photo storage still applies. Store report photos in a private OCI Object Storage bucket through a storage interface. Select AI may query only approved read-only `v_*` views; it never gets production-table write access. Detail: [A21.4](../architecture/expansion.md#a214-knowledge-corpus-and-vector-search), [A21.6](../architecture/expansion.md#a216-natural-language-analytics), [A12](../architecture/security.md#a12-security-and-privacy).
 
 ### D-33 Production never falls back to mocks
 

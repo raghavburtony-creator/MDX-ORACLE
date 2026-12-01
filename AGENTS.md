@@ -43,8 +43,9 @@ Files depend on each other. **When you change a file, check and update its relat
 - **AI only names the problem.** The farmer confirms. The database chooses products and amounts.
 - Legal lists: banned (73 chemicals, DCC Act 2004) and DCCB phase-out (about 25, 2023), both on the UCT SAPReF site. No official list of all registered products was found. The 2019 guide recommends some now-phased-out chemicals (acetamiprid, lufénuron); the app must hide them.
 - The official **Pesticides Code of Practice** (Pesticides Regulatory Office) gives **no buffer distance in metres**. Never invent one. The app's 16 m warning trigger is our cautious choice from the widest river reserve (3, 8, 16 m, Forestry Service); never call it a legal spraying distance.
-- **D-04 superseded by D-28:** Oracle Spatial is in scope for cited district/locality aggregation with explicit location precision. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
-- **Q-01 superseded by D-30:** report photos use a private Object Storage bucket; Select AI is limited to approved read-only `v_*` views.
+- **D-04 superseded by D-28, amended by D-42:** no Spatial aggregation or map is built. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
+- **Q-01 superseded by D-30, amended by D-42:** report photos use a private Object Storage bucket; Select AI is not built.
+- **D-42:** the 4 December build is the whole project; there is no roadmap after the pitch. Don't plan or build closed A21 work.
 - **D-32:** every authoritative record carries provenance and a verification state; UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
 - **D-33:** production fails closed without DB settings or the required photo model; mock answers are development-only and visibly marked as demo data.
 - Officer data and the officer-only API routes are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes. **D-41:** there is one dashboard, the public one-page residue page (D-39); the seven-page officer app is dropped.
