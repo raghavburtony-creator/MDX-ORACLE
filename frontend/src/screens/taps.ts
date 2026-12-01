@@ -1,4 +1,3 @@
-import { escapeHtml } from "../html";
 import { t } from "../i18n";
 import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
 
