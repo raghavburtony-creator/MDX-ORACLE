@@ -241,3 +241,22 @@ erDiagram
     text metric
   }
 ```
+
+
+## Environmental observation cache (#70, implemented)
+
+```mermaid
+erDiagram
+  env_observations {
+    text locality PK
+    timestamp observed_at PK
+    text source_id PK
+    text metric PK
+    number value
+    text unit
+    text quality
+    text location_precision
+  }
+```
+
+Locality is a text label, not a spatial key (D-42). Provider coordinates are configuration only and are not stored in this table.
