@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** the installable PWA shell (#38), four-tab shell (#79), photo states and farmer-facing trust wording (#60, #72), report submission (#72), and My Reports flow (#77–#80) are implemented on `dev`. Report drafts and the send-when-ready queue are still being completed under #81. The leaf-photo gate remains off for the 4 December prototype (D-37).
+> **Current versus planned:** on `dev`: the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11), Check my product (#12), photo states and farmer-facing trust wording (#60, #72), report submission (#72), the farmer key (#77), My Reports routes and screens (#78, #80), the Home weather card (#82 part 1; its `/api/weather` route is #70) and the local draft store (#81 part 1). Not built: using the draft store and a send-when-ready queue (#81 part 2), and the notices, Help and My crops parts of #82. The leaf-photo gate remains off for the 4 December prototype (D-37).
 
 ```mermaid
 flowchart TD
