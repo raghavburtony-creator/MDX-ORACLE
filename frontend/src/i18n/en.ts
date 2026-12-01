@@ -18,7 +18,6 @@ export const en = {
   "home.noReports": "No reports yet",
   "home.noReportsMessage": "Reports you send will appear here when report tracking is available.",
   "home.weather": "Weather",
-  "home.weatherPlaceholder": "Weather information will be added here.",
   "weather.loading": "Loading weather…",
   "weather.unavailable": "Weather unavailable",
   "weather.notAvailable": "Not available",
