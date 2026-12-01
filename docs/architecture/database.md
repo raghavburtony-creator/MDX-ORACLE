@@ -16,7 +16,7 @@ flowchart LR
   TR -.-> TN["trade_names"]
   TR -.-> SS["substance_status"]
   RS["residue_samples"] --> RD["residue_detections"]
-  SC["scans"] -.-> PR
+  SC["scans"] -->|chosen_problem_id / photo_guess| PR
   SO["sources"] -.-> PR
   SO -.-> TR
   SO -.-> SS
@@ -38,7 +38,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 | `substance_status` | active_ingredient, status (BANNED, PHASE_OUT, RESTRICTED), list_name, list_date, source_id, verification_status, verified_by, verified_at | Banned list (73), phase-out list (about 25), MCAF restricted |
 | `residue_samples` | sample_id, report_month, sample_source (farm, auction, wholesale, supermarket, retailer, import), crop, locality, locality_id, location_precision, source_id, source_url, verification_status, verified_by, verified_at, data_source, demo_flag | PRO monthly reports, one row per sample, copied from the PDFs: one row per sample, including samples with nothing found |
 | `residue_detections` | sample_id, pesticide, amount_mgkg, mrl_mgkg, above_limit (Y/N), not_recommended (Y/N) | Same reports: one row per pesticide found |
-| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id, model_name, photo_guess, photo_confidence, water_nearby, data_source, demo_flag (no district question in the prototype) | One app row after a farmer's photo choice (Q-08); demo-only, no photo stored |
+| `scans` | scan_id, created_at, crop_id, photo_object_name, chosen_problem_id (nullable FK to problems), model_name, photo_guess (nullable FK to problems), photo_confidence, water_nearby (`yes`, `no`, `not_sure`, or null), data_source, demo_flag | One app row after a farmer's photo choice (Q-08); demo-only, no photo stored |
 
 **Rules for typing the data**
 - **Chemical names in English**, spelled as on the legal lists (e.g. Acetamiprid, not Acétamipride), so the legal check can match them. The check ignores capitals, accents, spaces and punctuation, not spelling.
@@ -51,7 +51,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 - **Residue rows:** `sample_id` is typed by us as the report month plus a 3-digit number counting through that month's tables (`202606017` is the 17th sample of the June 2026 report), so ids stay the same on every reload. `report_month` is typed `YYYY-MM` and stored as the first day of that month. An empty `mrl_mgkg` stays empty. Loaded by `db/06_seed_residue.sql`, checked by `db/check_residue.sql`.
 - **One brand name can belong to two products** ("Match", p.446 and p.447): `check_product` shows every match.
 - **`model_name`:** which photo model actually produced the suggestions, because the model may be replaced. The value is the ONNX file name or the ready-made model identifier plus its fixed revision.
-- **Saved scans (Q-08):** after a photo result, the app writes exactly one row when the farmer chooses "This one", "None of these" or "Not sure". The first records the chosen problem; the latter two leave `chosen_problem_id` null. The backend sets `demo_flag = 'Y'`, leaves `photo_object_name` null and never sends photo bytes to the insert. Saving is best-effort; a database failure does not interrupt the farmer's flow.
+- **Saved scans (Q-08, Issue #35):** after a photo result, the app writes exactly one row when the farmer chooses "This one", "None of these" or "Not sure". The first records the chosen problem; the latter two leave `chosen_problem_id` null. Both `chosen_problem_id` and `photo_guess` are nullable foreign keys to `problems.problem_id`; an unknown value is refused with ORA-02291. `water_nearby` is nullable and, when set, accepts only `yes`, `no` or `not_sure` (ORA-02290 for other values). The backend sets `demo_flag = 'Y'`, leaves `photo_object_name` null and never sends photo bytes to the insert. Saving is best-effort; a database failure does not interrupt the farmer's flow.
 
 **Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and sourced geometry are not built yet (#62); fields and reports currently carry locality text with `LOCALITY` or `UNKNOWN` precision. A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
 
