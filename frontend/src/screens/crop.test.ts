@@ -22,11 +22,11 @@ describe("PWA entry controls", () => {
     expect(upload?.hasAttribute("capture")).toBe(false);
     expect(camera?.parentElement?.classList.contains("photo-file-control")).toBe(true);
     expect(upload?.parentElement?.classList.contains("photo-file-control")).toBe(true);
+    // Focus must be tested while mounted: detached inputs cannot receive focus.
+    document.body.append(screen);
     camera?.focus();
-    // JSDOM cannot evaluate :focus-within reliably; verify the visually-hidden
-    // input itself remains keyboard-focusable. The wrapper's focus ring is CSS-tested
-    // by the real browser design check.
     expect(document.activeElement).toBe(camera);
+    screen.remove();
   });
 });
 
