@@ -56,6 +56,26 @@ server error.
 
 **Shapes** (`backend/app.py`). Field names inside the lists are the `advice_pkg` columns in the [call contract](../../db/README.md#call-contract-for-the-backend).
 
+**Weather context (#82 Part 1):** `GET /api/weather` is the only frontend weather source; the browser never calls Open-Meteo directly. The card shows current temperature (°C), rain (mm), humidity (%), wind (m/s), up to three short-forecast entries, locality label, last-updated time and provider attribution. The card treats these values as context only, never as a cause or treatment recommendation. It requests with `cache: "no-store"` and shows “Weather unavailable” on HTTP errors, network failures or malformed replies; it never reuses a stale reading. The response contract expected by the card is:
+
+```json
+{
+  "location_label": "string",
+  "observed_at": "ISO-8601 string",
+  "current": {
+    "temperature_c": "number|null",
+    "precipitation_mm": "number|null",
+    "humidity_pct": "number|null",
+    "wind_m_s": "number|null",
+    "condition": "string|null"
+  },
+  "forecast": [{ "label": "string", "temperature_c": "number|null", "precipitation_mm": "number|null" }],
+  "source": { "name": "string", "url": "string|null" }
+}
+```
+
+This is the frontend contract for #70 to implement; it is not evidence that the backend route already exists.
+
 | Request | Request body | Reply |
 |---|---|---|
 | `POST /api/diagnose` | form fields `photo` (file), `crop` | `{"state": "SUPPORTED|LOW_CONFIDENCE|AMBIGUOUS|UNSUPPORTED", "suggestions": [{"problem_id", "confidence"}], "model_name": string or null}`: best first, confidence 0 to 1; an unsupported / empty result asks for typed symptoms |
@@ -63,6 +83,7 @@ server error.
 | `POST /api/recommend` | JSON `{"problem_id", "tank_litres", "days_to_harvest", "water_nearby"}` | `{"treatments": [allowed_treatments rows], "advice": text or null}` |
 | `GET /api/check-product?q=` | `q` (1 to 200 characters) | `{"matches": [check_product rows]}` |
 | `POST /api/scans` | JSON `{"crop", "chosen_problem_id", "model_name", "photo_guess", "photo_confidence", "water_nearby"}`; choice metadata fields may be null | `{"saved": true|false, "mock": true|false}`. Called once after a photo choice (Q-08), never with photo bytes. `chosen_problem_id` and `photo_guess` must start with the crop id, else 422 |
+| `GET /api/weather` (#70) | No request body; locality is resolved by the backend | Current conditions, short forecast, `observed_at`, source attribution and normalised metric units as described below |
 
 - **Source and verification** ([#58](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/58), D-32): `backend/db.py` adds three fields to every `treatments` row and every `check-product` match, in database and mock replies:
   - `source`: `{"title", "page"}`, or `null`. `page` is the printed FAREI page of a treatment; a product match has no page (`null`).
