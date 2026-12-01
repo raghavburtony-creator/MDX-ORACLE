@@ -1,6 +1,10 @@
 import { CROPS, cropHasCheckedData } from "../data";
 import { escapeHtml } from "../html";
 import { t } from "../i18n";
+import { stepProgressHtml } from "../components/step-progress";
+
+/** A picture for each crop card (brief section 6). Decoration only: the name is the label. */
+const CROP_ICONS: Readonly<Record<string, string>> = { tomato: "🍅", chilli: "🌶️", cabbage: "🥬" };
 import type { CropId } from "../types";
 
 export interface InstallControls {
@@ -18,7 +22,7 @@ export function renderCropScreen(
   section.setAttribute("aria-labelledby", "crop-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">${t("common.stepOne")}</p>
+      ${stepProgressHtml(1)}
       <h2 id="crop-title" class="section-title">${t("crop.title")}</h2>
       <p class="section-intro">${t("crop.intro")}</p>
     </div>
@@ -59,7 +63,7 @@ export function renderCropScreen(
     button.className = "choice-card";
     button.disabled = !available;
     button.innerHTML = `
-      <span class="choice-card__mark" aria-hidden="true">${available ? "✓" : "–"}</span>
+      <span class="crop-card__icon" aria-hidden="true">${CROP_ICONS[crop.id] ?? "🌱"}</span>
       <span>
         <span class="choice-card__label">${escapeHtml(crop.name)}</span>
         <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.notInDemo"))}</span>
@@ -83,7 +87,8 @@ export function renderProblemTypeScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">${t("common.stepTwo")} · ${escapeHtml(cropName)}</p>
+      ${stepProgressHtml(2)}
+      <p class="supporting-text">${escapeHtml(cropName)}</p>
       <h2 id="problem-type-title" class="section-title">${t("problem.title")}</h2>
       <p class="section-intro">${t("problem.intro")}</p>
     </div>
@@ -115,25 +120,34 @@ export function renderPhotoScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">${t("common.stepTwo")}</p>
+      ${stepProgressHtml(2)}
       <h2 id="photo-title" class="section-title">${t("photo.title")}</h2>
       <p class="section-intro">${t("photo.intro")}</p>
     </div>
-    <div class="safety-banner safety-banner--info" role="note">
-      <span class="safety-banner__icon" aria-hidden="true">i</span>
-      <div class="safety-banner__content"><p class="banner-title"><strong>${t("photo.tipTitle")}</strong></p><p>${t("photo.tipBody")}</p></div>
-    </div>
     <div class="stack">
       <div class="photo-file-control">
-        <label class="button button--primary" for="camera-photo">${t("photo.take")}</label>
+        <label class="button button--primary camera-action" for="camera-photo">
+          <span class="camera-action__icon" aria-hidden="true">📷</span>
+          <span>${t("photo.take")}</span>
+          <span class="camera-action__help">${t("photo.takeHelp")}</span>
+        </label>
         <input class="visually-hidden" id="camera-photo" data-camera type="file" accept="image/*" capture="environment" />
       </div>
       <div class="photo-file-control">
-        <label class="button button--secondary" for="upload-photo">${t("photo.upload")}</label>
+        <label class="button button--secondary" for="upload-photo">🖼️ ${t("photo.upload")}</label>
         <input class="visually-hidden" id="upload-photo" data-upload type="file" accept="image/*" />
       </div>
-      <button type="button" class="button button--secondary" data-type>${t("photo.describe")}</button>
+      <button type="button" class="text-action" data-type>${t("photo.describe")}</button>
     </div>
+    <section aria-labelledby="photo-guide-title" class="stack" data-photo-guide>
+      <h3 id="photo-guide-title" class="banner-title">${t("photo.guideTitle")}</h3>
+      <ul class="photo-guide">
+        <li><span class="photo-guide__frame" aria-hidden="true">🍃</span><span class="photo-guide__verdict photo-guide__verdict--yes">✓ ${t("photo.guideYes")}</span><span>${t("photo.guideGood")}</span></li>
+        <li><span class="photo-guide__frame photo-guide__frame--far" aria-hidden="true">🌿🌿🌿</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideFar")}</span></li>
+        <li><span class="photo-guide__frame photo-guide__frame--dark" aria-hidden="true">🍃</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideDark")}</span></li>
+      </ul>
+      <p class="supporting-text">${t("photo.tipBody")}</p>
+    </section>
   `;
   const handle = (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
@@ -157,7 +171,7 @@ export function renderTypingScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
-      <p class="step-label">${t("common.stepTwo")}</p>
+      ${stepProgressHtml(2)}
       <h2 id="typing-title" class="section-title">${t("typing.title")}</h2>
       <p class="section-intro">${t("typing.intro")}</p>
     </div>
@@ -192,7 +206,7 @@ export function renderPhotoPreviewScreen(
   section.setAttribute("aria-labelledby", "preview-title");
   section.innerHTML = `
     <div>
-      <p class="step-label">${t("common.stepTwo")}</p>
+      ${stepProgressHtml(2)}
       <h2 id="preview-title" class="section-title">${t("photo.previewTitle")}</h2>
       <p class="section-intro">${t("photo.previewIntro")}</p>
     </div>

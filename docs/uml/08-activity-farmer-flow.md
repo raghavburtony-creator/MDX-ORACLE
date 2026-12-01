@@ -50,7 +50,10 @@ flowchart TD
   L -->|picks a problem| H
   L -->|Not sure| X
   G -->|Not sure| X["Contact FAREI, no pesticide"]
-  G -->|This one| H{Is there a spray for it?}
+  G -->|This one| PC{"Is this the problem on your plant?"}
+  PC -->|No, show the other options| G
+  PC -->|I'm not sure| X
+  PC -->|Yes| H{Is there a spray for it?}
   H -->|healthy| V1["Show 'No spray needed' locally without an API request"]
   H -->|virus| V2["Request database non-chemical advice without treatment inputs"]
   V2 -->|advice available| V3["Show database advice only, no spray"]

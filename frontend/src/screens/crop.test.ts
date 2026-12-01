@@ -72,3 +72,22 @@ describe("Check your photo (brief section 6)", () => {
     expect(onRetake).toHaveBeenCalledOnce();
   });
 });
+
+describe("Visual report journey (brief section 6)", () => {
+  it("shows a picture and progress on the crop cards", () => {
+    const screen = renderCropScreen(vi.fn());
+    expect(screen.textContent).toContain("Step 1 of 4");
+    expect(screen.querySelectorAll(".crop-card__icon").length).toBeGreaterThan(0);
+    expect(screen.querySelector(".step-progress__bar")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("puts the camera first, gallery second, describing third, with a photo guide", () => {
+    const screen = renderPhotoScreen(vi.fn(), vi.fn(), vi.fn());
+    const order = Array.from(screen.querySelectorAll("label.button, [data-type]")).map((el) => el.textContent?.trim() ?? "");
+    expect(order[0]).toContain("Take a photo");
+    expect(order[1]).toContain("Upload a photo");
+    expect(order[2]).toContain("Describe it instead");
+    expect(screen.querySelectorAll("[data-photo-guide] li")).toHaveLength(3);
+    expect(screen.textContent).toContain("Step 2 of 4");
+  });
+});

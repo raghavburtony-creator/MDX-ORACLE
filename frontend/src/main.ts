@@ -11,7 +11,7 @@ import { escapeHtml } from "./html";
 import { language, startupLanguage, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
-import { nextAfterNone, renderConfirmScreen, renderTapList } from "./screens/confirm";
+import { nextAfterNone, renderConfirmScreen, renderProblemCheckScreen, renderTapList } from "./screens/confirm";
 import {
   renderCropScreen,
   renderPhotoPreviewScreen,
@@ -304,10 +304,8 @@ function showConfirmation(
 ): void {
   lastOrigin = origin;
   show(() => renderConfirmScreen(suggestions, origin, {
-    onChoose: (suggestion) => {
-      savePendingScan(suggestion.problemId);
-      showHandoff(suggestion);
-    },
+    // Step 4 asks again before treatment; the scan is saved only at that final answer (Q-08).
+    onChoose: (suggestion) => showProblemCheck(suggestion, () => showConfirmation(suggestions, origin, demo, diagnosisState)),
     onNone: () => {
       savePendingScan(null);
       return nextAfterNone(origin) === "typing" ? showTyping() : showTapList();
@@ -319,6 +317,20 @@ function showConfirmation(
     onRetryPhoto: showPhoto,
     onType: showTyping,
   }, demo, diagnosisState));
+}
+
+function showProblemCheck(suggestion: Suggestion, onBack: () => void): void {
+  show(() => renderProblemCheckScreen(suggestion, {
+    onYes: () => {
+      savePendingScan(suggestion.problemId);
+      showHandoff(suggestion);
+    },
+    onBack,
+    onNotSure: () => {
+      savePendingScan(null);
+      showContact();
+    },
+  }));
 }
 
 function showTapList(): void {
