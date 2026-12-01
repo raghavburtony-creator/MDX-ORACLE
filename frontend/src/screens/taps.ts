@@ -1,9 +1,11 @@
+import { escapeHtml } from "../html";
 import { t } from "../i18n";
 import type { ProblemRecord, RecommendRequest, TapAnswers } from "../types";
 
 type DaysToHarvest = RecommendRequest["days_to_harvest"];
 type WaterNearby = RecommendRequest["water_nearby"];
 
+// Fixed English labels are intentional for the English-only 4 Dec demo (D-36 amendment).
 const DAYS_CHOICES: ReadonlyArray<{ label: string; value: DaysToHarvest }> = [
   { label: "Today", value: 0 },
   { label: "1–2 days", value: 1 },
@@ -49,6 +51,7 @@ export function renderTapsScreen(
   section.innerHTML = `
     <button type="button" class="back-button" data-back>← ${t("common.back")}</button>
     <div>
+      <p class="supporting-text" data-problem-name>${escapeHtml(problemName)}</p>
       <h2 id="taps-title" class="section-title">${t("taps.title")}</h2>
       <p class="section-intro">${t("taps.intro")}</p>
     </div>
