@@ -13,9 +13,8 @@ flowchart LR
   P["Farmer phone: installable TypeScript PWA"] --> V["OCI VM: FastAPI + photo model"]
   V --> DB["Autonomous AI Database: governed tables, views, advice_pkg, Vector Search"]
   DB --> STORE["Private Object Storage: report photos"]
-  DB --> KNOW["Knowledge + read-only analytics"]
-  O["Authenticated officer"] --> APEX["Seven-page APEX app"]
-  APEX --> DB
+  A["Anyone, no sign-in"] --> APEX["Public APEX residue page (D-41)"]
+  APEX -->|analytics_ro, SELECT only| DB
 ```
 
 ## A1 What we are building

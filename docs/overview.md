@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|
 | [decisions/README.md](decisions/README.md) | index | Index of every decision (D-) and question (Q-), with its status. Decisions win over every other doc. |
 | [decisions/scope.md](decisions/scope.md) | D-01 to D-06, D-27 to D-29, D-36, D-40 to D-42 | Prototype scope (tomato only), platform expansion, Spatial, farm/field and environmental context, app-shell languages. |
-| [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02, D-30, D-33 | Technology decisions, private photo storage, read-only Select AI and production mode. |
+| [decisions/stack.md](decisions/stack.md) | D-07 to D-10, Q-01, Q-02, D-30, D-33 | Technology decisions, private photo storage, read-only Select AI (not built, D-42) and production mode. |
 | [decisions/rules.md](decisions/rules.md) | D-11 to D-18, D-31 to D-32, D-34 to D-35, D-37 to D-39, Q-03 to Q-13, Q-18 to Q-20 | Farmer rules, authenticated officer roles, provenance, verification, report follow-up, status wording and the recorded flow answers. |
 | [decisions/accounts.md](decisions/accounts.md) | D-19, D-20, D-26, Q-21 | Account and budget decisions, network access and the laptop wallet test (Q-21). |
 | [decisions/process.md](decisions/process.md) | D-21 to D-25, Q-14 to Q-17 | How the team works: D-21 to D-25 and Q-14 to Q-17. |
