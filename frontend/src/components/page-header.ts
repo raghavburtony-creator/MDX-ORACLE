@@ -1,4 +1,4 @@
-import { language, setLanguage, t, type Language } from "../i18n";
+import { language, setLanguage, t } from "../i18n";
 
 export function renderPageHeader(): HTMLElement {
   const header = document.createElement("header");
@@ -14,15 +14,15 @@ export function renderPageHeader(): HTMLElement {
         <span>${t("language.label")}</span>
         <select data-language aria-label="${t("language.label")}">
           <option value="en">${t("language.english")}</option>
-          <option value="fr">${t("language.french")}</option>
         </select>
       </label>
     </div>
   `;
   const select = header.querySelector<HTMLSelectElement>("[data-language]");
   if (select) {
-    select.value = language();
-    select.addEventListener("change", () => setLanguage(select.value as Language));
+    if (language() !== "en") setLanguage("en");
+    select.value = "en";
+    select.addEventListener("change", () => setLanguage("en"));
   }
   return header;
 }
