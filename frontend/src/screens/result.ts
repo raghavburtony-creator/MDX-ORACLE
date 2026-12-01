@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { escapeHtml } from "../html";
 import type { ProblemRecord, RecommendReply, TapAnswers, TreatmentRow } from "../types";
 
@@ -115,10 +116,29 @@ function hiddenList(hidden: readonly TreatmentRow[]): string {
   const items = hidden
     .map(
       (row) =>
-        `<li data-hidden-row><strong>${escapeHtml(productName(row))}</strong> <span>${escapeHtml(hiddenReasonText(row))}</span></li>`,
+        `<li data-hidden-row><strong>${escapeHtml(productName(row))}</strong> <span>${escapeHtml(hiddenReasonText(row))}</span><small data-source-verification>${escapeHtml(sourceAndVerificationText(row))}</small></li>`,
     )
     .join("");
   return `<section class="hidden-products" aria-labelledby="hidden-title"><h3 id="hidden-title" class="banner-title">Hidden products: do not use</h3><ul class="plain-list">${items}</ul></section>`;
+}
+
+export function verificationText(row: TreatmentRow): string {
+  switch (row.verification) {
+    case "VERIFIED": return "Checked";
+    case "UNVERIFIED":
+    case "UNDER_REVIEW": return "Not yet checked";
+    case "SUPERSEDED": return "Superseded";
+    default: return "Status not confirmed";
+  }
+}
+
+export function sourceAndVerificationText(row: TreatmentRow): string {
+  const title = row.source?.title?.trim()
+    || (row.source_page !== null ? "FAREI Guide Agricole 2019" : null);
+  const page = row.source?.page ?? row.source_page;
+  const pageText = page === null ? "" : `, p.${page}`;
+  const sourceText = title ? `Source: ${title}${pageText}` : "Source not confirmed";
+  return `${sourceText} · ${verificationText(row)}`;
 }
 
 function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): string {
@@ -126,7 +146,7 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
   const partnerAmount = amountText(row.partner_amount_per_tank, row.partner_amount_unit);
   const interval = intervalText(row);
   const ingredient = [row.active_ingredient, row.active_ingredient_2].filter(Boolean).join(" + ");
-  const page = row.source_page === null ? "" : ` · FAREI p.${row.source_page}`;
+  const provenance = sourceAndVerificationText(row);
   const amountBlock = amount
     ? `<div class="metric" data-amount><span class="metric-label">Amount for one ${formatNumber(tankLitres)} L tank</span><span class="metric-value">${escapeHtml(amount)}</span></div>`
     : `<div class="metric" data-amount><span class="metric-label">Amount for one ${formatNumber(tankLitres)} L tank</span><span class="metric-value metric-value--text">${escapeHtml(row.instruction_text?.trim() || "Not in our data. Ask FAREI.")}</span></div>`;
@@ -162,7 +182,7 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
       </dl>
       ${interval ? `<p data-interval>${escapeHtml(interval)}</p>` : ""}
       ${row.notes?.trim() ? `<p data-notes>${escapeHtml(row.notes.trim())}</p>` : ""}
-      <p class="supporting-text">FAREI Guide Agricole 2019${escapeHtml(page)}</p>
+      <p class="supporting-text" data-source-verification>${escapeHtml(provenance)}</p>
     </article>`;
 }
 
@@ -176,6 +196,7 @@ export function renderResultScreen(
   reply: RecommendReply,
   answers: TapAnswers,
   onRestart: () => void,
+  onReport?: () => void,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
@@ -234,9 +255,13 @@ export function renderResultScreen(
     `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">Feeling unwell after spraying?</h3><p>Call SAMU <a href="tel:114">114</a> or <a href="tel:999">999</a>.</p>${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>These numbers are still to be confirmed.</p>`}</div></section>`,
   );
   parts.push(`<p class="supporting-text" data-source>${escapeHtml(SOURCE_LINE)}</p>`);
+  if (onReport) {
+    parts.push(`<button type="button" class="button button--primary" data-report>${t("report.sendToOfficer")}</button>`);
+  }
   parts.push(`<button type="button" class="button button--secondary" data-restart>Start again</button>`);
 
   section.innerHTML = parts.join("");
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);
+  section.querySelector<HTMLButtonElement>("[data-report]")?.addEventListener("click", onReport ?? (() => undefined));
   return section;
 }

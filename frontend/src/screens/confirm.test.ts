@@ -47,6 +47,37 @@ describe("confirmation flow", () => {
     expect(element.textContent).toContain("Demo output. Not a verified diagnosis.");
   });
 
+
+  it("labels a supported model result as a possible issue", () => {
+    const element = renderConfirmScreen(lowScore, "photo", {
+      onChoose: vi.fn(), onNone: vi.fn(), onNotSure: vi.fn(), onRetryPhoto: vi.fn(), onType: vi.fn(),
+    }, false, "SUPPORTED");
+    expect(element.querySelector("h2")?.textContent).toBe("Possible issue");
+    expect(element.textContent).toContain("not a confirmed diagnosis");
+  });
+
+  it("keeps an ambiguous state visible even when the top score is above 75%", () => {
+    const highScore: Suggestion[] = [{ ...lowScore[0]!, confidence: 0.91 }];
+    const element = renderConfirmScreen(highScore, "photo", {
+      onChoose: vi.fn(), onNone: vi.fn(), onNotSure: vi.fn(), onRetryPhoto: vi.fn(), onType: vi.fn(),
+    }, false, "AMBIGUOUS");
+    expect(element.querySelector("h2")?.textContent).toBe("Not sure");
+    expect(element.querySelector("[role=alert]")?.textContent).toContain("more than one close match");
+  });
+
+  it("shows an unsupported-photo state and offers typing rather than problem choices", () => {
+    const onType = vi.fn();
+    const element = renderConfirmScreen([], "photo", {
+      onChoose: vi.fn(), onNone: vi.fn(), onNotSure: vi.fn(), onRetryPhoto: vi.fn(), onType,
+    }, false, "UNSUPPORTED");
+    expect(element.textContent).toContain("We can't recognise this photo");
+    expect(element.querySelector(".suggestion-card")).toBeNull();
+    const typeButton = Array.from(element.querySelectorAll("button"))
+      .find(button => button.textContent === "Describe it instead");
+    typeButton?.click();
+    expect(onType).toHaveBeenCalledOnce();
+  });
+
   it("routes none-of-these according to the origin", () => {
     expect(nextAfterNone("photo")).toBe("typing");
     expect(nextAfterNone("typing")).toBe("tap_list");

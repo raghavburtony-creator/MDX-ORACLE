@@ -103,6 +103,31 @@ describe("reports client (#80)", () => {
     expect(send.mock.calls[2]?.[1]).toMatchObject({ method: "POST", body: JSON.stringify({ body: "Photo sent." }) });
   });
 
+  it("submits a farmer-confirmed report as multipart with a stable idempotency key", async () => {
+    const { createReportsClient } = await import("./api");
+    const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(JSON.stringify({
+      report_id: 42, ref: "R-2026-000042", status: "NEW", message: "Awaiting verification",
+    }), { status: 201 }));
+    const client = createReportsClient(send);
+    const photo = new File(["leaf"], "leaf.jpg", { type: "image/jpeg" });
+    const reply = await client.submit({
+      crop: "tomato", problem_id: "tomato_early_blight", description: "Brown spots on lower leaves",
+      farmer_confirmed: true, photo, ai_candidate: "tomato_early_blight", ai_confidence: 0.91,
+      locality: "Moka", location_precision: "LOCALITY", idempotency_key: "submission-123",
+    });
+
+    expect(reply.ref).toBe("R-2026-000042");
+    expect(send).toHaveBeenCalledWith("/api/farmer-reports", expect.objectContaining({
+      method: "POST", headers: { "Idempotency-Key": "submission-123" },
+    }));
+    const body = send.mock.calls[0]?.[1]?.body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get("farmer_confirmed")).toBe("true");
+    expect(body.get("photo")).toMatchObject({ name: "leaf.jpg", type: "image/jpeg", size: 4 });
+    expect(body.get("location_precision")).toBe("LOCALITY");
+    expect(body.get("locality")).toBe("Moka");
+  });
+
   it("turns a failed reply into an ApiError with its status, never mock rows", async () => {
     const { createReportsClient, ApiError } = await import("./api");
     const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(JSON.stringify({ detail: "No." }), { status: 409 }));

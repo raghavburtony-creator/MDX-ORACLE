@@ -21,6 +21,7 @@ export interface Suggestion {
 }
 
 export type DiagnosisState = "SUPPORTED" | "LOW_CONFIDENCE" | "AMBIGUOUS" | "UNSUPPORTED";
+export type VerificationStatus = "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
 
 export interface DiagnoseReply {
   state: DiagnosisState;
@@ -68,6 +69,26 @@ export interface TimelineEvent {
   body?: string | null;
 }
 
+export interface ReportSubmissionRequest {
+  crop: CropId;
+  problem_id: string;
+  description: string;
+  farmer_confirmed: true;
+  photo: File;
+  ai_candidate?: string | null;
+  ai_confidence?: number | null;
+  locality: string | null;
+  location_precision: "LOCALITY" | "UNKNOWN";
+  idempotency_key: string;
+}
+
+export interface ReportSubmissionReply {
+  report_id: number;
+  ref: string;
+  status: string;
+  message: string;
+}
+
 export interface ReportDetail {
   ref: string;
   crop: string;
@@ -85,6 +106,7 @@ export interface ReportDetail {
 }
 
 export interface ReportsClient {
+  submit(request: ReportSubmissionRequest): Promise<ReportSubmissionReply>;
   list(): Promise<ReportListReply>;
   detail(ref: string): Promise<ReportDetail>;
   reply(ref: string, body: string): Promise<ReportDetail>;
@@ -146,6 +168,10 @@ export interface TreatmentRow {
   chemical_family: string | null;
   notes: string | null;
   source_page: number | null;
+  /** Provenance added by #58; absent data must never be presented as checked. */
+  source?: { title: string; page: number | null } | null;
+  verification?: VerificationStatus;
+  verification_label?: string;
   legal_status: "BANNED" | "PHASE_OUT" | "RESTRICTED" | null;
   hide_reason: "BANNED" | "PHASE_OUT" | "HARVEST_WAIT" | null;
   restricted_flag: "Y" | "N" | null;
@@ -172,7 +198,7 @@ export interface ProductMatch {
   list_name: string | null;
   /** Added by the backend (#58, D-32). Absent on a reply from an older backend. */
   source?: { title: string; page: number | null } | null;
-  verification?: "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
+  verification?: VerificationStatus;
   verification_label?: string;
 }
 

@@ -1,7 +1,7 @@
 import { EXAMPLE_IMAGES } from "../example-images";
 import { escapeHtml } from "../html";
 import { t } from "../i18n";
-import type { ProblemRecord, Suggestion, SuggestionOrigin } from "../types";
+import type { DiagnosisState, ProblemRecord, Suggestion, SuggestionOrigin } from "../types";
 
 export function needsLowConfidenceWarning(suggestions: Suggestion[]): boolean {
   const score = suggestions[0]?.confidence;
@@ -23,47 +23,102 @@ export function renderConfirmScreen(
     onType: () => void;
   },
   demo = false,
+  diagnosisState?: DiagnosisState,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack";
   section.setAttribute("aria-labelledby", "confirm-title");
-  section.innerHTML = `
-    <div>
-      <p class="step-label">${t("common.stepThree")}</p>
-      <h2 id="confirm-title" class="section-title">${t("confirm.title")}</h2>
-      <p class="section-intro">${t("confirm.intro")}</p>
-    </div>
-  `;
+
+  const isUnsupported = diagnosisState === "UNSUPPORTED";
+  const isUncertain = diagnosisState === "LOW_CONFIDENCE" || diagnosisState === "AMBIGUOUS";
+  const heading = diagnosisState === "SUPPORTED"
+    ? t("confirm.possibleTitle")
+    : isUncertain
+      ? t("confirm.lowTitle")
+      : isUnsupported
+        ? t("confirm.unsupportedTitle")
+        : t("confirm.title");
+  const intro = diagnosisState === "SUPPORTED"
+    ? t("confirm.possibleIntro")
+    : t("confirm.intro");
+
+  const headingBlock = document.createElement("div");
+  const step = document.createElement("p");
+  step.className = "step-label";
+  step.textContent = t("common.stepThree");
+  const title = document.createElement("h2");
+  title.id = "confirm-title";
+  title.className = "section-title";
+  title.textContent = heading;
+  const description = document.createElement("p");
+  description.className = "section-intro";
+  description.textContent = isUnsupported ? t("confirm.unsupportedBody") : intro;
+  if (isUnsupported) description.setAttribute("role", "alert");
+  headingBlock.append(step, title, description);
+  section.append(headingBlock);
 
   if (demo) {
     const banner = document.createElement("div");
     banner.className = "safety-banner safety-banner--warning";
     banner.setAttribute("role", "note");
     banner.setAttribute("data-demo", "");
-    banner.innerHTML = `
-      <span class="safety-banner__icon" aria-hidden="true">!</span>
-      <div class="safety-banner__content"><p><strong>Demo output. Not a verified diagnosis.</strong></p></div>
-    `;
+    const icon = document.createElement("span");
+    icon.className = "safety-banner__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "!";
+    const content = document.createElement("div");
+    content.className = "safety-banner__content";
+    const text = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = "Demo output. Not a verified diagnosis.";
+    text.append(strong);
+    content.append(text);
+    banner.append(icon, content);
     section.append(banner);
   }
 
-  if (needsLowConfidenceWarning(suggestions)) {
+  if (isUnsupported) {
+    const actions = document.createElement("div");
+    actions.className = "stack";
+    actions.append(
+      actionButton(t("photo.describe"), "button button--primary", handlers.onType),
+      actionButton(t("confirm.retryPhoto"), "button button--secondary", handlers.onRetryPhoto),
+    );
+    section.append(actions);
+    return section;
+  }
+
+  const needsWarning = isUncertain || (!diagnosisState && needsLowConfidenceWarning(suggestions));
+  if (needsWarning) {
     const warning = document.createElement("div");
     warning.className = "safety-banner safety-banner--warning";
     warning.setAttribute("role", "alert");
-    warning.innerHTML = `
-      <span class="safety-banner__icon" aria-hidden="true">!</span>
-      <div class="safety-banner__content">
-        <p class="banner-title"><strong>${t("confirm.lowTitle")}</strong></p>
-        <p>${t("confirm.lowBody")}</p>
-      </div>
-    `;
-    const actions = document.createElement("div");
-    actions.className = "cluster warning-actions";
-    const retry = actionButton(t("confirm.retryPhoto"), "button button--secondary", handlers.onRetryPhoto);
-    const type = actionButton(t("photo.describe"), "button button--secondary", handlers.onType);
-    actions.append(retry, type);
-    warning.querySelector(".safety-banner__content")?.append(actions);
+    const icon = document.createElement("span");
+    icon.className = "safety-banner__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "!";
+    const content = document.createElement("div");
+    content.className = "safety-banner__content";
+    const title = document.createElement("p");
+    title.className = "banner-title";
+    const strong = document.createElement("strong");
+    strong.textContent = t("confirm.lowTitle");
+    title.append(strong);
+    const message = document.createElement("p");
+    message.textContent = diagnosisState === "AMBIGUOUS"
+      ? t("confirm.ambiguousBody")
+      : t("confirm.lowBody");
+    content.append(title, message);
+    warning.append(icon, content);
+    if (origin === "photo") {
+      const actions = document.createElement("div");
+      actions.className = "cluster warning-actions";
+      actions.append(
+        actionButton(t("confirm.retryPhoto"), "button button--secondary", handlers.onRetryPhoto),
+        actionButton(t("photo.describe"), "button button--secondary", handlers.onType),
+      );
+      content.append(actions);
+    }
     section.append(warning);
   }
 
@@ -75,11 +130,12 @@ export function renderConfirmScreen(
   }
   section.append(list);
 
-  const none = actionButton(t("confirm.none"), "button button--secondary", handlers.onNone);
-  const unsure = actionButton(t("confirm.notSure"), "button button--secondary", handlers.onNotSure);
   const actions = document.createElement("div");
   actions.className = "stack confirmation-actions";
-  actions.append(none, unsure);
+  actions.append(
+    actionButton(t("confirm.none"), "button button--secondary", handlers.onNone),
+    actionButton(t("confirm.notSure"), "button button--secondary", handlers.onNotSure),
+  );
   section.append(actions);
   return section;
 }
@@ -88,7 +144,9 @@ function renderSuggestion(suggestion: Suggestion, onChoose: () => void): HTMLEle
   const article = document.createElement("article");
   article.className = "result-card suggestion-card";
   const image = EXAMPLE_IMAGES[suggestion.problemId];
-  const score = suggestion.confidence === undefined ? "" : `<span class="confidence">${t("confirm.photoMatch", { score: Math.round(suggestion.confidence * 100) })}</span>`;
+  const score = suggestion.confidence === undefined
+    ? ""
+    : `<span class="confidence">${t("confirm.photoMatch", { score: Math.round(suggestion.confidence * 100) })}</span>`;
   const safeName = escapeHtml(suggestion.name);
   const safeDescription = escapeHtml(suggestion.description);
   article.innerHTML = `
