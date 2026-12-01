@@ -81,3 +81,16 @@ def test_dashboard_region_sources_and_source_parity_check_are_committed():
         "v_apex_demo_reports",
     ):
         assert view_name in parity
+
+
+
+def test_chart_queries_expose_apex_labels_and_explicit_pair_filter():
+    monthly = read_apex("queries/01_monthly_residue_chart.sql")
+    pesticide = read_apex("queries/02_pesticides_by_crop_chart.sql")
+
+    assert re.search(r"\\bAS\\s+month_with_count\\b", monthly, re.I)
+    assert re.search(r"\\bAS\\s+crop_pesticide\\b", pesticide, re.I)
+    assert re.search(r"\\bWHERE\\s+detection_count\\s*>\\s*1\\b", pesticide, re.I)
+    assert not re.search(r"\\bFETCH\\s+FIRST\\b", pesticide, re.I)
+    assert "not a risk threshold" in pesticide.lower()
+    assert "not a safety determination" in pesticide.lower()
