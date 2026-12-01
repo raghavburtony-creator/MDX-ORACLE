@@ -8,7 +8,8 @@ describe("Home screen", () => {
     expect(screen.textContent).toContain("Your farm at a glance");
     expect(screen.textContent).toContain("No reports yet");
     expect(screen.textContent).toContain("Weather");
-    expect(screen.querySelector(".home-hero .weather-card")).not.toBeNull();
+    expect(screen.querySelector(".home-hero .weather-card")).toBeNull();
+    expect(screen.querySelector(".home-weather-card")).not.toBeNull();
     expect(screen.textContent).toContain("Notices");
     expect(screen.textContent).not.toMatch(/#\d{3,}|REF[- ]\d+/i);
   });
