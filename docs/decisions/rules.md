@@ -53,7 +53,7 @@ flowchart LR
 
 ### Q-03 Which score the 75% rule uses
 
-**Status:** Decided, 29 Nov 2026 (the user). The 75% rule uses the raw score returned by `diagnose()`, not rescaled within the crop: the tested choice (24 of 30 right at 75% or more, `ml/score_photos.py`).
+**Status:** Decided, 29 Nov 2026 (the user). The 75% rule uses the raw score returned by `diagnose()`, not rescaled within the crop: the tested choice (24 of 30 right at 75% or more on the 28 Nov model, `ml/score_photos.py`; 10 of those 69 photos were later found in its training photos, and the 1 Dec model scores 24 of 29).
 
 ### Q-04 How the best product is chosen
 
@@ -89,7 +89,7 @@ flowchart LR
 
 ### Q-12 Photos that aren't leaves, and pests chosen under "Spots on leaves"
 
-**Status:** Decided, 29 Nov 2026 (the user). The non-leaf part is superseded by D-37: the 4 December prototype adds a leaf-photo gate (#106). Pests go through "Insects or holes" (typing). D-34 and #60 implement the four-state response and thresholds, but until #106 lands the current model has no validated non-leaf detector: `UNSUPPORTED` is returned for crops outside the model or empty model results, not reliably for unrelated photos. The photo hint and 75% warning remain; #72 supplies the farmer-facing wording.
+**Status:** Decided, 29 Nov 2026 (the user). The non-leaf part is superseded by D-37: a leaf-photo gate (#106) is built but switched off for the 4 December prototype. Pests go through "Insects or holes" (typing). D-34 and #60 implement the four-state response and thresholds, but until the gate is enabled the current model has no validated non-leaf detector: `UNSUPPORTED` is returned for crops outside the model or empty model results, not reliably for unrelated photos. The photo hint and 75% warning remain; #72 supplies the farmer-facing wording.
 
 ### Q-13 How officers log in to APEX
 
@@ -97,7 +97,7 @@ flowchart LR
 
 ### D-31 Authenticated officer roles replace the public APEX page
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. Amended by D-39: the one-page residue dashboard (#21) is public; everything else here still applies. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
+**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes Q-13. Amended by D-39: the one-page residue dashboard (#21) is public. Amended by D-41: the seven-page officer app is dropped; the roles still apply to the officer-only API routes. APEX and officer-only API routes require authentication with the roles OFFICER, DATA_REVIEWER or ADMIN. FARMER is a separate app role; a farmer token cannot access officer routes. An administrator issues officer accounts. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex), [A21.11](../architecture/expansion.md#a2111-security-roles-and-production-behaviour).
 
 ### D-32 Every authoritative record has provenance and verification
 
@@ -105,7 +105,7 @@ flowchart LR
 
 ### D-34 Photo diagnosis uses confidence, margin and explicit states
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-13 and extends Q-12 for the platform photo flow. Extended by D-37 (leaf-photo gate). The planned response in #60 has one state on every photo diagnosis:
+**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-13 and extends Q-12 for the platform photo flow. Extended by D-37 (leaf-photo gate, off for the 4 December prototype). The planned response in #60 has one state on every photo diagnosis:
 - `SUPPORTED`: top-1 confidence is at least 0.75 **and** top-1 minus top-2 confidence is at least 0.15.
 - `AMBIGUOUS`: the top-1/top-2 margin is below 0.15. This takes precedence if the score is also below 0.75.
 - `LOW_CONFIDENCE`: top-1 is below 0.75 and the margin is not below 0.15.
@@ -115,7 +115,7 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 
 ### D-37 The prototype checks that a photo is a leaf before diagnosis
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Supersedes the non-leaf part of Q-12; extends D-34. The 4 December prototype adds a separate leaf-photo gate before the crop model (#106, parent #104). A photo the gate rejects returns `UNSUPPORTED` and the crop model is not called; high crop-model confidence never counts as proof of a leaf. The gate is a frozen zero-shot CLIP image model with fixed leaf and non-leaf prompts (method from a public repo, no code copied), or a small MobileNet if CLIP is too slow on the VM. Its cut-off is chosen on validation photos only and reported once on held-out photos, with false-accept and false-reject rates per crop; claims stay within what the held-out set shows. The gate integration and `LEAF_GATE_ENABLED` switch are part of #106 (default off); the gate is enabled for the demo only if held-out results pass #106's acceptance criteria. When enabled, a missing model fails closed in production (D-33). The gate does not detect crops outside the model; that stays with D-34. The pest route in Q-12 ("Insects or holes", typing) is unchanged. Detail: [A4](../architecture/photo-ai.md#a4-photo-ai), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
+**Status:** Decided, 30 Nov 2026 (repo owner). **Amended 1 Dec 2026 (repo owner, suggested by Bhantoo): the 4 December prototype ships without the leaf-photo gate.** `LEAF_GATE_ENABLED` stays off, because the team has no non-leaf photos and the dataset, validation-chosen cut-off, held-out results and VM measurements cannot be finished before the Wed 2 Dec feature freeze. The pitch states this gap. A non-leaf photo can therefore still get a confident wrong problem; `UNSUPPORTED` is returned only for a crop outside the model or an empty model result (D-34). The demo uses real tomato leaf photos tested beforehand. The gate code, the switch and #106's acceptance criteria stay as designed; the gate is enabled only after #106's criteria are met. Supersedes the non-leaf part of Q-12; extends D-34. The design adds a separate leaf-photo gate before the crop model (#106, parent #104). A photo the gate rejects returns `UNSUPPORTED` and the crop model is not called; high crop-model confidence never counts as proof of a leaf. The gate is a frozen zero-shot CLIP image model with fixed leaf and non-leaf prompts (method from a public repo, no code copied), or a small MobileNet if CLIP is too slow on the VM. Its cut-off is chosen on validation photos only and reported once on held-out photos, with false-accept and false-reject rates per crop; claims stay within what the held-out set shows. The gate integration and `LEAF_GATE_ENABLED` switch are part of #106 (default off); the gate is enabled for the demo only if held-out results pass #106's acceptance criteria. When enabled, a missing model fails closed in production (D-33). The gate does not detect crops outside the model; that stays with D-34. The pest route in Q-12 ("Insects or holes", typing) is unchanged. Detail: [A4](../architecture/photo-ai.md#a4-photo-ai), [A21.12](../architecture/expansion.md#a2112-photo-ai-states-and-evaluation).
 
 ### D-35 Farmer app adds report follow-up, not a new chemical workflow
 
@@ -127,7 +127,7 @@ The 0.75 and 0.15 thresholds are assumptions, not validated universal cut-offs. 
 
 ### D-39 The one-page residue dashboard is public
 
-**Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. D-31 still applies to the seven-page officer app (#73), the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
+**Status:** Decided, 30 Nov 2026 (suggested by Bhantoo, accepted by Raghav). Amends D-31 for the one-page residue dashboard of #21 only. That page needs no sign-in and shows Ministry residue results only: the monthly chart, the pesticide/crop chart and the alphabetical locality table. The optional DEMO DATA region (`v_apex_demo_reports`) is not on the public page. The APEX parsing schema is `analytics_ro` (#67), never `CROPAPP`, with SELECT only on the three Ministry `v_apex_*` views; until it exists the app stays private. Amended by D-41, 1 Dec 2026: this is the only dashboard; the seven-page officer app (#73) is dropped. D-31 still applies to the officer-only API routes and farmer-versus-officer separation. Detail: [A10](../architecture/dashboard.md#a10-officer-dashboard-apex).
 
 ### Q-18 Where the symptom sentences come from
 

@@ -6,7 +6,7 @@ Creates the app's tables in `cropdb`, loads the data and holds the rules (`advic
 
 - **`01_tables.sql` deletes all table data** if run again. Never re-run it on `cropdb`.
 - **Every run of `03_seed_tomato.sql` empties the symptom search.** Run `04_embeddings.sql` straight after it, or `match_symptoms` raises error -20007.
-- **The loader handles tomato only.** `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so chilli or cabbage rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
+- **The loader handles tomato only**, the prototype's one crop ([D-40](../docs/decisions/scope.md#d-40-the-prototype-supports-tomato-only)). `make_seed.py` deletes only tomato treatments and symptoms before inserting every row in the CSVs, so another crop's rows would be duplicated on a second run. Some tests and the output file name are tomato-only too.
 - `trade_names` and `substance_status` are **emptied and refilled** on every load. Rows typed straight into Oracle would be lost.
 - **Verification comes from the CSVs.** A row is `VERIFIED` only if a person checked it ([data/README.md](../data/README.md#source-and-verification-columns)); marking it in Oracle is lost at the next load.
 - Never write a password in a file in this repo.
@@ -55,6 +55,43 @@ Run on `cropdb` as `CROPAPP` in Database Actions on 1 December 2026, finishing a
 | `check_my_reports.sql` | 4 of 4 PASS on 1 Dec (before the no-key case); the script now expects 5 PASS, rerun it on `cropdb` |
 | Two reports without a key from one farmer (typed in the worksheet, rolled back) | Both accepted; stored time zone offset `+00:00` |
 | Rows afterwards in `farmer_reports`, `report_reviews`, `report_replies` | 0, 0, 0 |
+
+## Read-only dashboard account (#67)
+
+`ANALYTICS_RO` is the schema the public APEX residue page runs as ([D-39](../docs/decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public)). It can read the three Ministry `v_apex_*` views and holds nothing else. Run after `06_seed_residue.sql`, in this order:
+
+| Script | Signed in as | Expected |
+|---|---|---|
+| `12_roles.sql` | `ADMIN` | Once per database. Replace `<password>` in the worksheet only, then select the whole script. The user and three synonyms are created |
+| [`00_dashboard_views.sql`](../apex/00_dashboard_views.sql) | `CROPAPP` | Creates the views |
+| [`check_dashboard_views.sql`](../apex/check_dashboard_views.sql) | `CROPAPP` | Every query shows no rows |
+| `12b_roles_grants.sql` | `CROPAPP` | Three grants succeed |
+| `check_roles.sql` | `ADMIN` | Every line says PASS (7) |
+
+The rest of #67 (officer roles and tokens) is not built here.
+
+### Run on both databases (1 December 2026, #67)
+
+Run in Database Actions, about 02:00 to 02:50 Mauritius time, on `cropdbscratch` first and then on `cropdb`.
+
+| Check | `cropdbscratch` | `cropdb` |
+|---|---|---|
+| `12_roles.sql` | User and 3 synonyms. The first run created only the user, so the 3 synonym statements were then run on their own | User and 3 synonyms |
+| `00_dashboard_views.sql` | 4 views created | 4 views created |
+| `check_dashboard_views.sql` | 4 queries, no rows | 4 queries, no rows |
+| `v_apex_residue_monthly`, as samples / nothing found / above limit / not recommended: Oct 2025 29/21/1/4, May 2026 34/16/1/14, Jun 2026 44/15/6/20 | Matched | Matched |
+| `12b_roles_grants.sql` | 3 grants | 3 grants |
+| `check_roles.sql` | 7 of 7 PASS | 7 of 7 PASS |
+| Grants on `CROPAPP` objects to `PUBLIC` (`dba_tab_privs`, as `ADMIN`) | None | None |
+
+**APEX test, on `cropdbscratch` only** (APEX 26.1.6). In Administration Services, **Create Workspace** used the existing database user `ANALYTICS_RO` and a separate user name for the workspace administrator. The form showed no privilege option (**Advanced** holds only the workspace ID).
+
+- `check_roles.sql` run again afterwards: 7 of 7 PASS.
+- Afterwards a database user with the administrator's name existed, with no direct system privilege, role or object grant.
+- Signing in as the workspace administrator worked. In **SQL Commands**, with schema `ANALYTICS_RO`, `v_apex_residue_monthly` returned the 3 expected rows, and `SELECT COUNT(*) FROM cropapp.residue_samples` failed with ORA-00942.
+- The workspace and the administrator's database user are still on `cropdbscratch`. No script creates them.
+
+**Not tested:** a public APEX app page, and #67's test case 1 (`DELETE` refused). No APEX workspace was created on `cropdb`.
 
 ## Upgrading a database made before #58
 
@@ -317,7 +354,7 @@ Sign out of Database Actions, then sign in with user name `cropapp` and the pass
 
 ## Not done yet
 
-Chilli and cabbage data and the APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
+The APEX dashboard. The restricted list holds one MCAF product (Paraquat Dichloride), not a complete register. The residue results are typed for three months; a person has checked only the results above the limit ([data/README.md](../data/README.md#residue-results)).
 
 ## Rebuilding in a new database (issue #45)
 
@@ -349,7 +386,7 @@ Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables
 - **Extra database users.** `cropdb` also has a team member's own database user, which no script creates.
 - **Network access.** The access list and the mTLS setting are set in the Oracle console. `cropdb` has an access list: on 30 November it refused a teammate whose public address had changed ("403 IP Address Rejected") until the new address was added.
 - **Passwords and connection settings.** Choose new passwords and update `.env` wherever the backend runs.
-- **An APEX app.** No deployable application export is checked in yet. The first residue-dashboard views and region queries are in [apex/](../apex/README.md); create the authenticated application in the APEX workspace and export it there after #67 provisions the read-only parsing schema and view grants.
+- **An APEX app.** No deployable application export is checked in yet. The first residue-dashboard views and region queries are in [apex/](../apex/README.md); create the public one-page application (D-39) in the APEX workspace and export it there after #67 provisions the read-only parsing schema and view grants.
 
 ### Rebuild test (30 November 2026)
 

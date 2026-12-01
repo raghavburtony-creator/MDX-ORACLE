@@ -48,7 +48,7 @@ If two docs disagree and `decisions/` is silent, follow the precedence above, ad
 
 | Task | Decision topic files | Fragments (sections) |
 |---|---|---|
-| Get oriented | scope (D-01, D-02), stack (D-07, D-08) | [overview.md](architecture/overview.md) (A1–A2.2), [user-flow.md](architecture/user-flow.md) (A3), [glossary.md](architecture/glossary.md) (A19) |
+| Get oriented | scope (D-01, D-40), stack (D-07, D-08) | [overview.md](architecture/overview.md) (A1–A2.2), [user-flow.md](architecture/user-flow.md) (A3), [glossary.md](architecture/glossary.md) (A19) |
 | Platform expansion and governance | scope (D-27 to D-29), stack (D-30, D-33), rules (D-31, D-32) | [expansion.md](architecture/expansion.md) (A21–A21.12), [overview.md](architecture/overview.md) (A1–A2), [database.md](architecture/database.md) (A6), [endpoints.md](architecture/endpoints.md) (A8), [dashboard.md](architecture/dashboard.md) (A10), [security.md](architecture/security.md) (A12) |
 | An unfamiliar farming term | none | [glossary.md](architecture/glossary.md) (A19), [agriculture.md](research/agriculture.md) (P2) |
 | Database tables | stack (D-08), rules (D-11, D-32) | [database.md](architecture/database.md) (A6–A6.1), [uml/04](uml/04-er-database.md), [../db/README.md](../db/README.md) |

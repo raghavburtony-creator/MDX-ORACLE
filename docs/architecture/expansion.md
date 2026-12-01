@@ -65,7 +65,7 @@ The assistant does not answer farmers, invent facts or override the treatment en
 
 ### A21.6 Natural-language analytics
 
-Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and runs as `analytics_ro`, which can SELECT only from allow-listed views.
+Offer officer analytics through Oracle Select AI where available, using a profile restricted to approved `v_*` views. The controlled fallback has the same read-only contract and needs its own connecting account that can SELECT only from allow-listed views (decision pending: `analytics_ro` has no `CREATE SESSION`).
 
 Before execution, reject anything except one SELECT statement against an allowed view. Reject DML, DDL, multiple statements and non-allow-listed objects. Apply a statement timeout and a maximum of 200 returned rows. Return the SQL, rows, a plain-language explanation and drill-down keys. Natural-language input never receives write permissions or direct access to production tables.
 
@@ -83,19 +83,9 @@ Every summary count must equal the matching records available for drill-down. Ma
 
 ### A21.9 APEX officer application
 
-The expanded APEX application has seven pages:
+**Dropped by [D-41](../decisions/scope.md#d-41-one-dashboard-the-public-residue-page), 1 Dec 2026.** The project has one dashboard: the public residue page (A10, D-39). The seven-page officer app (National Overview, Monitoring Explorer, Geographic Monitor, Farmer Reports and review, Knowledge Centre, Data Quality, Source Registry) is not built; issue #73 is closed as not planned.
 
-1. **National Overview** — national indicators and links to the records behind every metric.
-2. **Monitoring Explorer** — Interactive Report and record detail, including why a finding was classified.
-3. **Geographic Monitor** — locality-level map layers and filters that drive surrounding charts.
-4. **Farmer Reports and review** — report queue and controlled review actions through `review_pkg`.
-5. **Knowledge Centre** — approved source documents and the retrieval-grounded officer assistant.
-6. **Data Quality** — governed metrics with record-level drill-down.
-7. **Source Registry** — source title, publisher, document/version, dates and verification status.
-
-The report workflow uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted.
-
-Every metric links to an Interactive Report filtered to the records it counts. Label demo rows visibly. Map locality aggregates only; never expose a farmer's exact location or identity on the map. Pages read from governed `v_*` and `dq_*` views and use `review_pkg` for permitted review transitions; do not reproduce database logic in APEX.
+The report workflow still uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED and RESOLVED. Only role-authorized transitions through `review_pkg` are permitted (D-31). Those officer routes have no APEX screen.
 
 ### A21.10 Environmental data as context only
 
@@ -113,7 +103,7 @@ Set `APP_ENV=development` or `production` (production fail-closed and developmen
 
 ### A21.12 Photo AI states and evaluation
 
-The implemented response for every photo diagnosis returns an explicit state (#60). `UNSUPPORTED` currently covers a crop outside the model or an empty model result; the separate CLIP leaf gate is integrated behind `LEAF_GATE_ENABLED` (#106, D-37), but remains off until the team dataset is evaluated and VM resource checks pass. Until then unrelated photos are not reliably rejected. `SUPPORTED` requires top-1 confidence at least 0.75 and a top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS` (including when the top-1 score is also below 0.75); otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
+The implemented response for every photo diagnosis returns an explicit state (#60). `UNSUPPORTED` currently covers a crop outside the model or an empty model result; the separate CLIP leaf gate is integrated behind `LEAF_GATE_ENABLED` (#106, D-37), but remains off until the team dataset is evaluated and VM resource checks pass; it stays off for the 4 December prototype (D-37, amended 1 Dec 2026). Until then unrelated photos are not reliably rejected. `SUPPORTED` requires top-1 confidence at least 0.75 and a top-1/top-2 margin at least 0.15. A margin below 0.15 is `AMBIGUOUS` (including when the top-1 score is also below 0.75); otherwise a top-1 score below 0.75 is `LOW_CONFIDENCE`. These thresholds are assumptions and must be recorded and evaluated, not presented as proven universal cut-offs.
 
 The farmer-screen contract is owned by #72: show “Possible issue” for candidate results, “Not sure” for LOW_CONFIDENCE and AMBIGUOUS, and “We can't recognise this photo” for UNSUPPORTED. The AI candidate is never labelled as an official diagnosis. Result screens show source and verification status; a farmer can send an evidence report through `/api/farmer-reports`. Evaluate on a held-out set whose image hashes do not occur in training; #60 reports top-1, top-3, unsupported rejection, calibration (ECE) and per-crop results, with the evaluation data source and method documented.
 

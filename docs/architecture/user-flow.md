@@ -27,7 +27,9 @@ flowchart LR
 
 ```
 1. CHOOSE CROP
-   [Tomato]    [Chilli]    [Cabbage]
+   [Tomato]    [Chilli]        [Cabbage]
+      |        Not in demo     Not in demo
+      +-----------------------+
                               |
 2. WHAT DO YOU SEE?           |
           +-------------------+-------------------+
@@ -84,7 +86,7 @@ ALSO IN THE APP
    My Reports: own reports, status timeline, reply only for NEEDS_INFO
    Farmer:   Check my product --> Banned / Phasing out / Restricted /
                                   Recommended / Unknown
-   Officer:  APEX dashboard ----> Ministry residue test results
+   Anyone:   Public APEX page ----> Ministry residue test results
 
 WHO BUILDS WHAT (roles in roles.md, A16)
    Screens     what the farmer sees in steps 1 to 6
@@ -100,13 +102,13 @@ Four tabs are planned: **Home** (report action, latest/empty state, weather and 
 
 No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Only the session route and its token check are built (#77 part 1); key storage, the owner hash and owner filtering are planned.
 
-The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65, #73). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
+The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65; review runs through the officer API routes, with no APEX screen, D-41). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 
 **Gap analysis: farmer-app plan to tickets**
 
 | Plan capability | Existing issue or child ticket |
 |---|---|
-| Report submission, records, status review and officer pages | #13, #65, #72, #73 |
+| Report submission, records and status review | #13, #65, #72 (officer pages #73 dropped, D-41) |
 | PWA, camera, photo compression and offline drafts | #38, #40, #81 |
 | Farmer key, session and owner scoping | #77 |
 | Idempotent report APIs, list/detail, timeline and reply | #78 |
@@ -126,7 +128,7 @@ Issue #60 adds the model/API states and held-out evaluation. Issue #72 updates t
 **Rules**
 - AI only suggests the problem. The farmer confirms. The database chooses products and amounts.
 - **No questions when there is nothing to calculate:** healthy plants show "No spray needed." and problems with no FAREI treatment show "No FAREI treatment listed. Contact FAREI." locally, without an API request. Viruses go straight to authoritative non-chemical advice from the database; if that lookup fails or is empty, show "Contact FAREI for non-chemical steps." and "Start again."
-- **75%:** below it, the screen says "Not sure. Add a closer photo or describe the symptoms" and still lists the suggestions. The farmer can take or upload another photo, describe the problem, or compare the suggestions and pick one; "Not sure" leads to FAREI with no pesticide. On 69 tomato test photos, answers at 75% or more were right 24 of 30 times; below it, 12 of 39.
+- **75%:** below it, the screen says "Not sure. Add a closer photo or describe the symptoms" and still lists the suggestions. The farmer can take or upload another photo, describe the problem, or compare the suggestions and pick one; "Not sure" leads to FAREI with no pesticide. On 69 tomato test photos (1 Dec model), answers at 75% or more were right 24 of 29 times; below it, 17 of 40.
 - **Days to harvest:** use the lower end of the range (3-6 counts as 3). Hide products whose pre-harvest wait is longer.
 - **Water (yes or not sure):** biological options first, and "Leave an unsprayed strip next to the water. Don't mix or fill your sprayer near it. River reserves are 3 to 16 m on each bank." The 16 m trigger is **our cautious choice**, based on the widest river reserve ([Forestry Service](https://forestry.govmu.org/Pages/River-reserves.aspx), Forests and Reserves Act 1983; page read, Act not read). It is not a legal spraying distance, and the Code of Practice gives none.
 - **No crop age question:** see "What we are building".
@@ -148,7 +150,7 @@ Issue #60 adds the model/API states and held-out evaluation. Issue #72 updates t
 
 **Treatments applied differently:** mixed pairs show both amounts; drench shows amount per litre and per tank; dry bait shows FAREI's instruction without a calculation; weedkillers are left out.
 
-**Also:** "Check my product" (type a name, see Banned, Phasing out, Restricted, Recommended or Unknown) and the officer dashboard.
+**Also:** "Check my product" (type a name, see Banned, Phasing out, Restricted, Recommended or Unknown) and the public residue dashboard.
 
 **Not in the prototype:** see "Not building now" at the top.
 

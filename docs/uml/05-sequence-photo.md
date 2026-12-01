@@ -17,7 +17,7 @@ sequenceDiagram
   participant M as diagnose()
   F->>S: take or upload a leaf photo
   S->>B: POST /api/diagnose (photo, crop)
-  B->>B: resolve client IP; trust X-Forwarded-For only from TRUSTED_PROXY_IPS
+  B->>B: resolve client IP, trust X-Forwarded-For only from TRUSTED_PROXY_IPS
   B->>B: enforce 30 photo requests per client IP in 60 seconds
   alt rate limit exceeded
     B-->>S: 429 Too Many Requests (Retry-After: 60)
@@ -27,9 +27,9 @@ sequenceDiagram
     alt LEAF_GATE_ENABLED
       B->>B: verify gate model checksum and validation threshold
       alt gate unavailable
-        B-->>S: demo-marked UNSUPPORTED in development; 503 in production
+        B-->>S: demo-marked UNSUPPORTED in development, 503 in production
       else gate rejects non-leaf
-        B-->>S: UNSUPPORTED; crop model is not called
+        B-->>S: UNSUPPORTED, crop model is not called
       else gate accepts leaf
         B->>M: diagnose(photo_bytes, crop)
         M-->>B: D-34 state + up to 3 suggestions + model_name
@@ -40,6 +40,6 @@ sequenceDiagram
       M-->>B: D-34 state + up to 3 suggestions + model_name
       B-->>S: state + suggestions + model_name
     end
-    S-->>F: farmer confirms a possible issue; #72 owns state-specific wording
+    S-->>F: farmer confirms a possible issue, #72 owns state-specific wording
   end
 ```
