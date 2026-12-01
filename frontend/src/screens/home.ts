@@ -119,8 +119,10 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   reportAction.textContent = t("home.reportAction");
   reportAction.addEventListener("click", onReport);
   intro.append(copy, reportAction);
-  hero.append(intro, renderWeatherCard());
-  section.append(hero);
+  hero.append(intro);
+  const weather = renderWeatherCard();
+  weather.classList.add("home-weather-card");
+  section.append(hero, weather);
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";
