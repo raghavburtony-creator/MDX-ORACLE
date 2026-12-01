@@ -1,13 +1,13 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first diagram is the ten core tables, the second is the implemented farm/field family (#61), and the third is still-planned work.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first three diagrams are the core, implemented farm/field (#61), and implemented report (#65) families; the remaining diagram shows still-planned work. The environmental cache (#70) is shown separately below.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and the remaining planned A21 tables.
-- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, and the report, spatial, ingestion, knowledge and environment families still to be added.
+- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and remaining planned A21 tables; the environmental cache is shown separately.
+- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, report records, and remaining planned expansion tables.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
-- **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned.
+- **Diagram:** four diagrams below; the first three represent implemented schema, while the fourth is planned. The environmental cache is a separate implemented diagram below.
 
 ## Core tables
 
@@ -202,7 +202,6 @@ erDiagram
   sources ||--o{ knowledge_documents : sources
   knowledge_documents ||--o{ knowledge_chunks : contains
   ingest_batches ||--o{ ingest_issues : reports
-  localities ||--o{ env_observations : context_for
 
   districts {
     int district_id PK
@@ -233,12 +232,6 @@ erDiagram
     int issue_id PK
     int batch_id FK
     text issue_type
-  }
-  env_observations {
-    int observation_id PK
-    int locality_id FK
-    text source_id FK
-    text metric
   }
 ```
 
