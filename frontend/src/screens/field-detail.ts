@@ -105,7 +105,9 @@ function renderHistory(history: FieldHistory): HTMLElement {
     section.append(list);
   }
   if (!history.crop_cycles.length && !items.length) {
-    section.append(el("div", "state-card my-fields-empty", t("myFields.noHistory")));
+    const empty = el("div", "state-card my-fields-empty", t("myFields.noHistory"));
+    empty.setAttribute("role", "status");
+    section.append(empty);
   }
   return section;
 }
@@ -113,6 +115,7 @@ function renderHistory(history: FieldHistory): HTMLElement {
 export function renderFieldDetailScreen(fieldId: number, options: FieldDetailOptions): HTMLElement {
   const section = el("section", "screen stack my-field-detail");
   section.setAttribute("aria-labelledby", "my-field-title");
+  section.setAttribute("aria-label", t("myFields.title"));
   const back = el("button", "back-button", `← ${t("common.back")}`);
   back.type = "button";
   back.addEventListener("click", options.onBack);
