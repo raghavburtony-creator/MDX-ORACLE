@@ -419,6 +419,7 @@ export const mfe: Record<MessageKey, string | null> = {
   "myFields.harvest": "Rekolt",
   "myFields.noHistory": "Pena listwar anrezistre pou sa karo la ankor.",
   "myFields.farm": "ID ferm",
+  "myFields.farmLocality": "Lokalite ferm",
   "myFields.created": "Karo azoute",
   "myFields.notes": "Not"
 };
