@@ -44,7 +44,7 @@ Our own MobileNetV3 model for tomato, tested on 69 PlantDoc photos not found in 
 | [db/](db/README.md), [data/](data/README.md) | SQL scripts, rules and loader; FAREI data and legal lists (tomato only, not yet fully checked) |
 | `backend/` | FastAPI app: photo diagnosis and three database-backed requests; explicit development fixtures are marked as demo data |
 | `frontend/` | TypeScript farmer screens, installable PWA shell and offline safety screen |
-| `apex/` | Read-only residue-dashboard views and APEX region queries; the live application export is still pending #21 and #67 |
+| `apex/` | Read-only residue-dashboard views and APEX region queries; the APEX app and its export are still pending (#21); the `analytics_ro` grants (#67) are done |
 | `deploy/` | Server setup: the setup script, the systemd service and the Caddy settings |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for coding agents (Codex and Claude Code) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, who owns what |
