@@ -36,7 +36,7 @@ describe("Field detail and history (#169)", () => {
     const entries = [...screen.querySelectorAll<HTMLElement>(".my-fields-timeline [data-history-id]")];
     expect(entries.map((entry) => entry.textContent)).toEqual([
       expect.stringContaining("Harvest"),
-      expect.stringContaining("General observation"),
+      expect.stringContaining("General Observation"),
       expect.stringContaining("Weeding"),
       expect.stringContaining("Crop cycle: Tomato"),
     ]);
