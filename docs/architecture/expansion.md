@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. Since D-42 there is no roadmap after the pitch: A21.3 to A21.9 are not built.
+- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. D-42 keeps A21.3 to A21.9 out of scope; D-44 permits only the bounded NASA rainfall context in A21.10.
 - **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
 - **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
 
