@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createRouter, isMyCropsHash, isMyFieldsHash, routeFromHash } from "./router";
+import { createRouter, routeFromHash } from "./router";
 
 describe("app tab routes", () => {
   beforeEach(() => {
@@ -17,6 +17,15 @@ describe("app tab routes", () => {
     expect(routeFromHash(hash)).toBe(route);
   });
 
+  it("redirects removed feature deep links to Home", () => {
+    for (const hash of ["#/my-crops", "#/my-fields", "#/my-fields/8"]) {
+      window.history.replaceState({}, "", `/${hash}`);
+      const router = createRouter(vi.fn());
+      expect(window.location.hash).toBe("#/home");
+      router.destroy();
+    }
+  });
+
   it("delivers the current tab and removes its listener on destroy", () => {
     const onRoute = vi.fn();
     const router = createRouter(onRoute);
@@ -24,24 +33,6 @@ describe("app tab routes", () => {
     router.navigate("report");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     expect(onRoute).toHaveBeenLastCalledWith("report");
-    router.destroy();
-  });
-});
-
-describe("My Crops Home child route (#167)", () => {
-  it("recognises the Home child path without adding a fifth tab", () => {
-    expect(isMyCropsHash("#/my-crops")).toBe(true);
-    expect(isMyCropsHash("#/my-crops/child")).toBe(false);
-    expect(isMyCropsHash("#/my-reports")).toBe(false);
-    expect(routeFromHash("#/my-crops")).toBe("home");
-  });
-
-  it("does not redirect a direct My Crops link to Home", () => {
-    window.history.replaceState({}, "", "/#/my-crops");
-    const onRoute = vi.fn();
-    const router = createRouter(onRoute);
-    expect(window.location.hash).toBe("#/my-crops");
-    expect(onRoute).toHaveBeenCalledWith("home");
     router.destroy();
   });
 });
@@ -56,19 +47,3 @@ describe("sub path of a tab (#80)", () => {
   });
 });
 
-describe("My Fields Home child route (#169)", () => {
-  it("recognises overview and field detail without adding a fifth tab", () => {
-    expect(isMyFieldsHash("#/my-fields")).toBe(true);
-    expect(isMyFieldsHash("#/my-fields/8")).toBe(true);
-    expect(routeFromHash("#/my-fields/8")).toBe("home");
-  });
-
-  it("preserves a direct field-detail link", () => {
-    window.history.replaceState({}, "", "/#/my-fields/8");
-    const onRoute = vi.fn();
-    const router = createRouter(onRoute);
-    expect(window.location.hash).toBe("#/my-fields/8");
-    expect(onRoute).toHaveBeenCalledWith("home");
-    router.destroy();
-  });
-});

@@ -219,7 +219,7 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 }
 
 
-/* My Fields (#169): compact, responsive farm cards and chronological field history. */
+ compact, responsive farm cards and chronological field history. */
 .my-fields-screen, .my-field-detail { min-inline-size: 0; }
 .my-fields-farms { gap: var(--space-4); }
 .my-fields-farm { overflow-wrap: anywhere; display: grid; gap: var(--space-3); }

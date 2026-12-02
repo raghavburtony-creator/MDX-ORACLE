@@ -2,10 +2,7 @@ import "./styles/components.css";
 import "./styles/app.css";
 import {
   createApiClient,
-  createMyCropsClient,
-  createMyFieldsClient,
   createReportsClient,
-  fetchRegionalEnvironmentContext,
 } from "./api";
 import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
@@ -27,9 +24,6 @@ import {
 } from "./screens/crop";
 import { renderHelpScreen } from "./screens/help";
 import { renderHomeScreen } from "./screens/home";
-import { renderMyCropsScreen } from "./screens/my-crops";
-import { renderMyFieldsScreen } from "./screens/my-fields";
-import { renderFieldDetailScreen } from "./screens/field-detail";
 import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
 import { renderResultScreen } from "./screens/result";
@@ -40,8 +34,6 @@ import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
 import {
   createRouter,
-  isMyCropsHash,
-  isMyFieldsHash,
   subPathFromHash,
   type TabRoute,
 } from "./app/router";
@@ -78,8 +70,6 @@ const api = createApiClient();
 // Farmer routes (#77, #78): the signed-in fetch adds the token. No mock rows (#80).
 const farmerFetch = createFarmerFetch();
 const reports = createReportsClient(farmerFetch);
-const myCrops = createMyCropsClient(farmerFetch);
-const myFields = createMyFieldsClient(farmerFetch);
 let reportsBadge = false;
 let crop: CropId | null = null;
 let pendingCropSelection: CropId | null = null;
@@ -169,8 +159,6 @@ function showHome(): void {
         window.location.hash = `#/my-reports/${encodeURIComponent(ref)}`;
       },
       onAllReports: () => router?.navigate("my-reports"),
-      onMyCrops: () => { window.location.hash = "#/my-crops"; },
-      onMyFields: () => { window.location.hash = "#/my-fields"; },
       loadDrafts: async () => {
         const drafts = await listDrafts();
         return Promise.all(drafts.map(async (draft) => {
@@ -266,42 +254,6 @@ function showReport(ref: string): void {
 
 function showHelp(): void {
   show(() => renderHelpScreen(() => router?.navigate("report")));
-}
-
-function showMyCrops(): void {
-  show(() => renderMyCropsScreen({
-    load: () => myCrops.list(),
-    loadFarms: () => myCrops.farms(),
-    create: (request) => myCrops.create(request),
-    addNote: (profileId, noteText) => myCrops.addNote(profileId, noteText),
-    onBack: () => router?.navigate("home"),
-    onStartReport: (cropId) => startReportForCrop(cropId),
-  }));
-}
-
-function showMyFields(): void {
-  const child = subPathFromHash(window.location.hash);
-  if (child !== null) {
-    const fieldId = Number(child);
-    if (Number.isSafeInteger(fieldId) && fieldId > 0) {
-      show(() => renderFieldDetailScreen(fieldId, {
-        loadField: (id) => myFields.field(id),
-        loadHistory: (id) => myFields.history(id),
-        loadFarm: (id) => myFields.farm(id),
-        onBack: () => { window.location.hash = "#/my-fields"; },
-      }));
-      return;
-    }
-  }
-  show(() => renderMyFieldsScreen({
-    loadFarms: () => myFields.farms(),
-    loadRegionalContext: () => fetchRegionalEnvironmentContext(),
-    loadFields: (farmId) => myFields.fields(farmId),
-    createFarm: (request) => myFields.createFarm(request),
-    createField: (farmId, request) => myFields.createField(farmId, request),
-    onOpenField: (fieldId) => { window.location.hash = `#/my-fields/${fieldId}`; },
-    onBack: () => router?.navigate("home"),
-  }));
 }
 
 function startReportForCrop(cropId: CropId): void {
@@ -662,16 +614,6 @@ function onRouteChange(route: TabRoute): void {
     pendingCropSelection = null;
   }
   renderNavigation();
-  if (route === "home" && isMyFieldsHash(window.location.hash)) {
-    showMyFields();
-    refreshReportsBadge();
-    return;
-  }
-  if (route === "home" && isMyCropsHash(window.location.hash)) {
-    showMyCrops();
-    refreshReportsBadge();
-    return;
-  }
   if (route === "home") showHome();
   else if (route === "report") showCrop();
   else if (route === "my-reports") showMyReports();
