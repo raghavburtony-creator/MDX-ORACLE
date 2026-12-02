@@ -23,7 +23,7 @@ function renderNotice(notice: FarmerNotice): HTMLElement {
     notice.source.verification_status==="UNDER_REVIEW"?"notices.underReview":
     notice.source.verification_status==="UNVERIFIED"?"notices.unverified":"notices.unknown";
   const status=document.createElement("p");status.textContent=t(key);status.dataset.verification=notice.source.verification_status;source.append(status);
-  if(notice.source.url && /^https?:\\/\\//i.test(notice.source.url)){const a=document.createElement("a");a.href=notice.source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=t("notices.source");source.append(a);}
+  if(notice.source.url && (notice.source.url.startsWith("https://") || notice.source.url.startsWith("http://"))){const a=document.createElement("a");a.href=notice.source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=t("notices.source");source.append(a);}
   card.append(source); return card;
 }
 export function renderNoticeFeed(): HTMLElement {
