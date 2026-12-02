@@ -490,7 +490,3 @@ Configure `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` in the 
 
 Run `16_farmer_notices.sql` as `CROPAPP` after the #58 provenance upgrade. It creates only the additive `farmer_notices` table; every row references an existing `sources.source_id`. Publisher, source title, publication date, source link and verification are read from `sources`, never duplicated. No production notices are inserted. The API returns an empty list until real sourced notices are entered.
 
-
-## Farmer notices (#168)
-
-Run `16_farmer_notices.sql` as `CROPAPP` after the #58 provenance upgrade. It creates only the additive `farmer_notices` table; every row references an existing `sources.source_id`. Publisher, source title, publication date, source link and verification are read from `sources`, never duplicated. No production notices are inserted. The API returns an empty list until real sourced notices are entered.
