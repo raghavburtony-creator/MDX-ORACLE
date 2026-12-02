@@ -330,8 +330,20 @@ export const mfe: Record<MessageKey, string | null> = {
   "home.draftsTitle": "Gard lor sa telefonn la, pa avoye",
   "home.draftsBody": "{count} rapor pa ankor avoye. Li zis lor sa telefonn la, pa ar enn ofisie.",
   "home.draftsBodyMany": "{count} rapor pa ankor avoye. Zot zis lor sa telefonn la, pa ar enn ofisie.",
-  "home.draftsAction": "Avoy depi ekran rezilta apre enn nouvo verifikasion.",
+  "home.draftsAction": "Reouvert enn rapor garde pou get li ek azout foto la ankor.",
+  "home.draftSectionTitle": "Bann rapor garde lor sa telefonn la",
+  "home.draftCrop": "Plantasion: {crop}",
+  "home.draftNoDescription": "Pena deskripsion pou lemoman",
+  "home.draftStatusDraft": "Garde offline — pa ankor avoye",
+  "home.draftStatusReady": "Garde — azout foto la ankor avan avoye",
+  "home.draftStatusSending": "Pe verifye leta rapor la…",
+  "home.draftStatusNeedsAttention": "Bizin gete — pa ankor avoye",
+  "home.draftResume": "Kontinie",
   "report.offlineNotSent": "To pa konekte. To rapor pa finn ale.",
-  "report.savedLocal": "To bann mo gard lor sa telefonn la. Zot pa ankor ar enn ofisie. Tap Avoy rapor ankor kan to ena rezo.",
-  "report.backOnline": "Rezo finn revini. Tap Avoy rapor pou avoy li aster."
+  "report.savedLocal": "To rapor garde lor sa telefonn la, pa ar enn ofisie. Get mesaz la, apre swazir Avoy rapor kan to konekte.",
+  "report.backOnline": "Rezo finn revini. To rapor pa ankor ale. Tap Avoy rapor kan to pare.",
+  "report.localSaved": "Garde lor sa telefonn la — pa ankor avoye",
+  "report.localDraft": "To rapor garde offline. Li pa pou ale avan to swazir Avoy rapor.",
+  "report.localReady": "To rapor garde isi. Azout foto la ankor, apre swazir Avoy rapor kan to konekte; kan rezo revini, li pa avoye otomatikman.",
+  "report.localSaveError": "Sa telefonn la pa finn kapav gard to rapor. Gard sa ekran la ouver ek sey ankor."
 };
