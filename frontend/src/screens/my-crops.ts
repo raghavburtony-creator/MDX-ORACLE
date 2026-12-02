@@ -54,6 +54,7 @@ function renderProfile(profile: CropProfile, options: MyCropsOptions): HTMLEleme
     : null;
   heading.append(title);
   if (cropName) heading.append(cropName);
+  card.append(heading);
 
   const metadata = element("dl", "my-crops-meta");
   const locality = profile.locality || profile.farm_locality;
