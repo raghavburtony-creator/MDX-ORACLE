@@ -43,7 +43,7 @@ Agreed 28 Nov 2026. Every other document follows this list.
 **No crop age question.** FAREI's weekly schedule for tomato late blight (p.435-436) is for prevention on healthy plants. Our farmer already sees the disease, so:
 - Tomato late blight: show FAREI's "en cas d'attaque déclarée" products (disease already there, p.436). They don't depend on the week.
 
-**Platform expansion:** A21 adds provenance and verification, farm/field history, locality-level Spatial analysis, farmer reports and review, a separate knowledge corpus, a cited officer assistant, constrained natural-language analytics, data-quality drill-down and weather context. These capabilities are planned in issue #56 and do not widen the 4 December prototype acceptance scope in A1.1.
+**Platform expansion:** A21 records the wider platform proposals, but D-42/D-45 keep the active build bounded: provenance and verification, farmer reports and review, and Open-Meteo weather context remain; farm/field history and NASA rainfall were retired. These capabilities are planned in issue #56 and do not widen the 4 December prototype acceptance scope in A1.1.
 
 **Background (checked 26 Nov 2026):** in UK South (London), OCI Generative AI image models are dedicated-cluster only, which bills every hour ([models by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm)). This is one reason we run our own small model on our server.
 

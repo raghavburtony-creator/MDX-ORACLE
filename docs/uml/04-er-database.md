@@ -1,13 +1,13 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first three diagrams are the core, implemented farm/field (#61), and implemented report (#65) families; the remaining diagram shows still-planned work. The environmental cache (#70) is shown separately below.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The diagrams show the core schema, farmer reports, remaining planned work and the shared weather observation cache.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and remaining planned A21 tables; the environmental cache is shown separately.
-- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, report records, and remaining planned expansion tables.
+- **What it is:** ER diagrams for the core tables, farmer reports and remaining planned A21 tables; the shared weather cache is shown separately.
+- **In plain words:** The diagrams distinguish the crop/treatment schema, report records and remaining planned expansion tables.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
-- **Diagram:** four diagrams below; the first three represent implemented schema, while the fourth is planned. The environmental cache is a separate implemented diagram below.
+- **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned. The environmental cache is a separate implemented diagram below.
 
 ## Core tables
 
@@ -131,42 +131,6 @@ erDiagram
     text water_nearby (yes, no, not_sure)
     char demo_flag
     text data_source
-  }
-```
-
-## Implemented farm, field and My Crops schema (#61, #167)
-
-The following family is created by `db/07_farm.sql`; the farm API and My Crops profiles are owner-scoped through the signed farmer token. The `crop_profiles` and `crop_notes` nodes below are the profile and dated-note records used by #167.
-
-```mermaid
-erDiagram
-  farms ||--o{ fields : contains
-  fields ||--o{ crop_cycles : tracks
-  crop_cycles ||--o{ observations : has
-  fields ||--o{ activities : has
-  fields ||--o{ treatment_records : records
-  crop_cycles ||--o{ harvests : yields
-  crops ||--o{ crop_cycles : grows
-  crops ||--o{ crop_profiles : profile
-  farms |o--o{ crop_profiles : groups
-  crop_profiles ||--o{ crop_notes : notes
-  crop_profiles |o--o{ crop_cycles : links
-  treatments ||--o{ treatment_records : referenced
-
-  crop_profiles {
-    int profile_id PK
-    text owner_id
-    int farm_id FK
-    text crop_id FK
-    text nickname
-    text locality
-    timestamp date_added
-  }
-  crop_notes {
-    int note_id PK
-    int profile_id FK
-    text note_text
-    timestamp noted_at
   }
 ```
 

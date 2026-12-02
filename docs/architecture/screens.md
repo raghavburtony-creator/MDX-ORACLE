@@ -4,15 +4,14 @@
 
 **At a glance**
 
-- **What it is:** The farmer screens (A9), including the four-tab shell, My Crops and My Fields Home child screens, and the existing crop-report flow.
-- **In plain words:** Report keeps the FAREI treatment flow; Home, My Crops, My Fields, My Reports and Help add context and report follow-up without a new chemical workflow.
+- **What it is:** The farmer screens (A9): the four-tab shell and the existing crop-report and report-follow-up flows.
+- **In plain words:** Report keeps the FAREI treatment flow; Home, My Reports and Help support the farmer without a new chemical workflow.
 - **Related files:** [user-flow.md (A3)](user-flow.md) · [endpoints.md (A8)](endpoints.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [agriculture.md (P2.6 safety)](../research/agriculture.md) · [decisions: rules](../decisions/rules.md)
 
 ```mermaid
 flowchart LR
   TABS["Home · Report · My Reports · Help"] --> REPORT["Report: crop to FAREI result"]
   TABS --> HOME["Home: latest report and context"]
-  HOME --> FIELDS["My Fields: farms, fields and neutral history"]
   TABS --> MINE["My Reports: status and timeline"]
   TABS --> HELP["Help: verified information"]
   REPORT --> MINE
@@ -62,7 +61,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
-| Home | “Report a crop problem”, latest report or an empty state, network status, sourced weather, notices and a My Crops shortcut | #79, #82, #167 |
+| Home | “Report a crop problem”, latest report or an empty state, network status, sourced weather and notices | #79, #82 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
@@ -86,13 +85,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 
 **Web push (not built for the prototype, #80 part 3).** Push alerts would need a push service, server keys and a stored subscription per phone, which is more than the prototype needs: the tab dot above covers "something changed" while the app is open. If it is added later it must be opt-in, explain why before asking, and show one generic line such as "You have an update on a report". **A lock-screen notification never carries report text, the reference, the crop, or an officer's note.** The farmer opens the app to read anything.
 
-The existing Report flow and its safety rules remain unchanged. Home, My Crops, My Fields, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
-
-**My Crops (#167), opened from Home (not a fifth tab).** The Home shortcut opens `#/my-crops`; the four bottom tabs stay Home, Report, My Reports and Help. The screen lists only the farmer's saved crop profiles, showing the crop, optional nickname, farm/locality, date added and each general note with its Oracle-saved date and time. A new profile asks for a crop and optionally a nickname, locality and one of the farmer's own farms. The empty state appears only after the API returns an empty list; loading and request failures are separate states, with Try again on a failed list. A note is free text up to 2,000 characters; it is shown as text, never HTML, and the saved timestamp comes from the API. The screen adds no GPS, crop diagnosis, treatment, activity tracking or assumed measurements. “Start a report for this crop” sets the existing report flow's crop and opens its existing problem-type screen; all later diagnosis, confirmation and safety steps are unchanged. Interface strings are available in English and Kreol Morisien; French remains unavailable (D-36).
-
-
-
-**My Fields (#169), opened from Home (not a fifth tab).** The Home shortcut opens `#/my-fields`; an individual field opens `#/my-fields/<field_id>`. The four bottom tabs remain Home, Report, My Reports and Help. The overview loads only the signed-in farmer's farms and each farm's fields through the existing owner-scoped APIs. A farmer can register a farm and add a field under one of their own farms. The detail screen shows field and farm context only when supplied, then crop-cycle records, general observations, activities and harvests in newest-first chronological order. Treatment records are deliberately omitted. Empty history, loading, unavailable/error and retry states are distinct; no locality, date, measurement or coordinate is invented. Requests use the existing `createFarmerFetch()` and FARMER token; the API's 404 ownership response is preserved. The interface is available in English and Kreol Morisien; French remains unavailable (D-36).
+The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
 
 **Local report drafts (#81, #166):** the report form autosaves the farmer's description and locality choice to the existing IndexedDB draft store. Home lists saved drafts and offers an explicit **Resume** action. Resuming restores the crop, confirmed problem (for drafts created after #166), text and locality; older Part 1 drafts without a saved problem require the farmer to complete a fresh problem check before returning to the restored form. The farmer must attach the photo again because photo bytes and `File` objects are never stored. Draft states are local only: Draft (offline), Ready (online), Sending and Needs attention. Reconnecting only changes the local state and message; it never sends a report. The Send action uses the same stable `submission_id` as the server `Idempotency-Key`, so a retry after a lost response returns the same report instead of creating a duplicate. The draft is removed only after the server confirms a report reference with 201/200; until then it remains **Not sent yet**.
 
@@ -117,8 +110,3 @@ Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact
 Example photos must be our own or openly licensed with credit, never FAREI's.
 
 
-### My Fields regional rainfall context (#171)
-
-The My Fields screen adds a regional rainfall context card, separate from farm and field records. The card loads `GET /api/environment/context` and displays a daily rainfall calendar for 365 days, a monthly seasonal comparison using historical median and interquartile range, current-period anomalies where complete data exists, and an expandable text table as an accessible alternative. A zero-valued day is distinct from a missing observation. Delayed and unavailable states are explicit; unavailable NASA data is never replaced with Open-Meteo or fabricated values.
-
-The metadata panel shows NASA GPM IMERG Early V07, daily mean precipitation rate (mm/day), approximately 0.1° (~10 km) grid resolution, estimated-data quality, latest observation, retrieval timestamp, latency target and coverage completeness. The configured location is the existing deployment reference point only. The card repeatedly states that this is regional satellite context, not a field measurement or a treatment recommendation. No map, spatial overlay, field polygon, farmer GPS or SMAP soil-moisture display is added.

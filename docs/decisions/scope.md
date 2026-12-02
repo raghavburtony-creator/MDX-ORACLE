@@ -1,6 +1,6 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-44 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-45 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
@@ -38,7 +38,7 @@ flowchart LR
 
 ### D-06 Not in the prototype
 
-**Status:** Accepted, 28 Nov 2026. Amended by D-29, D-36 and D-43. Spray diary, whole-field amounts, bee reminders and the "don't repeat the same chemical family" check remain outside the prototype. Kreol Morisien is now in the prototype (D-43). D-36 permits a French interface shell only; unreviewed agricultural guidance and safety instructions remain in English. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
+**Status:** Accepted, 28 Nov 2026. Amended by D-29, D-36 and D-43. Spray diary, whole-field amounts, bee reminders and the "don't repeat the same chemical family" check remain outside the prototype. Kreol Morisien is now in the prototype (D-43). D-36 permits a French interface shell only; unreviewed agricultural guidance and safety instructions remain in English. Farm/field history and satellite rainfall are not part of the active farmer app (D-45). Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
 
 ### D-27 The project scope expands to the A21 platform
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ### D-29 Farm/field and environmental data are context
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
+**Status:** Decided, 30 Nov 2026 (repo owner); amended by D-45. The former optional farm/field history and environmental observations were contextual capabilities only. D-45 retires the farmer-facing farm/field and NASA rainfall features from the active product. Open-Meteo weather remains. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
 
 
 ### D-36 English and French app-shell wording
@@ -76,4 +76,9 @@ flowchart LR
 
 ### D-44 NASA GPM rainfall is a narrowly approved D-42 exception
 
-**Status:** Accepted, 2 Dec 2026 (team; authorization confirmed by the repository owner). Amends D-42 only for Issue #171. Permit one read-only NASA GPM IMERG Early daily precipitation context series in the farmer's My Fields overview, using only the already deployment-configured environmental reference point and the existing environmental observation cache. The data is regional grid context (0.1° / approximately 10 km), not an individual field reading, a locality-wide average, a field boundary or a map. It must be labelled as a satellite-derived estimate, retain source, observation date, retrieval date, unit, resolution and quality metadata, and fail closed when Earthdata access, configured location, coverage or data validation is unavailable. It never replaces Open-Meteo weather, supplies agronomic recommendations or changes treatment advice. The exception does not reopen spatial aggregation/maps, farmer GPS, SMAP soil-moisture, other closed A21 work or a general post-pitch roadmap; any additional dataset or spatial feature requires a separate decision. Detail: [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [Issue #171](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/171).
+**Status:** Superseded by D-45. The temporary authorization for Issue #171 is withdrawn; NASA GPM rainfall is no longer part of the farmer application.
+
+
+### D-45 Retire My Crops, My Fields and the NASA rainfall integration
+
+**Status:** Decided, 2 Dec 2026 (repository owner, requested by the project owner). Amends D-29 and supersedes D-44. Remove the My Crops profiles/notes feature, My Fields farm/field/history screens and APIs, and the NASA GPM rainfall context from the active farmer application. Remove their dedicated frontend/backend code, tests, translations and documentation. Retire the feature-only farm/field/profile/history database objects through the forward-only #180 cleanup migration; delete NASA GPM cache rows and NASA-only metadata while preserving the shared `env_observations` cache for Open-Meteo weather. Keep the crop catalogue and Report crop-selection flow unchanged. Detail: [A9](../architecture/screens.md), [A8](../architecture/endpoints.md), [A6](../architecture/database.md), [Issue #180](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/180).

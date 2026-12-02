@@ -10,17 +10,8 @@ import type {
   ReportSubmissionReply,
   ReportSubmissionRequest,
   ReportsClient,
-  MyCropsClient,
-  CropProfile,
-  CropNote,
-  FarmListItem,
-  FarmRecord,
-  FieldRecord,
-  FieldHistory,
-  MyFieldsClient,
   RecommendReply,
   RecommendRequest,
-  RegionalEnvironmentContext,
   SaveScanReply,
   SaveScanRequest,
   SymptomMatch,
@@ -44,13 +35,6 @@ async function parseResponse<T>(response: Response): Promise<T> {
     throw new ApiError(payload?.detail ?? "The request could not be completed.", response.status);
   }
   return (await response.json()) as T;
-}
-
-/** Public, read-only regional context; the client sends no farmer identifiers or coordinates. */
-export async function fetchRegionalEnvironmentContext(baseUrl = ""): Promise<RegionalEnvironmentContext> {
-  return parseResponse<RegionalEnvironmentContext>(
-    await fetch(`${baseUrl}/api/environment/context`, { cache: "no-store" }),
-  );
 }
 
 export function createHttpClient(baseUrl = ""): ApiClient {
@@ -149,82 +133,6 @@ export function createReportsClient(send: SendFarmerRequest): ReportsClient {
   };
 }
 
-
-export function createMyCropsClient(send: SendFarmerRequest): MyCropsClient {
-  return {
-    async list(): Promise<CropProfile[]> {
-      const reply = await parseResponse<{ crops: CropProfile[] }>(await send("/api/my-crops"));
-      return reply.crops;
-    },
-    async farms(): Promise<FarmListItem[]> {
-      const reply = await parseResponse<{ farms: FarmListItem[] }>(await send("/api/farms"));
-      return reply.farms;
-    },
-    async create(request): Promise<CropProfile> {
-      return parseResponse<CropProfile>(await send("/api/my-crops", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
-      }));
-    },
-    async addNote(profileId: number, noteText: string): Promise<CropNote> {
-      return parseResponse<CropNote>(await send(`/api/my-crops/${profileId}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note_text: noteText }),
-      }));
-    },
-  };
-}
-
-
-/** Authenticated farm and field API (#169). No mock or fallback records are created. */
-export function createMyFieldsClient(send: SendFarmerRequest): MyFieldsClient {
-  return {
-    async farms(): Promise<FarmRecord[]> {
-      const reply = await parseResponse<{ farms: FarmRecord[] }>(await send("/api/farms"));
-      return reply.farms;
-    },
-    async farm(farmId: number): Promise<FarmRecord> {
-      return parseResponse<FarmRecord>(await send(`/api/farms/${farmId}`));
-    },
-    async fields(farmId: number): Promise<FieldRecord[]> {
-      const reply = await parseResponse<{ fields: FieldRecord[] }>(
-        await send(`/api/farms/${farmId}/fields`),
-      );
-      return reply.fields;
-    },
-    async createFarm(request): Promise<FarmRecord> {
-      return parseResponse<FarmRecord>(await send("/api/farms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
-      }));
-    },
-    async createField(farmId, request): Promise<FieldRecord> {
-      return parseResponse<FieldRecord>(await send(`/api/farms/${farmId}/fields`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
-      }));
-    },
-    async field(fieldId): Promise<FieldRecord> {
-      return parseResponse<FieldRecord>(await send(`/api/fields/${fieldId}`));
-    },
-    async history(fieldId): Promise<FieldHistory> {
-      const reply = await parseResponse<FieldHistory & { treatment_records?: unknown[] }>(
-        await send(`/api/fields/${fieldId}/history`),
-      );
-      // Deliberately project only neutral history. Treatment records are never surfaced.
-      return {
-        crop_cycles: reply.crop_cycles ?? [],
-        observations: reply.observations ?? [],
-        activities: reply.activities ?? [],
-        harvests: reply.harvests ?? [],
-      };
-    },
-  };
-}
 
 function match(rank: number, problemId: string, sentence: string, distance: number): SymptomMatch {
   const problem = problemById(problemId);

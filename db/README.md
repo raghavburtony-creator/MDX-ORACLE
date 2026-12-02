@@ -22,10 +22,10 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 2 | `01_tables.sql` | `CROPAPP` | To create the tables. **Running it again deletes all their rows** |
 | 3a | `05_partner_ingredient.sql` | `CROPAPP` | Only for a database whose tables were made before `partner_active_ingredient` existed: adds that column, before step 4. Skip on a new database |
 | 3b | `07_provenance.sql` | `CROPAPP` | Only for a database whose tables were made before the `sources` table existed (#58): adds it and the verification columns, before step 4. Safe to run again. Skip on a new database |
-| 3c | `07_farm.sql` | `CROPAPP` | Once after the core tables exist: creates the additive farm, field, crop-profile and history tables (#61). Safe to run again. Then run `check_farm.sql`: every line should say PASS (9) |
+| 3c | `07_farm.sql` | Historical only | Retired by D-45. Do not run for new installations.
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
-| 3f | `15_env.sql` | `CROPAPP` | Additive environmental observation cache (#70, #171); safe to rerun. Adds nullable NASA retrieval-time and grid-resolution metadata. Then run `check_env.sql`: expect 5 PASS lines |
+| 3f | `15_env.sql` | `CROPAPP` | Additive Open-Meteo environmental observation cache (#70); safe to rerun. Then run `check_env.sql`: expect 5 PASS lines |
 | 3g | `16_farmer_notices.sql` | `CROPAPP` | Additive source-backed notices (#168); safe to rerun after `07_provenance.sql`. No records are seeded. |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 4a | `10_scans_fk.sql` | `CROPAPP` | Existing databases only: after step 4, prints any scan rows that would violate the new rules, then adds the two problem foreign keys and water check. Safe to run again. Skip on a new database built from the updated `01_tables.sql` |
@@ -490,3 +490,8 @@ Configure `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` in the 
 
 Run `16_farmer_notices.sql` as `CROPAPP` after the #58 provenance upgrade. It creates only the additive `farmer_notices` table; every row references an existing `sources.source_id`. Publisher, source title, publication date, source link and verification are read from `sources`, never duplicated. No production notices are inserted. The API returns an empty list until real sourced notices are entered.
 
+
+
+## Retiring My Crops, My Fields and NASA rainfall (Issue #180)
+
+For an existing database that previously ran `07_farm.sql` or the NASA extension in `15_env.sql`, back up any farmer-owned farm, field, crop-profile and history records that must be retained, then run `17_remove_farmer_field_features.sql` as `CROPAPP`. It removes those feature-only tables, NASA GPM cache rows and NASA-only metadata columns. Then run `check_removed_farmer_features.sql`; all four PASS checks should pass, followed by the Open-Meteo row count. It deliberately keeps `env_observations` and its Open-Meteo weather rows. Do not run `07_farm.sql` again. New installations should skip the historical `07_farm.sql` and use the current `15_env.sql` weather-cache schema.

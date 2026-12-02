@@ -17,8 +17,6 @@ flowchart LR
   S --> A["POST /api/scans"]
   S --> N["GET /api/notices"]
   N --> FN["farmer_notices + sources"]
-  S --> MC["GET /api/my-crops"]
-  MC --> CPN["crop_profiles and crop_notes"]
   A --> SC["scans table"]
   D --> M["diagnose()"]
   Y --> P["advice_pkg"]
@@ -47,9 +45,6 @@ flowchart LR
 | `GET /api/farmer-reports/mine` | — | the caller's own reports, newest first: `ref`, crop, date, short description, status, last update (FARMER) |
 | `GET /api/farmer-reports/{ref}` | — | the report, its status `timeline`, the officer's last note and the open NEEDS_INFO request; another farmer's `ref` is 404 (FARMER) |
 | `POST /api/farmer-reports/{ref}/reply` | JSON `body`, 1 to 1000 characters | 201 and the updated detail; 409 unless the status is NEEDS_INFO and the officer is still waiting for the answer (FARMER) |
-| `GET /api/my-crops` | — | current farmer's crop profiles with their dated notes (FARMER) |
-| `POST /api/my-crops` | crop id, optional nickname, locality and owned farm id | new profile with Oracle date added (201, FARMER) |
-| `POST /api/my-crops/{profile_id}/notes` | JSON `note_text`, 1 to 2,000 characters | saved note and Oracle timestamp (201, FARMER); another farmer's profile is 404 |
 | `GET /api/officer/farmer-reports` | — | review queue without farmer owner hashes or object names (OFFICER / DATA_REVIEWER / ADMIN) |
 | `GET /api/officer/farmer-reports/{report_id}/photo` | — | private photo stream (OFFICER / DATA_REVIEWER / ADMIN) |
 | `POST /api/officer/farmer-reports/{report_id}/review` | form `decision`, optional `notes` | updated report and review history; illegal transition is 409 (OFFICER / DATA_REVIEWER / ADMIN) |
@@ -124,10 +119,6 @@ The #70 route must return **503** when its provider is unavailable or its observ
 
 **My Reports (#78):** the three farmer routes filter every query by the token's owner hash. A `ref` that is not the caller's, has the wrong year or is malformed is **404**, never 403, so existence is not leaked. The reference is `R-<year>-<report number, 6 digits>`, worked out from the report and not stored. `Idempotency-Key` is 8 to 64 letters, digits or hyphens (else 422) and is unique per farmer: a repeat returns the first report before the photo is read or stored, and two sends that race are settled by the unique index (ORA-00001). The `timeline` lists the submission, each officer decision (status, date, note) and each farmer reply in time order; it never shows the reviewer id, owner hash, object name or the AI candidate. A reply is written only while the status is NEEDS_INFO and only once per officer request (both checks are part of the INSERT; a second reply is 409 until the officer asks again, so one farmer cannot flood the officer's view), and it never changes the status: only `review_pkg` does, and the officer moves the report on. Without database settings the three routes still answer with one sample report flagged `"mock": true`; a reply then writes nothing. Like the other development fixtures (D-33) these replies carry both `mock: true` and `demo: true`. All dates on these routes are UTC and end in `Z`, so a phone in Mauritius shows them in local time. Failures log only the error type and Oracle number, never an answer, a description or a key.
 
-**My Fields (#169):** the frontend uses the existing #61 owner-scoped `GET /api/farms`, `GET /api/farms/{farm_id}/fields`, `GET /api/fields/{field_id}` and `GET /api/fields/{field_id}/history` routes, plus `POST /api/farms` and `POST /api/farms/{farm_id}/fields` for registration. Every call uses the existing authenticated farmer fetch; the backend derives ownership from the signed FARMER token and returns 404 for foreign records. The history response also contains treatment records, but the My Fields client deliberately projects only crop cycles, general observations, activities and harvests; it never displays treatment records. No backend route or schema change is introduced by #169.
-
-**My Crops (#167):** the three routes reuse `crop_profiles` and `crop_notes` from `db/07_farm.sql`; they do not add tables. `GET /api/my-crops` filters profiles by the signed FARMER token's owner hash and returns each profile with its notes newest first. `POST /api/my-crops` accepts only supported crop ids and optional nickname/locality; when `farm_id` is supplied, the backend first verifies that the farm belongs to the same owner. `POST /api/my-crops/{profile_id}/notes` checks profile ownership before inserting the trimmed note. Note text is 1–2,000 characters, and `noted_at` is Oracle's `SYSTIMESTAMP`, not a client timestamp. A foreign or missing profile/farm returns **404**; malformed input returns **422**. The frontend also reads the existing owner-scoped `GET /api/farms` route only to offer the optional farm link. These routes return **503** when the database is unavailable and never substitute sample crop records. They accept no GPS coordinates and expose neither owner hashes nor device keys.
-
 **Advice-only screen routing (#90):** healthy and no-FAREI-treatment problems are handled locally and do not call `POST /api/recommend`. Virus problems skip the three taps but call `POST /api/recommend` with neutral required fields only to read `problems.non_chem_advice` (Q-20). An empty reply or a request failure still shows the local fallback "Contact FAREI for non-chemical steps." and a "Start again" action. Treatment-row counts are never shown because returned rows may be hidden by legal or harvest rules (D-15).
 
 ### Platform routes planned by A21
@@ -170,29 +161,6 @@ Any other database error returns **500**. A request the screens validate (crop, 
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
 
 
-## Farmer-owned farm and field API (Issue #61)
-
-These routes require `Authorization: Bearer <FARMER token>`. The owner id is taken only from the signed token; clients cannot submit or override it. A farm or field belonging to another farmer returns **404**, avoiding disclosure that the record exists. When the database pool is absent, these routes return **503** rather than demo or mock records.
-
-| Method and path | Request | Reply |
-|---|---|---|
-| `GET /api/farms` | — | `{"farms":[...]}`, current farmer's farms only |
-| `POST /api/farms` | `{"name","locality?","notes?"}` | **201**, created farm |
-| `GET /api/farms/{farm_id}` | — | owned farm or **404** |
-| `PATCH /api/farms/{farm_id}` | same farm fields | updated farm or **404** |
-| `DELETE /api/farms/{farm_id}` | — | **204** or **404**; FK constraints prevent deleting a farm with dependent records |
-| `GET /api/fields` | — | all fields in the current farmer's farms |
-| `POST /api/fields` | `{"farm_id","name","locality?","location_precision?","notes?"}` | **201**, only when the farmer owns the farm |
-| `GET /api/farms/{farm_id}/fields` | — | fields in an owned farm |
-| `POST /api/farms/{farm_id}/fields` | `{"name","locality?","location_precision?","notes?"}` | **201**, created field |
-| `GET /api/fields/{field_id}` | — | owned field or **404** |
-| `PATCH /api/fields/{field_id}` | same field fields | updated field or **404** |
-| `DELETE /api/fields/{field_id}` | — | **204** or **404** |
-| `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
-
-Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. Sourced locality geometry (#62) is not built (D-42). The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
-
-
 ### Environmental context (#70)
 
 `GET /api/weather` fetches fresh Open-Meteo current conditions and a short forecast through the backend. It returns location label, ISO observation time, current temperature (°C), precipitation (mm), humidity (%) and wind (m/s), up to three forecast entries, and Open-Meteo attribution. Missing configuration, provider errors and observations older than three hours return 503; the frontend then displays “Weather unavailable” and never falls back to an old reading. `GET /api/weather/history?days=7` reads cached observations only (1–30 days). Both replies are labelled Context. Weather is not a cause, diagnosis or treatment input.
@@ -200,12 +168,3 @@ Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates ar
 Set `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` on the server. Coordinates are explicit deployment configuration, not inferred from locality text. The server needs outbound HTTPS access to `api.open-meteo.com`. The Open-Meteo API is free for non-commercial use and attribution is required; see [NOTICE.md](../../NOTICE.md).
 
 
-### Regional satellite rainfall context (Issue #171)
-
-`GET /api/environment/context` is a public, read-only regional context endpoint. It reads only the deployment's existing `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE`; no farmer ID, field ID, farmer GPS or client-supplied point is accepted. The NASA bearer token is read only from server-side `NASA_EARTHDATA_TOKEN`. The provider calls Giovanni's time-series service for `GPM_3IMERGDE_07_precipitation` and stores each daily observation in the existing `env_observations` cache with an idempotent MERGE, retrieval timestamp and grid resolution. No source registry, geometry, spatial key or coordinate column is added.
-
-A configured, validated reply has `status` `AVAILABLE` or `DELAYED`; `UNAVAILABLE` is an explicit HTTP 200 state with no calendar values when the token, reference coordinates, provider, or source metadata is missing or invalid. Never substitute Open-Meteo, another provider or synthetic data. The response includes `location_label`, `context_label`, `period`, `latest_observation_at`, `retrieved_at`, `quality`, `source` (product, version, URL, unit, spatial resolution and latency target), `coverage`, `calendar` and `monthly_comparison`.
-
-The daily series is the NASA satellite-derived daily mean precipitation rate in **mm/day**, not a gauge measurement. A valid zero is retained as zero; missing days are null with `MISSING` status and are not filled with zero. The calendar covers the latest 365 daily observations. Monthly totals are formed only from complete months with at least 90% daily coverage; historical Q1/median/Q3 and anomaly comparisons are emitted only when at least three prior years meet the same coverage test. No anomaly or summary is inferred from incomplete months. The display calls the point a regional grid estimate (~0.1° / 10 km), not a farm or field reading.
-
-Run `db/15_env.sql` and then `db/check_env.sql` to add and verify the nullable `retrieved_at` and `spatial_resolution` metadata columns. Set `NASA_EARTHDATA_TOKEN` on the server alongside the existing weather reference settings; never expose it in the frontend or commit a real token. NASA's IMERG data are freely available with source acknowledgement; cite the Early Daily V07 product (DOI `10.5067/GPM/IMERGDE/DAY/07`) and see [NOTICE.md](../../NOTICE.md).

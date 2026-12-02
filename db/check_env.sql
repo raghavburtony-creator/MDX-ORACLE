@@ -11,8 +11,8 @@ BEGIN
   SELECT COUNT(*) INTO l_count
     FROM user_tab_columns
    WHERE table_name = 'ENV_OBSERVATIONS'
-     AND column_name IN ('LOCALITY','OBSERVED_AT','SOURCE_ID','METRIC','VALUE','UNIT','QUALITY','LOCATION_PRECISION','RETRIEVED_AT','SPATIAL_RESOLUTION');
-  DBMS_OUTPUT.PUT_LINE(CASE WHEN l_count = 10 THEN 'PASS: all 10 expected columns exist' ELSE 'FAIL: expected 10 columns, found ' || l_count END);
+     AND column_name IN ('LOCALITY','OBSERVED_AT','SOURCE_ID','METRIC','VALUE','UNIT','QUALITY','LOCATION_PRECISION');
+  DBMS_OUTPUT.PUT_LINE(CASE WHEN l_count = 8 THEN 'PASS: all 8 expected columns exist' ELSE 'FAIL: expected 8 columns, found ' || l_count END);
 
   SELECT COUNT(*) INTO l_count
     FROM user_constraints
