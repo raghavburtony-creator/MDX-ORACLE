@@ -391,6 +391,7 @@ export const en = {
   "myFields.addFarm": "Register a farm",
   "myFields.farmName": "Farm name",
   "myFields.fieldName": "Field name",
+  "myFields.nameRequired": "Enter a name before saving.",
   "myFields.locality": "Locality (optional)",
   "myFields.saveFarm": "Save farm",
   "myFields.addField": "Add a field",
