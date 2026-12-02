@@ -30,6 +30,16 @@ erDiagram
   problems |o--o{ scans : "chosen problem (nullable FK)"
   problems |o--o{ scans : "photo guess (nullable FK)"
 
+  farmer_notices {
+    int notice_id PK
+    text source_id FK
+    text title
+    text body
+    text crop_target
+    text locality_target
+    date expires_at
+    int superseded_by FK
+  }
   sources {
     text source_id PK
     text title
