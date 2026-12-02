@@ -68,7 +68,7 @@ function farmCard(farm: FarmRecord, fields: FieldRecord[], options: MyFieldsOpti
   const error = el("p", "field-error");
   error.setAttribute("role", "alert");
   error.hidden = true;
-  const submit = el("button", "button button--primary", t("myFields.saveField"));
+  const submit = el("button", "button button--secondary", t("myFields.saveField"));
   submit.type = "submit";
   form.append(name.label, name.input, locality.label, locality.input, error, submit);
   form.addEventListener("submit", async (event) => {
