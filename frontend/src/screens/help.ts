@@ -1,7 +1,6 @@
 import { escapeHtml } from "../html";
 import { t, tSafe } from "../i18n";
 import { renderNoticeFeed } from "../components/notice-card";
-import { renderNoticeFeed } from "../components/notice-card";
 import type { MessageKey } from "../i18n/en";
 import { EMERGENCY_NUMBERS_VERIFIED, SAFETY_STEP_KEYS } from "./result";
 
@@ -59,7 +58,6 @@ export function renderHelpScreen(onReport: () => void): HTMLElement {
     <p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>
     <button type="button" class="button button--primary" data-report>${escapeHtml(t("home.reportAction"))}</button>
   `;
-  section.insertBefore(renderNoticeFeed(), section.querySelector("[data-emergency]"));
   section.insertBefore(renderNoticeFeed(), section.querySelector("[data-emergency]"));
   section.querySelector<HTMLButtonElement>("[data-report]")?.addEventListener("click", onReport);
   return section;
