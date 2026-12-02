@@ -1,6 +1,11 @@
 import "./styles/components.css";
 import "./styles/app.css";
-import { createApiClient, createMyCropsClient, createMyFieldsClient, createReportsClient } from "./api";
+import {
+  createApiClient,
+  createMyCropsClient,
+  createMyFieldsClient,
+  createReportsClient,
+} from "./api";
 import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
@@ -32,7 +37,13 @@ import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender"
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
-import { createRouter, isMyCropsHash, isMyFieldsHash, subPathFromHash, type TabRoute } from "./app/router";
+import {
+  createRouter,
+  isMyCropsHash,
+  isMyFieldsHash,
+  subPathFromHash,
+  type TabRoute,
+} from "./app/router";
 import { anyUpdate, markSeen } from "./app/seen-reports";
 import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
