@@ -39,8 +39,11 @@ function renderHistory(history: FieldHistory): HTMLElement {
     for (const cycle of history.crop_cycles) {
       const item = el("article", "my-fields-history-item");
       item.append(el("strong", "", cropLabel(cycle.crop_id)));
+      const endDate = cycle.ended_on
+        ? dateLabel(cycle.ended_on)
+        : cycle.status === "ACTIVE" ? t("myFields.ongoing") : t("myFields.endDateUnknown");
       const range = cycle.started_on || cycle.ended_on
-        ? `${dateLabel(cycle.started_on)} – ${cycle.ended_on ? dateLabel(cycle.ended_on) : t("myFields.ongoing")}`
+        ? `${cycle.started_on ? dateLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${endDate}`
         : t("myFields.datesNotRecorded");
       item.append(el("p", "supporting-text", range));
       item.append(el("p", "supporting-text", cycle.status === "ACTIVE" ? t("myFields.active") : t("myFields.completed")));
