@@ -224,7 +224,8 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .my-fields-farms { gap: var(--space-4); }
 .my-fields-farm { overflow-wrap: anywhere; display: grid; gap: var(--space-3); }
 .my-fields-list { gap: var(--space-2); }
-.my-fields-field, .my-fields-history-item {\n  overflow-wrap: anywhere;
+.my-fields-field, .my-fields-history-item {
+  overflow-wrap: anywhere;
   background: var(--color-background);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-medium);
