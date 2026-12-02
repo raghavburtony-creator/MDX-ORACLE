@@ -40,14 +40,16 @@ export function renderRainfallCalendar(days: RegionalRainfallDay[]): HTMLElement
   detail.setAttribute("aria-live", "polite");
   const months = new Map<string, HTMLElement>();
   for (const day of days) {
-    const monthName = new Date(`${day.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
-    let month = months.get(monthName);
+    const dateValue = new Date(`${day.date}T00:00:00Z`);
+    const monthName = dateValue.toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
+    const monthKey = day.date.slice(0, 7);
+    let month = months.get(monthKey);
     if (!month) {
       month = node("div", "regional-calendar-month");
       month.append(node("strong", "regional-calendar-month__name", monthName));
       const cells = node("div", "regional-calendar-month__cells");
       month.append(cells);
-      months.set(monthName, month);
+      months.set(monthKey, month);
       grid.append(month);
     }
     const cells = month.querySelector(".regional-calendar-month__cells") as HTMLElement;
