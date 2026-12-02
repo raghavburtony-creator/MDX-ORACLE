@@ -131,7 +131,11 @@ describe("Step 4: is this the problem on your plant? (brief section 6)", () => {
     expect(withPhoto.querySelector("img")).not.toBeNull();
     expect(withPhoto.textContent).toContain("Wolan268, CC0");
 
-    const withoutPhoto = renderConfirmScreen(make("tomato_bacterial_spot"), "photo", handlers);
+    const plantDoc = renderConfirmScreen(make("tomato_bacterial_spot"), "photo", handlers);
+    expect(plantDoc.querySelector("img")).not.toBeNull();
+    expect(plantDoc.textContent).not.toContain("PlantDoc");
+
+    const withoutPhoto = renderConfirmScreen(make("tomato_not_a_real_problem"), "photo", handlers);
     expect(withoutPhoto.querySelector("img")).toBeNull();
     expect(withoutPhoto.querySelector(".suggestion-card__media--empty")).not.toBeNull();
     expect(withoutPhoto.textContent).toContain("No example photo is available");

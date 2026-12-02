@@ -161,7 +161,7 @@ function renderSuggestion(suggestion: Suggestion, onChoose?: () => void): HTMLEl
   if (media && image) {
     media.innerHTML = `
       <img src="${escapeHtml(image.url)}" alt="${t("confirm.exampleOf", { name: safeName })}" loading="lazy" referrerpolicy="no-referrer" />
-      <small>${t("confirm.examplePhoto")}: <a href="${escapeHtml(image.page)}" target="_blank" rel="noreferrer">${escapeHtml(image.credit)}, ${escapeHtml(image.license)}</a></small>
+      ${image.showCredit === false ? "" : `<small>${t("confirm.examplePhoto")}: <a href="${escapeHtml(image.page)}" target="_blank" rel="noreferrer">${escapeHtml(image.credit)}, ${escapeHtml(image.license)}</a></small>`}
     `;
     media.querySelector("img")?.addEventListener("error", (event) => {
       (event.currentTarget as HTMLImageElement).hidden = true;

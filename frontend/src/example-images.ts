@@ -3,6 +3,8 @@ export interface ExampleImage {
   page: string;
   credit: string;
   license: string;
+  /** false hides the credit line under the photo; the source stays in NOTICE.md. Default: shown. */
+  showCredit?: boolean;
 }
 
 const commons = (fileName: string) =>
@@ -39,6 +41,24 @@ export const EXAMPLE_IMAGES: Readonly<Record<string, ExampleImage>> = {
     page: "https://commons.wikimedia.org/wiki/File:Tomato_Leaf_Mold.jpg",
     credit: "Elizabeth Bush, Virginia Tech, Bugwood.org",
     license: "CC BY 3.0",
+  },
+  // ASSUMPTION: these two come from the PlantDoc test photos, which are internet photos.
+  // The dataset is CC BY 4.0, but that does not prove we may republish each image, and the original
+  // photographer is not recorded. The credit line is hidden for now (showCredit: false); the source is in
+// NOTICE.md. Replace them with photos whose own licence is stated, then remove the flag.
+  tomato_bacterial_spot: {
+    url: "/examples/tomato_bacterial_spot.jpg",
+    page: "https://github.com/pratikkayal/PlantDoc-Dataset",
+    credit: "PlantDoc dataset (Singh et al. 2020), photographer unknown",
+    license: "CC BY 4.0 (dataset)",
+    showCredit: false,
+  },
+  tomato_yellow_leaf_curl_virus: {
+    url: "/examples/tomato_yellow_leaf_curl_virus.jpg",
+    page: "https://github.com/pratikkayal/PlantDoc-Dataset",
+    credit: "PlantDoc dataset (Singh et al. 2020), photographer unknown",
+    license: "CC BY 4.0 (dataset)",
+    showCredit: false,
   },
   tomato_healthy: {
     url: commons("Healthy tomato leaves (7871755330).jpg"),
