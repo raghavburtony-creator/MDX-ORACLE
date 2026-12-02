@@ -19,6 +19,7 @@ erDiagram
   sources |o..o{ treatments : "source of"
   sources |o..o{ substance_status : "source of"
   sources |o..o{ residue_samples : "source of"
+  sources ||--o{ farmer_notices : "backs"
   crops ||--o{ problems : has
   problems ||--o{ symptoms : "described by"
   problems ||--o{ treatments : "treated by"
