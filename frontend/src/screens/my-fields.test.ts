@@ -6,7 +6,12 @@ const farm: FarmRecord = {
   farm_id: 4, name: "North Farm", locality: "Moka", notes: null,
   created_at: "2026-12-01T08:00:00Z", updated_at: "2026-12-01T08:00:00Z",
 };
-describe("My Fields overview (#169)", () => {
+const field: FieldRecord = {
+  field_id: 8, farm_id: 4, name: "Upper field", locality: "Moka",
+  location_precision: "LOCALITY", notes: null,
+  created_at: "2026-12-02T08:00:00Z", updated_at: "2026-12-02T08:00:00Z",
+};
+\ndescribe("My Fields overview (#169)", () => {
   it("shows only returned farms and their associated fields", async () => {
     const screen = renderMyFieldsScreen({
       loadFarms: async () => [farm],
