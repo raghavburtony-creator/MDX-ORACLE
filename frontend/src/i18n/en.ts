@@ -411,7 +411,7 @@ export const en = {
   "myFields.completed": "Completed",
   "myFields.harvest": "Harvest",
   "myFields.noHistory": "No field history has been recorded yet.",
-  "myFields.farm": "Farm ID",
+  "myFields.farm": "Farm",
   "myFields.farmLocality": "Farm locality",
   "myFields.created": "Field added",
   "myFields.notes": "Notes"
