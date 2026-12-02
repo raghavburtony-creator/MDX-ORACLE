@@ -28,6 +28,18 @@ export const EXAMPLE_IMAGES: Readonly<Record<string, ExampleImage>> = {
     credit: "RosieScienceGal",
     license: "CC BY-SA 4.0",
   },
+  tomato_septoria_leaf_spot: {
+    url: commons("Tomato septoria leaf spot 3025.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Tomato_septoria_leaf_spot_3025.jpg",
+    credit: "Wolan268",
+    license: "CC0",
+  },
+  tomato_leaf_mold: {
+    url: commons("Tomato Leaf Mold.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Tomato_Leaf_Mold.jpg",
+    credit: "Elizabeth Bush, Virginia Tech, Bugwood.org",
+    license: "CC BY 3.0",
+  },
   tomato_healthy: {
     url: commons("Healthy tomato leaves (7871755330).jpg"),
     page: "https://commons.wikimedia.org/wiki/File:Healthy_tomato_leaves_(7871755330).jpg",

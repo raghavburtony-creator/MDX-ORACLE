@@ -171,7 +171,7 @@ function renderSuggestion(suggestion: Suggestion, onChoose?: () => void): HTMLEl
       media?.prepend(fallback);
     });
   } else if (media) {
-    media.className += " image-unavailable";
+    media.className += " suggestion-card__media--empty";
     media.textContent = t("confirm.noPhoto");
   }
   if (onChoose) article.querySelector("button")?.addEventListener("click", onChoose);
