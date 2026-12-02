@@ -21,6 +21,7 @@ flowchart LR
   SO -.-> TR
   SO -.-> SS
   SO -.-> RS
+  SO ||--o{ FN : "backs notice"
 ```
 
 ## A6 Database design
@@ -31,6 +32,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
 | `sources` | source_id (text), title, publisher, document_type, source_document (link), version, publication_date, effective_from, effective_to, superseded_date, verification_status, verified_by, verified_at, notes | One row per document in `data/sources.csv`: FAREI PDF, the two legal lists, one per PRO monthly report |
+| `farmer_notices` | notice_id, source_id (FK), title, body, crop_target, locality_target, expires_at, superseded_by (self-FK) | General farmer-service notices; source metadata and verification come from `sources` (#168) |
 | `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
 | `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | FAREI tables (tomato: 91 rows) |
