@@ -1,6 +1,6 @@
 # Final user flow
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05, D-29](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
