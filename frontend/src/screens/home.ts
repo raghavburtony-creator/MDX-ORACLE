@@ -15,6 +15,7 @@ export interface HomeOptions {
   onAllReports?: () => void;
   /** Opens the farmer's crop profiles as a child screen under Home. */
   onMyCrops?: () => void;
+  onMyFields?: () => void;
   loadDrafts?: () => Promise<ReportDraft[]>;
   onResumeDraft?: (draft: ReportDraft) => void;
   /** Legacy count-only fallback retained for existing callers and tests. */
@@ -179,6 +180,26 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   const weather = renderWeatherCard();
   weather.classList.add("home-weather-card");
   section.append(hero, weather);
+
+  if (options.onMyFields) {
+    const fieldsShortcut = document.createElement("section");
+    fieldsShortcut.className = "home-context-card my-fields-shortcut";
+    fieldsShortcut.setAttribute("aria-labelledby", "home-my-fields-title");
+    const fieldsHeading = document.createElement("h3");
+    fieldsHeading.id = "home-my-fields-title";
+    fieldsHeading.className = "home-section__title";
+    fieldsHeading.textContent = t("home.myFields");
+    const fieldsIntro = document.createElement("p");
+    fieldsIntro.textContent = t("home.myFieldsHelp");
+    const fieldsButton = document.createElement("button");
+    fieldsButton.type = "button";
+    fieldsButton.className = "button button--secondary";
+    fieldsButton.dataset.openMyFields = "";
+    fieldsButton.textContent = t("home.openMyFields");
+    fieldsButton.addEventListener("click", options.onMyFields);
+    fieldsShortcut.append(fieldsHeading, fieldsIntro, fieldsButton);
+    section.append(fieldsShortcut);
+  }
 
   if (options.onMyCrops) {
     const cropsShortcut = document.createElement("section");
