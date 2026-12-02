@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHttpClient, createMockClient } from "./api";
+import { createHttpClient, createMockClient, fetchRegionalEnvironmentContext } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -182,5 +182,26 @@ describe("My Crops client (#167)", () => {
     const { createMyCropsClient, ApiError } = await import("./api");
     const send = vi.fn(async () => new Response(JSON.stringify({ detail: "Crop not found." }), { status: 404 }));
     await expect(createMyCropsClient(send).addNote(99, "Private")).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+
+describe("regional environmental API (#171)", () => {
+  it("loads only the public regional context endpoint without sending personal location data", async () => {
+    const payload = {
+      status: "UNAVAILABLE",
+      context_label: "Regional context — not a field measurement",
+      quality: "ESTIMATED",
+      source: { id: "NASA_GPM_IMERG_EARLY" },
+      coverage: { expected_days: 0, available_days: 0, completeness_pct: 0, missing_days: 0 },
+      calendar: [],
+      monthly_comparison: [],
+    };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(payload), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fetchRegionalEnvironmentContext()).resolves.toMatchObject(payload);
+    expect(fetchMock).toHaveBeenCalledWith("/api/environment/context", { cache: "no-store" });
   });
 });
