@@ -40,33 +40,24 @@ function renderHistory(history: FieldHistory): HTMLElement {
   heading.id = "my-fields-history-title";
   section.append(heading);
 
-  if (history.crop_cycles.length) {
-    const cycles = el("section", "my-fields-history-group");
-    cycles.append(el("h4", "", t("myFields.cropCycles")));
-    const cyclesInOrder = [...history.crop_cycles].sort((a, b) => {
-      const left = a.started_on ? Date.parse(a.started_on) : Number.NaN;
-      const right = b.started_on ? Date.parse(b.started_on) : Number.NaN;
-      if (Number.isNaN(left)) return Number.isNaN(right) ? 0 : 1;
-      if (Number.isNaN(right)) return -1;
-      return right - left;
-    });
-    for (const cycle of cyclesInOrder) {
-      const item = el("article", "my-fields-history-item");
-      item.append(el("strong", "", cropLabel(cycle.crop_id)));
-      const endDate = cycle.ended_on
-        ? dateOnlyLabel(cycle.ended_on)
-        : cycle.status === "ACTIVE" ? t("myFields.ongoing") : t("myFields.endDateUnknown");
-      const range = cycle.started_on || cycle.ended_on
-        ? `${cycle.started_on ? dateOnlyLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${cycle.ended_on ? dateOnlyLabel(cycle.ended_on) : endDate}`
-        : t("myFields.datesNotRecorded");
-      item.append(el("p", "supporting-text", range));
-      item.append(el("p", "supporting-text", cycle.status === "ACTIVE" ? t("myFields.active") : t("myFields.completed")));
-      cycles.append(item);
-    }
-    section.append(cycles);
-  }
+  const cycles: HistoryItem[] = history.crop_cycles.map((cycle) => {
+    const endDate = cycle.ended_on
+      ? dateOnlyLabel(cycle.ended_on)
+      : cycle.status === "ACTIVE" ? t("myFields.ongoing") : t("myFields.endDateUnknown");
+    const range = cycle.started_on || cycle.ended_on
+      ? `${cycle.started_on ? dateOnlyLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${endDate}`
+      : t("myFields.datesNotRecorded");
+    const status = cycle.status === "ACTIVE" ? t("myFields.active") : t("myFields.completed");
+    return {
+      at: cycle.started_on ?? cycle.ended_on ?? "",
+      title: `${t("myFields.cropCycle")}: ${cropLabel(cycle.crop_id)}`,
+      detail: `${range} · ${status}`,
+      id: `cycle-${cycle.cycle_id}`,
+    };
+  });
 
   const items: HistoryItem[] = [
+    ...cycles,
     ...history.observations.map((item) => ({
       at: item.observed_at, title: cropLabel(item.observation_type), detail: item.description,
       id: `observation-${item.observation_id}`,
@@ -104,7 +95,7 @@ function renderHistory(history: FieldHistory): HTMLElement {
     }
     section.append(list);
   }
-  if (!history.crop_cycles.length && !items.length) {
+  if (!items.length) {
     const empty = el("div", "state-card my-fields-empty", t("myFields.noHistory"));
     empty.setAttribute("role", "status");
     section.append(empty);
