@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi.testclient import TestClient
@@ -148,10 +149,10 @@ def test_cache_is_not_used_without_earthdata_credentials():
 def test_calendar_keeps_trailing_missing_days_in_the_reporting_window(monkeypatch):
     dataset = make_dataset()
     expected_through = datetime.now(timezone.utc).date() - timedelta(days=1)
-    dataset.observations = [
+    dataset = replace(dataset, observations=[
         item for item in dataset.observations
         if item.observed_at.date() < expected_through
-    ]
+    ])
     monkeypatch.setattr("backend.routes.environment.NasaGpmProvider.fetch", lambda self: dataset)
 
     response = TestClient(app).get("/api/environment/context")
