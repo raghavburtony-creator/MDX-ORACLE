@@ -1,6 +1,7 @@
 import { renderEmptyState } from "../components/empty-state";
 import { renderNetworkStatus } from "../components/network-status";
 import { renderWeatherCard } from "../components/weather-card";
+import { renderNoticeFeed } from "../components/notice-card";
 import { t } from "../i18n";
 import { renderReportRow } from "./report-list";
 import { isDemoReply } from "../app/demo";
@@ -230,14 +231,6 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
     );
   }
 
-  const notices = document.createElement("section");
-  notices.className = "home-context-card home-notices";
-  const noticesHeading = document.createElement("h3");
-  noticesHeading.className = "home-section__title";
-  noticesHeading.textContent = t("home.notices");
-  const noticesMessage = document.createElement("p");
-  noticesMessage.textContent = t("home.noticesPlaceholder");
-  notices.append(noticesHeading, noticesMessage);
-  section.append(notices);
+  section.append(renderNoticeFeed());
   return section;
 }

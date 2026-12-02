@@ -19,6 +19,7 @@ erDiagram
   sources |o..o{ treatments : "source of"
   sources |o..o{ substance_status : "source of"
   sources |o..o{ residue_samples : "source of"
+  sources ||--o{ farmer_notices : "backs"
   crops ||--o{ problems : has
   problems ||--o{ symptoms : "described by"
   problems ||--o{ treatments : "treated by"
@@ -29,6 +30,16 @@ erDiagram
   problems |o--o{ scans : "chosen problem (nullable FK)"
   problems |o--o{ scans : "photo guess (nullable FK)"
 
+  farmer_notices {
+    int notice_id PK
+    text source_id FK
+    text title
+    text body
+    text crop_target
+    text locality_target
+    date expires_at
+    int superseded_by FK
+  }
   sources {
     text source_id PK
     text title

@@ -283,3 +283,17 @@ export function createMockClient(): ApiClient {
 export function createApiClient(): ApiClient {
   return import.meta.env.VITE_API_MODE === "mock" ? createMockClient() : createHttpClient();
 }
+
+
+/** General farmer-service notices with source provenance (#168). */
+export interface FarmerNotice {
+  notice_id: number; title: string; body: string;
+  crop: string | null; locality: string | null; expires_at: string | null;
+  source: { title: string | null; publisher: string | null; publication_date: string | null;
+    url: string | null; verification_status: "VERIFIED" | "UNDER_REVIEW" | "SUPERSEDED" | "UNVERIFIED" | "UNKNOWN";
+    verification_label: string; };
+}
+export interface NoticesReply { notices: FarmerNotice[]; }
+export async function fetchNotices(baseUrl = ""): Promise<NoticesReply> {
+  return parseResponse<NoticesReply>(await fetch(`${baseUrl}/api/notices`, { cache: "no-store" }));
+}
