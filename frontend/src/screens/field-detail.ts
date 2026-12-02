@@ -22,6 +22,13 @@ function dateLabel(value: string | null | undefined): string {
     ? t("myFields.dateUnavailable")
     : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
+function dateOnlyLabel(value: string | null | undefined): string {
+  if (!value) return t("myFields.dateUnavailable");
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? t("myFields.dateUnavailable")
+    : date.toLocaleDateString(undefined, { dateStyle: "medium" });
+}
 function cropLabel(value: string): string {
   return value.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
@@ -50,7 +57,7 @@ function renderHistory(history: FieldHistory): HTMLElement {
         ? dateLabel(cycle.ended_on)
         : cycle.status === "ACTIVE" ? t("myFields.ongoing") : t("myFields.endDateUnknown");
       const range = cycle.started_on || cycle.ended_on
-        ? `${cycle.started_on ? dateLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${endDate}`
+        ? `${cycle.started_on ? dateOnlyLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${cycle.ended_on ? dateOnlyLabel(cycle.ended_on) : endDate}`
         : t("myFields.datesNotRecorded");
       item.append(el("p", "supporting-text", range));
       item.append(el("p", "supporting-text", cycle.status === "ACTIVE" ? t("myFields.active") : t("myFields.completed")));
