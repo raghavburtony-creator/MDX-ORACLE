@@ -2,6 +2,7 @@ import { renderEmptyState } from "../components/empty-state";
 import { renderNetworkStatus } from "../components/network-status";
 import { renderWeatherCard } from "../components/weather-card";
 import { renderNoticeFeed } from "../components/notice-card";
+import { renderNoticeFeed } from "../components/notice-card";
 import { t } from "../i18n";
 import { renderReportRow } from "./report-list";
 import { isDemoReply } from "../app/demo";
