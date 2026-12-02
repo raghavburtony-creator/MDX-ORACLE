@@ -90,3 +90,56 @@ def test_cache_merge_includes_retrieval_metadata_and_is_idempotent_shape():
     assert binds["quality"] == "ESTIMATED"
     assert binds["spatial_resolution"] == "0.1° (~10 km)"
     assert connection.committed
+
+
+def test_recent_cache_batch_is_reused_without_a_provider_request():
+    from backend.providers.nasa_earth_observations import NasaGpmProvider
+    from backend.routes.environment import _cached_dataset
+
+    dataset = make_dataset()
+    retrieved = dataset.retrieved_at
+
+    class Cursor:
+        def __init__(self): self.calls = 0
+        def __enter__(self): return self
+        def __exit__(self, *_args): pass
+        def execute(self, _sql, _binds): self.calls += 1
+        def fetchone(self): return (retrieved,)
+        def fetchall(self):
+            return [
+                (row.observed_at, row.value, row.unit, row.quality, row.location_precision,
+                 retrieved, row.spatial_resolution)
+                for row in dataset.observations
+            ]
+    class Connection:
+        def __init__(self): self.value = Cursor()
+        def __enter__(self): return self
+        def __exit__(self, *_args): pass
+        def cursor(self): return self.value
+    class Pool:
+        def __init__(self): self.value = Connection()
+        def acquire(self): return self.value
+
+    now = datetime.now(timezone.utc)
+    provider = NasaGpmProvider(
+        latitude="-20.2", longitude="57.5", locality="Moka",
+        token="server-token", now=now,
+    )
+    cached = _cached_dataset(Pool(), provider, now)
+    assert cached is not None
+    assert len(cached.observations) == len(dataset.observations)
+    assert cached.source["id"] == "NASA_GPM_IMERG_EARLY"
+    assert cached.retrieved_at == retrieved
+
+
+def test_cache_is_not_used_without_earthdata_credentials():
+    from backend.providers.nasa_earth_observations import NasaGpmProvider
+    from backend.routes.environment import _cached_dataset
+
+    class Pool:
+        def acquire(self):
+            raise AssertionError("cache must not bypass missing Earthdata credentials")
+
+    now = datetime.now(timezone.utc)
+    provider = NasaGpmProvider(latitude="-20.2", longitude="57.5", locality="Moka", token="")
+    assert _cached_dataset(Pool(), provider, now) is None
