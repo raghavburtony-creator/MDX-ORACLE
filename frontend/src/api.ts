@@ -14,6 +14,10 @@ import type {
   CropProfile,
   CropNote,
   FarmListItem,
+  FarmRecord,
+  FieldRecord,
+  FieldHistory,
+  MyFieldsClient,
   RecommendReply,
   RecommendRequest,
   SaveScanReply,
@@ -161,6 +165,55 @@ export function createMyCropsClient(send: SendFarmerRequest): MyCropsClient {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note_text: noteText }),
       }));
+    },
+  };
+}
+
+
+/** Authenticated farm and field API (#169). No mock or fallback records are created. */
+export function createMyFieldsClient(send: SendFarmerRequest): MyFieldsClient {
+  return {
+    async farms(): Promise<FarmRecord[]> {
+      const reply = await parseResponse<{ farms: FarmRecord[] }>(await send("/api/farms"));
+      return reply.farms;
+    },
+    async farm(farmId: number): Promise<FarmRecord> {
+      return parseResponse<FarmRecord>(await send(`/api/farms/${farmId}`));
+    },
+    async fields(farmId: number): Promise<FieldRecord[]> {
+      const reply = await parseResponse<{ fields: FieldRecord[] }>(
+        await send(`/api/farms/${farmId}/fields`),
+      );
+      return reply.fields;
+    },
+    async createFarm(request): Promise<FarmRecord> {
+      return parseResponse<FarmRecord>(await send("/api/farms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      }));
+    },
+    async createField(farmId, request): Promise<FieldRecord> {
+      return parseResponse<FieldRecord>(await send(`/api/farms/${farmId}/fields`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      }));
+    },
+    async field(fieldId): Promise<FieldRecord> {
+      return parseResponse<FieldRecord>(await send(`/api/fields/${fieldId}`));
+    },
+    async history(fieldId): Promise<FieldHistory> {
+      const reply = await parseResponse<FieldHistory & { treatment_records?: unknown[] }>(
+        await send(`/api/fields/${fieldId}/history`),
+      );
+      // Deliberately project only neutral history. Treatment records are never surfaced.
+      return {
+        crop_cycles: reply.crop_cycles ?? [],
+        observations: reply.observations ?? [],
+        activities: reply.activities ?? [],
+        harvests: reply.harvests ?? [],
+      };
     },
   };
 }

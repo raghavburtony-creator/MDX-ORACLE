@@ -1,11 +1,11 @@
 # Final user flow
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A3 · **Implements:** [D-05, D-29](../decisions/scope.md), [D-12 to D-18, D-34, D-35](../decisions/rules.md) · **Read with:** [photo-ai.md](photo-ai.md) (A4), [screens.md](screens.md) (A9), [advice-rules.md](advice-rules.md) (A7), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/05](../uml/05-sequence-photo.md), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
 - **What it is:** The official farmer flow (A3), including the four-tab shell and the report-follow-up loop.
-- **In plain words:** The Report tab keeps the existing FAREI treatment flow; Home, My Reports and Help add context and follow-up, not a second chemical workflow.
+- **In plain words:** The Report tab keeps the existing FAREI treatment flow; Home, My Crops, My Fields, My Reports and Help add context and follow-up, not a second chemical workflow.
 - **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [expansion.md (A21)](expansion.md) · [uml/08 activity](../uml/08-activity-farmer-flow.md) · [decisions: rules](../decisions/rules.md) · [README How it works](../../README.md)
 
 ```mermaid
@@ -98,9 +98,15 @@ WHO BUILDS WHAT (roles in roles.md, A16)
 
 ### Farmer app shell and report follow-up (D-35; target in #77–#82)
 
-The 4 December demo exposes English only; the language control is hidden and startup resets any saved French preference to English under the D-36 demo amendment. Four tabs are planned: **Home** (report action, latest/empty state, weather and notices); **Report** (the existing A3 flow, unchanged); **My Reports** (own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information, documents, FAQs and support).
+The farmer PWA has four bottom-navigation tabs: **Home** (report action, latest report and context); **Report** (the existing A3 flow, unchanged); **My Reports** (the farmer's own reports and timeline, with a reply only for NEEDS_INFO); **Help** (verified crop information and support). My Crops (#167) and My Fields (#169) are child screens opened from Home, not additional tabs. My Fields shows owner-scoped farms, fields and neutral field history; it does not expose treatment records or add farm-management workflows.
+
+The language selector offers English and Kreol Morisien (D-43). Kreol is first-pass wording; safety and FAREI-derived lines show the English original beneath it. French remains unavailable (D-36).
 
 No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Built: the session route, token check and key storage on the phone (#77), the owner hash on report submission (#65), and the owner-filtered list, detail and reply (#78).
+
+
+
+**My Fields (#169) is a Home child screen, not a fifth tab.** From Home, the farmer can open `#/my-fields` to see their own farms and the fields associated with each farm, register a farm or field, then open `#/my-fields/<field_id>` for crop-cycle history, general observations, activities and harvests. The screen uses the existing authenticated FARMER APIs from #61. Treatment records are not shown; locality and dates appear only when the API supplies them. This is supporting field context, not farm-management, task or treatment functionality.
 
 The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65; review runs through the officer API routes, with no APEX screen, D-41). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 

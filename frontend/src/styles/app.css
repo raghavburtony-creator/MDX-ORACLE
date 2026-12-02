@@ -217,3 +217,52 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   background-repeat: no-repeat;
   background-size: cover;
 }
+
+
+/* My Fields (#169): compact, responsive farm cards and chronological field history. */
+.my-fields-screen, .my-field-detail { min-inline-size: 0; }
+.my-fields-farms { gap: var(--space-4); }
+.my-fields-farm { overflow-wrap: anywhere; display: grid; gap: var(--space-3); }
+.my-fields-list { gap: var(--space-2); }
+.my-fields-field, .my-fields-history-item {
+  overflow-wrap: anywhere;
+  background: var(--color-background);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-3);
+}
+.my-fields-field h4, .my-fields-history-group h4 { color: var(--color-brand-text); margin: 0; }
+.my-fields-add-field { border-block-start: var(--border-width) solid var(--color-border); padding-block-start: var(--space-3); }
+.my-fields-add-field summary { color: var(--color-brand-text); cursor: pointer; font-weight: 800; min-block-size: var(--touch-target-min); padding-block: var(--space-2); }
+.my-fields-add-field form { padding-block: var(--space-2); }
+.my-fields-create { display: grid; gap: var(--space-3); }
+.my-fields-farm .field-error, .my-fields-create .field-error { color: var(--color-danger-text); }
+.my-fields-empty { overflow-wrap: anywhere; }
+.my-fields-meta { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin: 0; }
+.my-fields-meta > div { background: var(--color-surface); border-radius: var(--radius-small); min-inline-size: 0; padding: var(--space-2); }
+.my-fields-meta dt { font-size: var(--font-size-small); }
+.my-fields-meta dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.my-fields-history { min-inline-size: 0; }
+.my-fields-history-group { display: grid; gap: var(--space-2); }
+.my-fields-timeline { border-inline-start: 0.15rem solid var(--color-border); display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0 0 0 var(--space-4); }
+.my-fields-timeline .my-fields-history-item { position: relative; }
+.my-fields-timeline .my-fields-history-item::before {
+  background: var(--color-brand);
+  border: 0.2rem solid var(--color-background);
+  border-radius: 50%;
+  content: "";
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  inset-inline-start: calc(-1 * var(--space-4) - 0.47rem);
+  position: absolute;
+  inset-block-start: var(--space-3);
+}
+.my-fields-history-item p { margin: 0; overflow-wrap: anywhere; }
+.my-fields-history-item time { display: block; }
+@media (max-width: 29.999rem) {
+  .my-fields-farm, .my-fields-create { padding: var(--space-3); }
+  .my-fields-meta { grid-template-columns: minmax(0, 1fr); }
+}

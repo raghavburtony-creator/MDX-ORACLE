@@ -29,6 +29,14 @@ describe("Home screen", () => {
     expect(onMyCrops).toHaveBeenCalledOnce();
   });
 
+
+  it("opens My Fields from the Home shortcut", () => {
+    const onMyFields = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), { onMyFields });
+    screen.querySelector<HTMLButtonElement>("[data-open-my-fields]")?.click();
+    expect(onMyFields).toHaveBeenCalledOnce();
+  });
+
   it("renders the online/offline state as text", () => {
     const screen = renderHomeScreen(vi.fn());
     expect(screen.querySelector('[role="status"]')?.textContent).toBe("You are online");

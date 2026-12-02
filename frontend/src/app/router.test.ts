@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createRouter, isMyCropsHash, routeFromHash } from "./router";
+import { createRouter, isMyCropsHash, isMyFieldsHash, routeFromHash } from "./router";
 
 describe("app tab routes", () => {
   beforeEach(() => {
@@ -53,5 +53,22 @@ describe("sub path of a tab (#80)", () => {
     expect(routeFromHash("#/my-reports/R-2026-000100")).toBe("my-reports");
     expect(subPathFromHash("#/my-reports")).toBeNull();
     expect(subPathFromHash("#/my-reports/%E0%A4%A")).toBeNull();
+  });
+});
+
+describe("My Fields Home child route (#169)", () => {
+  it("recognises overview and field detail without adding a fifth tab", () => {
+    expect(isMyFieldsHash("#/my-fields")).toBe(true);
+    expect(isMyFieldsHash("#/my-fields/8")).toBe(true);
+    expect(routeFromHash("#/my-fields/8")).toBe("home");
+  });
+
+  it("preserves a direct field-detail link", () => {
+    window.history.replaceState({}, "", "/#/my-fields/8");
+    const onRoute = vi.fn();
+    const router = createRouter(onRoute);
+    expect(window.location.hash).toBe("#/my-fields/8");
+    expect(onRoute).toHaveBeenCalledWith("home");
+    router.destroy();
   });
 });
