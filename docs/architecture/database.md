@@ -57,7 +57,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 
 ### Farm and field model (Issue #61, A21.2)
 
-The additive migration `db/07_farm.sql` creates the farm-history family. `farms.owner_id` stores the SHA-256 farmer owner id from the signed FARMER token; every field belongs to a farm, and every history row is linked by a foreign key to its field, crop cycle, crop profile or treatment. The API filters farms by `owner_id` and reaches fields/history only through an owned farm. Crop profiles and dated notes are included for the farmer's later My crops screen (#82). No GPS coordinates are accepted; fields store a locality label and `LOCALITY` or `UNKNOWN` precision until the sourced spatial work in #62.
+The additive migration `db/07_farm.sql` creates the farm-history family. `farms.owner_id` stores the SHA-256 farmer owner id from the signed FARMER token; every field belongs to a farm, and every history row is linked by a foreign key to its field, crop cycle, crop profile or treatment. The API filters farms by `owner_id` and reaches fields/history only through an owned farm. Crop profiles and dated notes power the farmer's My Crops screen (#167). No GPS coordinates are accepted; fields store a locality label and `LOCALITY` or `UNKNOWN` precision until the sourced spatial work in #62.
 
 | Table | Key columns | Ownership / relationship |
 |---|---|---|

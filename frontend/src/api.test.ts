@@ -134,4 +134,53 @@ describe("reports client (#80)", () => {
     await expect(createReportsClient(send).reply("R-2026-000100", "x")).rejects.toMatchObject({ status: 409 });
     await expect(createReportsClient(send).list()).rejects.toBeInstanceOf(ApiError);
   });
+
+
+});
+
+describe("My Crops client (#167)", () => {
+  it("uses the signed-in sender for listing, farm choices, profile creation and dated notes", async () => {
+    const { createMyCropsClient } = await import("./api");
+    const profile = {
+      profile_id: 14, crop_id: "tomato", crop_name: "Tomato", nickname: "Back garden",
+      locality: "Moka", date_added: "2026-12-02T09:15:00Z",
+      farm_name: "North Farm", farm_locality: "Moka", notes: [],
+    };
+    const send = vi.fn(async (path: string, init?: RequestInit) => {
+      if (path === "/api/my-crops" && !init?.method) {
+        return new Response(JSON.stringify({ crops: [profile] }), { status: 200 });
+      }
+      if (path === "/api/farms") {
+        return new Response(JSON.stringify({ farms: [{ farm_id: 8, name: "North Farm", locality: "Moka" }] }), { status: 200 });
+      }
+      if (path === "/api/my-crops") return new Response(JSON.stringify(profile), { status: 201 });
+      return new Response(JSON.stringify({
+        note_id: 91, profile_id: 14, note_text: "First flowers", noted_at: "2026-12-02T10:30:00Z",
+      }), { status: 201 });
+    });
+    const client = createMyCropsClient(send);
+    expect((await client.list())[0]?.profile_id).toBe(14);
+    expect((await client.farms())[0]?.farm_id).toBe(8);
+    await client.create({ crop_id: "tomato", nickname: "Back garden", farm_id: 8 });
+    const note = await client.addNote(14, "First flowers");
+
+    expect(note.note_text).toBe("First flowers");
+    expect(send.mock.calls.map(([path]) => path)).toEqual([
+      "/api/my-crops", "/api/farms", "/api/my-crops", "/api/my-crops/14/notes",
+    ]);
+    expect(send.mock.calls[2]?.[1]).toMatchObject({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ crop_id: "tomato", nickname: "Back garden", farm_id: 8 }),
+    });
+    expect(send.mock.calls[3]?.[1]).toMatchObject({
+      method: "POST", body: JSON.stringify({ note_text: "First flowers" }),
+    });
+  });
+
+  it("surfaces an owner-scope failure rather than inventing crop records", async () => {
+    const { createMyCropsClient, ApiError } = await import("./api");
+    const send = vi.fn(async () => new Response(JSON.stringify({ detail: "Crop not found." }), { status: 404 }));
+    await expect(createMyCropsClient(send).addNote(99, "Private")).rejects.toBeInstanceOf(ApiError);
+  });
 });

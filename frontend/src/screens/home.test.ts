@@ -22,6 +22,13 @@ describe("Home screen", () => {
     expect(onReport).toHaveBeenCalledOnce();
   });
 
+  it("opens My Crops from the Home shortcut", () => {
+    const onMyCrops = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), { onMyCrops });
+    screen.querySelector<HTMLButtonElement>("[data-open-my-crops]")?.click();
+    expect(onMyCrops).toHaveBeenCalledOnce();
+  });
+
   it("renders the online/offline state as text", () => {
     const screen = renderHomeScreen(vi.fn());
     expect(screen.querySelector('[role="status"]')?.textContent).toBe("You are online");

@@ -34,6 +34,8 @@ Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a
 
 ### A21.2 Farm and field model
 
+`crop_profiles` and `crop_notes` in the existing `db/07_farm.sql` migration support My Crops (#167): a farmer creates a crop profile and records general dated notes against that profile. This is a lightweight record, not activity tracking, a diagnosis or treatment history. Profiles and notes are always owner-scoped; an optional farm association must belong to that same farmer.
+
 Add an optional farmOS-inspired hierarchy: `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records` and `harvests`. Link records with foreign keys and enforce ownership in the API: a farmer sees only their own farms, fields and related history. This is supporting context and read-only history, not a general farm-management product.
 
 Do not add bookkeeping, finance, inventory, task scheduling or a calendar. The optional farmOS adapter in `backend/connectors/` maps farmOS JSON:API payloads into this model rather than becoming a second source of truth.

@@ -1,6 +1,6 @@
 import "./styles/components.css";
 import "./styles/app.css";
-import { createApiClient, createReportsClient } from "./api";
+import { createApiClient, createMyCropsClient, createReportsClient } from "./api";
 import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
@@ -21,6 +21,7 @@ import {
 } from "./screens/crop";
 import { renderHelpScreen } from "./screens/help";
 import { renderHomeScreen } from "./screens/home";
+import { renderMyCropsScreen } from "./screens/my-crops";
 import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
 import { renderResultScreen } from "./screens/result";
@@ -29,7 +30,7 @@ import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender"
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
-import { createRouter, subPathFromHash, type TabRoute } from "./app/router";
+import { createRouter, isMyCropsHash, subPathFromHash, type TabRoute } from "./app/router";
 import { anyUpdate, markSeen } from "./app/seen-reports";
 import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
@@ -61,9 +62,12 @@ const navMount: HTMLElement = navElement;
 
 const api = createApiClient();
 // Farmer routes (#77, #78): the signed-in fetch adds the token. No mock rows (#80).
-const reports = createReportsClient(createFarmerFetch());
+const farmerFetch = createFarmerFetch();
+const reports = createReportsClient(farmerFetch);
+const myCrops = createMyCropsClient(farmerFetch);
 let reportsBadge = false;
 let crop: CropId | null = null;
+let pendingCropSelection: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
 let currentRenderer: (() => HTMLElement) | null = null;
@@ -150,6 +154,7 @@ function showHome(): void {
         window.location.hash = `#/my-reports/${encodeURIComponent(ref)}`;
       },
       onAllReports: () => router?.navigate("my-reports"),
+      onMyCrops: () => { window.location.hash = "#/my-crops"; },
       loadDrafts: async () => {
         const drafts = await listDrafts();
         return Promise.all(drafts.map(async (draft) => {
@@ -247,13 +252,41 @@ function showHelp(): void {
   show(() => renderHelpScreen(() => router?.navigate("report")));
 }
 
+function showMyCrops(): void {
+  show(() => renderMyCropsScreen({
+    load: () => myCrops.list(),
+    loadFarms: () => myCrops.farms(),
+    create: (request) => myCrops.create(request),
+    addNote: (profileId, noteText) => myCrops.addNote(profileId, noteText),
+    onBack: () => router?.navigate("home"),
+    onStartReport: (cropId) => startReportForCrop(cropId),
+  }));
+}
+
+function startReportForCrop(cropId: CropId): void {
+  pendingCropSelection = cropId;
+  router?.navigate("report");
+}
+
 function showCrop(): void {
   draftAwaitingProblemConfirmation = null;
   pendingScan = null;
   reportAiCandidate = null;
   reportAiConfidence = null;
   requests.invalidate();
-  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) return showOffline(showCrop);
+  const selectedCrop = pendingCropSelection;
+  if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) {
+    return showOffline(() => {
+      pendingCropSelection = selectedCrop;
+      showCrop();
+    });
+  }
+  pendingCropSelection = null;
+  if (selectedCrop) {
+    crop = selectedCrop;
+    return showProblemType();
+  }
+  crop = null;
   const install = isInstalled()
     ? undefined
     : {
@@ -583,8 +616,16 @@ function showOffline(retry: () => void): void {
 function onRouteChange(route: TabRoute): void {
   requests.invalidate();
   activeRoute = route;
-  if (route !== "report") draftAwaitingProblemConfirmation = null;
+  if (route !== "report") {
+    draftAwaitingProblemConfirmation = null;
+    pendingCropSelection = null;
+  }
   renderNavigation();
+  if (route === "home" && isMyCropsHash(window.location.hash)) {
+    showMyCrops();
+    refreshReportsBadge();
+    return;
+  }
   if (route === "home") showHome();
   else if (route === "report") showCrop();
   else if (route === "my-reports") showMyReports();

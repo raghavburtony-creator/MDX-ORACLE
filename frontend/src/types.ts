@@ -112,6 +112,40 @@ export interface ReportsClient {
   reply(ref: string, body: string): Promise<ReportDetail>;
 }
 
+
+// My Crops (#167): rows come only from the authenticated farmer's crop_profiles and crop_notes.
+export interface CropNote {
+  note_id: number;
+  profile_id: number;
+  note_text: string;
+  noted_at: string;
+}
+
+export interface CropProfile {
+  profile_id: number;
+  crop_id: CropId;
+  crop_name: string;
+  nickname: string | null;
+  locality: string | null;
+  date_added: string;
+  farm_name: string | null;
+  farm_locality: string | null;
+  notes: CropNote[];
+}
+
+export interface FarmListItem {
+  farm_id: number;
+  name: string;
+  locality: string | null;
+}
+
+export interface MyCropsClient {
+  list(): Promise<CropProfile[]>;
+  farms(): Promise<FarmListItem[]>;
+  create(request: { crop_id: CropId; nickname?: string | null; locality?: string | null; farm_id?: number | null }): Promise<CropProfile>;
+  addNote(profileId: number, noteText: string): Promise<CropNote>;
+}
+
 export interface SaveScanReply {
   saved: boolean;
   mock: boolean;

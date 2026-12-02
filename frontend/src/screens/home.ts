@@ -12,6 +12,8 @@ export interface HomeOptions {
   loadReports?: () => Promise<ReportListReply>;
   onOpenReport?: (ref: string) => void;
   onAllReports?: () => void;
+  /** Opens the farmer's crop profiles as a child screen under Home. */
+  onMyCrops?: () => void;
   loadDrafts?: () => Promise<ReportDraft[]>;
   onResumeDraft?: (draft: ReportDraft) => void;
   /** Legacy count-only fallback retained for existing callers and tests. */
@@ -176,6 +178,26 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   const weather = renderWeatherCard();
   weather.classList.add("home-weather-card");
   section.append(hero, weather);
+
+  if (options.onMyCrops) {
+    const cropsShortcut = document.createElement("section");
+    cropsShortcut.className = "home-context-card my-crops-shortcut";
+    cropsShortcut.setAttribute("aria-labelledby", "home-my-crops-title");
+    const cropsHeading = document.createElement("h3");
+    cropsHeading.id = "home-my-crops-title";
+    cropsHeading.className = "home-section__title";
+    cropsHeading.textContent = t("home.myCrops");
+    const cropsIntro = document.createElement("p");
+    cropsIntro.textContent = t("home.myCropsHelp");
+    const cropsButton = document.createElement("button");
+    cropsButton.type = "button";
+    cropsButton.className = "button button--secondary";
+    cropsButton.dataset.openMyCrops = "";
+    cropsButton.textContent = t("home.openMyCrops");
+    cropsButton.addEventListener("click", options.onMyCrops);
+    cropsShortcut.append(cropsHeading, cropsIntro, cropsButton);
+    section.append(cropsShortcut);
+  }
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";

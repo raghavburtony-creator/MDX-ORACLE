@@ -9,7 +9,7 @@
 - **Related files:** [user-flow.md (A3)](../architecture/user-flow.md) · [screens.md (A9)](../architecture/screens.md)
 - **Diagram:** this page is the diagram (below).
 
-> **Current versus planned:** on `dev`: the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11), Check my product (#12), photo states and farmer-facing trust wording (#60, #72), report submission (#72), the farmer key (#77), My Reports routes and screens (#78, #80), the Home weather card (#82 part 1; its `/api/weather` route is #70) and the local draft store (#81 part 1). Also on this branch: the Check your photo step, Help topics, the latest report on Home, and a text-only local copy when a report is not sent (D-43 work). Not built: a send-when-ready queue (#81 part 2), and the notices and My crops parts of #82. The leaf-photo gate remains off for the 4 December prototype (D-37).
+> **Current versus planned:** on `dev`: the installable PWA shell (#38), the four-tab shell (#79), the result screen (#11), Check my product (#12), photo states and farmer-facing trust wording (#60, #72), report submission (#72), the farmer key (#77), My Reports routes and screens (#78, #80), Home weather (#82 part 1; its `/api/weather` route is #70), My Crops profiles and dated notes (#167), and the local draft store (#81 part 1). Also on this branch: the Check your photo step, Help topics, the latest report on Home, and a text-only local copy when a report is not sent (D-43 work). Not built: a send-when-ready queue (#81 part 2), and the notices and remaining Help content from #82. The leaf-photo gate remains off for the 4 December prototype (D-37).
 
 ```mermaid
 flowchart TD
@@ -18,6 +18,8 @@ flowchart TD
   TAB -->|Home| HOME["Home: report button, latest report and context"]
   TAB -->|My Reports| LIST["List this farmer reports"]
   TAB -->|Help| HELP["Verified information and support"]
+  HOME -->|My Crops| MC["My Crops: this farmer's crop profiles and dated notes"]
+  MC -->|Start report for this crop| B
   HOME -->|Report a crop problem| A
   A -->|Check my product| CP["Check my product: type a product name, see its legal status. Back returns to the crop list"]
   A --> A1{Checked problem data exists?}
