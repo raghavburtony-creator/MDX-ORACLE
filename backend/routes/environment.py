@@ -8,7 +8,11 @@ import math
 
 from fastapi import APIRouter, Request
 
-from backend.providers.nasa_earth_observations import NasaGpmProvider, NasaGpmDataset
+from backend.providers.environment import EnvironmentalObservation
+from backend.providers.nasa_earth_observations import (
+    LATENCY_TARGET, PRODUCT, SOURCE_ID, SOURCE_NAME, SOURCE_URL, SPATIAL_RESOLUTION,
+    UNIT, VERSION, NasaGpmProvider, NasaGpmDataset,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -46,6 +50,86 @@ def _cache(pool, dataset: NasaGpmDataset) -> None:
                     "spatial_resolution": item.spatial_resolution,
                 })
         connection.commit()
+
+
+
+
+def _cached_dataset(pool, provider: NasaGpmProvider, now: datetime) -> NasaGpmDataset | None:
+    """Reuse the most recent validated NASA batch for 12 hours; no stale fallback."""
+    if pool is None or not provider.token or not provider.locality:
+        return None
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                """SELECT MAX(retrieved_at) FROM env_observations
+                   WHERE locality=:locality AND source_id=:source_id
+                     AND metric='PRECIPITATION' AND retrieved_at IS NOT NULL""",
+                {"locality": provider.locality, "source_id": SOURCE_ID},
+            )
+            latest_row = cursor.fetchone()
+            latest_retrieval = latest_row[0] if latest_row else None
+            if latest_retrieval is None:
+                return None
+            if latest_retrieval.tzinfo is None:
+                latest_retrieval = latest_retrieval.replace(tzinfo=timezone.utc)
+            if now - latest_retrieval > timedelta(hours=12) or latest_retrieval > now + timedelta(minutes=5):
+                return None
+            cursor.execute(
+                """SELECT observed_at, value, unit, quality, location_precision,
+                          retrieved_at, spatial_resolution
+                   FROM env_observations
+                   WHERE locality=:locality AND source_id=:source_id
+                     AND metric='PRECIPITATION' AND retrieved_at=:retrieved_at
+                   ORDER BY observed_at""",
+                {"locality": provider.locality, "source_id": SOURCE_ID,
+                 "retrieved_at": latest_row[0]},
+            )
+            rows = cursor.fetchall()
+    except Exception as error:
+        logger.warning("NASA observation cache read failed (%s).", type(error).__name__)
+        return None
+    if not rows:
+        return None
+    observations = []
+    for row in rows:
+        observed_at, value, unit, quality, precision, retrieved_at, resolution = row
+        if unit != UNIT or quality != "ESTIMATED" or resolution != SPATIAL_RESOLUTION:
+            continue
+        if observed_at.tzinfo is None:
+            observed_at = observed_at.replace(tzinfo=timezone.utc)
+        if retrieved_at.tzinfo is None:
+            retrieved_at = retrieved_at.replace(tzinfo=timezone.utc)
+        observations.append(EnvironmentalObservation(
+            locality=provider.locality,
+            observed_at=observed_at,
+            source_id=SOURCE_ID,
+            metric="PRECIPITATION",
+            value=float(value),
+            unit=unit,
+            quality=quality,
+            location_precision=precision,
+            location_scope="REGIONAL_GRID",
+            retrieved_at=retrieved_at,
+            spatial_resolution=resolution,
+        ))
+    if not observations:
+        return None
+    try:
+        latitude, longitude = float(provider.latitude), float(provider.longitude)
+    except (TypeError, ValueError):
+        return None
+    return NasaGpmDataset(
+        locality=provider.locality,
+        latitude=latitude,
+        longitude=longitude,
+        retrieved_at=latest_retrieval,
+        observations=observations,
+        source={
+            "id": SOURCE_ID, "name": SOURCE_NAME, "product": PRODUCT,
+            "version": VERSION, "url": SOURCE_URL, "unit": UNIT,
+            "spatial_resolution": SPATIAL_RESOLUTION, "latency_target": LATENCY_TARGET,
+        },
+    )
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -109,7 +193,7 @@ def _monthly_comparison(values: dict[date, float | None], through: date) -> list
     return result
 
 
-def _available(dataset: NasaGpmDataset, today: date) -> dict:
+def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
     by_day = {item.observed_at.date(): item.value for item in dataset.observations}
     through = max(by_day)
     start = through - timedelta(days=DISPLAY_DAYS - 1)
@@ -127,8 +211,9 @@ def _available(dataset: NasaGpmDataset, today: date) -> dict:
             "status": "ESTIMATED" if value is not None else "MISSING",
         })
     coverage = round(available / expected * 100, 1)
-    age_days = (today - through).days
-    state = "AVAILABLE" if age_days <= 2 else "DELAYED"
+    age_days = (now.date() - through).days
+    retrieval_age = now - dataset.retrieved_at
+    state = "AVAILABLE" if age_days <= 2 and timedelta(0) <= retrieval_age <= timedelta(hours=24) else "DELAYED"
     return {
         "status": state,
         "location_label": dataset.locality,
@@ -156,12 +241,17 @@ def _available(dataset: NasaGpmDataset, today: date) -> dict:
 def regional_environment_context(request: Request):
     """One configured GPM reference grid, with explicit provenance and missing-data states."""
     try:
-        dataset = NasaGpmProvider().fetch()
-        try:
-            _cache(getattr(request.app.state, "pool", None), dataset)
-        except Exception as error:
-            logger.warning("NASA observation cache write failed (%s).", type(error).__name__)
-        return _available(dataset, datetime.now(timezone.utc).date())
+        provider = NasaGpmProvider()
+        now = datetime.now(timezone.utc)
+        pool = getattr(request.app.state, "pool", None)
+        dataset = _cached_dataset(pool, provider, now)
+        if dataset is None:
+            dataset = provider.fetch()
+            try:
+                _cache(pool, dataset)
+            except Exception as error:
+                logger.warning("NASA observation cache write failed (%s).", type(error).__name__)
+        return _available(dataset, now)
     except Exception as error:
         # Never log the upstream response or bearer token; keep only the exception class.
         logger.warning("NASA environmental context unavailable (%s).", type(error).__name__)
