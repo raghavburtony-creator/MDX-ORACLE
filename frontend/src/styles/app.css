@@ -239,6 +239,7 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .my-fields-add-field summary { color: var(--color-brand-text); cursor: pointer; font-weight: 800; min-block-size: var(--touch-target-min); padding-block: var(--space-2); }
 .my-fields-add-field form { padding-block: var(--space-2); }
 .my-fields-create { display: grid; gap: var(--space-3); }
+.my-fields-farm .field-error, .my-fields-create .field-error { color: var(--color-danger-text); }
 .my-fields-empty { overflow-wrap: anywhere; }
 .my-fields-meta { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin: 0; }
 .my-fields-meta > div { background: var(--color-surface); border-radius: var(--radius-small); min-inline-size: 0; padding: var(--space-2); }
