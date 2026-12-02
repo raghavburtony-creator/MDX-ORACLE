@@ -15,6 +15,11 @@ const secondFarm: FarmRecord = {
   farm_id: 9, name: "South Farm", locality: null, notes: null,
   created_at: "2026-12-01T08:00:00Z", updated_at: "2026-12-01T08:00:00Z",
 };
+const anotherField: FieldRecord = {
+  field_id: 11, farm_id: 4, name: "South bed", locality: null,
+  location_precision: "UNKNOWN", notes: null,
+  created_at: "2026-12-02T08:00:00Z", updated_at: "2026-12-02T08:00:00Z",
+};
 const secondField: FieldRecord = {
   field_id: 10, farm_id: 9, name: "Lower field", locality: null,
   location_precision: "UNKNOWN", notes: null,
@@ -25,7 +30,7 @@ describe("My Fields overview (#169)", () => {
   it("shows only returned farms and their associated fields", async () => {
     const screen = renderMyFieldsScreen({
       loadFarms: async () => [farm, secondFarm],
-      loadFields: async (farmId) => farmId === 4 ? [field] : farmId === 9 ? [secondField] : [],
+      loadFields: async (farmId) => farmId === 4 ? [field, anotherField] : farmId === 9 ? [secondField] : [],
       createFarm: vi.fn(), createField: vi.fn(),
       onOpenField: vi.fn(), onBack: vi.fn(),
     });
@@ -34,6 +39,7 @@ describe("My Fields overview (#169)", () => {
     expect(screen.textContent).toContain("Moka");
     expect(screen.textContent).toContain("South Farm");
     expect(screen.textContent).toContain("Lower field");
+    expect(screen.textContent).toContain("South bed");
     expect(screen.querySelectorAll(".my-fields-farm")).toHaveLength(2);
     expect(screen.querySelectorAll<HTMLElement>(".my-fields-farm")[1]?.textContent).not.toContain("Moka");
   });
