@@ -213,7 +213,7 @@ def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
     coverage = round(available / expected * 100, 1)
     age_days = (now.date() - through).days
     retrieval_age = now - dataset.retrieved_at
-    state = "AVAILABLE" if age_days <= 2 and timedelta(0) <= retrieval_age <= timedelta(hours=24) else "DELAYED"
+    state = "AVAILABLE" if 0 <= age_days <= 2 and timedelta(0) <= retrieval_age <= timedelta(hours=24) else "DELAYED"
     return {
         "status": state,
         "location_label": dataset.locality,
