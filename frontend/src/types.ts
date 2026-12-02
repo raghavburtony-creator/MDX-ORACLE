@@ -133,6 +133,72 @@ export interface CropProfile {
   notes: CropNote[];
 }
 
+
+/** Farm and field records are returned only by the authenticated FARMER routes (#61). */
+export interface FarmRecord {
+  farm_id: number;
+  name: string;
+  locality: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface FieldRecord {
+  field_id: number;
+  farm_id: number;
+  name: string;
+  locality: string | null;
+  location_precision: "LOCALITY" | "UNKNOWN";
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface CropCycleRecord {
+  cycle_id: number;
+  crop_id: string;
+  profile_id: number | null;
+  started_on: string | null;
+  ended_on: string | null;
+  status: "ACTIVE" | "COMPLETED" | string;
+}
+export interface FieldObservation {
+  observation_id: number;
+  cycle_id: number;
+  observed_at: string;
+  observation_type: string;
+  description: string;
+}
+export interface FieldActivity {
+  activity_id: number;
+  field_id: number;
+  cycle_id: number | null;
+  activity_type: string;
+  description: string | null;
+  activity_date: string;
+}
+export interface FieldHarvest {
+  harvest_id: number;
+  cycle_id: number;
+  harvested_at: string;
+  quantity: number | null;
+  unit: string | null;
+  notes: string | null;
+}
+export interface FieldHistory {
+  crop_cycles: CropCycleRecord[];
+  observations: FieldObservation[];
+  activities: FieldActivity[];
+  harvests: FieldHarvest[];
+}
+export interface MyFieldsClient {
+  farms(): Promise<FarmRecord[]>;
+  fields(farmId: number): Promise<FieldRecord[]>;
+  createFarm(request: { name: string; locality?: string | null; notes?: string | null }): Promise<FarmRecord>;
+  createField(farmId: number, request: { name: string; locality?: string | null; location_precision?: "LOCALITY" | "UNKNOWN"; notes?: string | null }): Promise<FieldRecord>;
+  field(fieldId: number): Promise<FieldRecord>;
+  history(fieldId: number): Promise<FieldHistory>;
+}
+
 export interface FarmListItem {
   farm_id: number;
   name: string;
