@@ -15,6 +15,6 @@ def test_retired_farmer_feature_routes_are_not_registered():
 
 
 def test_weather_context_route_remains_available():
-    paths = {route.path for route in app.routes}
+    paths = app.openapi()["paths"]
     assert "/api/weather" in paths
     assert "/api/weather/history" in paths

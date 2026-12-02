@@ -31,7 +31,9 @@ Create a `sources` registry with a stable `source_id`, title, publisher, documen
 
 Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a person who checked a row against its source may mark it VERIFIED. An UNVERIFIED or UNKNOWN record is not safe, approved or recommended; never imply otherwise. A source change or replacement remains traceable. Seed sources include the FAREI Guide Agricole 2019 PDF, the DCC Act banned list, the DCCB phase-out list and each Ministry Pesticides Regulatory Office residue report. Establish the first verified examples for tomato early blight and whitefly against their cited source pages; do not extend VERIFIED status to unreviewed rows.
 
-### A21.2 Farm and field model — retired by D-45
+### A21.2 Farm and field model
+
+**Retired by D-45.**
 
 The farmer-facing My Crops and My Fields features, their owner-scoped APIs and dedicated farm/field/crop-profile/history schema have been removed under Issue #180. Existing deployments can retire the old tables with `db/17_remove_farmer_field_features.sql` after exporting any records that must be retained. The existing crop catalogue used by Report is unchanged.
 
