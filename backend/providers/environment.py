@@ -16,9 +16,6 @@ class EnvironmentalObservation:
     unit: str
     quality: str
     location_precision: str
-    location_scope: str
-    retrieved_at: datetime | None = None
-    spatial_resolution: str | None = None
 
 
 @dataclass(frozen=True)
