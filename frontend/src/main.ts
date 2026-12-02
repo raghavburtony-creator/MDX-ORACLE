@@ -1,6 +1,6 @@
 import "./styles/components.css";
 import "./styles/app.css";
-import { createApiClient, createMyCropsClient, createReportsClient } from "./api";
+import { createApiClient, createMyCropsClient, createMyFieldsClient, createReportsClient } from "./api";
 import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
 import { officerUrlFrom } from "./config";
@@ -22,6 +22,8 @@ import {
 import { renderHelpScreen } from "./screens/help";
 import { renderHomeScreen } from "./screens/home";
 import { renderMyCropsScreen } from "./screens/my-crops";
+import { renderMyFieldsScreen } from "./screens/my-fields";
+import { renderFieldDetailScreen } from "./screens/field-detail";
 import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
 import { renderResultScreen } from "./screens/result";
@@ -30,7 +32,7 @@ import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender"
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
-import { createRouter, isMyCropsHash, subPathFromHash, type TabRoute } from "./app/router";
+import { createRouter, isMyCropsHash, isMyFieldsHash, subPathFromHash, type TabRoute } from "./app/router";
 import { anyUpdate, markSeen } from "./app/seen-reports";
 import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
@@ -65,6 +67,7 @@ const api = createApiClient();
 const farmerFetch = createFarmerFetch();
 const reports = createReportsClient(farmerFetch);
 const myCrops = createMyCropsClient(farmerFetch);
+const myFields = createMyFieldsClient(farmerFetch);
 let reportsBadge = false;
 let crop: CropId | null = null;
 let pendingCropSelection: CropId | null = null;
@@ -155,6 +158,7 @@ function showHome(): void {
       },
       onAllReports: () => router?.navigate("my-reports"),
       onMyCrops: () => { window.location.hash = "#/my-crops"; },
+      onMyFields: () => { window.location.hash = "#/my-fields"; },
       loadDrafts: async () => {
         const drafts = await listDrafts();
         return Promise.all(drafts.map(async (draft) => {
@@ -260,6 +264,29 @@ function showMyCrops(): void {
     addNote: (profileId, noteText) => myCrops.addNote(profileId, noteText),
     onBack: () => router?.navigate("home"),
     onStartReport: (cropId) => startReportForCrop(cropId),
+  }));
+}
+
+function showMyFields(): void {
+  const child = subPathFromHash(window.location.hash);
+  if (child !== null) {
+    const fieldId = Number(child);
+    if (Number.isSafeInteger(fieldId) && fieldId > 0) {
+      show(() => renderFieldDetailScreen(fieldId, {
+        loadField: (id) => myFields.field(id),
+        loadHistory: (id) => myFields.history(id),
+        onBack: () => { window.location.hash = "#/my-fields"; },
+      }));
+      return;
+    }
+  }
+  show(() => renderMyFieldsScreen({
+    loadFarms: () => myFields.farms(),
+    loadFields: (farmId) => myFields.fields(farmId),
+    createFarm: (request) => myFields.createFarm(request),
+    createField: (farmId, request) => myFields.createField(farmId, request),
+    onOpenField: (fieldId) => { window.location.hash = `#/my-fields/${fieldId}`; },
+    onBack: () => router?.navigate("home"),
   }));
 }
 
@@ -621,6 +648,11 @@ function onRouteChange(route: TabRoute): void {
     pendingCropSelection = null;
   }
   renderNavigation();
+  if (route === "home" && isMyFieldsHash(window.location.hash)) {
+    showMyFields();
+    refreshReportsBadge();
+    return;
+  }
   if (route === "home" && isMyCropsHash(window.location.hash)) {
     showMyCrops();
     refreshReportsBadge();
