@@ -20,6 +20,7 @@ import type {
   MyFieldsClient,
   RecommendReply,
   RecommendRequest,
+  RegionalEnvironmentContext,
   SaveScanReply,
   SaveScanRequest,
   SymptomMatch,
