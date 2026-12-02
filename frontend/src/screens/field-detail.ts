@@ -51,17 +51,17 @@ function renderHistory(history: FieldHistory): HTMLElement {
 
   const items: HistoryItem[] = [
     ...history.observations.map((item) => ({
-      at: item.observed_at, title: item.observation_type, detail: item.description,
+      at: item.observed_at, title: cropLabel(item.observation_type), detail: item.description,
       id: `observation-${item.observation_id}`,
     })),
     ...history.activities.map((item) => ({
-      at: item.activity_date, title: item.activity_type, detail: item.description,
+      at: item.activity_date, title: cropLabel(item.activity_type), detail: item.description,
       id: `activity-${item.activity_id}`,
     })),
     ...history.harvests.map((item) => ({
       at: item.harvested_at, title: t("myFields.harvest"), detail: [
         item.quantity === null ? null : String(item.quantity),
-        item.unit,
+        item.quantity === null ? null : item.unit,
         item.notes,
       ].filter(Boolean).join(" ") || null,
       id: `harvest-${item.harvest_id}`,
@@ -79,7 +79,9 @@ function renderHistory(history: FieldHistory): HTMLElement {
       const item = el("li", "my-fields-history-item");
       item.dataset.historyId = entry.id;
       item.append(el("strong", "", entry.title));
-      item.append(el("time", "supporting-text", dateLabel(entry.at)));
+      const time = el("time", "supporting-text", dateLabel(entry.at));
+      time.dateTime = entry.at;
+      item.append(time);
       if (entry.detail) item.append(el("p", "", entry.detail));
       list.append(item);
     }
