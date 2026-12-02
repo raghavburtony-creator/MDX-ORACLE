@@ -366,7 +366,6 @@ app.include_router(my_crops.router)  # owner-scoped crop profiles and dated note
 app.include_router(reports.router)  # farmer evidence and officer review (Issue #65)
 app.include_router(weather.router)  # environmental context only (Issue #70)
 app.include_router(notices.router)  # source-backed farmer notices (Issue #168)
-app.include_router(notices.router)  # source-backed farmer notices (Issue #168)
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)
