@@ -9,15 +9,28 @@ describe("My Fields API client (#169)", () => {
       crop_cycles: [], observations: [], activities: [], harvests: [],
       treatment_records: [{ treatment_record_id: 99 }],
     };
-    const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(
-      JSON.stringify(
-        _path.endsWith("/history") ? history :
-        _path === "/api/farms" ? { farms: [] } :
-        _path.endsWith("/fields") ? { fields: [] } :
-        { farm_id: 4, field_id: 8, name: "North", locality: null, location_precision: "UNKNOWN",
-          notes: null, created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z" },
-      ), { status: 200, headers: { "Content-Type": "application/json" } },
-    ));
+    const send = vi.fn(async (path: string, init?: RequestInit) => {
+      const farmReply = {
+        farm_id: 4, name: "North Farm", locality: "Moka", notes: null,
+        created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z",
+      };
+      const fieldReply = {
+        field_id: 8, farm_id: 4, name: "North", locality: null, location_precision: "UNKNOWN",
+        notes: null, created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z",
+      };
+      const payload =
+        path.endsWith("/history") ? history :
+        path === "/api/farms" && init?.method === "POST" ? farmReply :
+        path === "/api/farms" ? { farms: [farmReply] } :
+        path === "/api/farms/4" ? farmReply :
+        path === "/api/farms/4/fields" && init?.method === "POST" ? fieldReply :
+        path === "/api/farms/4/fields" ? { fields: [fieldReply] } :
+        path === "/api/fields/8" ? fieldReply :
+        { detail: "Unexpected test request." };
+      return new Response(JSON.stringify(payload), {
+        status: 200, headers: { "Content-Type": "application/json" },
+      });
+    });
     const client = createMyFieldsClient(send);
     await client.farms();
     await client.farm(4);
