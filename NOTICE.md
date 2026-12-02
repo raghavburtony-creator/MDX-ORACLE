@@ -4,6 +4,7 @@ The project's own code and docs are under the **MIT licence** ([LICENSE](LICENSE
 
 | Part | Terms |
 |---|---|
+| NASA GPM IMERG Early Daily V07 precipitation values (retrieved at runtime; no NASA files committed) | NASA GPM data are freely available. Acknowledge the source and cite the specific product DOI: [GPM IMERG Early Daily V07](https://catalog.data.gov/dataset/gpm-imerg-early-precipitation-l3-1-day-0-1-degree-x-0-1-degree-v07-gpm_3imergde), DOI 10.5067/GPM/IMERGDE/DAY/07. See NASA's [GPM data usage policy](https://gpm.nasa.gov/data/policy); do not imply a CC licence beyond NASA's stated terms. |
 | Treatments, doses and waiting times typed from the **FAREI Guide Agricole 2019** (in `data/`; treatment and crop rows carry the page number) | FAREI's own terms. FAREI says its information is indicative (p.vii). The PDF and its photos are **never committed**; we link to them. Credit: "Source: FAREI Guide Agricole 2019. Check with FAREI before use." |
 | Banned list (DCC Act 2004) and DCCB phase-out list, from the UCT SAPReF resources page | Public lists; their source pages are cited in [sources.md](docs/research/sources.md) (P8) |
 | Pesticide residue results (`data/residue_samples.csv`, `data/residue_detections.csv`) | The Ministry's Pesticides Regulatory Office monthly reports, extracted from the PDFs by a script; the report link is on each sample row |
