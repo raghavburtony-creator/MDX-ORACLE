@@ -11,19 +11,30 @@ const field: FieldRecord = {
   location_precision: "LOCALITY", notes: null,
   created_at: "2026-12-02T08:00:00Z", updated_at: "2026-12-02T08:00:00Z",
 };
+const secondFarm: FarmRecord = {
+  farm_id: 9, name: "South Farm", locality: null, notes: null,
+  created_at: "2026-12-01T08:00:00Z", updated_at: "2026-12-01T08:00:00Z",
+};
+const secondField: FieldRecord = {
+  field_id: 10, farm_id: 9, name: "Lower field", locality: null,
+  location_precision: "UNKNOWN", notes: null,
+  created_at: "2026-12-02T08:00:00Z", updated_at: "2026-12-02T08:00:00Z",
+};
 
 describe("My Fields overview (#169)", () => {
   it("shows only returned farms and their associated fields", async () => {
     const screen = renderMyFieldsScreen({
-      loadFarms: async () => [farm],
-      loadFields: async (farmId) => farmId === 4 ? [field] : [],
+      loadFarms: async () => [farm, secondFarm],
+      loadFields: async (farmId) => farmId === 4 ? [field] : farmId === 9 ? [secondField] : [],
       createFarm: vi.fn(), createField: vi.fn(),
       onOpenField: vi.fn(), onBack: vi.fn(),
     });
     await vi.waitFor(() => expect(screen.textContent).toContain("Upper field"));
     expect(screen.textContent).toContain("North Farm");
     expect(screen.textContent).toContain("Moka");
-    expect(screen.querySelectorAll(".my-fields-farm")).toHaveLength(1);
+    expect(screen.textContent).toContain("South Farm");
+    expect(screen.textContent).toContain("Lower field");
+    expect(screen.querySelectorAll(".my-fields-farm")).toHaveLength(2);
   });
 
   it("shows an honest empty state and a retry after a load failure", async () => {
