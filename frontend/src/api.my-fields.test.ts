@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMyFieldsClient } from "./api";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("My Fields API client (#169)", () => {
+  it("uses the authenticated sender for farm, field and history requests", async () => {
+    const history = {
+      crop_cycles: [], observations: [], activities: [], harvests: [],
+      treatment_records: [{ treatment_record_id: 99 }],
+    };
+    const send = vi.fn(async (_path: string, _init?: RequestInit) => new Response(
+      JSON.stringify(
+        _path.endsWith("/history") ? history :
+        _path === "/api/farms" ? { farms: [] } :
+        _path.endsWith("/fields") ? { fields: [] } :
+        { farm_id: 4, field_id: 8, name: "North", locality: null, location_precision: "UNKNOWN",
+          notes: null, created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z" },
+      ), { status: 200, headers: { "Content-Type": "application/json" } },
+    ));
+    const client = createMyFieldsClient(send);
+    await client.farms();
+    await client.fields(4);
+    await client.createFarm({ name: "Home farm", locality: "Moka" });
+    await client.createField(4, { name: "North", location_precision: "UNKNOWN" });
+    await client.field(8);
+    const result = await client.history(8);
+
+    expect(send.mock.calls.map(([path]) => path)).toEqual([
+      "/api/farms", "/api/farms/4/fields", "/api/farms", "/api/farms/4/fields",
+      "/api/fields/8", "/api/fields/8/history",
+    ]);
+    expect(send.mock.calls[2]?.[1]).toMatchObject({
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Home farm", locality: "Moka" }),
+    });
+    expect(send.mock.calls[3]?.[1]?.body).toBe(JSON.stringify({
+      name: "North", location_precision: "UNKNOWN",
+    }));
+    expect(result).not.toHaveProperty("treatment_records");
+  });
+
+  it("surfaces unavailable and ownership errors without substituting records", async () => {
+    const client = createMyFieldsClient(async () => new Response(
+      JSON.stringify({ detail: "Farm or field not found." }),
+      { status: 404, headers: { "Content-Type": "application/json" } },
+    ));
+    await expect(client.field(88)).rejects.toMatchObject({ status: 404 });
+  });
+});
