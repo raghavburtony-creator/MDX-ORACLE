@@ -143,3 +143,25 @@ def test_cache_is_not_used_without_earthdata_credentials():
     now = datetime.now(timezone.utc)
     provider = NasaGpmProvider(latitude="-20.2", longitude="57.5", locality="Moka", token="")
     assert _cached_dataset(Pool(), provider, now) is None
+
+
+def test_calendar_keeps_trailing_missing_days_in_the_reporting_window(monkeypatch):
+    dataset = make_dataset()
+    expected_through = datetime.now(timezone.utc).date() - timedelta(days=1)
+    dataset.observations = [
+        item for item in dataset.observations
+        if item.observed_at.date() < expected_through
+    ]
+    monkeypatch.setattr("backend.routes.environment.NasaGpmProvider.fetch", lambda self: dataset)
+
+    response = TestClient(app).get("/api/environment/context")
+    body = response.json()
+
+    assert body["period"]["end"] == expected_through.isoformat()
+    assert body["calendar"][-1] == {
+        "date": expected_through.isoformat(),
+        "value": None,
+        "status": "MISSING",
+    }
+    assert body["latest_observation_at"] == (expected_through - timedelta(days=1)).isoformat()
+    assert body["status"] == "AVAILABLE"
