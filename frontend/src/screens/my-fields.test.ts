@@ -35,6 +35,7 @@ describe("My Fields overview (#169)", () => {
     expect(screen.textContent).toContain("South Farm");
     expect(screen.textContent).toContain("Lower field");
     expect(screen.querySelectorAll(".my-fields-farm")).toHaveLength(2);
+    expect(screen.querySelectorAll<HTMLElement>(".my-fields-farm")[1]?.textContent).not.toContain("Moka");
   });
 
   it("shows an honest empty state and a retry after a load failure", async () => {
