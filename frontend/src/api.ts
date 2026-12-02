@@ -177,6 +177,9 @@ export function createMyFieldsClient(send: SendFarmerRequest): MyFieldsClient {
       const reply = await parseResponse<{ farms: FarmRecord[] }>(await send("/api/farms"));
       return reply.farms;
     },
+    async farm(farmId: number): Promise<FarmRecord> {
+      return parseResponse<FarmRecord>(await send(`/api/farms/${farmId}`));
+    },
     async fields(farmId: number): Promise<FieldRecord[]> {
       const reply = await parseResponse<{ fields: FieldRecord[] }>(
         await send(`/api/farms/${farmId}/fields`),
