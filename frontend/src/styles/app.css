@@ -35,6 +35,7 @@ textarea { background: var(--color-background); border: var(--border-width) soli
 .taps-form { gap: var(--space-8); }
 .suggestion-card { display: grid; gap: var(--space-4); padding: 0; overflow: hidden; }
 .suggestion-card__media { background: var(--color-surface); min-block-size: 10rem; }
+.suggestion-card__media--empty { color: var(--color-text-muted); font-size: 0.875rem; min-block-size: 0; padding: var(--space-2) var(--space-3); }
 .suggestion-card__media img { aspect-ratio: 16 / 9; block-size: auto; display: block; inline-size: 100%; object-fit: cover; }
 .suggestion-card__media small { display: block; padding: var(--space-2) var(--space-3); }
 .suggestion-card__media a { color: var(--color-brand-text); }

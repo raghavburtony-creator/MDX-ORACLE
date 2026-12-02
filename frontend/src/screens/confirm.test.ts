@@ -120,4 +120,24 @@ describe("Step 4: is this the problem on your plant? (brief section 6)", () => {
       setLanguage("en");
     }
   });
+
+  it("shows an example photo with credit when one exists, and a compact note when not", () => {
+    const make = (problemId: string): Suggestion[] => [
+      { problemId, name: "Name", description: "Text.", kind: "fungus", confidence: 0.5 },
+    ];
+    const handlers = { onChoose: vi.fn(), onNone: vi.fn(), onNotSure: vi.fn(), onRetryPhoto: vi.fn(), onType: vi.fn() };
+
+    const withPhoto = renderConfirmScreen(make("tomato_septoria_leaf_spot"), "photo", handlers);
+    expect(withPhoto.querySelector("img")).not.toBeNull();
+    expect(withPhoto.textContent).toContain("Wolan268, CC0");
+
+    const plantDoc = renderConfirmScreen(make("tomato_bacterial_spot"), "photo", handlers);
+    expect(plantDoc.querySelector("img")).not.toBeNull();
+    expect(plantDoc.textContent).not.toContain("PlantDoc");
+
+    const withoutPhoto = renderConfirmScreen(make("tomato_not_a_real_problem"), "photo", handlers);
+    expect(withoutPhoto.querySelector("img")).toBeNull();
+    expect(withoutPhoto.querySelector(".suggestion-card__media--empty")).not.toBeNull();
+    expect(withoutPhoto.textContent).toContain("No example photo is available");
+  });
 });
