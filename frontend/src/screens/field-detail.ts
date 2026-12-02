@@ -36,7 +36,14 @@ function renderHistory(history: FieldHistory): HTMLElement {
   if (history.crop_cycles.length) {
     const cycles = el("section", "my-fields-history-group");
     cycles.append(el("h4", "", t("myFields.cropCycles")));
-    for (const cycle of history.crop_cycles) {
+    const cyclesInOrder = [...history.crop_cycles].sort((a, b) => {
+      const left = a.started_on ? Date.parse(a.started_on) : Number.NaN;
+      const right = b.started_on ? Date.parse(b.started_on) : Number.NaN;
+      if (Number.isNaN(left)) return Number.isNaN(right) ? 0 : 1;
+      if (Number.isNaN(right)) return -1;
+      return right - left;
+    });
+    for (const cycle of cyclesInOrder) {
       const item = el("article", "my-fields-history-item");
       item.append(el("strong", "", cropLabel(cycle.crop_id)));
       const endDate = cycle.ended_on
