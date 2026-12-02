@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHomeScreen } from "./home";
+import type { ReportDraft } from "../storage/drafts";
 
 describe("Home screen", () => {
   it("shows the report action, honest empty state and context placeholders", () => {
@@ -56,5 +57,28 @@ describe("Home latest report and unsent copies", () => {
     const screen = renderHomeScreen(vi.fn(), { countUnsent: async () => 2 });
     await vi.waitFor(() => expect(screen.querySelector("[data-unsent]")).not.toBeNull());
     expect(screen.textContent).toContain("only on this phone, not with an officer");
+  });
+
+  it("lists saved drafts and resumes the selected draft", async () => {
+    const draft: ReportDraft = {
+      submission_id: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      crop: "tomato",
+      problem_id: "tomato_early_blight",
+      description: "Brown marks under the leaves",
+      locality_choice: "Moka",
+      step_reached: "report",
+      created_at: "2026-12-02T08:00:00.000Z",
+      state: "Ready",
+    };
+    const resume = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), {
+      loadDrafts: async () => [draft],
+      onResumeDraft: resume,
+    });
+    await vi.waitFor(() => expect(screen.querySelector("[data-draft-resume]")).not.toBeNull());
+    expect(screen.textContent).toContain("Brown marks under the leaves");
+    expect(screen.textContent).toContain("Saved — reattach the photo before sending");
+    screen.querySelector<HTMLButtonElement>("[data-draft-resume]")?.click();
+    expect(resume).toHaveBeenCalledWith(draft);
   });
 });
