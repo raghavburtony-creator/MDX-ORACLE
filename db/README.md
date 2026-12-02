@@ -27,6 +27,7 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
 | 3f | `15_env.sql` | `CROPAPP` | Additive environmental observation cache (#70); safe to run again. Then run `check_env.sql`: expect 5 PASS lines |
 | 3g | `16_farmer_notices.sql` | `CROPAPP` | Additive source-backed notices (#168); safe to run again after `07_provenance.sql`. No records are seeded. |
+| 3g | `16_farmer_notices.sql` | `CROPAPP` | Additive source-backed notices (#168); safe to rerun after `07_provenance.sql`. No records are seeded. |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 4a | `10_scans_fk.sql` | `CROPAPP` | Existing databases only: after step 4, prints any scan rows that would violate the new rules, then adds the two problem foreign keys and water check. Safe to run again. Skip on a new database built from the updated `01_tables.sql` |
 | 5 | `check_tables.sql` | `CROPAPP` | After steps 2 and 4 (and 4a on an existing database). Every line should say PASS (24) |
@@ -484,6 +485,11 @@ Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`
 Run `15_env.sql` as `CROPAPP` to create the additive `env_observations` cache, then run `check_env.sql`; every line should say PASS (5). Locality is plain text by design (D-42); this migration creates no locality IDs, geometry or coordinates. The backend writes Open-Meteo current observations using bind variables. Cached rows carry source, metric, unit, quality and locality precision. The weather route returns 503 when location configuration is missing, the provider fails, or the observation is older than three hours. The read-only history endpoint returns cached observations only.
 
 Configure `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` in the server environment. These are deployment settings, not committed defaults. Coordinates must be supplied by the deployment owner; the application never guesses them. Open-Meteo attribution is shown in the farmer card. Weather is labelled Context and never supplies cause, product, dose or spray advice.
+
+
+## Farmer notices (#168)
+
+Run `16_farmer_notices.sql` as `CROPAPP` after the #58 provenance upgrade. It creates only the additive `farmer_notices` table; every row references an existing `sources.source_id`. Publisher, source title, publication date, source link and verification are read from `sources`, never duplicated. No production notices are inserted. The API returns an empty list until real sourced notices are entered.
 
 
 ## Farmer notices (#168)
