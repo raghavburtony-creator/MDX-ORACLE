@@ -33,7 +33,7 @@ export const en = {
   "weather.disclaimer": "Weather is background information. It does not explain crop problems or recommend treatments.",
   "home.notices": "Notices",
   "home.noticesPlaceholder": "Official notices will be added here.",
-  "notices.title": "Farmer notices",
+  "notices.title": "Notices",
   "notices.loading": "Loading notices…",
   "notices.empty": "There are no current farmer notices.",
   "notices.unavailable": "Notices are temporarily unavailable. Try again later.",
