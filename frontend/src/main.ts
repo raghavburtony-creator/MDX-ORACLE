@@ -275,6 +275,7 @@ function showMyFields(): void {
       show(() => renderFieldDetailScreen(fieldId, {
         loadField: (id) => myFields.field(id),
         loadHistory: (id) => myFields.history(id),
+        loadFarm: (id) => myFields.farm(id),
         onBack: () => { window.location.hash = "#/my-fields"; },
       }));
       return;
