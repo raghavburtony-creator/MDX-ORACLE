@@ -102,6 +102,10 @@ The 4 December demo exposes English only; the language control is hidden and sta
 
 No account, phone number or OTP is used in the prototype. Under #77, the phone creates a 128-bit random key with crypto.getRandomValues, stores it in IndexedDB and exchanges it at POST /api/farmer/session for a FARMER token. The backend stores an owner hash, never the raw key. Never log the key or token. A new phone or cleared browser data creates a new key; old reports are not recoverable. Built: the session route, token check and key storage on the phone (#77), the owner hash on report submission (#65), and the owner-filtered list, detail and reply (#78).
 
+
+
+**My Fields (#169) is a Home child screen, not a fifth tab.** From Home, the farmer can open `#/my-fields` to see their own farms and the fields associated with each farm, register a farm or field, then open `#/my-fields/<field_id>` for crop-cycle history, general observations, activities and harvests. The screen uses the existing authenticated FARMER APIs from #61. Treatment records are not shown; locality and dates appear only when the API supplies them. This is supporting field context, not farm-management, task or treatment functionality.
+
 The report loop is farmer-confirmed submission (#72) → owner-scoped list/detail and status timeline (#78) → reply to the same report only while NEEDS_INFO → officer review (#65; review runs through the officer API routes, with no APEX screen, D-41). Use the status wording in [A9](screens.md#a9-farmer-screens). “Sent” appears only after server confirmation; a saved local draft is not sent (#81).
 
 **Gap analysis: farmer-app plan to tickets**
