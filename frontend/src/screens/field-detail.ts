@@ -54,7 +54,7 @@ function renderHistory(history: FieldHistory): HTMLElement {
       const item = el("article", "my-fields-history-item");
       item.append(el("strong", "", cropLabel(cycle.crop_id)));
       const endDate = cycle.ended_on
-        ? dateLabel(cycle.ended_on)
+        ? dateOnlyLabel(cycle.ended_on)
         : cycle.status === "ACTIVE" ? t("myFields.ongoing") : t("myFields.endDateUnknown");
       const range = cycle.started_on || cycle.ended_on
         ? `${cycle.started_on ? dateOnlyLabel(cycle.started_on) : t("myFields.dateUnavailable")} – ${cycle.ended_on ? dateOnlyLabel(cycle.ended_on) : endDate}`
