@@ -17,7 +17,7 @@ flowchart LR
 
 ## P8 Sources
 
-Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents; "Found" means it appeared in searches but we haven't checked it in detail.
+Checked on 2 Dec 2026. "Read" means we opened the document and saw its contents; "Found" means it appeared in searches but we haven't checked it in detail.
 
 **Event (files in this folder)**
 - info.txt, the event poster (oracle x middlesex hackathon.jpg), the Project submission guidelines slide (shared in chat, kept out of GitHub)
@@ -45,6 +45,14 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 **Symptom descriptions and text model**
 - Tomato symptom sentences (29 Nov; read by the team's AI assistant, for some pages only as quotes from a page-reading tool; not yet checked by a person): university, government and Pacific island fact sheets (Wisconsin, Cornell, UC IPM, UConn, Florida IFAS, Pacific Pests, Pathogens & Weeds, EPPO), one link per sentence in [data/symptoms.csv](../../data/symptoms.csv)
 - Oracle's page linking the `all_MiniLM_L12_v2` model for the database (Read through a page-reading tool; it links a `.zip`. Our script downloads a `.onnx` file from another Oracle storage link, which appears in Oracle's public GitHub code, e.g. `apps/oracle-rag/seed.py` in https://github.com/oracle-devrel/oracle-ai-developer-hub): https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html
+
+**Satellite rainfall context (Issue #171)**
+- NASA/GSFC, GPM IMERG Early Precipitation L3 1 day 0.1 degree V07 (GPM_3IMERGDE), DOI 10.5067/GPM/IMERGDE/DAY/07. The Early daily product is a satellite-derived daily mean precipitation rate in mm/day, on a global 0.1° grid; the dataset documentation describes approximately four-hour latency. Read the dataset description and caveats: https://catalog.data.gov/dataset/gpm-imerg-early-precipitation-l3-1-day-0-1-degree-x-0-1-degree-v07-gpm_3imergde
+- NASA GPM data usage policy and citation instructions (data are freely available; source acknowledgement is requested): https://gpm.nasa.gov/data/policy
+- NASA IMERG product information and latency explanation: https://gpm.nasa.gov/data/imerg
+- NASA Giovanni in the Cloud time-series service, used with a server-side Earthdata bearer token: https://api.giovanni.earthdata.nasa.gov/timeseries
+- NASA GES DISC tutorials (Giovanni Time Series API example): https://github.com/nasa/gesdisc-tutorials
+- The service is queried at the already configured deployment reference coordinate. One point is one regional grid estimate, not a locality average or field measurement. Coastal and local microclimate limitations remain; no causal or crop-treatment conclusion is drawn. SMAP is not integrated.
 
 **Image datasets**
 - PlantDoc (Found): https://github.com/pratikkayal/PlantDoc-Dataset and Roboflow copy https://universe.roboflow.com/hasintha-hewage/plantdoc-cbl3c

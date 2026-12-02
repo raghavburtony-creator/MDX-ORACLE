@@ -115,3 +115,10 @@ The optional “Send report to an officer” form is available after a farmer ha
 Emergency numbers (SAMU 114 or 999: confirm before the demo) and the PRO contact appear on the result screen. In Kreol the safety and FAREI lines show the English original beneath them until a fluent reviewer checks the wording (D-43). French is not selectable (D-36).
 
 Example photos must be our own or openly licensed with credit, never FAREI's.
+
+
+### My Fields regional rainfall context (#171)
+
+The My Fields screen adds a regional rainfall context card, separate from farm and field records. The card loads `GET /api/environment/context` and displays a daily rainfall calendar for 365 days, a monthly seasonal comparison using historical median and interquartile range, current-period anomalies where complete data exists, and an expandable text table as an accessible alternative. A zero-valued day is distinct from a missing observation. Delayed and unavailable states are explicit; unavailable NASA data is never replaced with Open-Meteo or fabricated values.
+
+The metadata panel shows NASA GPM IMERG Early V07, daily mean precipitation rate (mm/day), approximately 0.1° (~10 km) grid resolution, estimated-data quality, latest observation, retrieval timestamp, latency target and coverage completeness. The configured location is the existing deployment reference point only. The card repeatedly states that this is regional satellite context, not a field measurement or a treatment recommendation. No map, spatial overlay, field polygon, farmer GPS or SMAP soil-moisture display is added.

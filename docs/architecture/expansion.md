@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. Since D-42 there is no roadmap after the pitch: A21.3 to A21.9 are not built.
+- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. D-42 keeps A21.3 to A21.9 out of scope; D-44 permits only the bounded NASA rainfall context in A21.10.
 - **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
 - **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
 
@@ -100,9 +100,13 @@ The report workflow still uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED
 
 ### A21.10 Environmental data as context only
 
-Use an `EnvironmentalDataProvider` interface so weather, satellite and future providers can be swapped without changing consumers. The first implementation is Open-Meteo. Cache observations in `env_observations` with locality text, observation time, source, metric, value, unit, quality and location precision. Under D-42, locality remains plain text: do not add `locality_id`, geometry or coordinate columns. The Open-Meteo location coordinates are explicit server configuration, not inferred from locality. Normalise temperature to °C, precipitation to mm, humidity to %, and wind to m/s. Expose current conditions, forecast and cached history with a clear **Context** label. The current route returns 503 if the provider is unavailable or the observation is older than three hours; never serve stale observations.
+Use an `EnvironmentalDataProvider` interface so weather and other environmental providers can be swapped without changing consumers. Open-Meteo remains the current-weather provider and its existing routes and card are unchanged. Under [D-44](../decisions/scope.md#d-44-nasa-gpm-rainfall-is-a-narrowly-approved-d-42-exception), #171 adds one NASA GPM IMERG Early daily precipitation time series to the My Fields overview. It uses the existing deployment-configured reference latitude, longitude and locality; no farmer GPS or inferred coordinates are permitted. The NASA request requires a server-side Earthdata token. Missing credentials, configuration, coverage, invalid metadata or provider errors produce an explicit unavailable state—never Open-Meteo substitution or fabricated values.
 
-Weather is background information only. It never names a cause, chooses a product, changes a dose or produces spray advice. Do not claim that weather caused a disease or residue finding. Satellite/NDVI processing is future work, not part of the first provider.
+Cache observations in the existing `env_observations` table with locality text, observation time, source, metric, value, unit, quality and location precision. The additive metadata columns record retrieval time and product spatial resolution. Locality remains plain text: do not add `locality_id`, geometry or coordinate columns. GPM IMERG daily precipitation is displayed as a satellite-derived regional grid estimate at 0.1° (about 10 km), in mm/day. The single configured grid point is not a locality-wide average and does not represent a registered field. No regional map or raster is rendered from one point. Every view shows the product, observation period, retrieval time, resolution, data quality, missing coverage and a text alternative.
+
+The approved #171 scope is rainfall only. SMAP soil-moisture, NDVI, spatial aggregation and all other closed A21 work remain out of scope unless separately decided. Baseline comparisons are suppressed unless enough complete historical observations exist; missing days are never treated as zero. Never label delayed observations as current.
+
+Weather and satellite data are background context only. They never name a cause, choose a product, change a dose or produce spray advice. Do not claim that weather or rainfall caused a disease or residue finding.
 
 ### A21.11 Security, roles and production behaviour
 

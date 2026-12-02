@@ -115,3 +115,8 @@ The problem names are in `ml/README.md`; the photo model returns only the tomato
 ### Environmental observation cache (#70)
 
 The additive `db/15_env.sql` migration creates `env_observations` with locality text, observation timestamp, provider source, metric, numeric value, unit, quality and location precision. Locality remains plain text under D-42; no spatial ID, geometry or coordinate is added. The first adapter is Open-Meteo. Temperature is °C, precipitation mm, humidity %, and wind m/s. Satellite/NDVI is not implemented.
+
+
+### Regional rainfall cache extension (#171)
+
+The existing `env_observations` cache remains the only persistence layer. The additive migration `db/15_env.sql` adds nullable `retrieved_at` and `spatial_resolution` columns for provider provenance; it does not alter the primary key or add coordinates, geometry, locality IDs or a source registry. NASA GPM daily estimates are stored as `PRECIPITATION`, `mm/day`, quality `ESTIMATED`, and location precision `UNKNOWN` because a 0.1° cell is not an individual field. The MERGE key prevents duplicate rows for repeated observations.

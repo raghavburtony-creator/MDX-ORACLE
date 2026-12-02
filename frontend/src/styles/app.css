@@ -266,3 +266,72 @@ textarea { background: var(--color-background); border: var(--border-width) soli
   .my-fields-farm, .my-fields-create { padding: var(--space-3); }
   .my-fields-meta { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* NASA regional rainfall context (#171): source, quality and gaps remain visible. */
+.regional-context { min-inline-size: 0; overflow-wrap: anywhere; }
+.regional-context__content { display: grid; gap: var(--space-3); }
+.regional-context__location { color: var(--color-brand-text); font-weight: 800; margin: 0; }
+.regional-disclaimer, .regional-state, .regional-help, .regional-source, .regional-seasonal-values, .regional-anomaly {
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  margin: 0;
+}
+.regional-disclaimer { background: var(--color-surface); border-inline-start: 0.2rem solid var(--color-brand); border-radius: var(--radius-small); padding: var(--space-2) var(--space-3); }
+.regional-state { border-radius: var(--radius-small); font-weight: 700; padding: var(--space-2) var(--space-3); }
+.regional-state--unavailable { background: #fff1f2; color: #9f1239; }
+.regional-state--delayed { background: #fff7ed; color: #9a3412; }
+.regional-meta { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin: 0; }
+.regional-meta > div { background: var(--color-surface); border-radius: var(--radius-small); min-inline-size: 0; padding: var(--space-2); }
+.regional-meta dt { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.regional-meta dd { font-weight: 700; margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.regional-source { color: var(--color-text-muted); }
+.regional-source-link { justify-self: start; min-block-size: var(--touch-target-min); }
+.regional-chart { border-block-start: var(--border-width) solid var(--color-border); display: grid; gap: var(--space-3); padding-block-start: var(--space-3); min-inline-size: 0; }
+.regional-chart h4 { color: var(--color-brand-text); font-size: 1rem; margin: 0; }
+.regional-help { color: var(--color-text-muted); }
+.regional-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); list-style: none; margin: 0; padding: 0; }
+.regional-legend li { align-items: center; display: inline-flex; gap: var(--space-1); font-size: var(--font-size-small); }
+.regional-swatch { border: 1px solid rgb(0 0 0 / 15%); border-radius: 0.2rem; block-size: 0.8rem; inline-size: 0.8rem; }
+.regional-day--rain-1, .regional-swatch--rain-1 { background: #dbeafe; }
+.regional-day--rain-2, .regional-swatch--rain-2 { background: #93c5fd; }
+.regional-day--rain-3, .regional-swatch--rain-3 { background: #3b82f6; }
+.regional-day--rain-4, .regional-swatch--rain-4 { background: #1e3a8a; }
+.regional-day--zero, .regional-swatch--zero { background: #f8fafc; border: 1px solid #94a3b8; }
+.regional-day--missing, .regional-swatch--missing { background: repeating-linear-gradient(135deg,#f8fafc,#f8fafc 3px,#cbd5e1 3px,#cbd5e1 5px); }
+.regional-calendar-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.regional-calendar-month { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.regional-calendar-month__name { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.regional-calendar-month__cells { display: grid; gap: 0.15rem; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.regional-day { aspect-ratio: 1; border: 1px solid transparent; border-radius: 0.2rem; min-block-size: 1.5rem; min-inline-size: 1.5rem; padding: 0; }
+button.regional-day { cursor: pointer; }
+button.regional-day:focus-visible { outline: 3px solid var(--color-focus, #1d4ed8); outline-offset: 2px; }
+.regional-day--blank { visibility: hidden; }
+.regional-day--missing { border-color: #94a3b8; color: #334155; }
+.regional-day--zero { border-color: #94a3b8; color: #334155; font-size: 0.65rem; }
+.regional-day--rain-4 { color: #fff; }
+.regional-selection { background: var(--color-surface); border-radius: var(--radius-small); display: block; font-size: var(--font-size-small); min-block-size: 2.5rem; padding: var(--space-2); }
+.regional-data-details { border-block-start: var(--border-width) solid var(--color-border); padding-block-start: var(--space-2); }
+.regional-data-details summary { cursor: pointer; min-block-size: var(--touch-target-min); padding-block: var(--space-2); }
+.regional-data-table { border-collapse: collapse; inline-size: 100%; font-size: var(--font-size-small); }
+.regional-data-table caption { font-weight: 700; padding: var(--space-2); text-align: start; }
+.regional-data-table th, .regional-data-table td { border-block-end: var(--border-width) solid var(--color-border); padding: var(--space-2); text-align: start; }
+.regional-seasonal-list { display: grid; gap: var(--space-3); }
+.regional-seasonal-row { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.regional-seasonal-row h5 { font-size: var(--font-size-small); margin: 0; }
+.regional-seasonal-track { background: #f1f5f9; border-radius: 1rem; block-size: 0.9rem; position: relative; }
+.regional-seasonal-band { background: #93c5fd; block-size: 100%; border-radius: 1rem; position: absolute; }
+.regional-seasonal-median { background: #1d4ed8; block-size: 1.2rem; inline-size: 0.15rem; inset-block-start: -0.15rem; position: absolute; }
+.regional-seasonal-current { background: #c2410c; border: 2px solid #fff; border-radius: 50%; block-size: 0.8rem; inline-size: 0.8rem; inset-block-start: 0.05rem; position: absolute; transform: translateX(-50%); }
+.regional-seasonal-values { color: var(--color-text-muted); }
+.regional-baseline-missing { color: var(--color-text-muted); font-size: var(--font-size-small); margin: 0; }
+.regional-anomaly-track { background: #f1f5f9; block-size: 0.65rem; border-radius: 1rem; overflow: hidden; position: relative; }
+.regional-anomaly-zero { background: #64748b; block-size: 100%; inline-size: 1px; inset-inline-start: 50%; position: absolute; }
+.regional-anomaly-bar { block-size: 100%; position: absolute; }
+.regional-anomaly-bar.is-positive { background: #0f766e; }
+.regional-anomaly-bar.is-negative { background: #b45309; }
+.regional-anomaly { color: var(--color-text-muted); }
+@media (max-width: 29.999rem) {
+  .regional-meta { grid-template-columns: minmax(0, 1fr); }
+  .regional-calendar-grid { grid-template-columns: minmax(0, 1fr); }
+}

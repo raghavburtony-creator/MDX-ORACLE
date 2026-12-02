@@ -1,5 +1,6 @@
 import { t } from "../i18n";
-import type { FarmRecord, FieldRecord } from "../types";
+import type { FarmRecord, FieldRecord, RegionalEnvironmentContext } from "../types";
+import { renderRegionalContextCard } from "../components/regional-context-card";
 
 export interface MyFieldsOptions {
   loadFarms: () => Promise<FarmRecord[]>;
@@ -8,6 +9,7 @@ export interface MyFieldsOptions {
   createField: (farmId: number, request: { name: string; locality?: string | null; location_precision: "LOCALITY" | "UNKNOWN" }) => Promise<FieldRecord>;
   onOpenField: (fieldId: number) => void;
   onBack: () => void;
+  loadRegionalContext?: () => Promise<RegionalEnvironmentContext>;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -130,7 +132,9 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
   const state = el("p", "supporting-text", t("myFields.loading"));
   state.setAttribute("role", "status");
   list.append(state);
-  section.append(back, heading, create, list);
+  section.append(back, heading);
+  if (options.loadRegionalContext) section.append(renderRegionalContextCard(options.loadRegionalContext));
+  section.append(create, list);
 
   let generation = 0;
   const refresh = async () => {

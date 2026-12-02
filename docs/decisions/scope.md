@@ -1,6 +1,6 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-42 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-44 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
@@ -67,8 +67,13 @@ flowchart LR
 
 ### D-42 The 4 December build is the whole project
 
-**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built". Detail: [A21](../architecture/expansion.md#a21-platform-expansion).
+**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built", except the bounded #171 regional rainfall-context addition described by D-44. Detail: [A21](../architecture/expansion.md#a21-platform-expansion). Amended by D-44, 2 Dec 2026.
 
 ### D-43 Kreol Morisien in the farmer app
 
 **Status:** Decided, 1 Dec 2026 (repo owner). Amends D-06 and D-36. The farmer app offers **English and Kreol Morisien** (`mfe`) from a language control in the header; the choice is saved on the device. French stays hidden until it is complete (D-36). Kreol covers the whole farmer experience, including safety, dose and FAREI-derived lines. Every Kreol string is **first-pass wording, marked TO REVIEW** in `frontend/src/i18n/mfe.ts`; no fluent reviewer has checked it. Until one does, every safety, dose, waiting-time, water, legal-status and source line is rendered with the **English original beneath the Kreol text** (`tSafe()`), and the English is authoritative. Numbers, units, product names, FAREI page numbers and text returned by the API are never translated in the frontend, so no rule is duplicated. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
+
+
+### D-44 NASA GPM rainfall is a narrowly approved D-42 exception
+
+**Status:** Accepted, 2 Dec 2026 (team; authorization confirmed by the repository owner). Amends D-42 only for Issue #171. Permit one read-only NASA GPM IMERG Early daily precipitation context series in the farmer's My Fields overview, using only the already deployment-configured environmental reference point and the existing environmental observation cache. The data is regional grid context (0.1° / approximately 10 km), not an individual field reading, a locality-wide average, a field boundary or a map. It must be labelled as a satellite-derived estimate, retain source, observation date, retrieval date, unit, resolution and quality metadata, and fail closed when Earthdata access, configured location, coverage or data validation is unavailable. It never replaces Open-Meteo weather, supplies agronomic recommendations or changes treatment advice. The exception does not reopen spatial aggregation/maps, farmer GPS, SMAP soil-moisture, other closed A21 work or a general post-pitch roadmap; any additional dataset or spatial feature requires a separate decision. Detail: [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [Issue #171](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/171).
