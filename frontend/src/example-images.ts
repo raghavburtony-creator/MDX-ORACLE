@@ -76,4 +76,52 @@ export const EXAMPLE_IMAGES: Readonly<Record<string, ExampleImage>> = {
     credit: "Sabamohammad",
     license: "CC BY 4.0",
   },
+  tomato_aphid: {
+    url: commons("CSIRO ScienceImage 7331 Aphids on cotton 7.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_7331_Aphids_on_cotton_7.jpg",
+    credit: "Dr Lewis Wilson, CSIRO",
+    license: "CC BY 3.0",
+  },
+  tomato_thrips: {
+    url: commons("Frankliniella occidentalis 5364132-LGPT.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Frankliniella_occidentalis_5364132-LGPT.jpg",
+    credit: "Frank Peairs, Colorado State University, Bugwood.org",
+    license: "CC BY 3.0",
+  },
+  tomato_spider_mites: {
+    url: commons("Solanum lycopersicum - spider mite -Clemson University - USDA.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Solanum_lycopersicum_-_spider_mite_-Clemson_University_-_USDA.jpg",
+    credit: "Clemson University - USDA Cooperative Extension Slide Series, Bugwood.org",
+    license: "CC BY 3.0 US",
+  },
+  tomato_cutworm: {
+    url: commons("Agrotis ipsilon larva.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Agrotis_ipsilon_larva.jpg",
+    credit: "W.M. Hantsbarger, Bugwood.org",
+    license: "CC BY 3.0 US",
+  },
+  tomato_mealybug: {
+    url: commons("Phenacoccus solenopsis - Solenopsis mealybug - Unlu bit 02.JPG"),
+    page: "https://commons.wikimedia.org/wiki/File:Phenacoccus_solenopsis_-_Solenopsis_mealybug_-_Unlu_bit_02.JPG",
+    credit: "Zeynel Cebeci",
+    license: "CC BY-SA 3.0",
+  },
+  tomato_leaf_miner: {
+    url: commons("Agromyzidae tomato Leaf miners Минирующие мухи DSCN3625.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:Agromyzidae_tomato_Leaf_miners_%D0%9C%D0%B8%D0%BD%D0%B8%D1%80%D1%83%D1%8E%D1%89%D0%B8%D0%B5_%D0%BC%D1%83%D1%85%D0%B8_DSCN3625.jpg",
+    credit: "Flowersabc",
+    license: "CC BY-SA 2.0",
+  },
+  tomato_fruit_caterpillar: {
+    url: commons("CSIRO ScienceImage 7410 A larva of Helicoverpa armigera the worlds worst insect pest.jpg"),
+    page: "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_7410_A_larva_of_Helicoverpa_armigera_the_worlds_worst_insect_pest.jpg",
+    credit: "David McClenaghan, CSIRO",
+    license: "CC BY 3.0",
+  },
+  tomato_target_spot: {
+    url: commons("Corynespora cassiicola Ring-Spot Symptoms in Tomato Leaves.png"),
+    page: "https://commons.wikimedia.org/wiki/File:Corynespora_cassiicola_Ring-Spot_Symptoms_in_Tomato_Leaves.png",
+    credit: "Dr. Ken Pernezny, Gary Vallad, Abraham Fulmer",
+    license: "CC BY-SA 4.0",
+  },
 };
