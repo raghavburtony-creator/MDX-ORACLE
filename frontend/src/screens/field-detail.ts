@@ -4,6 +4,7 @@ import type { FieldHistory, FieldRecord } from "../types";
 export interface FieldDetailOptions {
   loadField: (fieldId: number) => Promise<FieldRecord>;
   loadHistory: (fieldId: number) => Promise<FieldHistory>;
+  loadFarm: (farmId: number) => Promise<{ farm_id: number; name: string; locality: string | null }>;
   onBack: () => void;
 }
 type HistoryItem = { at: string; title: string; detail: string | null; id: string };
@@ -106,6 +107,7 @@ export function renderFieldDetailScreen(fieldId: number, options: FieldDetailOpt
       const [field, history] = await Promise.all([
         options.loadField(fieldId), options.loadHistory(fieldId),
       ]);
+      const farm = await options.loadFarm(field.farm_id);
       const heading = el("div", "stack");
       const title = el("h2", "section-title", field.name);
       title.id = "my-field-title";
@@ -118,7 +120,8 @@ export function renderFieldDetailScreen(fieldId: number, options: FieldDetailOpt
         group.append(el("dt", "supporting-text", label), el("dd", "", value));
         metadata.append(group);
       };
-      add(t("myFields.farm"), String(field.farm_id));
+      add(t("myFields.farm"), farm.name);
+      add(t("myFields.farmLocality"), farm.locality);
       add(t("myFields.created"), dateLabel(field.created_at));
       add(t("myFields.notes"), field.notes);
       if (metadata.childElementCount) heading.append(metadata);
