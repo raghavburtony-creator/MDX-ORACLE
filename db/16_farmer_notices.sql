@@ -19,7 +19,6 @@ BEGIN
         superseded_by NUMBER CONSTRAINT farmer_notices_superseded_fk REFERENCES farmer_notices(notice_id),
         created_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
         CONSTRAINT farmer_notices_title_ck CHECK (LENGTH(TRIM(title)) > 0),
-        CONSTRAINT farmer_notices_body_ck CHECK (DBMS_LOB.GETLENGTH(body) > 0),
         CONSTRAINT farmer_notices_not_self_ck CHECK (superseded_by IS NULL OR superseded_by <> notice_id)
       )]';
     DBMS_OUTPUT.PUT_LINE('Table farmer_notices created.');
