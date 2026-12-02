@@ -32,7 +32,7 @@ flowchart LR
 | [architecture/database.md](architecture/database.md) | A6–A6.1 | The ten core tables, sources registry and farm/profile schema families, including My Crops notes (A6). |
 | [architecture/advice-rules.md](architecture/advice-rules.md) | A7–A7.1 | The PL/SQL package `advice_pkg`: legal filter, harvest wait, water order, amount per tank, product check (A7). |
 | [architecture/endpoints.md](architecture/endpoints.md) | A8 | The farmer-facing requests, farmer session, owner-scoped My Crops routes and health check (A8). |
-| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, four-tab shell, My Crops child screen, English/Kreol interface and report follow-up (A9). |
+| [architecture/screens.md](architecture/screens.md) | A9 | The farmer screens, four-tab shell, My Crops and My Fields Home child screens, English/Kreol interface and report follow-up (A9). |
 | [architecture/dashboard.md](architecture/dashboard.md) | A10 | The public APEX residue page, the only dashboard (D-41), and its data sources (A10). |
 | [architecture/deployment.md](architecture/deployment.md) | A11–A11.1 | How the parts connect on Oracle Cloud, and the accounts and budget (A11). |
 | [architecture/security.md](architecture/security.md) | A12 | Security, role access, privacy and production behaviour (A12). |
