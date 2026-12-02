@@ -414,6 +414,7 @@ export const mfe: Record<MessageKey, string | null> = {
   "myFields.history": "Listwar karo",
   "myFields.cropCycles": "Sik kiltivasion",
   "myFields.ongoing": "Ankour",
+  "myFields.endDateUnknown": "Dat fin pa finn anrezistre",
   "myFields.datesNotRecorded": "Dat pa finn anrezistre",
   "myFields.active": "Aktif",
   "myFields.completed": "Termine",
