@@ -11,7 +11,8 @@ const field: FieldRecord = {
   location_precision: "LOCALITY", notes: null,
   created_at: "2026-12-02T08:00:00Z", updated_at: "2026-12-02T08:00:00Z",
 };
-\ndescribe("My Fields overview (#169)", () => {
+
+describe("My Fields overview (#169)", () => {
   it("shows only returned farms and their associated fields", async () => {
     const screen = renderMyFieldsScreen({
       loadFarms: async () => [farm],
