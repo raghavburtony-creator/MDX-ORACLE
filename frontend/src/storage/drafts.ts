@@ -10,6 +10,8 @@ export type DraftState = "Draft" | "Ready" | "Sending" | "Needs attention";
 export interface ReportDraft {
   submission_id: string;
   crop: CropId;
+  /** Confirmed problem used by the existing report endpoint. Older Part 1 drafts lack it. */
+  problem_id?: string | null;
   description: string;
   locality_choice: string | null;
   step_reached: string;
@@ -62,6 +64,9 @@ export async function saveDraft(
     created_at: existing?.created_at ?? input.created_at,
     state: input.state ?? existing?.state ?? "Draft",
   };
+  if (input.problem_id !== undefined || existing?.problem_id !== undefined) {
+    draft.problem_id = input.problem_id ?? existing?.problem_id ?? null;
+  }
 
   await storage.put(draft);
   return draft;

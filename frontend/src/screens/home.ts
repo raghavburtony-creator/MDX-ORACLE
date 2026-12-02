@@ -4,6 +4,7 @@ import { renderWeatherCard } from "../components/weather-card";
 import { t } from "../i18n";
 import { renderReportRow } from "./report-list";
 import { isDemoReply } from "../app/demo";
+import type { ReportDraft } from "../storage/drafts";
 import type { ReportListItem, ReportListReply } from "../types";
 
 export interface HomeOptions {
@@ -11,10 +12,12 @@ export interface HomeOptions {
   loadReports?: () => Promise<ReportListReply>;
   onOpenReport?: (ref: string) => void;
   onAllReports?: () => void;
-  /** Reports saved on this phone and not yet sent (brief section 10). */
-  countUnsent?: () => Promise<number>;
-  /** Opens the farmer's crop profiles without adding another bottom-navigation tab. */
+  /** Opens the farmer's crop profiles as a child screen under Home. */
   onMyCrops?: () => void;
+  loadDrafts?: () => Promise<ReportDraft[]>;
+  onResumeDraft?: (draft: ReportDraft) => void;
+  /** Legacy count-only fallback retained for existing callers and tests. */
+  countUnsent?: () => Promise<number>;
 }
 
 /** Newest activity first: the report the farmer most likely wants to check. */
@@ -90,6 +93,56 @@ function unsentNotice(count: number): HTMLElement {
   return notice;
 }
 
+function draftStateLabel(state: ReportDraft["state"]): string {
+  switch (state) {
+    case "Draft": return t("home.draftStatusDraft");
+    case "Ready": return t("home.draftStatusReady");
+    case "Sending": return t("home.draftStatusSending");
+    case "Needs attention": return t("home.draftStatusNeedsAttention");
+  }
+}
+
+function renderSavedDrafts(drafts: ReportDraft[], onResume?: (draft: ReportDraft) => void): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "home-section stack";
+  section.setAttribute("aria-labelledby", "home-drafts-title");
+  const heading = document.createElement("h3");
+  heading.id = "home-drafts-title";
+  heading.className = "section-title home-section__title";
+  heading.textContent = t("home.draftSectionTitle");
+  section.append(heading);
+
+  const sorted = [...drafts].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  for (const draft of sorted) {
+    const card = document.createElement("article");
+    card.className = "home-context-card stack";
+    card.dataset.draftId = draft.submission_id;
+    const crop = document.createElement("p");
+    crop.className = "supporting-text";
+    crop.textContent = t("home.draftCrop", { crop: draft.crop });
+    const description = document.createElement("p");
+    description.textContent = draft.description || t("home.draftNoDescription");
+    const locality = document.createElement("p");
+    locality.className = "supporting-text";
+    locality.textContent = draft.locality_choice ?? "";
+    const state = document.createElement("p");
+    state.className = "supporting-text";
+    state.textContent = draftStateLabel(draft.state);
+    const resume = document.createElement("button");
+    resume.type = "button";
+    resume.className = "button button--secondary";
+    resume.dataset.draftResume = "";
+    resume.textContent = t("home.draftResume");
+    resume.disabled = !onResume;
+    resume.addEventListener("click", () => onResume?.(draft));
+    card.append(crop, description);
+    if (draft.locality_choice) card.append(locality);
+    card.append(state, resume);
+    section.append(card);
+  }
+  return section;
+}
+
 export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}): HTMLElement {
   const section = document.createElement("section");
   section.className = "screen stack home-screen";
@@ -125,10 +178,13 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   const weather = renderWeatherCard();
   weather.classList.add("home-weather-card");
   section.append(hero, weather);
+
   if (options.onMyCrops) {
     const cropsShortcut = document.createElement("section");
     cropsShortcut.className = "home-context-card my-crops-shortcut";
+    cropsShortcut.setAttribute("aria-labelledby", "home-my-crops-title");
     const cropsHeading = document.createElement("h3");
+    cropsHeading.id = "home-my-crops-title";
     cropsHeading.className = "home-section__title";
     cropsHeading.textContent = t("home.myCrops");
     const cropsIntro = document.createElement("p");
@@ -157,12 +213,22 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
 
   const unsent = document.createElement("div");
   section.append(unsent);
-  void options.countUnsent?.().then(
-    (count) => {
-      if (count > 0) unsent.replaceChildren(unsentNotice(count));
-    },
-    () => undefined,
-  );
+  if (options.loadDrafts) {
+    void options.loadDrafts().then(
+      (drafts) => {
+        if (drafts.length === 0) return;
+        unsent.replaceChildren(unsentNotice(drafts.length), renderSavedDrafts(drafts, options.onResumeDraft));
+      },
+      () => undefined,
+    );
+  } else {
+    void options.countUnsent?.().then(
+      (count) => {
+        if (count > 0) unsent.replaceChildren(unsentNotice(count));
+      },
+      () => undefined,
+    );
+  }
 
   const notices = document.createElement("section");
   notices.className = "home-context-card home-notices";

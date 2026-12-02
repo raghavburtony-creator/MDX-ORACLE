@@ -36,7 +36,8 @@ import { renderReportDetailScreen } from "./screens/report-detail";
 import { renderReportListScreen } from "./screens/report-list";
 import { renderReportScreen } from "./screens/report";
 import { getFarmerKey } from "./storage/farmer-key";
-import { createSubmissionId, deleteDraft, listDrafts, saveDraft } from "./storage/drafts";
+import { createSubmissionId, deleteDraft, listDrafts, saveDraft, updateDraftState } from "./storage/drafts";
+import type { DraftState, ReportDraft } from "./storage/drafts";
 import type {
   CropId,
   DiagnosisState,
@@ -78,6 +79,7 @@ let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_ne
 }) | null = null;
 let reportAiCandidate: string | null = null;
 let reportAiConfidence: number | null = null;
+let draftAwaitingProblemConfirmation: ReportDraft | null = null;
 
 function savePendingScan(chosenProblemId: string | null): void {
   if (!crop || !pendingScan || pendingScan.saved) return;
@@ -152,10 +154,51 @@ function showHome(): void {
         window.location.hash = `#/my-reports/${encodeURIComponent(ref)}`;
       },
       onAllReports: () => router?.navigate("my-reports"),
-      countUnsent: async () => (await listDrafts()).filter((draft) => draft.state !== "Sending").length,
       onMyCrops: () => { window.location.hash = "#/my-crops"; },
+      loadDrafts: async () => {
+        const drafts = await listDrafts();
+        return Promise.all(drafts.map(async (draft) => {
+          // A page closed while sending cannot know whether the response arrived. Keep the draft
+          // and let the same idempotency key safely resolve the outcome on the next explicit send.
+          if (draft.state !== "Sending") return draft;
+          return (await updateDraftState(draft.submission_id, "Needs attention"))
+            ?? { ...draft, state: "Needs attention" as const };
+        }));
+      },
+      onResumeDraft: resumeDraft,
     }),
   );
+}
+
+function resumeDraft(draft: ReportDraft): void {
+  const restore = () => {
+    if (window.location.hash !== "#/report") return;
+    requests.invalidate();
+    crop = draft.crop;
+    const state: DraftState = navigator.onLine ? "Ready" : "Needs attention";
+    const restored: ReportDraft = { ...draft, state };
+    void updateDraftState(draft.submission_id, state).catch(() => undefined);
+
+    const problem = draft.problem_id ? problemById(draft.problem_id) : undefined;
+    if (problem && problem.cropId === draft.crop) {
+      showReportSubmission(problem, () => router?.navigate("home"), restored);
+      return;
+    }
+
+    // Part 1 drafts did not retain the confirmed problem; keep their text and require a fresh check.
+    draftAwaitingProblemConfirmation = restored;
+    showProblemType();
+  };
+
+  // Keep the browser route and selected tab aligned with the resumed screen. The router's
+  // hashchange handler renders its default Report step first; this callback then restores the draft.
+  if (router && window.location.hash !== "#/report") {
+    window.addEventListener("hashchange", restore, { once: true });
+    router.navigate("report");
+    return;
+  }
+  router?.navigate("report");
+  restore();
 }
 
 function setReportsBadge(next: boolean): void {
@@ -226,6 +269,7 @@ function startReportForCrop(cropId: CropId): void {
 }
 
 function showCrop(): void {
+  draftAwaitingProblemConfirmation = null;
   pendingScan = null;
   reportAiCandidate = null;
   reportAiConfidence = null;
@@ -432,28 +476,37 @@ async function requestRecommendation(problem: ProblemRecord, answers: TapAnswers
 function showResult(problem: ProblemRecord, reply: RecommendReply, answers: TapAnswers): void {
   show(() => renderResultScreen(
     problem, reply, answers, showCrop,
-    () => showReportSubmission(problem, () => showResult(problem, reply, answers)),
+    () => continueReportSubmission(problem, () => showResult(problem, reply, answers)),
   ));
 }
 
-function showReportSubmission(problem: ProblemRecord, onBack: () => void): void {
+function continueReportSubmission(problem: ProblemRecord, onBack: () => void): void {
+  const recovered = draftAwaitingProblemConfirmation;
+  draftAwaitingProblemConfirmation = null;
+  showReportSubmission(problem, onBack, recovered ?? undefined);
+}
+
+function showReportSubmission(problem: ProblemRecord, onBack: () => void, recovered?: ReportDraft): void {
   if (!crop) return showCrop();
   const reportCrop = crop;
-  // One local copy per report attempt; it holds text only, never the photo (storage/drafts.ts).
-  const draftId = createSubmissionId();
-  const createdAt = new Date().toISOString();
+  // Keep one stable ID across reloads and retries; the draft stores text only, never the photo.
+  const draftId = recovered?.submission_id ?? createSubmissionId();
+  const createdAt = recovered?.created_at ?? new Date().toISOString();
   const local = {
-    save: async (description: string, locality: string | null) => {
+    submissionId: draftId,
+    save: async (description: string, locality: string | null, state: DraftState) => {
       await saveDraft({
         submission_id: draftId,
         crop: reportCrop,
+        problem_id: problem.id,
         description,
         locality_choice: locality,
         step_reached: "report",
         created_at: createdAt,
-        state: "Needs attention",
+        state,
       });
     },
+    setState: async (state: DraftState) => { await updateDraftState(draftId, state); },
     clear: () => deleteDraft(draftId),
   };
   show(() => renderReportScreen(
@@ -473,6 +526,11 @@ function showReportSubmission(problem: ProblemRecord, onBack: () => void): void 
     onBack,
     () => router?.navigate("my-reports"),
     local,
+    recovered ? {
+      description: recovered.description,
+      locality_choice: recovered.locality_choice,
+      state: recovered.state,
+    } : undefined,
   ));
 }
 
@@ -494,11 +552,12 @@ function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = 
     problem, databaseAdvice, showCrop,
     problem.kind === "healthy"
       ? undefined
-      : () => showReportSubmission(problem, () => showAdviceOnly(problem, databaseAdvice)),
+      : () => continueReportSubmission(problem, () => showAdviceOnly(problem, databaseAdvice)),
   ));
 }
 
 function showContact(): void {
+  draftAwaitingProblemConfirmation = null;
   show(() => {
     const section = document.createElement("section");
     section.className = "screen stack";
@@ -557,6 +616,10 @@ function showOffline(retry: () => void): void {
 function onRouteChange(route: TabRoute): void {
   requests.invalidate();
   activeRoute = route;
+  if (route !== "report") {
+    draftAwaitingProblemConfirmation = null;
+    pendingCropSelection = null;
+  }
   renderNavigation();
   if (route === "home" && isMyCropsHash(window.location.hash)) {
     showMyCrops();
