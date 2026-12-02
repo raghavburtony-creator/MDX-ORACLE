@@ -407,6 +407,7 @@ export const en = {
   "myFields.history": "Field history",
   "myFields.cropCycles": "Crop cycles",
   "myFields.ongoing": "Ongoing",
+  "myFields.endDateUnknown": "End date not recorded",
   "myFields.datesNotRecorded": "Dates not recorded",
   "myFields.active": "Active",
   "myFields.completed": "Completed",
