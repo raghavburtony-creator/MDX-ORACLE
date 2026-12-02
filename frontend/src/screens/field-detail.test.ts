@@ -38,6 +38,7 @@ describe("Field detail and history (#169)", () => {
       expect.stringContaining("Harvest"),
       expect.stringContaining("General observation"),
       expect.stringContaining("Weeding"),
+      expect.stringContaining("Crop cycle: Tomato"),
     ]);
     expect(screen.textContent).not.toMatch(/treatment record|pesticide application/i);
   });
