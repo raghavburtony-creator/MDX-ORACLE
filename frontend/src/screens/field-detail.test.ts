@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { renderFieldDetailScreen } from "./field-detail";
 import type { FarmRecord, FieldHistory, FieldRecord } from "../types";
 
