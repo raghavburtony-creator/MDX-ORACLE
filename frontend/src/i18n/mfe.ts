@@ -398,6 +398,7 @@ export const mfe: Record<MessageKey, string | null> = {
   "myFields.addFarm": "Anrezistre enn ferm",
   "myFields.farmName": "Nom ferm",
   "myFields.fieldName": "Nom karo",
+  "myFields.nameRequired": "Ekrir enn nom avan anrezistre.",
   "myFields.locality": "Lokalite (opsionel)",
   "myFields.saveFarm": "Anrezistre ferm",
   "myFields.addField": "Azout enn karo",
