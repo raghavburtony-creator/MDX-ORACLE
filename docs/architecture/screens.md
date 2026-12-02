@@ -1,6 +1,6 @@
 # Farmer screens
 
-> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05, D-36](../decisions/scope.md), [D-13, D-16, D-34, D-35](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/08](../uml/08-activity-farmer-flow.md)
+> **Part of:** [Architecture spec](README.md) · **Sections:** A9 · **Implements:** [D-05, D-29, D-36](../decisions/scope.md), [D-13, D-16, D-34, D-35](../decisions/rules.md) · **Read with:** [user-flow.md](user-flow.md) (A3), [photo-ai.md](photo-ai.md) (A4), [endpoints.md](endpoints.md) (A8), [security.md](security.md) (A12), [expansion.md](expansion.md) (A21), [uml/08](../uml/08-activity-farmer-flow.md)
 
 **At a glance**
 
