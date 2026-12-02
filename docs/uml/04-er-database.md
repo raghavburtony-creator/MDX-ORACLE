@@ -123,9 +123,9 @@ erDiagram
   }
 ```
 
-## Implemented farm and field schema (#61)
+## Implemented farm, field and My Crops schema (#61, #167)
 
-The following family is created by `db/07_farm.sql`; the farm API is owner-scoped through the signed farmer token.
+The following family is created by `db/07_farm.sql`; the farm API and My Crops profiles are owner-scoped through the signed farmer token. The `crop_profiles` and `crop_notes` nodes below are the profile and dated-note records used by #167.
 
 ```mermaid
 erDiagram
@@ -141,6 +141,22 @@ erDiagram
   crop_profiles ||--o{ crop_notes : notes
   crop_profiles |o--o{ crop_cycles : links
   treatments ||--o{ treatment_records : referenced
+
+  crop_profiles {
+    int profile_id PK
+    text owner_id
+    int farm_id FK
+    text crop_id FK
+    text nickname
+    text locality
+    timestamp date_added
+  }
+  crop_notes {
+    int note_id PK
+    int profile_id FK
+    text note_text
+    timestamp noted_at
+  }
 ```
 
 ## Implemented farmer report schema (#65)

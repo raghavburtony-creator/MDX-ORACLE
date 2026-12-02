@@ -61,10 +61,12 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 
 | Tab | Farmer-facing purpose | Ticket |
 |---|---|---|
-| Home | “Report a crop problem”, latest report or an empty state, network status, and slots for sourced weather and notices | #79, #82 |
+| Home | “Report a crop problem”, latest report or an empty state, network status, sourced weather, notices and a My Crops shortcut | #79, #82, #167 |
 | Report | Existing crop → problem → confirmation → safety taps (only when a FAREI spray treatment exists) → result/advice flow | #7, #10, #11, #72 |
 | My Reports | List only the farmer's reports; show reference, crop, date, short description, status and last update; detail shows the status timeline and officer reply; a dot on the tab shows an update | #78, #80 |
 | Help | Verified crop information, approved documents, FAQs, how to report and support contact | #82, using #58 (#64 closed, D-42: no knowledge corpus) |
+
+**My Crops (#167), opened from Home (not a fifth tab).** The Home shortcut opens `#/my-crops`; the four bottom tabs stay Home, Report, My Reports and Help. The screen lists only the farmer's saved crop profiles, showing the crop, optional nickname, farm/locality, date added and each general note with its Oracle-saved date and time. A new profile asks for a crop and optionally a nickname, locality and one of the farmer's own farms. The empty state appears only after the API returns an empty list; loading and request failures are separate states, with Try again on a failed list. A note is free text up to 2,000 characters; it is shown as text, never HTML, and the saved timestamp comes from the API. The screen adds no GPS, crop diagnosis, treatment, activity tracking or assumed measurements. “Start a report for this crop” sets the existing report flow's crop and opens its existing problem-type screen; all later diagnosis, confirmation and safety steps are unchanged. Interface strings are available in English and Kreol Morisien; French remains unavailable (D-36).
 
 **Farmer identity (#77):** no account, phone number or OTP. On first open the phone creates a 128-bit random key and keeps it in IndexedDB. The backend exchanges the key for a FARMER token and stores only its hash for report ownership. A new phone or cleared browser data creates a new key; reports under the old key cannot be recovered in this prototype. Do not log the key or token. Built: the session route, token check and key storage on the phone (#77), the owner hash on report submission (#65), and the owner-filtered list, detail and reply (#78).
 
@@ -85,7 +87,7 @@ The four tabs are **Home**, **Report**, **My Reports** and **Help**. The shell a
 
 **Web push (not built for the prototype, #80 part 3).** Push alerts would need a push service, server keys and a stored subscription per phone, which is more than the prototype needs: the tab dot above covers "something changed" while the app is open. If it is added later it must be opt-in, explain why before asking, and show one generic line such as "You have an update on a report". **A lock-screen notification never carries report text, the reference, the crop, or an officer's note.** The farmer opens the app to read anything.
 
-The existing Report flow and its safety rules remain unchanged. Home, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
+The existing Report flow and its safety rules remain unchanged. Home, My Crops, My Reports and Help add no pesticide selection, dose, mixing or application advice (D-35).
 
 **Local report drafts (#81, Part 1):** the IndexedDB storage layer now supports saving the report's text, crop, locality choice, current step, creation time and stable submission ID. The report screens are not wired to it yet; that integration, reload restoration in the live flow, the farmer-confirmed send queue and online/offline notice belong to Part 2.
 

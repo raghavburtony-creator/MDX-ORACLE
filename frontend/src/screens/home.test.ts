@@ -14,6 +14,13 @@ describe("Home screen", () => {
     expect(screen.textContent).not.toMatch(/#\d{3,}|REF[- ]\d+/i);
   });
 
+  it("opens My Crops from the Home shortcut", () => {
+    const onMyCrops = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), { onMyCrops });
+    screen.querySelector<HTMLButtonElement>("[data-open-my-crops]")?.click();
+    expect(onMyCrops).toHaveBeenCalledOnce();
+  });
+
   it("opens the existing report flow from the main action", () => {
     const onReport = vi.fn();
     const screen = renderHomeScreen(onReport);

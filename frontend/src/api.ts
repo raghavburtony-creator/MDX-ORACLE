@@ -10,6 +10,10 @@ import type {
   ReportSubmissionReply,
   ReportSubmissionRequest,
   ReportsClient,
+  MyCropsClient,
+  CropProfile,
+  CropNote,
+  FarmListItem,
   RecommendReply,
   RecommendRequest,
   SaveScanReply,
@@ -129,6 +133,34 @@ export function createReportsClient(send: SendFarmerRequest): ReportsClient {
           body: JSON.stringify({ body }),
         }),
       );
+    },
+  };
+}
+
+
+export function createMyCropsClient(send: SendFarmerRequest): MyCropsClient {
+  return {
+    async list(): Promise<CropProfile[]> {
+      const reply = await parseResponse<{ crops: CropProfile[] }>(await send("/api/my-crops"));
+      return reply.crops;
+    },
+    async farms(): Promise<FarmListItem[]> {
+      const reply = await parseResponse<{ farms: FarmListItem[] }>(await send("/api/farms"));
+      return reply.farms;
+    },
+    async create(request): Promise<CropProfile> {
+      return parseResponse<CropProfile>(await send("/api/my-crops", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      }));
+    },
+    async addNote(profileId: number, noteText: string): Promise<CropNote> {
+      return parseResponse<CropNote>(await send(`/api/my-crops/${profileId}/notes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note_text: noteText }),
+      }));
     },
   };
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createRouter, routeFromHash } from "./router";
+import { createRouter, isMyCropsHash, routeFromHash } from "./router";
 
 describe("app tab routes", () => {
   beforeEach(() => {
@@ -24,6 +24,24 @@ describe("app tab routes", () => {
     router.navigate("report");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     expect(onRoute).toHaveBeenLastCalledWith("report");
+    router.destroy();
+  });
+});
+
+describe("My Crops Home child route (#167)", () => {
+  it("recognises the Home child path without adding a fifth tab", () => {
+    expect(isMyCropsHash("#/my-crops")).toBe(true);
+    expect(isMyCropsHash("#/my-crops/child")).toBe(false);
+    expect(isMyCropsHash("#/my-reports")).toBe(false);
+    expect(routeFromHash("#/my-crops")).toBe("home");
+  });
+
+  it("does not redirect a direct My Crops link to Home", () => {
+    window.history.replaceState({}, "", "/#/my-crops");
+    const onRoute = vi.fn();
+    const router = createRouter(onRoute);
+    expect(window.location.hash).toBe("#/my-crops");
+    expect(onRoute).toHaveBeenCalledWith("home");
     router.destroy();
   });
 });

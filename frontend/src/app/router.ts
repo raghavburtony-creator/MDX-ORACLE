@@ -2,6 +2,11 @@ export type TabRoute = "home" | "report" | "my-reports" | "help";
 
 const ROUTES: readonly TabRoute[] = ["home", "report", "my-reports", "help"];
 
+/** My Crops is a Home child screen, not a fifth bottom-navigation tab. */
+export function isMyCropsHash(hash: string): boolean {
+  return hash === "#/my-crops" || hash.startsWith("#/my-crops?");
+}
+
 export function routeFromHash(hash: string): TabRoute {
   const segment = hash.replace(/^#\/?/, "").split(/[/?]/, 1)[0] as TabRoute;
   return ROUTES.includes(segment) ? segment : "home";
@@ -24,7 +29,7 @@ export function createRouter(onRoute: (route: TabRoute) => void): {
 } {
   const readRoute = () => onRoute(routeFromHash(window.location.hash));
   window.addEventListener("hashchange", readRoute);
-  if (!window.location.hash || (routeFromHash(window.location.hash) === "home" && window.location.hash !== "#/home")) {
+  if (!window.location.hash || (routeFromHash(window.location.hash) === "home" && window.location.hash !== "#/home" && !isMyCropsHash(window.location.hash))) {
     window.location.hash = "#/home";
   }
   readRoute();
