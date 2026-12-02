@@ -95,7 +95,6 @@ The ten core tables remain the base. The expansion adds the following governed f
 
 | Family | Tables / views | Purpose |
 |---|---|---|
-| Farm and field | `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records`, `harvests` | Optional owner-scoped farm history |
 | Reports | `farmer_reports`, `report_reviews` | Farmer-submitted evidence and controlled officer review |
 | Spatial | `districts`, `localities`, `v_reports_by_locality` | Cited boundaries, precision and privacy-safe aggregation |
 | Ingestion | `stg_residue_samples`, `stg_residue_detections`, `stg_substance_status`, `ingest_batches`, `ingest_issues` | Validate and promote external records |

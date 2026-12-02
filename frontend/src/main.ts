@@ -72,7 +72,6 @@ const farmerFetch = createFarmerFetch();
 const reports = createReportsClient(farmerFetch);
 let reportsBadge = false;
 let crop: CropId | null = null;
-let pendingCropSelection: CropId | null = null;
 let lastOrigin: SuggestionOrigin = "typing";
 let activeRoute: TabRoute = "home";
 let currentRenderer: (() => HTMLElement) | null = null;
@@ -256,28 +255,16 @@ function showHelp(): void {
   show(() => renderHelpScreen(() => router?.navigate("report")));
 }
 
-function startReportForCrop(cropId: CropId): void {
-  pendingCropSelection = cropId;
-  router?.navigate("report");
-}
-
 function showCrop(): void {
   draftAwaitingProblemConfirmation = null;
   pendingScan = null;
   reportAiCandidate = null;
   reportAiConfidence = null;
   requests.invalidate();
-  const selectedCrop = pendingCropSelection;
   if (!canReachSameOriginApi(navigator.onLine, window.location.hostname)) {
     return showOffline(() => {
-      pendingCropSelection = selectedCrop;
       showCrop();
     });
-  }
-  pendingCropSelection = null;
-  if (selectedCrop) {
-    crop = selectedCrop;
-    return showProblemType();
   }
   crop = null;
   const install = isInstalled()
@@ -611,7 +598,6 @@ function onRouteChange(route: TabRoute): void {
   activeRoute = route;
   if (route !== "report") {
     draftAwaitingProblemConfirmation = null;
-    pendingCropSelection = null;
   }
   renderNavigation();
   if (route === "home") showHome();
