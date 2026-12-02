@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-44 and Q-22 (2 Dec 2026).
+- **Next free:** D-45 and Q-22 (2 Dec 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
