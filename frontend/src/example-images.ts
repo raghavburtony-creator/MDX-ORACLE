@@ -18,11 +18,15 @@ export const EXAMPLE_IMAGES: Readonly<Record<string, ExampleImage>> = {
     credit: "Dwight Sipler",
     license: "CC BY 2.0",
   },
+  // ASSUMPTION: the team chose this clearer late blight photo for the demo; its photographer and licence
+  // are not recorded. The credit line is hidden (showCredit: false). Replace it with a photo whose own
+  // licence is stated before any wider release, then remove the flag. Source note is in NOTICE.md.
   tomato_late_blight: {
-    url: commons("Late blight on tomato leaf (7871756748).jpg"),
+    url: "/examples/tomato_late_blight.jpg",
     page: "https://commons.wikimedia.org/wiki/File:Late_blight_on_tomato_leaf_(7871756748).jpg",
-    credit: "Dwight Sipler",
-    license: "CC BY 2.0",
+    credit: "Photographer unknown",
+    license: "Not recorded",
+    showCredit: false,
   },
   tomato_mosaic_virus: {
     url: commons("Leaf with ToMV.jpg"),
