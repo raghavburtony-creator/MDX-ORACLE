@@ -47,3 +47,18 @@ def test_database_failure_is_unavailable_not_stale():
     try: response=TestClient(app).get("/api/notices")
     finally: del app.state.pool
     assert response.status_code==503 and "private" not in response.text
+
+
+def test_current_notice_query_excludes_expired_and_superseded_rows():
+    pool = Pool([])
+    app.state.pool = pool
+    try:
+        response = TestClient(app).get("/api/notices")
+        sql = pool.connection.cursor_value.sql
+    finally:
+        del app.state.pool
+    assert response.status_code == 200
+    assert "n.expires_at >= TRUNC(SYSDATE)" in sql
+    assert "n.superseded_by IS NULL" in sql
+    assert "s.verification_status <> 'SUPERSEDED'" in sql
+    assert "JOIN sources s ON s.source_id = n.source_id" in sql
