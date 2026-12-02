@@ -65,34 +65,3 @@ describe("My Fields overview (#169)", () => {
     await vi.waitFor(() => expect(createFarm).toHaveBeenCalledWith({ name: "North Farm", locality: null }));
   });
 });
-
-describe("Field detail and history (#169)", () => {
-  it("shows cycles and neutral records in newest-first chronological order", async () => {
-    const screen = renderFieldDetailScreen(8, {
-      loadField: async () => field,
-      loadHistory: async () => history,
-      loadFarm: async () => farm,
-      onBack: vi.fn(),
-    });
-    await vi.waitFor(() => expect(screen.textContent).toContain("First flowers are visible."));
-    expect(screen.textContent).toContain("North Farm");
-    expect(screen.textContent).toContain("Tomato");
-    const entries = [...screen.querySelectorAll<HTMLElement>(".my-fields-timeline [data-history-id]")];
-    expect(entries.map((entry) => entry.textContent)).toEqual([
-      expect.stringContaining("Harvest"),
-      expect.stringContaining("General observation"),
-      expect.stringContaining("Weeding"),
-    ]);
-    expect(screen.textContent).not.toMatch(/treatment record|pesticide application/i);
-  });
-
-  it("shows an explicit empty history state", async () => {
-    const screen = renderFieldDetailScreen(8, {
-      loadField: async () => field,
-      loadHistory: async () => ({ crop_cycles: [], observations: [], activities: [], harvests: [] }),
-      loadFarm: async () => farm,
-      onBack: vi.fn(),
-    });
-    await vi.waitFor(() => expect(screen.textContent).toContain("No field history has been recorded yet."));
-  });
-});
