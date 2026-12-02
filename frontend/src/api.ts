@@ -46,6 +46,13 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** Public, read-only regional context; the client sends no farmer identifiers or coordinates. */
+export async function fetchRegionalEnvironmentContext(baseUrl = ""): Promise<RegionalEnvironmentContext> {
+  return parseResponse<RegionalEnvironmentContext>(
+    await fetch(`${baseUrl}/api/environment/context`, { cache: "no-store" }),
+  );
+}
+
 export function createHttpClient(baseUrl = ""): ApiClient {
   return {
     async diagnose(photo, crop) {
