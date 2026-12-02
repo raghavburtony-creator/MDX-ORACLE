@@ -15,6 +15,7 @@ export interface HomeOptions {
   onAllReports?: () => void;
   /** Opens the farmer's crop profiles as a child screen under Home. */
   onMyCrops?: () => void;
+  /** Opens farms and fields as a Home child screen, not a bottom-navigation tab. */
   onMyFields?: () => void;
   loadDrafts?: () => Promise<ReportDraft[]>;
   onResumeDraft?: (draft: ReportDraft) => void;
