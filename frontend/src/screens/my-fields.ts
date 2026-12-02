@@ -74,10 +74,17 @@ function farmCard(farm: FarmRecord, fields: FieldRecord[], options: MyFieldsOpti
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.hidden = true;
+    const fieldName = name.input.value.trim();
+    if (!fieldName) {
+      error.textContent = t("myFields.nameRequired");
+      error.hidden = false;
+      name.input.focus();
+      return;
+    }
     submit.disabled = true;
     try {
       await options.createField(farm.farm_id, {
-        name: name.input.value.trim(),
+        name: fieldName,
         locality: locality.input.value.trim() || null,
         location_precision: locality.input.value.trim() ? "LOCALITY" : "UNKNOWN",
       });
@@ -160,10 +167,17 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.hidden = true;
+    const farmName = name.input.value.trim();
+    if (!farmName) {
+      error.textContent = t("myFields.nameRequired");
+      error.hidden = false;
+      name.input.focus();
+      return;
+    }
     submit.disabled = true;
     try {
       await options.createFarm({
-        name: name.input.value.trim(),
+        name: farmName,
         locality: locality.input.value.trim() || null,
       });
       name.input.value = "";
