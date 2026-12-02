@@ -315,3 +315,55 @@ export interface ApiClient {
   checkProduct(query: string): Promise<CheckProductReply>;
   saveScan(request: SaveScanRequest): Promise<SaveScanReply>;
 }
+
+
+// Regional satellite context (#171). These are regional estimates, never field readings.
+export interface RegionalRainfallDay {
+  date: string;
+  value: number | null;
+  status: "ESTIMATED" | "MISSING";
+}
+export interface RegionalRainfallMonth {
+  month: number;
+  label: string;
+  q1_mm: number | null;
+  median_mm: number | null;
+  q3_mm: number | null;
+  current_total_mm: number | null;
+  anomaly_mm: number | null;
+  anomaly_pct: number | null;
+  baseline_years: number;
+  baseline_start_year: number;
+  baseline_end_year: number;
+  baseline_method: string;
+}
+export interface RegionalEnvironmentContext {
+  status: "AVAILABLE" | "DELAYED" | "UNAVAILABLE";
+  location_label?: string;
+  context_label: string;
+  period?: { start: string; end: string };
+  latest_observation_at?: string;
+  retrieved_at?: string;
+  quality: "ESTIMATED";
+  source: {
+    id: string;
+    name: string;
+    product: string;
+    version: string;
+    url: string;
+    unit: string;
+    spatial_resolution: string;
+    latency_target: string;
+  };
+  metric?: string;
+  unit?: string;
+  coverage: {
+    expected_days: number;
+    available_days: number;
+    completeness_pct: number;
+    missing_days: number;
+  };
+  calendar: RegionalRainfallDay[];
+  monthly_comparison: RegionalRainfallMonth[];
+  baseline_note?: string;
+}
