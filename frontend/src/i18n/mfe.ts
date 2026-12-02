@@ -413,6 +413,7 @@ export const mfe: Record<MessageKey, string | null> = {
   "myFields.dateUnavailable": "Dat pa disponib",
   "myFields.history": "Listwar karo",
   "myFields.cropCycles": "Sik kiltivasion",
+  "myFields.cropCycle": "Sik kiltivasion",
   "myFields.ongoing": "Ankour",
   "myFields.endDateUnknown": "Dat fin pa finn anrezistre",
   "myFields.endDateUnknown": "Dat fin pa finn anrezistre",
