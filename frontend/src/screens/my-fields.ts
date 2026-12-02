@@ -38,7 +38,7 @@ function labelledInput(id: string, labelText: string, required = false): { label
   return { label, input };
 }
 
-function farmCard(farm: FarmRecord, fields: FieldRecord[], options: MyFieldsOptions): HTMLElement {
+function farmCard(farm: FarmRecord, fields: FieldRecord[], options: MyFieldsOptions, refresh: () => void): HTMLElement {
   const card = el("article", "home-context-card my-fields-farm");
   card.setAttribute("aria-labelledby", `my-fields-farm-${farm.farm_id}`);
   const heading = el("h3", "section-title home-section__title", farm.name);
@@ -82,7 +82,7 @@ function farmCard(farm: FarmRecord, fields: FieldRecord[], options: MyFieldsOpti
         location_precision: locality.input.value.trim() ? "LOCALITY" : "UNKNOWN",
       });
       // Refresh through the authenticated list endpoint after the server confirms the write.
-      window.dispatchEvent(new CustomEvent("my-fields-refresh"));
+      refresh();
     } catch (cause) {
       error.textContent = cause instanceof Error ? cause.message : t("myFields.saveError");
       error.hidden = false;
@@ -142,7 +142,7 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
           t("myFields.empty")));
         return;
       }
-      for (const group of groups) list.append(farmCard(group.farm, group.fields, options));
+      for (const group of groups) list.append(farmCard(group.farm, group.fields, options, () => void refresh()));
     } catch (cause) {
       if (current !== generation) return;
       list.replaceChildren();
@@ -177,16 +177,6 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
     }
   });
 
-  const refreshListener = () => void refresh();
-  window.addEventListener("my-fields-refresh", refreshListener);
-  // The event listener is scoped to this rendered screen and removed when the screen is detached.
-  const observer = new MutationObserver(() => {
-    if (!section.isConnected) {
-      window.removeEventListener("my-fields-refresh", refreshListener);
-      observer.disconnect();
-    }
-  });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
   void refresh();
   return section;
 }
