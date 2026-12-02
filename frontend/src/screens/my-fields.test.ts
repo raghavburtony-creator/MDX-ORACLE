@@ -47,4 +47,37 @@ describe("My Fields overview (#169)", () => {
     );
     await vi.waitFor(() => expect(createFarm).toHaveBeenCalledWith({ name: "North Farm", locality: null }));
   });
+
+  it("adds a field under its selected farmer-owned farm", async () => {
+    const createField = vi.fn(async () => field);
+    const screen = renderMyFieldsScreen({
+      loadFarms: async () => [farm],
+      loadFields: async () => [],
+      createFarm: vi.fn(), createField, onOpenField: vi.fn(), onBack: vi.fn(),
+    });
+    await vi.waitFor(() => expect(screen.querySelector(".my-fields-add-field")).not.toBeNull());
+    const name = screen.querySelector<HTMLInputElement>("#field-name-4");
+    const locality = screen.querySelector<HTMLInputElement>("#field-locality-4");
+    if (name) name.value = "Upper field";
+    if (locality) locality.value = "Moka";
+    screen.querySelector<HTMLFormElement>(".my-fields-add-field form")?.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    );
+    await vi.waitFor(() => expect(createField).toHaveBeenCalledWith(4, {
+      name: "Upper field", locality: "Moka", location_precision: "LOCALITY",
+    }));
+  });
+
+  it("opens a selected field detail route", async () => {
+    const onOpenField = vi.fn();
+    const screen = renderMyFieldsScreen({
+      loadFarms: async () => [farm],
+      loadFields: async () => [field],
+      createFarm: vi.fn(), createField: vi.fn(), onOpenField, onBack: vi.fn(),
+    });
+    await vi.waitFor(() => expect(screen.querySelector(".my-fields-field button")).not.toBeNull());
+    screen.querySelector<HTMLButtonElement>(".my-fields-field button")?.click();
+    expect(onOpenField).toHaveBeenCalledWith(8);
+  });
+
 });
