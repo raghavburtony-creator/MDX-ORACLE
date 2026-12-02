@@ -192,6 +192,7 @@ export interface FieldHistory {
 }
 export interface MyFieldsClient {
   farms(): Promise<FarmRecord[]>;
+  farm(farmId: number): Promise<FarmRecord>;
   fields(farmId: number): Promise<FieldRecord[]>;
   createFarm(request: { name: string; locality?: string | null; notes?: string | null }): Promise<FarmRecord>;
   createField(farmId: number, request: { name: string; locality?: string | null; location_precision?: "LOCALITY" | "UNKNOWN"; notes?: string | null }): Promise<FieldRecord>;
