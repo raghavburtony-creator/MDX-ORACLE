@@ -26,7 +26,6 @@ In the Oracle website, open `cropdb` → **Database actions** → **SQL**. Paste
 | 3d | `08_reports.sql` | `CROPAPP` | After the core tables and #58 provenance upgrade: creates farmer reports, review history and `review_pkg` (#65). Safe to run again. Then run `check_reports.sql` |
 | 3e | `09_my_reports.sql` | `CROPAPP` | After step 3d: adds `farmer_reports.client_submission_id` (safe retry) and `report_replies` (#78). Safe to run again. Then run `check_my_reports.sql`: expect 5 PASS lines. [Run on `cropdb` on 1 December 2026](#farmer-reports-65) |
 | 3f | `15_env.sql` | `CROPAPP` | Additive environmental observation cache (#70); safe to run again. Then run `check_env.sql`: expect 5 PASS lines |
-| 3g | `16_farmer_notices.sql` | `CROPAPP` | Additive source-backed notices (#168); safe to run again after `07_provenance.sql`. No records are seeded. |
 | 3g | `16_farmer_notices.sql` | `CROPAPP` | Additive source-backed notices (#168); safe to rerun after `07_provenance.sql`. No records are seeded. |
 | 4 | `03_seed_tomato.sql` | `CROPAPP` | Loads the sources, tomato data and legal lists. Safe to run again. All or nothing |
 | 4a | `10_scans_fk.sql` | `CROPAPP` | Existing databases only: after step 4, prints any scan rows that would violate the new rules, then adds the two problem foreign keys and water check. Safe to run again. Skip on a new database built from the updated `01_tables.sql` |
