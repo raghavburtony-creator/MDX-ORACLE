@@ -48,4 +48,11 @@ describe("My Fields API client (#169)", () => {
     ));
     await expect(client.field(88)).rejects.toMatchObject({ status: 404 });
   });
+  it("keeps database-unavailable responses as errors", async () => {
+    const client = createMyFieldsClient(async () => new Response(
+      JSON.stringify({ detail: "Farm records are unavailable until the database is connected." }),
+      { status: 503, headers: { "Content-Type": "application/json" } },
+    ));
+    await expect(client.farms()).rejects.toMatchObject({ status: 503 });
+  });
 });
