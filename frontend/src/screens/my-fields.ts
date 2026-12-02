@@ -135,7 +135,9 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
   let generation = 0;
   const refresh = async () => {
     const current = ++generation;
-    list.replaceChildren(el("p", "supporting-text", t("myFields.loading")));
+    const loading = el("p", "supporting-text", t("myFields.loading"));
+    loading.setAttribute("role", "status");
+    list.replaceChildren(loading);
     try {
       const farms = await options.loadFarms();
       const groups = await Promise.all(farms.map(async (farm) => ({
@@ -145,8 +147,9 @@ export function renderMyFieldsScreen(options: MyFieldsOptions): HTMLElement {
       if (current !== generation) return;
       list.replaceChildren();
       if (!farms.length) {
-        list.append(el("div", "state-card my-fields-empty",
-          t("myFields.empty")));
+        const empty = el("div", "state-card my-fields-empty", t("myFields.empty"));
+        empty.setAttribute("role", "status");
+        list.append(empty);
         return;
       }
       for (const group of groups) list.append(farmCard(group.farm, group.fields, options, () => void refresh()));
