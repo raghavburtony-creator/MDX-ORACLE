@@ -136,6 +136,8 @@ describe("reports client (#80)", () => {
   });
 
 
+});
+
 describe("My Crops client (#167)", () => {
   it("uses the signed-in sender for listing, farm choices, profile creation and dated notes", async () => {
     const { createMyCropsClient } = await import("./api");
@@ -181,5 +183,4 @@ describe("My Crops client (#167)", () => {
     const send = vi.fn(async () => new Response(JSON.stringify({ detail: "Crop not found." }), { status: 404 }));
     await expect(createMyCropsClient(send).addNote(99, "Private")).rejects.toBeInstanceOf(ApiError);
   });
-});
 });

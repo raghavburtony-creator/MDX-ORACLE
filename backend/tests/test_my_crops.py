@@ -1,7 +1,6 @@
 """Ownership and persistence tests for the My Crops API (Issue #167)."""
 
 from datetime import datetime, timezone
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
