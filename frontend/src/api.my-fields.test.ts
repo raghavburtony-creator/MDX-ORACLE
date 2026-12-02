@@ -20,6 +20,7 @@ describe("My Fields API client (#169)", () => {
     ));
     const client = createMyFieldsClient(send);
     await client.farms();
+    await client.farm(4);
     await client.fields(4);
     await client.createFarm({ name: "Home farm", locality: "Moka" });
     await client.createField(4, { name: "North", location_precision: "UNKNOWN" });
@@ -27,14 +28,14 @@ describe("My Fields API client (#169)", () => {
     const result = await client.history(8);
 
     expect(send.mock.calls.map(([path]) => path)).toEqual([
-      "/api/farms", "/api/farms/4/fields", "/api/farms", "/api/farms/4/fields",
+      "/api/farms", "/api/farms/4", "/api/farms/4/fields", "/api/farms", "/api/farms/4/fields",
       "/api/fields/8", "/api/fields/8/history",
     ]);
-    expect(send.mock.calls[2]?.[1]).toMatchObject({
+    expect(send.mock.calls[3]?.[1]).toMatchObject({
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Home farm", locality: "Moka" }),
     });
-    expect(send.mock.calls[3]?.[1]?.body).toBe(JSON.stringify({
+    expect(send.mock.calls[4]?.[1]?.body).toBe(JSON.stringify({
       name: "North", location_precision: "UNKNOWN",
     }));
     expect(result).not.toHaveProperty("treatment_records");
