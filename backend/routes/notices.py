@@ -18,6 +18,11 @@ SELECT n.notice_id, n.title, n.body, n.crop_target, n.locality_target, n.expires
 def _iso(value):
     return value.isoformat() if isinstance(value, (date, datetime)) else value
 
+def _text(value):
+    """Read Oracle CLOB locators while leaving ordinary strings untouched."""
+    reader = getattr(value, "read", None)
+    return reader() if callable(reader) else value
+
 def _verification(status):
     labels = {"VERIFIED": "Checked", "UNDER_REVIEW": "Under review — not confirmed",
               "UNVERIFIED": "Not yet checked", "UNKNOWN": "Status not confirmed",
@@ -42,7 +47,7 @@ def get_notices(request: Request):
     notices = []
     for row in rows:
         status, label = _verification(row[10])
-        notices.append({"notice_id": int(row[0]), "title": row[1], "body": row[2],
+        notices.append({"notice_id": int(row[0]), "title": row[1], "body": _text(row[2]),
             "crop": row[3], "locality": row[4], "expires_at": _iso(row[5]),
             "source": {"title": row[6], "publisher": row[7],
                 "publication_date": _iso(row[8]), "url": row[9],
