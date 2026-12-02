@@ -5,6 +5,7 @@ import {
   createMyCropsClient,
   createMyFieldsClient,
   createReportsClient,
+  fetchRegionalEnvironmentContext,
 } from "./api";
 import { createFarmerFetch } from "./farmer-session";
 import { shrinkPhoto } from "./photo";
@@ -294,6 +295,7 @@ function showMyFields(): void {
   }
   show(() => renderMyFieldsScreen({
     loadFarms: () => myFields.farms(),
+    loadRegionalContext: () => fetchRegionalEnvironmentContext(),
     loadFields: (farmId) => myFields.fields(farmId),
     createFarm: (request) => myFields.createFarm(request),
     createField: (farmId, request) => myFields.createField(farmId, request),
