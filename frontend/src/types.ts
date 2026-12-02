@@ -216,5 +216,3 @@ export interface ApiClient {
   saveScan(request: SaveScanRequest): Promise<SaveScanReply>;
 }
 
-
-// Regional satellite context (#171). These are regional estimates, never field readings.
