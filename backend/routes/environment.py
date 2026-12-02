@@ -195,7 +195,10 @@ def _monthly_comparison(values: dict[date, float | None], through: date) -> list
 
 def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
     by_day = {item.observed_at.date(): item.value for item in dataset.observations}
-    through = max(by_day)
+    # The display window follows the expected data period, not the last valid
+    # reading. This keeps trailing gaps visible instead of silently hiding delays.
+    through = now.astimezone(timezone.utc).date() - timedelta(days=1)
+    latest_observation = max((day for day, value in by_day.items() if value is not None), default=None)
     start = through - timedelta(days=DISPLAY_DAYS - 1)
     expected = DISPLAY_DAYS
     calendar = []
@@ -211,7 +214,7 @@ def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
             "status": "ESTIMATED" if value is not None else "MISSING",
         })
     coverage = round(available / expected * 100, 1)
-    age_days = (now.date() - through).days
+    age_days = (now.astimezone(timezone.utc).date() - latest_observation).days if latest_observation else DISPLAY_DAYS
     retrieval_age = now - dataset.retrieved_at
     state = "AVAILABLE" if 0 <= age_days <= 2 and timedelta(0) <= retrieval_age <= timedelta(hours=24) else "DELAYED"
     return {
@@ -219,7 +222,7 @@ def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
         "location_label": dataset.locality,
         "context_label": "Regional context — not a field measurement",
         "period": {"start": start.isoformat(), "end": through.isoformat()},
-        "latest_observation_at": through.isoformat(),
+        "latest_observation_at": latest_observation.isoformat() if latest_observation else None,
         "retrieved_at": dataset.retrieved_at.isoformat(),
         "quality": "ESTIMATED",
         "source": dataset.source,
@@ -232,7 +235,7 @@ def _available(dataset: NasaGpmDataset, now: datetime) -> dict:
             "missing_days": expected - available,
         },
         "calendar": calendar,
-        "monthly_comparison": _monthly_comparison(by_day, through),
+        "monthly_comparison": _monthly_comparison({day: value for day, value in by_day.items() if day <= through}, through),
         "baseline_note": "Seasonal comparisons are hidden until at least three prior years have adequate daily coverage.",
     }
 
