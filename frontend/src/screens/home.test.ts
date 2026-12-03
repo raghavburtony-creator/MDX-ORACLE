@@ -3,13 +3,22 @@ import { renderHomeScreen } from "./home";
 import type { ReportDraft } from "../storage/drafts";
 
 describe("Home screen", () => {
+  it("orders the home sections: dashboard, weather, notices, latest report", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const text = renderHomeScreen(vi.fn()).textContent ?? "";
+    vi.unstubAllGlobals();
+    const at = ["Pesticide residue results", "Weather", "Notices", "Latest report"].map((h) => text.indexOf(h));
+    expect(at.every((n) => n >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
   it("shows the report action, honest empty state and the fixed demo weather", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
     const screen = renderHomeScreen(vi.fn());
     vi.unstubAllGlobals();
     const weatherText = screen.querySelector(".home-weather-card")?.textContent ?? "";
-    for (const s of ["Friday 4 December", "26 °C", "Showers", "SE, 15–30 km/h", "50 %", "82 %", "9 (very high)", "05:20", "18:38", "Demo forecast, not live data"]) {
+    for (const s of ["Friday 4 December", "26 °C", "Showers", "SE, 15–30 km/h", "50 %", "82 %", "9 (very high)", "05:20", "18:38"]) {
       expect(weatherText).toContain(s);
     }
     expect(weatherText).not.toContain("Weather unavailable");

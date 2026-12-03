@@ -24,8 +24,8 @@ describe("Home weather card (fixed demo forecast, #189)", () => {
       ["Sunrise", "05:20"],
       ["Sunset", "18:38"],
     ]);
-    expect(card.textContent).toContain("Demo forecast, not live data");
-    expect(card.textContent).toContain("Weather is background information");
+    expect(card.textContent).not.toContain("Demo forecast");
+    expect(card.textContent).not.toContain("Weather is background information");
     expect(card.textContent).not.toContain("Weather unavailable");
     expect(fetcher).not.toHaveBeenCalled();
   });

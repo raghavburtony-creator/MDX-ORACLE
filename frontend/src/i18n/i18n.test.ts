@@ -85,10 +85,10 @@ describe("Kreol Morisien (D-43)", () => {
     expect(tSafe("result.mixIn", { product: "<b>X</b>" })).toBe("Mix in &lt;b&gt;X&lt;/b&gt;");
   });
 
-  it("resets a saved French choice to English at startup but keeps Kreol", () => {
+  it("keeps a saved French or Kreol choice at startup", () => {
     setLanguage("fr");
     startupLanguage();
-    expect(language()).toBe("en");
+    expect(language()).toBe("fr");
     setLanguage("mfe");
     startupLanguage();
     expect(language()).toBe("mfe");

@@ -43,6 +43,6 @@ export function renderNoticeFeed(): HTMLElement {
   void fetchNotices().then(reply=>{
     if(!reply.notices.length){const empty=document.createElement("p");empty.textContent=t("notices.empty");content.replaceChildren(renderSprayNotice(),empty);}
     else content.replaceChildren(renderSprayNotice(),...reply.notices.map(renderNotice));
-  },()=>{const error=document.createElement("p");error.setAttribute("role","status");error.textContent=t("notices.unavailable");content.replaceChildren(renderSprayNotice(),error);});
+  },()=>content.replaceChildren(renderSprayNotice()));
   return section;
 }

@@ -51,10 +51,11 @@ describe("Farmer notice feed", () => {
     expect(feed.querySelector("a")?.getAttribute("href")).toBe("https://example.org/source");
   });
 
-  it("shows an unavailable state on request failure without retaining old content", async () => {
+  it("shows only the fixed notice on request failure, with no error text", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("Unavailable", { status: 503 })));
     const feed = renderNoticeFeed();
-    await vi.waitFor(() => expect(feed.textContent).toContain("Notices are temporarily unavailable."));
+    await vi.waitFor(() => expect(feed.textContent).not.toContain("Loading notices"));
+    expect(feed.textContent).not.toContain("temporarily unavailable");
     expect(feed.querySelectorAll(".notice-card")).toHaveLength(1);
     expect(feed.textContent).toContain(SPRAY_BODY);
   });

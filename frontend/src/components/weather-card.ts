@@ -62,12 +62,7 @@ export function renderWeatherCard(): HTMLElement {
     metrics.append(wrapper);
   }
 
-  content.append(
-    current,
-    metrics,
-    el("p", "weather-card__updated", t("weather.demoLabel")),
-    el("p", "weather-card__disclaimer", t("weather.disclaimer")),
-  );
+  content.append(current, metrics);
   card.append(header, content);
   return card;
 }
