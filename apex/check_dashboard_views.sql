@@ -116,3 +116,79 @@ SELECT 'UNEXPECTED_VIEW_ROW' AS issue, v.crop, v.problem_id
   FROM v_apex_demo_reports v
   LEFT JOIN expected e ON e.crop = v.crop AND e.problem_id = v.problem_id
  WHERE e.problem_id IS NULL;
+
+-- KPI row for all periods (mirrors 05_kpi_summary.sql with the period filter off) must equal the source tables.
+-- detection_records counts detections on stored samples, the same rows the pesticide view counts.
+WITH flags_per_sample AS (
+  SELECT sample_id,
+         MAX(CASE WHEN above_limit = 'Y' THEN 1 ELSE 0 END) AS above_limit_flag,
+         MAX(CASE WHEN not_recommended = 'Y' THEN 1 ELSE 0 END) AS not_recommended_flag
+    FROM residue_detections
+   GROUP BY sample_id
+),
+expected AS (
+  SELECT COUNT(*) AS samples_analysed,
+         SUM(NVL(f.above_limit_flag, 0)) AS above_limit_samples,
+         SUM(NVL(f.not_recommended_flag, 0)) AS not_recommended_samples,
+         (SELECT COUNT(*) FROM (SELECT TRUNC(report_month, 'MM') FROM residue_samples GROUP BY TRUNC(report_month, 'MM'))) AS reporting_periods,
+         (SELECT COUNT(*) FROM residue_samples s2 JOIN residue_detections d2 ON d2.sample_id = s2.sample_id) AS detection_records
+    FROM residue_samples s
+    LEFT JOIN flags_per_sample f ON f.sample_id = s.sample_id
+),
+actual AS (
+  SELECT NVL(SUM(m.sample_count), 0) AS samples_analysed,
+         NVL(SUM(m.above_limit_samples), 0) AS above_limit_samples,
+         NVL(SUM(m.not_recommended_samples), 0) AS not_recommended_samples,
+         COUNT(*) AS reporting_periods,
+         (SELECT NVL(SUM(p.detection_count), 0) FROM v_apex_pesticides_by_crop p) AS detection_records
+    FROM v_apex_residue_monthly m
+)
+SELECT 'KPI_MISMATCH' AS issue
+  FROM expected e
+  CROSS JOIN actual a
+ WHERE a.samples_analysed <> e.samples_analysed
+    OR a.above_limit_samples <> e.above_limit_samples
+    OR a.not_recommended_samples <> e.not_recommended_samples
+    OR a.reporting_periods <> e.reporting_periods
+    OR a.detection_records <> e.detection_records;
+
+-- Monthly detail for all periods (mirrors 06_monthly_detail.sql with the period filter off) must match the source
+-- tables, one row per month with the same label the chart uses. Missing or extra months are both reported.
+WITH flags_per_sample AS (
+  SELECT sample_id,
+         MAX(CASE WHEN above_limit = 'Y' THEN 1 ELSE 0 END) AS above_limit_flag,
+         MAX(CASE WHEN not_recommended = 'Y' THEN 1 ELSE 0 END) AS not_recommended_flag
+    FROM residue_detections
+   GROUP BY sample_id
+),
+expected AS (
+  SELECT TO_CHAR(TRUNC(s.report_month, 'MM'), 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH') AS month_label,
+         COUNT(*) AS sample_count,
+         SUM(CASE WHEN f.sample_id IS NULL THEN 1 ELSE 0 END) AS no_detection_samples,
+         SUM(NVL(f.above_limit_flag, 0)) AS above_limit_samples,
+         SUM(NVL(f.not_recommended_flag, 0)) AS not_recommended_samples
+    FROM residue_samples s
+    LEFT JOIN flags_per_sample f ON f.sample_id = s.sample_id
+   GROUP BY TO_CHAR(TRUNC(s.report_month, 'MM'), 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH')
+),
+detail AS (
+  SELECT TO_CHAR(report_month, 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH') AS month_label,
+         sample_count,
+         no_detection_samples,
+         above_limit_samples,
+         not_recommended_samples
+    FROM v_apex_residue_monthly
+)
+SELECT 'MISSING_OR_DIFFERENT' AS issue, e.month_label
+  FROM expected e
+  LEFT JOIN detail d ON d.month_label = e.month_label
+ WHERE d.month_label IS NULL
+    OR d.sample_count <> e.sample_count
+    OR d.no_detection_samples <> e.no_detection_samples
+    OR d.above_limit_samples <> e.above_limit_samples
+    OR d.not_recommended_samples <> e.not_recommended_samples
+UNION ALL
+SELECT 'UNEXPECTED_VIEW_ROW' AS issue, d.month_label
+  FROM detail d
+  LEFT JOIN expected e ON e.month_label = d.month_label
+ WHERE e.month_label IS NULL;
