@@ -1039,280 +1039,10 @@ wwv_flow_imp_page.create_page(
 ,p_last_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(10114672677346115)
-,p_plug_name=>'Footer note'
-,p_static_id=>'footer-note'
-,p_title=>'Footer note'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>4502917002193490937
-,p_plug_display_sequence=>60
-,p_plug_item_display_point=>'ABOVE'
-,p_location=>null
-,p_plug_source=>'<p>The months are not consecutive. A person has checked only the 8 results above the limit.</p>'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
-,p_created_on=>wwv_flow_imp.dz('20261202022831Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022831Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(10113311578346102)
-,p_plug_name=>'Intro text'
-,p_static_id=>'intro-text'
-,p_title=>'Pesticide residue test results'
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_plug_template=>4073835273271169698
-,p_plug_display_sequence=>10
-,p_plug_item_display_point=>'ABOVE'
-,p_location=>null
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'<p>Reports for October 2025, May 2026 and June 2026.</p>',
-'<p>Results are for the samples tested only.</p>',
-'<p>Built by a student team from Pesticides Regulatory Office reports. Not an official Ministry page.</p>'))
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
-,p_created_on=>wwv_flow_imp.dz('20261202021620Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202021620Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_region(
- p_id=>wwv_flow_imp.id(10114012850346109)
-,p_name=>'Locality table'
-,p_static_id=>'locality-table'
-,p_title=>'Locality (as written in the reports)'
-,p_template=>4073835273271169698
-,p_display_sequence=>50
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
-,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'SQL'
-,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT locality_label AS locality,',
-'       sample_count,',
-'       no_detection_samples,',
-'       above_limit_samples,',
-'       not_recommended_samples',
-'  FROM v_apex_locality_summary',
-' ORDER BY locality_label'))
-,p_header=>'<p>Listed A to Z. Do not compare localities.</p>'
-,p_ajax_enabled=>'Y'
-,p_lazy_loading=>false
-,p_query_row_template=>2540130677583398057
-,p_query_num_rows=>100
-,p_query_options=>'DERIVED_REPORT_COLUMNS'
-,p_csv_output=>'N'
-,p_prn_output=>'N'
-,p_sort_null=>'L'
-,p_plug_query_strip_html=>'N'
-,p_created_on=>wwv_flow_imp.dz('20261202022724Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(10114429028346113)
-,p_query_column_id=>4
-,p_column_alias=>'ABOVE_LIMIT_SAMPLES'
-,p_column_display_sequence=>40
-,p_column_heading=>'Above Limit Samples'
-,p_column_alignment=>'RIGHT'
-,p_heading_alignment=>'RIGHT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(10114113732346110)
-,p_query_column_id=>1
-,p_column_alias=>'LOCALITY'
-,p_column_display_sequence=>10
-,p_column_heading=>'Locality'
-,p_heading_alignment=>'LEFT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261202022724Z')
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(10114528545346114)
-,p_query_column_id=>5
-,p_column_alias=>'NOT_RECOMMENDED_SAMPLES'
-,p_column_display_sequence=>50
-,p_column_heading=>'Not Recommended Samples'
-,p_column_alignment=>'RIGHT'
-,p_heading_alignment=>'RIGHT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(10114372249346112)
-,p_query_column_id=>3
-,p_column_alias=>'NO_DETECTION_SAMPLES'
-,p_column_display_sequence=>30
-,p_column_heading=>'No Detection Samples'
-,p_column_alignment=>'RIGHT'
-,p_heading_alignment=>'RIGHT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(10114275952346111)
-,p_query_column_id=>2
-,p_column_alias=>'SAMPLE_COUNT'
-,p_column_display_sequence=>20
-,p_column_heading=>'Sample Count'
-,p_column_alignment=>'RIGHT'
-,p_heading_alignment=>'RIGHT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261202022724Z')
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(10113469689346103)
-,p_plug_name=>'Monthly chart note'
-,p_static_id=>'monthly-chart-note'
-,p_title=>'Monthly chart note'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>4502917002193490937
-,p_plug_display_sequence=>20
-,p_plug_item_display_point=>'ABOVE'
-,p_location=>null
-,p_plug_source=>'<p>One sample can count in both. The number of samples differs each month.</p>'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
-,p_created_on=>wwv_flow_imp.dz('20261202021733Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202021733Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(10113517534346104)
-,p_plug_name=>'Pesticide and crop chart'
-,p_static_id=>'pesticide-and-crop-chart'
-,p_title=>'Pesticide and crop pairs'
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>4073835273271169698
-,p_plug_display_sequence=>40
-,p_plug_item_display_point=>'ABOVE'
-,p_location=>null
-,p_plug_source_type=>'NATIVE_JET_CHART'
-,p_plug_header=>'<p>Found more than once. This does not show which pesticide is more dangerous.</p>'
-,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_jet_chart(
- p_id=>wwv_flow_imp.id(10113660268346105)
-,p_region_id=>wwv_flow_imp.id(10113517534346104)
-,p_chart_type=>'bar'
-,p_height=>'400'
-,p_animation_on_display=>'auto'
-,p_animation_on_data_change=>'auto'
-,p_orientation=>'horizontal'
-,p_data_cursor=>'auto'
-,p_data_cursor_behavior=>'auto'
-,p_hide_and_show_behavior=>'withRescale'
-,p_hover_behavior=>'dim'
-,p_stack=>'off'
-,p_connect_nulls=>'Y'
-,p_sorting=>'label-asc'
-,p_fill_multi_series_gaps=>true
-,p_zoom_and_scroll=>'off'
-,p_tooltip_rendered=>'Y'
-,p_show_series_name=>true
-,p_show_group_name=>true
-,p_show_value=>true
-,p_legend_rendered=>'on'
-,p_legend_position=>'auto'
-,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_jet_chart_series(
- p_id=>wwv_flow_imp.id(10113704712346106)
-,p_chart_id=>wwv_flow_imp.id(10113660268346105)
-,p_static_id=>'detections'
-,p_seq=>10
-,p_name=>'Detections'
-,p_data_source_type=>'SQL'
-,p_data_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT crop || '', '' || pesticide AS crop_pesticide,',
-'       crop,',
-'       pesticide,',
-'       detection_count,',
-'       sample_count,',
-'       above_limit_detections,',
-'       not_recommended_detections',
-'  FROM v_apex_pesticides_by_crop',
-' WHERE detection_count > 1',
-' ORDER BY detection_count DESC, crop, pesticide'))
-,p_items_value_column_name=>'DETECTION_COUNT'
-,p_items_label_column_name=>'CROP_PESTICIDE'
-,p_assigned_to_y2=>'off'
-,p_items_label_rendered=>true
-,p_items_label_position=>'auto'
-,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022039Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_jet_chart_axis(
- p_id=>wwv_flow_imp.id(10113866195346107)
-,p_chart_id=>wwv_flow_imp.id(10113660268346105)
-,p_static_id=>'x'
-,p_axis=>'x'
-,p_is_rendered=>'on'
-,p_format_scaling=>'auto'
-,p_scaling=>'linear'
-,p_baseline_scaling=>'zero'
-,p_major_tick_rendered=>'on'
-,p_minor_tick_rendered=>'auto'
-,p_tick_label_rendered=>'on'
-,p_tick_label_rotation=>'auto'
-,p_tick_label_position=>'outside'
-,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_jet_chart_axis(
- p_id=>wwv_flow_imp.id(10113990898346108)
-,p_chart_id=>wwv_flow_imp.id(10113660268346105)
-,p_static_id=>'y'
-,p_axis=>'y'
-,p_is_rendered=>'on'
-,p_format_type=>'decimal'
-,p_decimal_places=>0
-,p_format_scaling=>'none'
-,p_scaling=>'linear'
-,p_baseline_scaling=>'zero'
-,p_position=>'auto'
-,p_major_tick_rendered=>'on'
-,p_minor_tick_rendered=>'auto'
-,p_tick_label_rendered=>'on'
-,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'ANALYTICS_RO'
-);
-wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(9931563158663714)
 ,p_plug_name=>'Pesticide residue results'
 ,p_static_id=>'pesticide-residue-results'
+,p_title=>'Pesticide residue test results'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>2675494171183407654
@@ -1321,11 +1051,131 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_item_display_point=>'ABOVE'
 ,p_plug_query_num_rows=>15
 ,p_region_image=>'#APP_FILES#icons/app-icon-512.png'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<p>Results from the Pesticides Regulatory Office residue reports, for the samples tested only.</p>',
+'<p>Built by a student team. Not an official Ministry page.</p>'))
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
 ,p_created_on=>wwv_flow_imp.dz('20261201045226Z')
-,p_updated_on=>wwv_flow_imp.dz('20261201045226Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(10114700000000002)
+,p_name=>'Key figures'
+,p_static_id=>'key-figures'
+,p_title=>'Key figures'
+,p_template=>4073835273271169698
+,p_display_sequence=>20
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT m.samples_analysed,',
+'       d.detection_records,',
+'       m.samples_above_limit,',
+'       m.reporting_periods',
+'  FROM (SELECT NVL(SUM(sample_count), 0) AS samples_analysed,',
+'               NVL(SUM(above_limit_samples), 0) AS samples_above_limit,',
+'               COUNT(*) AS reporting_periods',
+'          FROM v_apex_residue_monthly',
+'         WHERE (NVL(:P1_PERIOD, ''ALL'') = ''ALL''',
+'                OR TO_CHAR(report_month, ''YYYY-MM'') = :P1_PERIOD)) m',
+' CROSS JOIN (SELECT NVL(SUM(detection_count), 0) AS detection_records',
+'               FROM v_apex_pesticides_by_crop) d'))
+,p_header=>'<p>Samples and detection records are different counts. Detection records always cover all reporting periods.</p>'
+,p_ajax_enabled=>'Y'
+,p_ajax_items_to_submit=>'P1_PERIOD'
+,p_lazy_loading=>false
+,p_query_row_template=>2540130677583398057
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+,p_created_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000003)
+,p_query_column_id=>1
+,p_column_alias=>'SAMPLES_ANALYSED'
+,p_column_display_sequence=>10
+,p_column_heading=>'Samples analysed'
+,p_column_html_expression=>'<strong>#SAMPLES_ANALYSED#</strong><br>Crop samples tested in the selected period.'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000004)
+,p_query_column_id=>2
+,p_column_alias=>'DETECTION_RECORDS'
+,p_column_display_sequence=>20
+,p_column_heading=>'Detection records'
+,p_column_html_expression=>'<strong>#DETECTION_RECORDS#</strong><br>Pesticides found, all periods. One sample can have several.'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000005)
+,p_query_column_id=>3
+,p_column_alias=>'SAMPLES_ABOVE_LIMIT'
+,p_column_display_sequence=>30
+,p_column_heading=>'Samples above the legal limit'
+,p_column_html_expression=>'<strong>#SAMPLES_ABOVE_LIMIT#</strong><br>Samples with at least one result above the legal limit.'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000006)
+,p_query_column_id=>4
+,p_column_alias=>'REPORTING_PERIODS'
+,p_column_display_sequence=>40
+,p_column_heading=>'Reporting periods'
+,p_column_html_expression=>'<strong>#REPORTING_PERIODS#</strong><br>Report months included. They are not consecutive.'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(10114700000000001)
+,p_name=>'P1_PERIOD'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(10114700000000002)
+,p_item_default=>'ALL'
+,p_prompt=>'Reporting period'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT TO_CHAR(report_month, ''Mon YYYY'', ''NLS_DATE_LANGUAGE=ENGLISH'') AS display_value,',
+'       TO_CHAR(report_month, ''YYYY-MM'') AS return_value',
+'  FROM v_apex_residue_monthly',
+' ORDER BY report_month'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'All reporting periods'
+,p_lov_null_value=>'ALL'
+,p_cHeight=>1
+,p_field_template=>2042262243893469891
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_created_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1338,11 +1188,14 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>4073835273271169698
 ,p_plug_display_sequence=>30
+,p_plug_grid_column_span=>7
 ,p_plug_item_display_point=>'ABOVE'
 ,p_location=>null
 ,p_plug_source_type=>'NATIVE_JET_CHART'
+,p_ajax_items_to_submit=>'P1_PERIOD'
+,p_plug_header=>'<p>Grouped bar chart of samples flagged in each reporting period. Each bar counts samples. One sample can be in both. Periods are not consecutive. The exact values are in the table Samples in each report.</p>'
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1353,7 +1206,7 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_height=>'400'
 ,p_animation_on_display=>'auto'
 ,p_animation_on_data_change=>'auto'
-,p_orientation=>'horizontal'
+,p_orientation=>'vertical'
 ,p_data_cursor=>'auto'
 ,p_data_cursor_behavior=>'auto'
 ,p_hide_and_show_behavior=>'withRescale'
@@ -1368,7 +1221,7 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_legend_rendered=>'on'
 ,p_legend_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1388,14 +1241,17 @@ wwv_flow_imp_page.create_jet_chart_series(
 '       above_limit_samples,',
 '       not_recommended_samples',
 '  FROM v_apex_residue_monthly',
+' WHERE (NVL(:P1_PERIOD, ''ALL'') = ''ALL''',
+'        OR TO_CHAR(report_month, ''YYYY-MM'') = :P1_PERIOD)',
 ' ORDER BY report_month'))
+,p_ajax_items_to_submit=>'P1_PERIOD'
 ,p_items_value_column_name=>'ABOVE_LIMIT_SAMPLES'
 ,p_items_label_column_name=>'MONTH_WITH_COUNT'
 ,p_assigned_to_y2=>'off'
 ,p_items_label_rendered=>true
 ,p_items_label_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
-,p_updated_on=>wwv_flow_imp.dz('20261201050144Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1415,14 +1271,17 @@ wwv_flow_imp_page.create_jet_chart_series(
 '       above_limit_samples,',
 '       not_recommended_samples',
 '  FROM v_apex_residue_monthly',
+' WHERE (NVL(:P1_PERIOD, ''ALL'') = ''ALL''',
+'        OR TO_CHAR(report_month, ''YYYY-MM'') = :P1_PERIOD)',
 ' ORDER BY report_month'))
+,p_ajax_items_to_submit=>'P1_PERIOD'
 ,p_items_value_column_name=>'NOT_RECOMMENDED_SAMPLES'
 ,p_items_label_column_name=>'MONTH_WITH_COUNT'
 ,p_assigned_to_y2=>'off'
 ,p_items_label_rendered=>true
 ,p_items_label_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261202021322Z')
-,p_updated_on=>wwv_flow_imp.dz('20261202021322Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1432,6 +1291,7 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_static_id=>'x'
 ,p_axis=>'x'
 ,p_is_rendered=>'on'
+,p_title=>'Reporting period (samples tested)'
 ,p_format_scaling=>'auto'
 ,p_scaling=>'linear'
 ,p_baseline_scaling=>'zero'
@@ -1441,7 +1301,7 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_tick_label_rotation=>'auto'
 ,p_tick_label_position=>'outside'
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
-,p_updated_on=>wwv_flow_imp.dz('20261201050144Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
 );
@@ -1451,6 +1311,7 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_static_id=>'y'
 ,p_axis=>'y'
 ,p_is_rendered=>'on'
+,p_title=>'Samples'
 ,p_format_type=>'decimal'
 ,p_decimal_places=>0
 ,p_format_scaling=>'none'
@@ -1461,9 +1322,528 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_minor_tick_rendered=>'auto'
 ,p_tick_label_rendered=>'on'
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
-,p_updated_on=>wwv_flow_imp.dz('20261201050144Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
 ,p_created_by=>'ANALYTICS_RO'
 ,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(10113517534346104)
+,p_plug_name=>'Pesticide and crop chart'
+,p_static_id=>'pesticide-and-crop-chart'
+,p_title=>'Pesticide and crop pairs'
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4073835273271169698
+,p_plug_display_sequence=>40
+,p_plug_new_grid_row=>false
+,p_plug_grid_column_span=>5
+,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
+,p_plug_source_type=>'NATIVE_JET_CHART'
+,p_plug_header=>'<p>Horizontal bar chart of the 12 most often recorded crop and pesticide pairs. Detection frequency, not a safety ranking. The exact values are in the table Pesticide and crop detail.</p>'
+,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_jet_chart(
+ p_id=>wwv_flow_imp.id(10113660268346105)
+,p_region_id=>wwv_flow_imp.id(10113517534346104)
+,p_chart_type=>'bar'
+,p_height=>'400'
+,p_animation_on_display=>'auto'
+,p_animation_on_data_change=>'auto'
+,p_orientation=>'horizontal'
+,p_data_cursor=>'auto'
+,p_data_cursor_behavior=>'auto'
+,p_hide_and_show_behavior=>'withRescale'
+,p_hover_behavior=>'dim'
+,p_stack=>'off'
+,p_connect_nulls=>'Y'
+,p_sorting=>'default'
+,p_fill_multi_series_gaps=>true
+,p_zoom_and_scroll=>'off'
+,p_tooltip_rendered=>'Y'
+,p_show_series_name=>true
+,p_show_group_name=>true
+,p_show_value=>true
+,p_legend_rendered=>'on'
+,p_legend_position=>'auto'
+,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_jet_chart_series(
+ p_id=>wwv_flow_imp.id(10113704712346106)
+,p_chart_id=>wwv_flow_imp.id(10113660268346105)
+,p_static_id=>'detections'
+,p_seq=>10
+,p_name=>'Detection records'
+,p_data_source_type=>'SQL'
+,p_data_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT crop || '', '' || pesticide AS crop_pesticide,',
+'       crop,',
+'       pesticide,',
+'       detection_count,',
+'       sample_count,',
+'       above_limit_detections,',
+'       not_recommended_detections',
+'  FROM v_apex_pesticides_by_crop',
+' ORDER BY detection_count DESC, crop, pesticide',
+' FETCH FIRST 12 ROWS ONLY'))
+,p_items_value_column_name=>'DETECTION_COUNT'
+,p_items_label_column_name=>'CROP_PESTICIDE'
+,p_assigned_to_y2=>'off'
+,p_items_label_rendered=>true
+,p_items_label_position=>'auto'
+,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_jet_chart_axis(
+ p_id=>wwv_flow_imp.id(10113866195346107)
+,p_chart_id=>wwv_flow_imp.id(10113660268346105)
+,p_static_id=>'x'
+,p_axis=>'x'
+,p_is_rendered=>'on'
+,p_title=>'Crop, pesticide'
+,p_format_scaling=>'auto'
+,p_scaling=>'linear'
+,p_baseline_scaling=>'zero'
+,p_major_tick_rendered=>'on'
+,p_minor_tick_rendered=>'auto'
+,p_tick_label_rendered=>'on'
+,p_tick_label_rotation=>'auto'
+,p_tick_label_position=>'outside'
+,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_jet_chart_axis(
+ p_id=>wwv_flow_imp.id(10113990898346108)
+,p_chart_id=>wwv_flow_imp.id(10113660268346105)
+,p_static_id=>'y'
+,p_axis=>'y'
+,p_is_rendered=>'on'
+,p_title=>'Detection records'
+,p_format_type=>'decimal'
+,p_decimal_places=>0
+,p_format_scaling=>'none'
+,p_scaling=>'linear'
+,p_baseline_scaling=>'zero'
+,p_position=>'auto'
+,p_major_tick_rendered=>'on'
+,p_minor_tick_rendered=>'auto'
+,p_tick_label_rendered=>'on'
+,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(10114700000000007)
+,p_name=>'Monthly detail table'
+,p_static_id=>'monthly-detail-table'
+,p_title=>'Samples in each report'
+,p_template=>4073835273271169698
+,p_display_sequence=>50
+,p_grid_column_span=>7
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT TO_CHAR(report_month, ''Mon YYYY'', ''NLS_DATE_LANGUAGE=ENGLISH'') AS month,',
+'       sample_count,',
+'       above_limit_samples,',
+'       not_recommended_samples,',
+'       no_detection_samples',
+'  FROM v_apex_residue_monthly',
+' WHERE (NVL(:P1_PERIOD, ''ALL'') = ''ALL''',
+'        OR TO_CHAR(report_month, ''YYYY-MM'') = :P1_PERIOD)',
+' ORDER BY report_month'))
+,p_header=>'<p>Exact values for the chart above. One sample can be counted in both flag columns, so they do not add up.</p>'
+,p_ajax_enabled=>'Y'
+,p_ajax_items_to_submit=>'P1_PERIOD'
+,p_lazy_loading=>false
+,p_query_row_template=>2540130677583398057
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+,p_created_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000008)
+,p_query_column_id=>1
+,p_column_alias=>'MONTH'
+,p_column_display_sequence=>10
+,p_column_heading=>'Reporting period'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000009)
+,p_query_column_id=>2
+,p_column_alias=>'SAMPLE_COUNT'
+,p_column_display_sequence=>20
+,p_column_heading=>'Samples tested'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000010)
+,p_query_column_id=>3
+,p_column_alias=>'ABOVE_LIMIT_SAMPLES'
+,p_column_display_sequence=>30
+,p_column_heading=>'Above the legal limit'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000011)
+,p_query_column_id=>4
+,p_column_alias=>'NOT_RECOMMENDED_SAMPLES'
+,p_column_display_sequence=>40
+,p_column_heading=>'Pesticide not recommended for the crop'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000012)
+,p_query_column_id=>5
+,p_column_alias=>'NO_DETECTION_SAMPLES'
+,p_column_display_sequence=>50
+,p_column_heading=>'No pesticide found'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(10114700000000013)
+,p_name=>'Pesticide and crop detail'
+,p_static_id=>'pesticide-and-crop-detail'
+,p_title=>'Pesticide and crop detail'
+,p_template=>4073835273271169698
+,p_display_sequence=>60
+,p_new_grid_row=>false
+,p_grid_column_span=>5
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT crop,',
+'       pesticide,',
+'       detection_count,',
+'       sample_count,',
+'       above_limit_detections,',
+'       not_recommended_detections',
+'  FROM v_apex_pesticides_by_crop',
+' ORDER BY detection_count DESC, crop, pesticide',
+' FETCH FIRST 12 ROWS ONLY'))
+,p_header=>'<p>Exact values for the chart above, all reporting periods. Detection frequency, not a safety ranking.</p>'
+,p_ajax_enabled=>'Y'
+,p_lazy_loading=>false
+,p_query_row_template=>2540130677583398057
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+,p_created_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000014)
+,p_query_column_id=>1
+,p_column_alias=>'CROP'
+,p_column_display_sequence=>10
+,p_column_heading=>'Crop'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000015)
+,p_query_column_id=>2
+,p_column_alias=>'PESTICIDE'
+,p_column_display_sequence=>20
+,p_column_heading=>'Pesticide'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000016)
+,p_query_column_id=>3
+,p_column_alias=>'DETECTION_COUNT'
+,p_column_display_sequence=>30
+,p_column_heading=>'Detection records'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000017)
+,p_query_column_id=>4
+,p_column_alias=>'SAMPLE_COUNT'
+,p_column_display_sequence=>40
+,p_column_heading=>'Samples'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000018)
+,p_query_column_id=>5
+,p_column_alias=>'ABOVE_LIMIT_DETECTIONS'
+,p_column_display_sequence=>50
+,p_column_heading=>'Above the legal limit'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114700000000019)
+,p_query_column_id=>6
+,p_column_alias=>'NOT_RECOMMENDED_DETECTIONS'
+,p_column_display_sequence=>60
+,p_column_heading=>'Not recommended for the crop'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(10114012850346109)
+,p_name=>'Locality table'
+,p_static_id=>'locality-table'
+,p_title=>'Locality (as written in the reports)'
+,p_template=>4073835273271169698
+,p_display_sequence=>70
+,p_grid_column_span=>7
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT locality_label AS locality,',
+'       sample_count,',
+'       no_detection_samples,',
+'       above_limit_samples,',
+'       not_recommended_samples',
+'  FROM v_apex_locality_summary',
+' ORDER BY locality_label'))
+,p_header=>'<p>Counts depend on how many samples were available. Listed A to Z. Do not compare localities. Locality names are as written in the reports, not verified village boundaries.</p>'
+,p_ajax_enabled=>'Y'
+,p_lazy_loading=>false
+,p_query_row_template=>2540130677583398057
+,p_query_num_rows=>100
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+,p_created_on=>wwv_flow_imp.dz('20261202022724Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114429028346113)
+,p_query_column_id=>4
+,p_column_alias=>'ABOVE_LIMIT_SAMPLES'
+,p_column_display_sequence=>40
+,p_column_heading=>'Above the legal limit'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114113732346110)
+,p_query_column_id=>1
+,p_column_alias=>'LOCALITY'
+,p_column_display_sequence=>10
+,p_column_heading=>'Locality'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261202022724Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114528545346114)
+,p_query_column_id=>5
+,p_column_alias=>'NOT_RECOMMENDED_SAMPLES'
+,p_column_display_sequence=>50
+,p_column_heading=>'Pesticide not recommended for the crop'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114372249346112)
+,p_query_column_id=>3
+,p_column_alias=>'NO_DETECTION_SAMPLES'
+,p_column_display_sequence=>30
+,p_column_heading=>'No pesticide found'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(10114275952346111)
+,p_query_column_id=>2
+,p_column_alias=>'SAMPLE_COUNT'
+,p_column_display_sequence=>20
+,p_column_heading=>'Samples tested'
+,p_column_alignment=>'RIGHT'
+,p_heading_alignment=>'RIGHT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(10114700000000020)
+,p_plug_name=>'Data transparency'
+,p_static_id=>'data-transparency'
+,p_title=>'About this data'
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_plug_template=>4073835273271169698
+,p_plug_display_sequence=>80
+,p_plug_new_grid_row=>false
+,p_plug_grid_column_span=>5
+,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<ul>',
+'<li><strong>Reporting periods:</strong> October 2025, May 2026 and June 2026. The latest included report is June 2026. The periods are not consecutive, so the page does not show a trend.</li>',
+'<li><strong>Source:</strong> Pesticides Regulatory Office residue test reports. Built by a student team. Not an official Ministry page.</li>',
+'<li><strong>Sample:</strong> one crop sample sent for testing. <strong>Detection record:</strong> one pesticide found in one sample. One sample can have several detection records, so the two counts in Key figures are not interchangeable.</li>',
+'<li><strong>Manual check:</strong> A person has checked only the 8 results above the limit. This is review coverage, not a confidence score.</li>',
+'<li><strong>Caveats:</strong> Results are for the samples tested only. The number of samples differs between periods. Above the legal limit and not recommended for the crop are separate flags, and one sample can have both. Locality names are as written in the reports.</li>',
+'</ul>'))
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(10114672677346115)
+,p_plug_name=>'Footer note'
+,p_static_id=>'footer-note'
+,p_title=>'Footer note'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>4502917002193490937
+,p_plug_display_sequence=>90
+,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
+,p_plug_source=>'<p>Source: Pesticides Regulatory Office residue test reports. Built by a student team. Not an official Ministry page.</p>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261202022831Z')
+,p_updated_on=>wwv_flow_imp.dz('20261203090000Z')
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(10114700000000021)
+,p_name=>'Refresh on period change'
+,p_event_sequence=>10
+,p_triggering_element_type=>'ITEM'
+,p_triggering_element=>'P1_PERIOD'
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+,p_bind_event_type=>'change'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(10114700000000022)
+,p_event_id=>wwv_flow_imp.id(10114700000000021)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_imp.id(10114700000000002)
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(10114700000000023)
+,p_event_id=>wwv_flow_imp.id(10114700000000021)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_imp.id(9935430070682001)
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(10114700000000024)
+,p_event_id=>wwv_flow_imp.id(10114700000000021)
+,p_event_result=>'TRUE'
+,p_action_sequence=>30
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_imp.id(10114700000000007)
 );
 end;
 /
