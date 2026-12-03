@@ -372,11 +372,11 @@ Use this only on a **new, empty database**. It is a rebuild, not a restore into 
 
 4. Run `01_tables.sql` once. On an empty database it prints "dropped" for each table; the updated script creates the scan constraints directly.
 5. Skip `05_partner_ingredient.sql` and `07_provenance.sql`: they are only for older schemas.
-6. Run `03_seed_tomato.sql`, then `check_tables.sql` (24 PASS) and `check_seed.sql` (12 PASS). The eight photo labels in `ml/models/labels.json` are checked against `problems`. The expected counts are sources 6, crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 109.
-7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (46 PASS).
+6. Run `03_seed_tomato.sql`, then `check_tables.sql` (24 PASS) and `check_seed.sql` (12 PASS). The eight photo labels in `ml/models/labels.json` are checked against `problems`. The expected counts are sources 7, crops 1, problems 17, treatments 91, symptoms 33, trade_names 89 and substance_status 110.
+7. Run `02_advice_pkg.sql` (the last query shows no rows), then `check_advice.sql` (47 PASS).
 8. Run `00b_model_grants.sql` as `ADMIN` (three grants); sign out and back in as `CROPAPP`.
 9. Run `04_embeddings.sql` (the model is downloaded on the first run; 33 of 33 embeddings), then `check_symptoms.sql` (at least 16 of 20).
-10. Run `06_seed_residue.sql`, then `check_residue.sql` (9 PASS) and `check_provenance.sql` (18 PASS). The expected residue data is 107 samples across the three checked months and 133 detections.
+10. Run `06_seed_residue.sql`, then `check_residue.sql` (9 PASS) and `check_provenance.sql` (19 PASS). The expected residue data is 107 samples across the three checked months and 133 detections.
 11. Run `check_rebuild.sql` for a single read-only count summary across the application tables (9 PASS).
 
 Run scripts in Database Actions using **Run script (F5)**. Do not run `01_tables.sql` against a database that contains data: it drops all ten tables. If any check fails, stop and investigate rather than continuing or hand-editing generated seed SQL.
@@ -477,6 +477,36 @@ Run in Database Actions as `CROPAPP`, first on `cropdbscratch`, then on `cropdb`
 
 `02_advice_pkg.sql` and `06_seed_residue.sql` did not change and were not run; `check_tables.sql` and `check_residue.sql` were not repeated. The app on the server was not part of this check.
 
+
+### Spare check, residue reload and freeze (1 December 2026)
+
+Run in Database Actions on 1 December 2026, first on `cropdbscratch`, then on `cropdb`.
+
+**Spare check (`cropdbscratch` only), before the public residue page.**
+
+- All loaded tables had the expected row counts. No scan, farmer report or demo row.
+- No stored credential, no file in `DATA_PUMP_DIR`, and no password statement found in the saved SQL history of `ADMIN` and `CROPAPP`.
+- `ANALYTICS_RO` can read the three Ministry views and holds nothing else. No table or view is REST-enabled.
+- The other items the check listed (backup catalogue tables and grants, database links, one APEX REST module) were judged to be Oracle's own.
+- `CROPAPP` still held the temporary model-download rights, so `00c_revoke_model_grants.sql`'s three revokes were run as `ADMIN`. The dashboard views returned the same monthly figures afterwards.
+- No APEX application existed yet. The check must be run again once the dashboard application is built, before its link is shared.
+
+**Residue reload.** `06_seed_residue.sql`, with data unchanged since 30 November (about 08:10 on the spare and 08:16 on `cropdb`, Mauritius time).
+
+| Check | `cropdbscratch` | `cropdb` |
+|---|---|---|
+| Fingerprint before and after the reload: `residue_samples` 107 rows, 199832395394; `residue_detections` 133 rows, 286714313085 | Matched | Matched |
+| `check_residue.sql` | 9 of 9 PASS | 9 of 9 PASS |
+| `check_provenance.sql` | 19 of 19 PASS | 19 of 19 PASS |
+| `apex/check_dashboard_views.sql` | 4 queries, no rows | 4 queries, no rows |
+| `check_rebuild.sql` | 9 of 9 PASS, no scans | 9 of 9 PASS, no scans |
+| Symptom embeddings | 33 of 33 | 33 of 33 |
+
+The fingerprint is, per table, the sum over all rows of the first 8 hex digits of the SHA-256 of the row's values. Both databases gave the numbers computed from the CSV files on `dev` (`f59a171`).
+
+**`review_pkg`.** Its body was invalid on both databases after the report tables were changed. `ALTER PACKAGE review_pkg COMPILE BODY` made it valid, with no errors.
+
+**Residue data is frozen until after the pitch on 4 December 2026.** Don't change `data/residue_samples.csv`, `data/residue_detections.csv` or `db/06_seed_residue.sql`, and don't run `06_seed_residue.sql` or `01_tables.sql` on either database. Nothing in the database enforces this.
 
 ## Environmental observations (#70)
 

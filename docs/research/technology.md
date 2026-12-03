@@ -21,7 +21,7 @@ flowchart LR
 |---|---|---|
 | Database | **Oracle Autonomous AI Database** (26ai), UK South London | Required |
 | Hosting | **OCI Compute VM**, Ubuntu | Required (app must be on OCI) |
-| Dashboard | **Oracle APEX** on the same database | Required (on your guideline slide) |
+| Dashboard | **Oracle APEX** on the spare copy `cropdbscratch` (D-46), not the primary database | Required (on your guideline slide) |
 | Smart matching | **AI Vector Search** | Our main Oracle feature |
 | Dose calculation | **PL/SQL** | Planned |
 | Photo diagnosis | Our own MobileNetV3 model, run with ONNX on the OCI VM | Trained 28 Nov |
