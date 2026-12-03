@@ -15,6 +15,13 @@ describe("Help screen", () => {
     expect(screen.querySelector("[data-source]")?.textContent).toContain("FAREI Guide Agricole 2019");
   });
 
+  it("shows the emergency numbers without the 'still to be confirmed' note", () => {
+    const screen = renderHelpScreen(vi.fn());
+    expect(screen.querySelector("[data-emergency]")?.textContent).toContain("114");
+    expect(screen.querySelector("[data-unverified]")).toBeNull();
+    expect(screen.textContent).not.toContain("still to be confirmed");
+  });
+
   it("opens the report flow", () => {
     const onReport = vi.fn();
     renderHelpScreen(onReport).querySelector<HTMLButtonElement>("[data-report]")?.click();

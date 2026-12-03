@@ -2,7 +2,7 @@ import { escapeHtml } from "../html";
 import { t, tSafe } from "../i18n";
 import { renderNoticeFeed } from "../components/notice-card";
 import type { MessageKey } from "../i18n/en";
-import { EMERGENCY_NUMBERS_VERIFIED, SAFETY_STEP_KEYS } from "./result";
+import { SAFETY_STEP_KEYS } from "./result";
 
 interface Topic {
   id: string;
@@ -53,7 +53,6 @@ export function renderHelpScreen(onReport: () => void): HTMLElement {
         <h3 id="help-emergency-title" class="banner-title">${tSafe("result.emergencyTitle")}</h3>
         <p>${tSafe("result.emergencyCall", { first: "114", second: "999" })}</p>
         <p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p>
-        ${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>${tSafe("result.emergencyUnverified")}</p>`}
       </div>
     </section>
     <p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>
