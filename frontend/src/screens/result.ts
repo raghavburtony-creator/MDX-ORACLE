@@ -144,7 +144,7 @@ function hiddenList(hidden: readonly TreatmentRow[]): string {
         `<li data-hidden-row><strong>${escapeHtml(productName(row))}</strong> <span>${hiddenReasonHtml(row)}</span><small data-source-verification>${escapeHtml(sourceAndVerificationText(row))}</small></li>`,
     )
     .join("");
-  return `<section class="hidden-products" aria-labelledby="hidden-title"><h3 id="hidden-title" class="banner-title">${tSafe("result.hiddenTitle")}</h3><ul class="plain-list">${items}</ul></section>`;
+  return `<section class="hidden-products result-section" aria-labelledby="hidden-title" data-hidden-products><h3 id="hidden-title" class="banner-title">${tSafe("result.hiddenTitle")}</h3><ul class="plain-list">${items}</ul></section>`;
 }
 
 export function verificationText(row: TreatmentRow): string {
@@ -173,6 +173,11 @@ function banner(tone: string, icon: string, body: string, attrs = "", role = "no
   return `<div class="safety-banner safety-banner--${tone}" role="${role}" ${attrs}><span class="safety-banner__icon" aria-hidden="true">${icon}</span><div class="safety-banner__content">${body}</div></div>`;
 }
 
+/** An empty wait is styled as a warning (#186): it never means zero and never looks like a value. */
+function waitAttrs(value: number | null): string {
+  return value === null ? ' class="wait-list__item wait-list__item--missing" data-missing' : ' class="wait-list__item"';
+}
+
 function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): string {
   const amount = amountText(row.amount_per_tank, row.amount_unit);
   const partnerAmount = amountText(row.partner_amount_per_tank, row.partner_amount_unit);
@@ -184,8 +189,8 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
     ? `<span class="metric-value">${escapeHtml(amount)}</span>`
     : row.instruction_text?.trim()
       ? `<span class="metric-value metric-value--text">${escapeHtml(row.instruction_text.trim())}</span>`
-      : `<span class="metric-value metric-value--text">${tSafe("result.amountNotAvailable")}</span>`;
-  const amountBlock = `<div class="metric" data-amount><span class="metric-label">${tSafe("result.amountForTank", tank)}</span>${amountValue}</div>`;
+      : `<span class="metric-value metric-value--text metric-value--missing" data-missing>${tSafe("result.amountNotAvailable")}</span>`;
+  const amountBlock = `<div class="metric metric--amount" data-amount><span class="metric-label">${tSafe("result.amountForTank", tank)}</span>${amountValue}</div>`;
   const partnerLabel = row.partner_name
     ? `<span class="metric-label">${escapeHtml(t("result.mixIn", { product: row.partner_name }))}</span>`
     : "";
@@ -193,7 +198,7 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
     row.partner_name && partnerAmount
       ? `<div class="metric" data-partner>${partnerLabel}<span class="metric-value">${escapeHtml(partnerAmount)}</span></div>`
       : row.partner_name
-        ? `<div class="metric" data-partner>${partnerLabel}<span class="metric-value metric-value--text">${tSafe("result.partnerAmountMissing")}</span></div>`
+        ? `<div class="metric" data-partner>${partnerLabel}<span class="metric-value metric-value--text metric-value--missing" data-missing>${tSafe("result.partnerAmountMissing")}</span></div>`
         : "";
   const restricted =
     row.restricted_flag === "Y" || row.legal_status === "RESTRICTED"
@@ -210,23 +215,23 @@ function productCard(row: TreatmentRow, tankLitres: number, primary: boolean): s
         : "result.productTypeOther",
   );
   return `
-    <article class="result-card" data-product-card${primary ? " data-primary" : ""}>
+    <article class="result-card product-card${primary ? " product-card--primary" : ""}" data-product-card${primary ? " data-primary" : ""}>
       <div class="result-card__header">
         <div>
           <h3 class="state-title">${escapeHtml(productName(row))}</h3>
           ${ingredient && row.product_name ? `<p>${escapeHtml(ingredient)}</p>` : ""}
           ${row.chemical_family ? `<p>${escapeHtml(t("result.chemicalFamily", { family: row.chemical_family }))}</p>` : ""}
         </div>
-        <span class="status-chip ${row.product_type === "biological" ? "status-chip--recommended" : "status-chip--unknown"}">${escapeHtml(typeLabel)}</span>
+        <span class="product-type-label" data-product-type="${escapeHtml(row.product_type ?? "other")}">${escapeHtml(typeLabel)}</span>
       </div>
       ${restricted}
       <p class="result-card__step" aria-hidden="true">${escapeHtml(t("result.howMuch"))}</p>
-      <div class="metric-grid">${amountBlock}${partnerBlock}</div>
+      <div class="metric-grid product-card__amounts">${amountBlock}${partnerBlock}</div>
       ${lines}
       <p class="result-card__step" aria-hidden="true">${escapeHtml(t("result.when"))}</p>
-      <dl class="wait-list">
-        <div data-wait="reentry"><dt>${tSafe("result.waitReentry")}</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
-        <div data-wait="harvest"><dt>${tSafe("result.waitHarvest")}</dt><dd>${escapeHtml(daysText(row.phi_days))}</dd></div>
+      <dl class="wait-list product-card__waits">
+        <div data-wait="reentry"${waitAttrs(row.reentry_hours)}><dt>${tSafe("result.waitReentry")}</dt><dd>${escapeHtml(hoursText(row.reentry_hours))}</dd></div>
+        <div data-wait="harvest"${waitAttrs(row.phi_days)}><dt>${tSafe("result.waitHarvest")}</dt><dd>${escapeHtml(daysText(row.phi_days))}</dd></div>
       </dl>
       ${interval ? `<p data-interval>${escapeHtml(interval)}</p>` : ""}
       ${row.notes?.trim() ? `<p data-notes>${escapeHtml(row.notes.trim())}</p>` : ""}
@@ -302,11 +307,11 @@ export function renderResultScreen(
       warnings.push(`<p data-pest-note><strong>${tSafe("result.pestLine")}</strong></p>`);
     }
     parts.push(
-      `<section class="stack" aria-labelledby="safety-title" data-safety><h3 id="safety-title" class="banner-title">${tSafe("result.safetyTitle")}</h3>${warnings.join("")}<ul class="plain-list">${SAFETY_STEP_KEYS.map((key) => `<li>${tSafe(key)}</li>`).join("")}</ul></section>`,
+      `<section class="stack result-section result-safety" aria-labelledby="safety-title" data-safety><h3 id="safety-title" class="banner-title">${tSafe("result.safetyTitle")}</h3>${warnings.join("")}<ul class="plain-list">${SAFETY_STEP_KEYS.map((key) => `<li>${tSafe(key)}</li>`).join("")}</ul></section>`,
     );
     if (advice) {
       parts.push(
-        `<section aria-labelledby="why-title" data-why><h3 id="why-title" class="banner-title">${escapeHtml(t("result.why"))}</h3><p data-advice>${escapeHtml(advice)}</p></section>`,
+        `<section class="result-section result-why" aria-labelledby="why-title" data-why><h3 id="why-title" class="banner-title">${escapeHtml(t("result.why"))}</h3><p data-advice>${escapeHtml(advice)}</p></section>`,
       );
     }
   }
@@ -315,10 +320,12 @@ export function renderResultScreen(
     `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">${tSafe("result.emergencyTitle")}</h3><p>${tSafe("result.emergencyCall", { first: "114", second: "999" })}</p><p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p>${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>${tSafe("result.emergencyUnverified")}</p>`}</div></section>`,
   );
   parts.push(`<p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>`);
-  if (onReport) {
-    parts.push(`<button type="button" class="button button--primary" data-report>${escapeHtml(t("report.sendToOfficer"))}</button>`);
-  }
-  parts.push(`<button type="button" class="button button--secondary" data-restart>${escapeHtml(t("common.startAgain"))}</button>`);
+  const report = onReport
+    ? `<button type="button" class="button button--primary" data-report>${escapeHtml(t("report.sendToOfficer"))}</button>`
+    : "";
+  parts.push(
+    `<div class="stack result-actions">${report}<button type="button" class="button button--secondary" data-restart>${escapeHtml(t("common.startAgain"))}</button></div>`,
+  );
 
   section.innerHTML = parts.join("");
   section.querySelector<HTMLButtonElement>("[data-restart]")?.addEventListener("click", onRestart);

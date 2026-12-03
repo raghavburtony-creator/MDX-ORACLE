@@ -81,4 +81,27 @@ describe("Home latest report and unsent copies", () => {
     screen.querySelector<HTMLButtonElement>("[data-draft-resume]")?.click();
     expect(resume).toHaveBeenCalledWith(draft);
   });
+
+  it("shows an aria-busy skeleton with words while the latest report loads (#187)", async () => {
+    let resolve: (value: never) => void = () => undefined;
+    const screen = renderHomeScreen(vi.fn(), {
+      loadReports: () => new Promise((done) => { resolve = done as never; }),
+      onOpenReport: vi.fn(),
+    });
+    const busy = screen.querySelector(".home-section [aria-busy]");
+    expect(busy?.getAttribute("aria-busy")).toBe("true");
+    expect(busy?.querySelector('[role="status"]')?.textContent).toBe("Loading your latest report…");
+    resolve({ reports: [row("A1", "2026-11-30T09:00:00Z")], mock: true, demo: true } as never);
+    await vi.waitFor(() => expect(screen.querySelector(".report-row")).not.toBeNull());
+    expect(busy?.getAttribute("aria-busy")).toBe("false");
+    // D-33: demo data stays visibly marked on Home too.
+    expect(screen.querySelector("[data-demo]")?.textContent).toContain("Demo data, not a real report.");
+  });
+
+  it("keeps the hero copy and the report action inside the scrimmed hero", () => {
+    const screen = renderHomeScreen(vi.fn());
+    const hero = screen.querySelector(".home-hero");
+    expect(hero?.querySelector("#home-title")?.textContent).toBe("Your farm at a glance");
+    expect(hero?.querySelector(".home-report-action")).not.toBeNull();
+  });
 });

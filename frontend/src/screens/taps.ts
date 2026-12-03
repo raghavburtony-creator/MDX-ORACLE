@@ -59,12 +59,12 @@ export function renderTapsScreen(
     <form class="stack taps-form" data-form novalidate>
       <fieldset class="question-group">
         <legend>${t("taps.tankQuestion")}</legend>
-        <div class="choice-grid choice-grid--compact" data-tank-choices>
-          <button type="button" class="choice-card" data-tank="16" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank16")}</span></button>
-          <button type="button" class="choice-card" data-tank="20" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank20")}</span></button>
-          <button type="button" class="choice-card" data-tank="other" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tankOther")}</span></button>
+        <div class="choice-grid choice-grid--compact choice-segmented" data-tank-choices>
+          <button type="button" class="choice-card choice-chip" data-tank="16" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank16")}</span></button>
+          <button type="button" class="choice-card choice-chip" data-tank="20" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tank20")}</span></button>
+          <button type="button" class="choice-card choice-chip" data-tank="other" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${t("taps.tankOther")}</span></button>
         </div>
-        <div class="other-tank" data-other-field hidden>
+        <div class="other-tank motion-reveal" data-other-field hidden>
           <label class="field-label" for="other-tank">${t("taps.tankLitres")}</label>
           <input id="other-tank" name="other-tank" type="text" inputmode="numeric" autocomplete="off" aria-describedby="other-tank-help other-tank-error" />
           <p id="other-tank-help" class="supporting-text">${t("taps.tankHelp")}</p>
@@ -75,13 +75,13 @@ export function renderTapsScreen(
       <fieldset class="question-group">
         <legend>${t("taps.daysQuestion")}</legend>
         <p class="supporting-text">${t("taps.daysHelp")}</p>
-        <div class="choice-grid choice-grid--compact" data-days-choices></div>
+        <div class="choice-grid choice-grid--compact choice-chips" data-days-choices></div>
       </fieldset>
 
       <fieldset class="question-group">
         <legend>${t("taps.waterQuestion")}</legend>
         <p class="supporting-text">${t("taps.waterHelp")}</p>
-        <div class="choice-grid choice-grid--compact" data-water-choices></div>
+        <div class="choice-grid choice-grid--compact choice-segmented" data-water-choices></div>
       </fieldset>
 
       <div class="primary-action-area">
@@ -180,7 +180,7 @@ export function renderTapsScreen(
 function choiceButton(label: string, testId: string): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "choice-card";
+  button.className = "choice-card choice-chip";
   button.dataset.choice = testId;
   button.setAttribute("aria-pressed", "false");
   button.innerHTML = `<span class="choice-card__mark" aria-hidden="true"></span><span class="choice-card__label">${escapeHtml(label)}</span>`;

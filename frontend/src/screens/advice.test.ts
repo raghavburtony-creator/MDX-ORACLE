@@ -51,3 +51,13 @@ describe("advice-only outcomes (#90)", () => {
     expect(onRestart).toHaveBeenCalledOnce();
   });
 });
+
+describe("advice-only layout (#186)", () => {
+  it("keeps the advice in an info card and groups the actions", () => {
+    const screen = renderAdviceScreen(getProblem("tomato_healthy"), null, vi.fn(), vi.fn());
+    expect(screen.querySelector(".advice-card[role=status]")?.textContent).toContain("No spray needed.");
+    const actions = screen.querySelector(".result-actions");
+    expect(actions?.querySelector("[data-report]")).not.toBeNull();
+    expect(actions?.querySelector("[data-restart]")).not.toBeNull();
+  });
+});

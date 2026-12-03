@@ -1,10 +1,10 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-45 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-46 · **Details in:** [overview.md](../architecture/overview.md) (A1), [design-language.md](../architecture/design-language.md) (A20), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40 to D-42: the prototype and expanded platform boundary.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40 to D-46: the prototype and expanded platform boundary, feature retirements and the UI overhaul exception.
 - **In plain words:** The 4 December prototype stays bounded and supports tomato only, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
@@ -67,7 +67,7 @@ flowchart LR
 
 ### D-42 The 4 December build is the whole project
 
-**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built", except the bounded #171 regional rainfall-context addition described by D-44. Detail: [A21](../architecture/expansion.md#a21-platform-expansion). Amended by D-44, 2 Dec 2026.
+**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built", except the bounded #171 regional rainfall-context addition described by D-44. Detail: [A21](../architecture/expansion.md#a21-platform-expansion). Amended by D-44, 2 Dec 2026, and by D-46, 3 Dec 2026.
 
 ### D-43 Kreol Morisien in the farmer app
 
@@ -82,3 +82,8 @@ flowchart LR
 ### D-45 Retire My Crops, My Fields and the NASA rainfall integration
 
 **Status:** Decided, 2 Dec 2026 (repository owner, requested by the project owner). Amends D-29 and supersedes D-44. Remove the My Crops profiles/notes feature, My Fields farm/field/history screens and APIs, and the NASA GPM rainfall context from the active farmer application. Remove their dedicated frontend/backend code, tests, translations and documentation. Retire the feature-only farm/field/profile/history database objects through the forward-only #180 cleanup migration; delete NASA GPM cache rows and NASA-only metadata while preserving the shared `env_observations` cache for Open-Meteo weather. Keep the crop catalogue and Report crop-selection flow unchanged. Detail: [A9](../architecture/screens.md), [A8](../architecture/endpoints.md), [A6](../architecture/database.md), [Issue #180](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/180).
+
+
+### D-46 Farmer app UI overhaul is an approved D-42 exception
+
+**Status:** Decided, 3 Dec 2026 (repository owner). Amends D-42 and the 2 Dec feature stop for the farmer PWA's look only (epic [#183](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/183)). The farmer app is restyled in a **Material 3 Expressive** look, hand-derived in plain CSS tokens and components: no Tailwind, no `@material/web`, no framework and no new runtime dependency (Q-02). **Skiper UI** and **Animate UI** are visual and motion references only; nothing is copied in as code. The **system font is kept** (no web font). Motion uses **transform and opacity only**, lasts at most 250 ms, and is **off under `prefers-reduced-motion`**. Unchanged: the user flow (A3), API calls, the wording of every safety, dose and FAREI line, `tSafe()` (D-43), D-32 (UNKNOWN never looks approved) and D-33 (demo data stays visibly marked), and the accessibility floor (48 px targets, 8 px gaps, 16 px body, 24 px amounts, WCAG 2.2 AA contrast). Detail: [A20](../architecture/design-language.md#a20-farmer-app-design-language).

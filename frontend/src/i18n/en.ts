@@ -122,6 +122,7 @@ export const en = {
   "install.title": "Install the app",
   "install.body": "Keep Crop Helper on your home screen. On iPhone, use Share → Add to Home Screen.",
   "install.button": "Install",
+  "install.dismiss": "Not now",
   "crop.title": "Choose your crop",
   "crop.intro": "Choose the plant you want to check.",
   "problem.title": "What do you see?",
@@ -407,6 +408,12 @@ export const en = {
   "regional.anomalyColumn": "Difference from median",
   "regional.unavailableValue": "Unavailable",
   "regional.dateUnavailable": "Date not available",
+  // #186 confidence in words (describes the photo match only).
+  "confirm.matchHigh": "Close match",
+  "confirm.matchMedium": "Possible match",
+  "confirm.matchLow": "Weak match",
+  // #187: reason under the disabled reply composer on a closed officer request.
+  "report.replyClosedReason": "The officer is not waiting for an answer now, so there is nothing to send here.",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -63,6 +63,13 @@ export const STATUS_TEXT: Record<ProductStatus, StatusText> = {
   },
 };
 
+/** Banner tone per status (#186): banned is the danger banner; Recommended and Unknown stay plain text (D-32). */
+const STATUS_BANNER: Partial<Record<ProductStatus, { tone: string; icon: string }>> = {
+  BANNED: { tone: "danger", icon: "!" },
+  PHASE_OUT: { tone: "warning", icon: "!" },
+  RESTRICTED: { tone: "restricted", icon: "!" },
+};
+
 const ORDER: readonly ProductStatus[] = ["BANNED", "PHASE_OUT", "RESTRICTED", "RECOMMENDED", "UNKNOWN"];
 
 /** A status we do not know is shown as UNKNOWN: fail closed, never safe. */
@@ -99,6 +106,10 @@ function matchCard(match: ProductMatch): string {
   // Unknown with a source: never "not on our lists" (it is). Without one, the old wording stays.
   const explanationKey: MessageKey =
     status === "UNKNOWN" && match.source?.title ? "check.uncheckedExplanation" : text.explanationKey;
+  const banner = STATUS_BANNER[status];
+  const explanation = banner
+    ? `<div class="safety-banner safety-banner--${banner.tone}" role="note" data-status-banner><span class="safety-banner__icon" aria-hidden="true">${banner.icon}</span><div class="safety-banner__content"><p data-explanation><strong>${tSafe(explanationKey)}</strong></p></div></div>`
+    : `<p data-explanation>${tSafe(explanationKey)}</p>`;
   const name = match.matched_name?.trim() || match.active_ingredient?.trim() || t("check.thisProduct");
   const ingredient = match.active_ingredient?.trim();
   const details = [
@@ -109,12 +120,12 @@ function matchCard(match: ProductMatch): string {
     match.list_name?.trim() ? `<p data-list-name>${escapeHtml(t("check.list", { name: match.list_name.trim() }))}</p>` : "",
   ].join("");
   return `
-    <article class="result-card" data-match data-status="${status}">
+    <article class="result-card match-card match-card--${text.chip}" data-match data-status="${status}">
       <div class="result-card__header">
         <h3 class="state-title">${escapeHtml(name)}</h3>
         <span class="status-chip status-chip--${text.chip}" data-status-label>${escapeHtml(t(text.labelKey))}</span>
       </div>
-      <p data-explanation>${tSafe(explanationKey)}</p>
+      ${explanation}
       ${details}
     </article>`;
 }
@@ -142,7 +153,7 @@ export function renderCheckProductScreen(
       <h2 id="check-title" class="section-title">${escapeHtml(t("check.title"))}</h2>
       <p class="section-intro">${escapeHtml(t("check.intro"))}</p>
     </div>
-    <form class="stack" data-check-form novalidate>
+    <form class="stack check-form" data-check-form novalidate>
       <label class="field-label" for="product-query">${escapeHtml(t("check.field"))}</label>
       <input id="product-query" name="q" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="product-hint product-error" />
       <p id="product-hint" class="supporting-text">${escapeHtml(t("check.hint", { min: MIN_LENGTH }))}</p>

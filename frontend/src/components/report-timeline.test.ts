@@ -19,6 +19,8 @@ describe("report timeline", () => {
     expect(items.every((item) => item.querySelector("time")?.textContent)).toBe(true);
     expect(items[1]?.textContent).toContain("Officer: More please.");
     expect(items[2]?.textContent).toContain("You: Here it is.");
+    // #187: only the newest event carries the filled marker.
+    expect(items.map((item) => item.classList.contains("report-timeline__item--latest"))).toEqual([false, false, false, true]);
   });
 
   it("labels notes by who wrote them: no officer label on the submission", () => {

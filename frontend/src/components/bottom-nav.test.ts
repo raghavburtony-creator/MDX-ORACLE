@@ -13,6 +13,19 @@ describe("four-tab bottom navigation", () => {
     expect(nav.getAttribute("aria-label")).toBe("Main navigation");
   });
 
+  it("gives every tab an icon in an indicator pill and an always-visible label (#185)", () => {
+    const nav = renderBottomNav("help", vi.fn());
+    const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a[data-route]"));
+    for (const item of items) {
+      const indicator = item.querySelector(".bottom-nav__indicator");
+      expect(indicator?.getAttribute("aria-hidden")).toBe("true");
+      expect(indicator?.querySelector("svg")).not.toBeNull();
+      expect(item.querySelector(".bottom-nav__label")?.textContent?.trim()).not.toBe("");
+    }
+    expect(nav.querySelectorAll(".is-active")).toHaveLength(1);
+    expect(nav.querySelector(".is-active")?.getAttribute("aria-current")).toBe("page");
+  });
+
   it("uses the selected language for all tab labels", () => {
     setLanguage("fr");
     const nav = renderBottomNav("report", vi.fn());
@@ -35,6 +48,8 @@ describe("My Reports update dot (#80)", () => {
     const withDot = renderBottomNav("home", vi.fn(), { reportsBadge: true });
     expect(withDot.querySelectorAll(".bottom-nav__dot")).toHaveLength(1);
     expect(withDot.querySelector('[data-route="my-reports"] .visually-hidden')?.textContent).toBe("New update");
+    expect(withDot.querySelector('[data-route="my-reports"]')?.textContent).toContain("New update");
     expect(renderBottomNav("home", vi.fn()).querySelector(".bottom-nav__dot")).toBeNull();
+    expect(renderBottomNav("home", vi.fn()).textContent).not.toContain("New update");
   });
 });

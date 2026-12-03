@@ -2,6 +2,7 @@ import { ApiError } from "../api";
 import { isDemoReply } from "../app/demo";
 import { renderStatusPill } from "../components/report-status";
 import { formatWhen, renderReportTimeline } from "../components/report-timeline";
+import { renderDemoNotice, renderReportSkeleton } from "./report-list";
 import { CROPS, problemById } from "../data";
 import { t } from "../i18n";
 import type { ReportDetail } from "../types";
@@ -36,7 +37,7 @@ function lastUpdateOf(detail: ReportDetail): string {
 
 export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElement {
   const section = document.createElement("section");
-  section.className = "screen stack";
+  section.className = "screen stack report-detail-screen";
   section.setAttribute("aria-labelledby", "report-title");
   const back = document.createElement("button");
   back.type = "button";
@@ -75,15 +76,14 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     heading.className = "section-title";
     heading.textContent = t("report.reference", { ref: detail.ref });
     const status = document.createElement("p");
+    status.className = "report-detail__status";
     status.append(renderStatusPill(detail.status));
-    parts.push(heading, status);
+    const header = document.createElement("div");
+    header.className = "report-detail__header";
+    header.append(heading, status);
+    parts.push(header);
 
-    if (isDemoReply(detail)) {
-      const demo = document.createElement("p");
-      demo.className = "safety-banner safety-banner--info";
-      demo.textContent = t("myReports.demo");
-      parts.push(demo);
-    }
+    if (isDemoReply(detail)) parts.push(renderDemoNotice());
     if (notice) {
       const message = document.createElement("p");
       message.className = notice.alert ? "field-error" : "safety-banner safety-banner--info";
@@ -110,7 +110,7 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     // While asking, the request banner already shows the officer's note.
     if (detail.officer_reply && !asking) {
       const reply = document.createElement("section");
-      reply.className = "state-card";
+      reply.className = "state-card report-officer-reply";
       const title = document.createElement("h3");
       title.className = "card-title";
       title.textContent = t("report.officerReply");
@@ -120,12 +120,21 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
       parts.push(reply);
     }
 
+    const timeline = document.createElement("section");
+    timeline.className = "stack report-detail__timeline";
+    timeline.setAttribute("aria-labelledby", "report-timeline-title");
     const timelineTitle = document.createElement("h3");
-    timelineTitle.className = "section-title";
+    timelineTitle.id = "report-timeline-title";
+    timelineTitle.className = "section-title report-detail__subtitle";
     timelineTitle.textContent = t("report.timeline");
-    parts.push(timelineTitle, renderReportTimeline(detail.timeline));
+    timeline.append(timelineTitle, renderReportTimeline(detail.timeline));
+    parts.push(timeline);
 
     if (asking) parts.push(renderReplyForm(detail));
+    // ASSUMPTION (#187 test case 3): a "closed request" is NEEDS_INFO with open_request null (the
+    // farmer answered or the officer closed it). The composer stays visible but disabled, with the
+    // reason in words, so the farmer knows why they cannot type. Other statuses show no composer.
+    else if (detail.status === "NEEDS_INFO") parts.push(renderReplyForm(detail, true));
     body.replaceChildren(...parts);
     // The button that was pressed is gone: focus the message so it is read out.
     const message = body.querySelector<HTMLElement>("[data-notice]");
@@ -135,11 +144,18 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     }
   }
 
-  function renderReplyForm(detail: ReportDetail): HTMLElement {
+  function renderReplyForm(detail: ReportDetail, closed = false): HTMLElement {
     const form = document.createElement("form");
-    form.className = "stack report-reply";
+    form.className = `stack report-reply${closed ? " report-reply--closed" : ""}`;
     form.noValidate = true;
-    if (detail.open_request) {
+    if (closed) {
+      const reason = document.createElement("p");
+      reason.id = "report-reply-closed";
+      reason.className = "report-reply__closed";
+      reason.setAttribute("data-reply-closed", "");
+      reason.textContent = t("report.replyClosedReason");
+      form.append(reason);
+    } else if (detail.open_request) {
       const ask = document.createElement("p");
       ask.className = "safety-banner safety-banner--info";
       ask.textContent = `${t("report.openRequest")}: ${detail.open_request.note ?? t("report.noNote")}`;
@@ -161,6 +177,8 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     count.className = "report-reply__count";
     const updateCount = () => {
       count.textContent = t("report.replyCount", { used: text.value.length, max: REPLY_MAX });
+      // Near the limit the count turns bold; the words still carry the meaning.
+      count.classList.toggle("report-reply__count--near", text.value.length >= REPLY_MAX * 0.9);
     };
     updateCount();
     text.addEventListener("input", updateCount);
@@ -174,6 +192,14 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
     submit.className = "button button--primary";
     submit.textContent = t("report.replySend");
     form.append(label, hint, text, count, error, submit);
+    if (closed) {
+      text.disabled = true;
+      submit.disabled = true;
+      text.setAttribute("aria-describedby", "report-reply-closed report-reply-hint report-reply-count");
+      // Nothing can be sent: the composer is only there to explain why.
+      form.addEventListener("submit", (event) => event.preventDefault());
+      return form;
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -216,19 +242,20 @@ export function renderReportDetailScreen(options: ReportDetailOptions): HTMLElem
   function load(notice?: { text: string; alert: boolean }): Promise<void> {
     const mine = ++attempt;
     if (!notice) {
-      const loading = document.createElement("p");
-      loading.setAttribute("role", "status");
-      loading.textContent = t("report.loading");
-      body.replaceChildren(loading);
+      body.setAttribute("aria-busy", "true");
+      body.replaceChildren(renderReportSkeleton(t("report.loading"), 1));
     }
     return options.load().then(
       (detail) => {
         if (mine !== attempt) return;
+        body.setAttribute("aria-busy", "false");
         show(detail, notice);
         options.onOpened?.(detail.ref, lastUpdateOf(detail));
       },
       (failure) => {
-        if (mine === attempt) showError(failure, () => void load());
+        if (mine !== attempt) return;
+        body.setAttribute("aria-busy", "false");
+        showError(failure, () => void load());
       },
     );
   }

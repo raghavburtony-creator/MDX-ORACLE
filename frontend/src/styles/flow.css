@@ -1,0 +1,157 @@
+/* #186 diagnose flow screens: crop, photo, confirm, taps, result, advice, check-product. Tokens only (tokens.css). */
+/* Motion here is transform and opacity only, and off under prefers-reduced-motion (D-46). */
+
+/* Crop list (step 1): large visual cards, the crop picture leads. */
+.crop-list { gap: var(--space-3); }
+.crop-card { align-items: center; border-radius: var(--md-sys-shape-corner-extra-large); min-block-size: 5.5rem; }
+.crop-card .choice-card__label { font-size: var(--md-sys-typescale-title-medium); }
+.crop-card__icon { align-items: center; background: var(--color-brand-soft); block-size: 3.5rem; border-radius: var(--radius-medium); color: var(--color-brand-text); display: inline-flex; flex: 0 0 3.5rem; justify-content: center; }
+.choice-card:disabled .crop-card__icon { background: var(--color-surface); color: var(--color-text-muted); }
+
+/* "Check my product" entry: a tonal card with its own icon, kept apart from the crop choices. */
+.check-product-card { align-items: start; background: var(--md-sys-color-surface-container-low); border-color: var(--color-divider); border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--space-3); grid-template-columns: auto minmax(0, 1fr); }
+.check-product-card > * + * { margin-block-start: 0; }
+.check-product-card__icon { align-items: center; background: var(--md-sys-color-tertiary-container); block-size: 3rem; border-radius: var(--radius-full); color: var(--md-sys-color-on-tertiary-container); display: inline-flex; inline-size: 3rem; justify-content: center; }
+.check-product-card__copy > * { margin-block: 0; }
+.check-product-card__copy > * + * { margin-block-start: var(--space-1); }
+.check-product-card .button { grid-column: 1 / -1; }
+
+/* Photo-or-insects choice (step 2): two big picture cards. */
+.problem-type-card { align-items: center; border-radius: var(--md-sys-shape-corner-extra-large); min-block-size: 6rem; }
+.problem-type-card .choice-card__label { font-size: var(--md-sys-typescale-title-medium); }
+.problem-type-card__icon { align-items: center; background: var(--md-sys-color-primary-container); block-size: 3.5rem; border-radius: var(--radius-full); color: var(--md-sys-color-on-primary-container); display: inline-flex; flex: 0 0 3.5rem; justify-content: center; }
+
+/* Photo screen: the camera is a large FAB-style action; upload and typing come after it. */
+.photo-actions { gap: var(--space-3); }
+.camera-action { align-items: center; border-radius: var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-level3); display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; min-block-size: 9rem; padding-block: var(--space-4); text-align: center; }
+.camera-action__icon { align-items: center; background: var(--md-sys-color-primary-container); block-size: 4.5rem; border-radius: var(--radius-large); color: var(--md-sys-color-on-primary-container); display: inline-flex; inline-size: 4.5rem; justify-content: center; line-height: 1; }
+.camera-action__help { font-size: var(--font-size-small); font-weight: 400; }
+.photo-actions .text-action { justify-self: center; }
+.button__icon { display: inline-flex; margin-inline-end: var(--space-2); vertical-align: middle; }
+
+/* Photo guide: visual yes / no cards; the word and the mark carry the meaning, not colour alone. */
+.photo-guide-section { background: var(--md-sys-color-surface-container-low); border-radius: var(--radius-large); padding: var(--space-4); }
+.photo-guide { display: grid; gap: var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.photo-guide__item { background: var(--color-background); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-medium); display: grid; font-size: var(--font-size-small); gap: var(--space-1); justify-items: center; padding: var(--space-2); text-align: center; }
+.photo-guide__item--yes { border-color: var(--color-brand); box-shadow: inset 0 0 0 0.0625rem var(--color-brand); }
+.photo-guide__item--no { border-color: var(--color-danger-border); border-style: dashed; }
+.photo-guide__frame { align-items: center; background: var(--color-brand-soft); block-size: 3.5rem; border-radius: var(--radius-small); color: var(--color-brand-text); display: flex; inline-size: 100%; justify-content: center; }
+.photo-guide__frame--far { background: var(--color-surface); }
+.photo-guide__frame--far svg { transform: scale(0.6); }
+.photo-guide__frame--dark { background: var(--color-text); color: var(--color-surface-disabled); filter: blur(1px); }
+.photo-guide__verdict { border-radius: var(--radius-small); font-weight: 800; padding-inline: var(--space-2); }
+.photo-guide__verdict--yes { background: var(--color-brand-soft); color: var(--color-brand-text); }
+.photo-guide__verdict--no { background: var(--color-danger-background); color: var(--color-danger-text); }
+
+/* Photo preview: the photo in an elevated frame, then use / retake. */
+.photo-preview { background: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-level1); margin: 0; padding: var(--space-3); }
+.photo-preview img { aspect-ratio: 4 / 3; background: var(--color-surface-high); border-radius: var(--radius-large); display: block; inline-size: 100%; object-fit: contain; }
+.photo-preview figcaption { margin-block-start: var(--space-2); }
+.photo-preview__actions { gap: var(--space-3); }
+
+/* Typing screen. */
+.typing-form textarea { border-radius: var(--radius-medium); min-block-size: 9rem; }
+
+/* Confirm: suggestion cards with the example photo on top, confidence in words. */
+.suggestion-list { gap: var(--space-4); }
+.suggestion-card { border-radius: var(--md-sys-shape-corner-extra-large); display: grid; gap: var(--space-4); overflow: hidden; padding: 0; }
+.suggestion-card__media { background: var(--color-surface); min-block-size: 10rem; }
+.suggestion-card__media--empty { color: var(--color-text-muted); font-size: var(--font-size-small); min-block-size: 0; padding: var(--space-2) var(--space-3); }
+.suggestion-card__media img { aspect-ratio: 16 / 9; block-size: auto; display: block; inline-size: 100%; object-fit: cover; }
+.suggestion-card__media img[hidden] { display: none; }
+.suggestion-card__credit { color: var(--color-text-muted); display: block; font-size: var(--font-size-small); padding: var(--space-2) var(--space-3); }
+.suggestion-card__media a { align-items: center; color: var(--color-brand-text); display: inline-flex; font-weight: 700; min-block-size: var(--touch-target-min); text-underline-offset: 0.2em; }
+.suggestion-card__content { padding: 0 var(--space-4) var(--space-4); }
+.suggestion-card__content p { margin: 0; }
+.suggestion-card__content .card-title { font-size: var(--md-sys-typescale-title-medium); }
+.image-unavailable { align-content: center; color: var(--color-text-muted); display: grid; padding: var(--space-4); text-align: center; }
+/* Confidence: the word first, the percentage beneath it; neutral info colour at every level (never green). */
+.confidence { background: var(--color-info-background); border: var(--border-width) solid var(--color-info-border); border-radius: var(--radius-small); color: var(--color-info-text); display: inline-grid; font-size: var(--font-size-small); gap: 0; line-height: var(--line-height-tight); padding: var(--space-1) var(--space-3); text-align: end; }
+.confidence__words { font-weight: 800; }
+.confidence__score { font-weight: 400; }
+.confidence--low { background: var(--color-warning-background); border-color: var(--color-warning-border); color: var(--color-warning-text); }
+.warning-actions { margin-block-start: var(--space-3); }
+.warning-actions .button { border-color: currentColor; }
+.confirmation-actions { border-block-start: 0.0625rem solid var(--color-divider); gap: var(--space-3); padding-block-start: var(--space-4); }
+.tap-list-card .choice-card__mark { border-color: var(--color-brand-text); }
+
+/* Taps: segmented groups (3 options) and wrapping choice chips (5 options). Selection = tick + aria-pressed. */
+.question-group { background: var(--md-sys-color-surface-container-low); border: 0; border-radius: var(--radius-large); display: grid; gap: var(--space-3); margin: 0; min-inline-size: 0; padding: var(--space-4); }
+.question-group legend { color: var(--color-brand-text); float: inline-start; font-size: var(--md-sys-typescale-title-medium); font-weight: 800; inline-size: 100%; line-height: var(--line-height-tight); margin: 0; padding: 0; }
+.taps-form { gap: var(--space-4); }
+.choice-segmented { gap: var(--space-1); grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
+.choice-chips { display: flex; flex-wrap: wrap; gap: var(--touch-target-gap); }
+.choice-chip { align-items: center; border-radius: var(--radius-full); justify-content: center; padding: var(--space-2) var(--space-4); text-align: center; }
+.choice-chips .choice-chip { flex: 1 1 auto; inline-size: auto; }
+.choice-chip .choice-card__mark { block-size: 1.25rem; flex-basis: 1.25rem; margin-block-start: 0; }
+.choice-chip:not([aria-pressed="true"]) .choice-card__mark { border-color: var(--color-border); }
+.choice-chip:focus-visible { border-radius: var(--radius-full); }
+.other-tank { background: var(--color-background); border-radius: var(--radius-medium); display: grid; gap: var(--space-2); padding: var(--space-3); }
+.other-tank[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-reveal {
+    transform-origin: top;
+    transition:
+      opacity var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized-decelerate),
+      transform var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+  @starting-style {
+    .motion-reveal:not([hidden]) { opacity: 0; transform: translateY(-0.5rem) scaleY(0.96); }
+  }
+}
+
+/* Result: the primary card leads; amount per tank and the two waits are the largest text on screen. */
+.result-heading { color: var(--color-brand-text); font-size: var(--font-size-heading); line-height: var(--line-height-tight); margin: 0; }
+.result-card__step { color: var(--color-brand-text); font-size: var(--font-size-small); font-weight: 800; letter-spacing: 0.04em; margin: var(--space-2) 0 0; text-transform: uppercase; }
+.product-card { border-radius: var(--md-sys-shape-corner-extra-large); }
+.product-card > p { margin-block: var(--space-2) 0; }
+.product-card .result-card__header p { color: var(--color-text-muted); margin: var(--space-1) 0 0; }
+.product-card--primary { border-color: var(--color-brand); border-width: 0.1875rem; box-shadow: var(--md-sys-elevation-level2); }
+.product-card--primary .state-title { font-size: var(--font-size-heading); }
+.metric--amount { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.metric--amount .metric-label { color: inherit; }
+.product-card--primary .metric--amount .metric-value:not(.metric-value--text) { font-size: var(--md-sys-typescale-display-small); }
+.product-card__waits { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.product-card__waits dt { color: var(--color-text); }
+.product-card__waits dd { overflow-wrap: anywhere; }
+/* Empty waits and amounts: warning style with a "!" mark, normal-size text so it never reads as a number. */
+.wait-list__item--missing, .metric:has(.metric-value--missing) { background: var(--color-warning-background); border: var(--border-width) solid var(--color-warning-border); color: var(--color-warning-text); }
+.wait-list__item--missing dt, .metric:has(.metric-value--missing) .metric-label { color: inherit; }
+.wait-list__item--missing dd { font-size: var(--font-size-body); font-weight: 800; }
+.wait-list__item--missing dd::before, .metric-value--missing::before { content: "! "; content: "! " / ""; font-weight: 900; }
+/* Product type (Biological / Chemical / Product): a neutral outlined label, not a legal-status chip. */
+.product-type-label { align-items: center; background: var(--color-background); border: 0.0625rem solid var(--color-border); border-radius: var(--radius-small); color: var(--color-text-muted); display: inline-flex; font-size: var(--font-size-small); font-weight: 700; min-block-size: 2rem; padding: var(--space-1) var(--space-3); }
+/* Result sections: Safety, hidden products and Why are plain cards that are always open. */
+.result-section { background: var(--md-sys-color-surface-container-low); border-radius: var(--radius-large); padding: var(--space-4); }
+.result-section > .banner-title { font-size: var(--md-sys-typescale-title-medium); }
+.result-safety { border-inline-start: 0.5rem solid var(--color-warning-border); }
+.result-safety .plain-list li::marker { color: var(--color-warning-border); font-weight: 900; }
+.result-why p { margin: var(--space-2) 0 0; }
+.hidden-products { background: var(--color-danger-background); border: var(--border-width) solid var(--color-danger-border); color: var(--color-danger-text); }
+.hidden-products .plain-list { gap: var(--space-2); list-style: none; padding-inline-start: 0; }
+.hidden-products li { background: var(--color-background); border-radius: var(--radius-medium); color: var(--color-text); display: grid; gap: var(--space-1); padding: var(--space-3); }
+.hidden-products li > strong { text-decoration: line-through; text-decoration-thickness: 0.125rem; }
+.hidden-products li > span { color: var(--color-danger-text); font-weight: 700; }
+.hidden-products li > small { color: var(--color-text-muted); }
+.result-actions { gap: var(--space-3); }
+
+/* Advice-only screen. */
+.advice-card .banner-title { font-size: var(--font-size-heading); }
+
+/* Check my product: a status-coloured top edge per card; banned is a filled danger edge. */
+.match-card { border-block-start-width: 0.5rem; display: grid; gap: var(--space-3); }
+.match-card > p { margin: 0; }
+.match-card--banned { border-block-start-color: var(--color-status-banned-background); }
+.match-card--phase-out { border-block-start-color: var(--color-status-phase-out-border); }
+.match-card--restricted { border-block-start-color: var(--color-status-restricted-border); }
+.match-card--recommended { border-block-start-color: var(--color-status-recommended-border); }
+.match-card--unknown { border-block-start-color: var(--color-status-unknown-border); border-block-start-style: dashed; }
+
+@media (min-width: 37.5rem) {
+  .suggestion-card { grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.2fr); }
+  .suggestion-card__content { padding: var(--space-4); }
+  .check-product-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .check-product-card .button { grid-column: auto; }
+  .camera-action { min-block-size: 10rem; }
+  .crop-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

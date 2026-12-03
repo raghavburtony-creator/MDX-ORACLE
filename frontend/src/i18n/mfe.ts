@@ -129,6 +129,7 @@ export const mfe: Record<MessageKey, string | null> = {
   "install.title": "Instal aplikasion la",
   "install.body": "Gard Crop Helper lor to ekran prinsipal. Lor iPhone, servi Share → Add to Home Screen.",
   "install.button": "Instale",
+  "install.dismiss": "Pli tar",
   "crop.title": "Swazir to plantasion",
   "crop.intro": "Swazir plant ki to anvi verifie.",
   "problem.title": "Ki to trouve?",
@@ -414,4 +415,10 @@ export const mfe: Record<MessageKey, string | null> = {
   "regional.anomalyColumn": "Diferans ar medyann",
   "regional.unavailableValue": "Pa disponib",
   "regional.dateUnavailable": "Dat pa disponib",
+  // #186 TO REVIEW.
+  "confirm.matchHigh": "Bien resanble",
+  "confirm.matchMedium": "Kapav resanble",
+  "confirm.matchLow": "Pa bien resanble",
+  // #187: reason under the disabled reply composer on a closed officer request.
+  "report.replyClosedReason": "Ofisie pa pe atann repons aster, ena nanye pou avoy isi.",
 };

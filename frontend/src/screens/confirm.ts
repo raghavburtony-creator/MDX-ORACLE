@@ -9,6 +9,24 @@ export function needsLowConfidenceWarning(suggestions: Suggestion[]): boolean {
   return score !== undefined && score < 0.75;
 }
 
+export type ConfidenceLevel = "high" | "medium" | "low";
+
+/**
+ * Confidence in words (#186). ASSUMPTION: "high" starts at the same 0.75 used for the low-confidence
+ * warning; "medium" from 0.5. The words only describe the photo match, never the treatment.
+ */
+export function confidenceLevel(score: number): ConfidenceLevel {
+  if (score >= 0.75) return "high";
+  if (score >= 0.5) return "medium";
+  return "low";
+}
+
+const CONFIDENCE_KEYS = {
+  high: "confirm.matchHigh",
+  medium: "confirm.matchMedium",
+  low: "confirm.matchLow",
+} as const;
+
 export function nextAfterNone(origin: SuggestionOrigin): "typing" | "tap_list" {
   return origin === "photo" ? "typing" : "tap_list";
 }
@@ -123,7 +141,7 @@ export function renderConfirmScreen(
   }
 
   const list = document.createElement("div");
-  list.className = "stack";
+  list.className = "stack suggestion-list";
   list.setAttribute("aria-label", t("confirm.possibleProblems"));
   for (const suggestion of suggestions.slice(0, 3)) {
     list.append(renderSuggestion(suggestion, () => handlers.onChoose(suggestion)));
@@ -144,9 +162,10 @@ function renderSuggestion(suggestion: Suggestion, onChoose?: () => void): HTMLEl
   const article = document.createElement("article");
   article.className = "result-card suggestion-card";
   const image = EXAMPLE_IMAGES[suggestion.problemId];
-  const score = suggestion.confidence === undefined
+  const level = suggestion.confidence === undefined ? null : confidenceLevel(suggestion.confidence);
+  const score = suggestion.confidence === undefined || level === null
     ? ""
-    : `<span class="confidence">${t("confirm.photoMatch", { score: Math.round(suggestion.confidence * 100) })}</span>`;
+    : `<span class="confidence confidence--${level}" data-confidence="${level}"><span class="confidence__words">${t(CONFIDENCE_KEYS[level])}</span><span class="confidence__score">${t("confirm.photoMatch", { score: Math.round(suggestion.confidence * 100) })}</span></span>`;
   const safeName = escapeHtml(suggestion.name);
   const safeDescription = escapeHtml(suggestion.description);
   article.innerHTML = `
@@ -154,14 +173,14 @@ function renderSuggestion(suggestion: Suggestion, onChoose?: () => void): HTMLEl
     <div class="stack suggestion-card__content">
       <div class="result-card__header"><h3 class="card-title">${safeName}</h3>${score}</div>
       <p>${safeDescription}</p>
-      ${onChoose ? `<button type="button" class="button button--primary">${t("confirm.choose")}</button>` : ""}
+      ${onChoose ? `<button type="button" class="button button--primary suggestion-card__choose">${t("confirm.choose")}</button>` : ""}
     </div>
   `;
   const media = article.querySelector<HTMLElement>("[data-media]");
   if (media && image) {
     media.innerHTML = `
       <img src="${escapeHtml(image.url)}" alt="${t("confirm.exampleOf", { name: safeName })}" loading="lazy" referrerpolicy="no-referrer" />
-      ${image.showCredit === false ? "" : `<small>${t("confirm.examplePhoto")}: <a href="${escapeHtml(image.page)}" target="_blank" rel="noreferrer">${escapeHtml(image.credit)}, ${escapeHtml(image.license)}</a></small>`}
+      ${image.showCredit === false ? "" : `<small class="suggestion-card__credit">${t("confirm.examplePhoto")}: <a href="${escapeHtml(image.page)}" target="_blank" rel="noreferrer">${escapeHtml(image.credit)}, ${escapeHtml(image.license)}</a></small>`}
     `;
     media.querySelector("img")?.addEventListener("error", (event) => {
       (event.currentTarget as HTMLImageElement).hidden = true;
@@ -192,14 +211,16 @@ export function renderProblemCheckScreen(
   section.setAttribute("aria-labelledby", "problem-check-title");
   const heading = document.createElement("div");
   heading.innerHTML = `${stepProgressHtml(4)}<h2 id="problem-check-title" class="section-title">${t("problemCheck.title")}</h2><p class="section-intro">${t("problemCheck.intro")}</p>`;
-  section.append(heading, renderSuggestion(suggestion));
+  const card = renderSuggestion(suggestion);
+  card.classList.add("suggestion-card--check");
+  section.append(heading, card);
   const actions = document.createElement("div");
-  actions.className = "stack confirmation-actions";
+  actions.className = "stack confirmation-actions problem-check-actions";
   const yes = actionButton(t("problemCheck.yes"), "button button--primary", handlers.onYes);
   yes.setAttribute("data-yes", "");
   const back = actionButton(t("problemCheck.back"), "button button--secondary", handlers.onBack);
   back.setAttribute("data-other", "");
-  const notSure = actionButton(t("problemCheck.notSure"), "button button--secondary", handlers.onNotSure);
+  const notSure = actionButton(t("problemCheck.notSure"), "button button--tonal", handlers.onNotSure);
   notSure.setAttribute("data-not-sure", "");
   notSure.setAttribute("aria-describedby", "problem-check-not-sure");
   const help = document.createElement("p");
@@ -241,8 +262,8 @@ export function renderTapList(
   for (const problem of problems) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "choice-card";
-    button.innerHTML = `<span class="choice-card__mark" aria-hidden="true">●</span><span><span class="choice-card__label">${escapeHtml(problem.name)}</span><span class="choice-card__detail">${escapeHtml(problem.description)}</span></span>`;
+    button.className = "choice-card tap-list-card";
+    button.innerHTML = `<span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">${escapeHtml(problem.name)}</span><span class="choice-card__detail">${escapeHtml(problem.description)}</span></span>`;
     button.addEventListener("click", () => onChoose(problem));
     list?.append(button);
   }

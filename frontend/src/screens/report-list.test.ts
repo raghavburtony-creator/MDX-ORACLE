@@ -65,4 +65,35 @@ describe("My Reports list", () => {
     await flush();
     expect(screen.querySelector(".report-row__update")?.textContent).toBe("New update");
   });
+
+  it("loads behind skeleton rows with aria-busy and a text equivalent (#187)", async () => {
+    let resolve: (value: { reports: ReturnType<typeof itemOf>[] }) => void = () => undefined;
+    const screen = renderReportListScreen({ load: () => new Promise((done) => { resolve = done; }), onOpen: vi.fn() });
+    const body = screen.querySelector(".report-list-body");
+    expect(body?.getAttribute("aria-busy")).toBe("true");
+    expect(body?.querySelector('[role="status"]')?.textContent).toBe("Loading your reports…");
+    const rows = body?.querySelector(".report-skeleton__list");
+    expect(rows?.getAttribute("aria-hidden")).toBe("true");
+    expect(rows?.querySelectorAll(".report-skeleton__row").length).toBeGreaterThan(0);
+    resolve({ reports: [itemOf()] });
+    await flush();
+    expect(body?.getAttribute("aria-busy")).toBe("false");
+    expect(screen.querySelector("[data-skeleton]")).toBeNull();
+    expect(screen.querySelectorAll(".report-row")).toHaveLength(1);
+  });
+
+  it("keeps the demo marker visible above the rows (D-33, #187 case 2)", async () => {
+    const screen = renderReportListScreen({ load: async () => ({ reports: [itemOf()], mock: true, demo: true }), onOpen: vi.fn() });
+    await flush();
+    const demo = screen.querySelector<HTMLElement>("[data-demo]");
+    expect(demo?.hidden).toBe(false);
+    expect(demo?.querySelector(".safety-banner__content")?.textContent).toBe("Demo data, not a real report.");
+    expect(demo?.compareDocumentPosition(screen.querySelector(".report-list")!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("the failed load clears the busy state too", async () => {
+    const screen = renderReportListScreen({ load: async () => { throw new Error("down"); }, onOpen: vi.fn() });
+    await flush();
+    expect(screen.querySelector(".report-list-body")?.getAttribute("aria-busy")).toBe("false");
+  });
 });

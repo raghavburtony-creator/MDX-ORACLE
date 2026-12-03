@@ -3,7 +3,7 @@ import { renderNetworkStatus } from "../components/network-status";
 import { renderWeatherCard } from "../components/weather-card";
 import { renderNoticeFeed } from "../components/notice-card";
 import { t } from "../i18n";
-import { renderReportRow } from "./report-list";
+import { renderDemoNotice, renderReportRow, renderReportSkeleton } from "./report-list";
 import { isDemoReply } from "../app/demo";
 import type { ReportDraft } from "../storage/drafts";
 import type { ReportListItem, ReportListReply } from "../types";
@@ -38,26 +38,18 @@ function fillLatest(container: HTMLElement, options: HomeOptions): void {
     container.replaceChildren(emptyLatest());
     return;
   }
-  const loading = document.createElement("p");
-  loading.className = "supporting-text";
-  loading.setAttribute("role", "status");
-  loading.textContent = t("home.latestLoading");
-  container.replaceChildren(loading);
+  container.setAttribute("aria-busy", "true");
+  container.replaceChildren(renderReportSkeleton(t("home.latestLoading"), 1));
   loadReports().then(
     (reply) => {
+      container.setAttribute("aria-busy", "false");
       const latest = latestReport(reply.reports ?? []);
       if (!latest) return container.replaceChildren(emptyLatest());
       const list = document.createElement("ul");
       list.className = "report-list";
       list.append(renderReportRow(latest, onOpenReport));
       const parts: HTMLElement[] = [];
-      if (isDemoReply(reply)) {
-        const demo = document.createElement("p");
-        demo.className = "supporting-text";
-        demo.setAttribute("data-demo", "");
-        demo.textContent = t("myReports.demo");
-        parts.push(demo);
-      }
+      if (isDemoReply(reply)) parts.push(renderDemoNotice());
       parts.push(list);
       if (onAllReports && reply.reports.length > 1) {
         const all = document.createElement("button");
@@ -70,7 +62,10 @@ function fillLatest(container: HTMLElement, options: HomeOptions): void {
       container.replaceChildren(...parts);
     },
     // A failed load is not an error on Home: My Reports explains failures.
-    () => container.replaceChildren(emptyLatest()),
+    () => {
+      container.setAttribute("aria-busy", "false");
+      container.replaceChildren(emptyLatest());
+    },
   );
 }
 
@@ -79,6 +74,10 @@ function unsentNotice(count: number): HTMLElement {
   notice.className = "safety-banner safety-banner--warning";
   notice.setAttribute("role", "status");
   notice.setAttribute("data-unsent", "");
+  const icon = document.createElement("span");
+  icon.className = "safety-banner__icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "!";
   const content = document.createElement("div");
   content.className = "safety-banner__content";
   const title = document.createElement("p");
@@ -88,7 +87,7 @@ function unsentNotice(count: number): HTMLElement {
   const body = document.createElement("p");
   body.textContent = t(count === 1 ? "home.draftsBody" : "home.draftsBodyMany", { count });
   content.append(title, body);
-  notice.append(content);
+  notice.append(icon, content);
   return notice;
 }
 
@@ -114,18 +113,19 @@ function renderSavedDrafts(drafts: ReportDraft[], onResume?: (draft: ReportDraft
   const sorted = [...drafts].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   for (const draft of sorted) {
     const card = document.createElement("article");
-    card.className = "home-context-card stack";
+    card.className = "home-draft-card";
     card.dataset.draftId = draft.submission_id;
     const crop = document.createElement("p");
-    crop.className = "supporting-text";
+    crop.className = "home-draft-card__crop";
     crop.textContent = t("home.draftCrop", { crop: draft.crop });
     const description = document.createElement("p");
+    description.className = "home-draft-card__description";
     description.textContent = draft.description || t("home.draftNoDescription");
     const locality = document.createElement("p");
-    locality.className = "supporting-text";
+    locality.className = "supporting-text home-draft-card__locality";
     locality.textContent = draft.locality_choice ?? "";
     const state = document.createElement("p");
-    state.className = "supporting-text";
+    state.className = "home-draft-card__state";
     state.textContent = draftStateLabel(draft.state);
     const resume = document.createElement("button");
     resume.type = "button";
@@ -148,8 +148,8 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   section.setAttribute("aria-labelledby", "home-title");
   section.append(renderNetworkStatus());
 
-  // Keep the welcome copy and live weather together as one visual hero.
-  const hero = document.createElement("section");
+  // Welcome copy over the field photo. A strong scrim keeps the text >= 4.5:1 at every crop (screens.css).
+  const hero = document.createElement("div");
   hero.className = "home-hero";
   const intro = document.createElement("div");
   intro.className = "home-intro";
@@ -180,7 +180,9 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";
+  latest.setAttribute("aria-labelledby", "home-latest-title");
   const latestHeading = document.createElement("h3");
+  latestHeading.id = "home-latest-title";
   latestHeading.className = "section-title home-section__title";
   latestHeading.textContent = t("home.latestReport");
   latest.append(latestHeading);
@@ -191,6 +193,7 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   section.append(latest);
 
   const unsent = document.createElement("div");
+  unsent.className = "home-drafts";
   section.append(unsent);
   if (options.loadDrafts) {
     void options.loadDrafts().then(
