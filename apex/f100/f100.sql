@@ -1163,17 +1163,13 @@ wwv_flow_imp_page.create_page_item(
 ,p_prompt=>'Reporting period'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT display_value, return_value',
-'  FROM (SELECT ''All reporting periods'' AS display_value,',
-'               ''ALL'' AS return_value,',
-'               0 AS sort_key',
-'          FROM dual',
-'        UNION ALL',
-'        SELECT TO_CHAR(report_month, ''Mon YYYY'', ''NLS_DATE_LANGUAGE=ENGLISH''),',
-'               TO_CHAR(report_month, ''YYYY-MM''),',
-'               1',
-'          FROM v_apex_residue_monthly)',
-' ORDER BY sort_key, return_value'))
+'SELECT TO_CHAR(report_month, ''Mon YYYY'', ''NLS_DATE_LANGUAGE=ENGLISH'') AS display_value,',
+'       TO_CHAR(report_month, ''YYYY-MM'') AS return_value',
+'  FROM v_apex_residue_monthly',
+' ORDER BY report_month'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'All reporting periods'
+,p_lov_null_value=>'ALL'
 ,p_cHeight=>1
 ,p_field_template=>2042262243893469891
 ,p_item_template_options=>'#DEFAULT#'
