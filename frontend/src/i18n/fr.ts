@@ -246,7 +246,6 @@ export const fr: Record<MessageKey, string | null> = {
   "result.safetyStore": null,
   "result.emergencyTitle": null,
   "result.emergencyCall": null,
-  "result.emergencyUnverified": null,
   "result.productFallback": null,
   "result.unknownHarvest": null,
   "result.sourceName": null,

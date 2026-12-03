@@ -209,6 +209,8 @@ describe("result screen", () => {
     const element = render([row({})], { mock: true });
     expect(element.querySelector("[data-safety]")?.textContent).toContain("Half fill the sprayer");
     expect(element.querySelector("[data-emergency]")?.textContent).toMatch(/114.*999/);
+    expect(element.querySelector("[data-unverified]")).toBeNull();
+    expect(element.textContent).not.toContain("still to be confirmed");
     expect(element.querySelector("[data-demo]")).not.toBeNull();
   });
 
