@@ -34,7 +34,7 @@ prompt APPLICATION 100 - Pesticide residue results
 --   Application:     100
 --   Name:            Pesticide residue results
 --   Date and Time:   01:36 Thursday December 3, 2026
---   Exported By:     RAGHAV
+--   Exported By: ANALYTICS_RO
 --   Flashback:       0
 --   Export Type:     Application Export
 --     Pages:                      3
@@ -107,7 +107,7 @@ wwv_imp_workspace.create_flow(
 ,p_created_on=>wwv_flow_imp.dz('20261201045223Z')
 ,p_last_updated_on=>wwv_flow_imp.dz('20261202023425Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_last_updated_by=>'RAGHAV'
+,p_last_updated_by=>'ANALYTICS_RO'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
 ,p_files_version=>2461376045225
 ,p_version_scn=>'51316872822157'
@@ -319,7 +319,7 @@ wwv_flow_imp_shared.create_list(
 ,p_created_on=>wwv_flow_imp.dz('20261201045224Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202023425Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 end;
 /
@@ -921,7 +921,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_created_on=>wwv_flow_imp.dz('20261201045224Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202023119Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 end;
 /
@@ -1036,7 +1036,7 @@ wwv_flow_imp_page.create_page(
 ,p_created_on=>wwv_flow_imp.dz('20261201045226Z')
 ,p_last_updated_on=>wwv_flow_imp.dz('20261202022831Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_last_updated_by=>'RAGHAV'
+,p_last_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(10114672677346115)
@@ -1054,8 +1054,8 @@ wwv_flow_imp_page.create_page_plug(
   'output_as', 'HTML')).to_clob
 ,p_created_on=>wwv_flow_imp.dz('20261202022831Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022831Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(10113311578346102)
@@ -1076,8 +1076,8 @@ wwv_flow_imp_page.create_page_plug(
   'output_as', 'HTML')).to_clob
 ,p_created_on=>wwv_flow_imp.dz('20261202021620Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202021620Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(10114012850346109)
@@ -1110,8 +1110,8 @@ wwv_flow_imp_page.create_report_region(
 ,p_plug_query_strip_html=>'N'
 ,p_created_on=>wwv_flow_imp.dz('20261202022724Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(10114429028346113)
@@ -1124,7 +1124,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(10114113732346110)
@@ -1136,7 +1136,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261202022724Z')
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(10114528545346114)
@@ -1149,7 +1149,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(10114372249346112)
@@ -1162,7 +1162,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(10114275952346111)
@@ -1175,7 +1175,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261202022724Z')
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(10113469689346103)
@@ -1193,8 +1193,8 @@ wwv_flow_imp_page.create_page_plug(
   'output_as', 'HTML')).to_clob
 ,p_created_on=>wwv_flow_imp.dz('20261202021733Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202021733Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(10113517534346104)
@@ -1211,8 +1211,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_header=>'<p>Found more than once. This does not show which pesticide is more dangerous.</p>'
 ,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart(
  p_id=>wwv_flow_imp.id(10113660268346105)
@@ -1239,8 +1239,8 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_legend_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart_series(
  p_id=>wwv_flow_imp.id(10113704712346106)
@@ -1267,8 +1267,8 @@ wwv_flow_imp_page.create_jet_chart_series(
 ,p_items_label_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261202022039Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022039Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart_axis(
  p_id=>wwv_flow_imp.id(10113866195346107)
@@ -1286,8 +1286,8 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_tick_label_position=>'outside'
 ,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart_axis(
  p_id=>wwv_flow_imp.id(10113990898346108)
@@ -1306,8 +1306,8 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_tick_label_rendered=>'on'
 ,p_created_on=>wwv_flow_imp.dz('20261202022040Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022040Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(9931563158663714)
@@ -1344,7 +1344,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart(
  p_id=>wwv_flow_imp.id(9935503124682002)
@@ -1370,7 +1370,7 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_created_on=>wwv_flow_imp.dz('20261201050144Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202022725Z')
 ,p_created_by=>'ANALYTICS_RO'
-,p_updated_by=>'RAGHAV'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart_series(
  p_id=>wwv_flow_imp.id(9935617735682003)
@@ -1423,8 +1423,8 @@ wwv_flow_imp_page.create_jet_chart_series(
 ,p_items_label_position=>'auto'
 ,p_created_on=>wwv_flow_imp.dz('20261202021322Z')
 ,p_updated_on=>wwv_flow_imp.dz('20261202021322Z')
-,p_created_by=>'RAGHAV'
-,p_updated_by=>'RAGHAV'
+,p_created_by=>'ANALYTICS_RO'
+,p_updated_by=>'ANALYTICS_RO'
 );
 wwv_flow_imp_page.create_jet_chart_axis(
  p_id=>wwv_flow_imp.id(9935725895682004)
