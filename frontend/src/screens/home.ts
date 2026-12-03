@@ -178,7 +178,9 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   const weather = renderWeatherCard();
   weather.classList.add("home-weather-card");
   // Order: welcome, residue dashboard, weather, notices, latest report, unsent drafts.
-  section.append(hero, renderDashboardCard(), weather, renderNoticeFeed());
+  const dashboard = renderDashboardCard();
+  dashboard.classList.add("home-dashboard-card");
+  section.append(hero, dashboard, weather, renderNoticeFeed());
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";

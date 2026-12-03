@@ -58,6 +58,7 @@
 /* M3 surface containers: elevated cards on the page, tiles inside them. */
 .home-section,
 .home-notices,
+.home-context-card.home-dashboard-card,
 .weather-card.home-weather-card {
   background: var(--md-sys-color-surface-container-low);
   border: 0;
@@ -70,14 +71,6 @@
 .home-section .section-title.home-section__title,
 .home-notices .section-title.home-section__title { color: var(--color-text); }
 
-/* Weather card: raised over the hero's lower edge; source line and disclaimer always visible. */
-.weather-card.home-weather-card {
-  background: var(--md-sys-color-surface-container-lowest);
-  box-shadow: var(--md-sys-elevation-level2);
-  margin: calc(-1 * var(--space-12)) var(--space-3) 0;
-  position: relative;
-  z-index: 1;
-}
 .weather-card__header { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; }
 .weather-card__header h3 { color: var(--color-text); font-size: var(--md-sys-typescale-title-medium); margin: 0; }
 .weather-card__context { background: var(--color-brand-soft); border: 0; color: var(--color-brand-text); margin: 0; }
@@ -145,7 +138,6 @@
 .notice-card__source a { align-items: center; color: var(--color-brand-text); display: inline-flex; font-weight: 700; min-block-size: var(--touch-target-min); }
 
 @media (min-width: 37.5rem) {
-  .weather-card.home-weather-card { margin-inline: var(--space-4); }
   .home-intro { align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
   .home-report-action.button--primary { justify-self: end; }
 }
