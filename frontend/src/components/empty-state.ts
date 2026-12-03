@@ -32,6 +32,3 @@ export function renderPlaceholderState(title: string, description: string): HTML
   return renderEmptyState({ title, description });
 }
 
-export function notInDemoText(): string {
-  return t("common.notInDemo");
-}

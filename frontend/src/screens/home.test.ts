@@ -3,8 +3,17 @@ import { renderHomeScreen } from "./home";
 import type { ReportDraft } from "../storage/drafts";
 
 describe("Home screen", () => {
-  it("shows the report action, honest empty state and context placeholders", () => {
+  it("shows the report action, honest empty state and the fixed demo weather", () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
     const screen = renderHomeScreen(vi.fn());
+    vi.unstubAllGlobals();
+    const weatherText = screen.querySelector(".home-weather-card")?.textContent ?? "";
+    for (const s of ["Friday 4 December", "26 °C", "Showers", "SE, 15–30 km/h", "50 %", "82 %", "9 (very high)", "05:20", "18:38", "Demo forecast, not live data"]) {
+      expect(weatherText).toContain(s);
+    }
+    expect(weatherText).not.toContain("Weather unavailable");
+    expect(fetcher).not.toHaveBeenCalledWith("/api/weather", expect.anything());
     expect(screen.textContent).toContain("Report a crop problem");
     expect(screen.textContent).toContain("Your farm at a glance");
     expect(screen.textContent).toContain("No reports yet");

@@ -1,6 +1,7 @@
 import { renderEmptyState } from "../components/empty-state";
 import { renderNetworkStatus } from "../components/network-status";
 import { renderWeatherCard } from "../components/weather-card";
+import { renderDashboardCard } from "../components/dashboard-card";
 import { renderNoticeFeed } from "../components/notice-card";
 import { t } from "../i18n";
 import { renderDemoNotice, renderReportRow, renderReportSkeleton } from "./report-list";
@@ -212,6 +213,6 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
     );
   }
 
-  section.append(renderNoticeFeed());
+  section.append(renderNoticeFeed(), renderDashboardCard());
   return section;
 }

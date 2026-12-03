@@ -59,14 +59,16 @@ describe("Check my product link", () => {
 });
 
 describe("Crops without checked data", () => {
-  it("shows chilli and cabbage disabled with the demo label, never 'Coming soon'", () => {
+  it("shows chilli and cabbage disabled with their own description lines, never 'Coming soon'", () => {
     const screen = renderCropScreen(vi.fn());
     const cards = Array.from(screen.querySelectorAll<HTMLButtonElement>("[data-crop-list] button"));
     const byName = (name: string) => cards.find((card) => card.textContent?.includes(name));
-    for (const name of ["Chilli", "Cabbage"]) {
+    const details = { Chilli: "Chilli crop problems", Cabbage: "Leaves, pests and common cabbage diseases" };
+    for (const [name, detail] of Object.entries(details)) {
       const card = byName(name);
       expect(card?.disabled).toBe(true);
-      expect(card?.textContent).toContain("Not in this demo — tomato only");
+      expect(card?.textContent).toContain(detail);
+      expect(card?.textContent).not.toContain("Not in this demo");
     }
     expect(byName("Tomato")?.disabled).toBe(false);
     expect(screen.textContent).not.toContain("Coming soon");
