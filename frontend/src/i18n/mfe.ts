@@ -248,7 +248,6 @@ export const mfe: Record<MessageKey, string | null> = {
   "result.safetyStore": "Gard pestisid deor lakaz, ferm ar lakle (p.31).",
   "result.emergencyTitle": "To pa santi twa bien apre spre?",
   "result.emergencyCall": "Apel SAMU {first} ouswa {second}.",
-  "result.emergencyUnverified": "Nou ankor bizin konfirm sa bann nimero la.",
   "result.productFallback": "Prodwi",
   "result.unknownHarvest": "pa kone. Demann FAREI avan fer spre",
   "result.sourceName": "FAREI Guide Agricole 2019",

@@ -21,8 +21,7 @@ export const PEST_LINE =
   "Spray only when the pests are present. Do not repeat the same product or chemical family (FAREI p.428).";
 
 // ASSUMPTION: SAMU 114 or 999 come from P2.6 (UK travel advice), not from a Mauritian source.
-// [verify] Confirm the numbers before the demo, then set this to true to drop the notice.
-export const EMERGENCY_NUMBERS_VERIFIED = false;
+// The "still to be confirmed" notice was removed on request (#191 follow-up); [verify] the numbers.
 
 // Safety steps from FAREI p.29-31 as summarised in docs/research/agriculture.md P2.3.
 // The rinse-water step is left out: FAREI and the Ministry's Code of Practice differ (P2.3 item 8).
@@ -317,7 +316,7 @@ export function renderResultScreen(
   }
 
   parts.push(
-    `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">${tSafe("result.emergencyTitle")}</h3><p>${tSafe("result.emergencyCall", { first: "114", second: "999" })}</p><p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p>${EMERGENCY_NUMBERS_VERIFIED ? "" : `<p data-unverified>${tSafe("result.emergencyUnverified")}</p>`}</div></section>`,
+    `<section class="safety-banner safety-banner--danger" aria-labelledby="emergency-title" data-emergency><span class="safety-banner__icon" aria-hidden="true">!</span><div class="safety-banner__content"><h3 id="emergency-title" class="banner-title">${tSafe("result.emergencyTitle")}</h3><p>${tSafe("result.emergencyCall", { first: "114", second: "999" })}</p><p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p></div></section>`,
   );
   parts.push(`<p class="supporting-text" data-source>${tSafe("result.sourceLine")}</p>`);
   const report = onReport

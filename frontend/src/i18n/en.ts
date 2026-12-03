@@ -241,7 +241,6 @@ export const en = {
   "result.safetyStore": "Store pesticides outside the home, locked (p.31).",
   "result.emergencyTitle": "Feeling unwell after spraying?",
   "result.emergencyCall": "Call SAMU {first} or {second}.",
-  "result.emergencyUnverified": "These numbers are still to be confirmed.",
   "result.productFallback": "Product",
   "result.unknownHarvest": "unknown. Ask FAREI before spraying",
   "result.sourceName": "FAREI Guide Agricole 2019",
