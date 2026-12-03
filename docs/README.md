@@ -62,7 +62,7 @@ If two docs disagree and `decisions/` is silent, follow the precedence above, ad
 | The amount per tank | rules (D-11) | [calculation.md](architecture/calculation.md) (A13), [advice-rules.md](architecture/advice-rules.md) (A7, `dose_per_tank`) |
 | APEX dashboard | stack (D-07), rules (D-31, D-39) | [dashboard.md](architecture/dashboard.md) (A10), [database.md](architecture/database.md) (A6, residue tables), [evidence.md](research/evidence.md) (P4.1), [../apex/README.md](../apex/README.md) (Issue #21 query and export handover) |
 | Oracle Cloud setup and deployment | stack (D-07), accounts (D-19, D-20, D-26, Q-21) | [deployment.md](architecture/deployment.md) (A11–A11.1), [security.md](architecture/security.md) (A12), [uml/03](uml/03-deployment.md) |
-| Tests | rules (D-11, D-15) | [testing.md](architecture/testing.md) (A14–A14.1), [calculation.md](architecture/calculation.md) (A13.5) |
+| Tests | rules (D-11, D-15) | [testing.md](architecture/testing.md) (A14–A14.2), [calculation.md](architecture/calculation.md) (A13.5) |
 | Plan, roles, issues, milestones | process (D-21, D-22, Q-14) | [plan.md](architecture/plan.md) (A15), [roles.md](architecture/roles.md) (A16), [build-steps.md](architecture/build-steps.md) (A17), [risks.md](architecture/risks.md) (A18) |
 | Description, slides, the pitch | process (Q-16, Q-17) | [organisers.md](organisers.md), [slides.md](research/slides.md) (P7), [evidence.md](research/evidence.md) (P4), [technology.md](research/technology.md) (P1.1) |
 | A claim about health, water or the law | rules (D-18) | [evidence.md](research/evidence.md) (P4.2), [code-of-practice.md](research/code-of-practice.md) (P3), [sources.md](research/sources.md) (P8) |

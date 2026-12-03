@@ -97,6 +97,7 @@ Generated from the headings. Update it when you add, move or rename a section (t
 | A13.6 | For the build (whole field, later) | [calculation.md](calculation.md#a136-for-the-build-whole-field-later) |
 | A14 | Verification | [testing.md](testing.md#a14-verification) |
 | A14.1 | Checks before submitting (from the research plan) | [testing.md](testing.md#a141-checks-before-submitting-from-the-research-plan) |
+| A14.2 | Local laptop fallback rehearsal (#43) | [testing.md](testing.md#a142-local-laptop-fallback-rehearsal-43) |
 | A15 | Team tasks (updated Saturday 28 November 2026) | [plan.md](plan.md#a15-team-tasks-updated-saturday-28-november-2026) |
 | A15.1 | The app | [plan.md](plan.md#a151-the-app) |
 | A15.2 | The flow | [plan.md](plan.md#a152-the-flow) |
