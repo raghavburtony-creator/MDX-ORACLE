@@ -18,7 +18,7 @@ function cropName(crop: string): string {
   return CROPS.find((item) => item.id === crop)?.name ?? crop;
 }
 
-function renderRow(report: ReportListItem, onOpen: (ref: string) => void): HTMLElement {
+export function renderReportRow(report: ReportListItem, onOpen: (ref: string) => void): HTMLElement {
   const item = document.createElement("li");
   const button = document.createElement("button");
   button.type = "button";
@@ -85,7 +85,7 @@ export function renderReportListScreen(options: ReportListOptions): HTMLElement 
         } else {
           const list = document.createElement("ul");
           list.className = "report-list";
-          for (const report of reply.reports) list.append(renderRow(report, options.onOpen));
+          for (const report of reply.reports) list.append(renderReportRow(report, options.onOpen));
           parts.push(list);
         }
         body.replaceChildren(...parts);

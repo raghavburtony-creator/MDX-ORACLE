@@ -4,7 +4,7 @@
 
 **At a glance**
 
-- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. Since D-42 there is no roadmap after the pitch: A21.3 to A21.9 are not built.
+- **What it is:** The governed platform spec (A21), including the farmer app and report-follow-up contract. D-42/D-45 keep the active build bounded; D-45 retires My Crops, My Fields and NASA rainfall from the farmer application.
 - **In plain words:** Oracle governs information and protects reports; farmers use four tabs to report, follow their own reports and get help, while officers review evidence.
 - **Related files:** [decisions](../decisions/README.md) · [user-flow.md (A3)](user-flow.md) · [screens.md (A9)](screens.md) · [database.md (A6)](database.md) · [endpoints.md (A8)](endpoints.md) · [dashboard.md (A10)](dashboard.md) · [security.md (A12)](security.md)
 
@@ -12,7 +12,6 @@
 flowchart LR
   SRC["Sources + verification"] --> DB["Governed Oracle data"]
   FARMER["Farmer PWA: Home / Report / My Reports / Help"] --> FARM["Owner-scoped farmer reports"]
-  FARM["Farms, fields, reports"] --> DB
   DB --> V["Read-only views"]
   V --> APEX["Public residue page (D-41)"]
   ENV["Weather context"] --> DB
@@ -34,13 +33,9 @@ Use `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` and `UNKNOWN`. Only a
 
 ### A21.2 Farm and field model
 
-Add an optional farmOS-inspired hierarchy: `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records` and `harvests`. Link records with foreign keys and enforce ownership in the API: a farmer sees only their own farms, fields and related history. This is supporting context and read-only history, not a general farm-management product.
+**Retired by D-45.**
 
-Do not add bookkeeping, finance, inventory, task scheduling or a calendar. The optional farmOS adapter in `backend/connectors/` maps farmOS JSON:API payloads into this model rather than becoming a second source of truth.
-
-**Issue #71 connector boundary:** `FARMOS_URL` absent or blank means no connector is constructed. A valid HTTP(S) URL constructs the adapter, but does not start a client, make a request, sync data or write to Oracle. The adapter accepts an already-fetched JSON:API document. Root `asset--land` resources map to `farms`; child land assets map to `fields`; supported `asset--plant` resources map to `crop_cycles`; and `log--observation` resources linked to a mapped plant map to `observations`. Only explicit locality text produces `location_precision = LOCALITY`; otherwise it remains `UNKNOWN`. Coordinates and geometry are not inferred or imported.
-
-The mapper keeps upstream identifiers as `source_id`, `farm_source_id`, `field_source_id` and `cycle_source_id` references. These are not Oracle identity keys: a future importer must resolve them to local foreign keys and supply the authenticated farmer's owner id. Crop-cycle status is derived from a valid end date; an end date earlier than the start date is cleared with a warning. Observations without a valid source timestamp are skipped with a warning so the database default cannot invent an import-time observation. Mapped free text is capped to the target Oracle column widths and truncation is reported in warnings. Unsupported crops, missing relationships and incomplete records are reported as mapping warnings rather than guessed. The checked-in JSON:API fixture is sanitized test data; it is not a live farm record.
+The farmer-facing My Crops and My Fields features, their owner-scoped APIs and dedicated farm/field/crop-profile/history schema have been removed under Issue #180. Existing deployments can retire the old tables with `db/17_remove_farmer_field_features.sql` after exporting any records that must be retained. The existing crop catalogue used by Report is unchanged.
 
 ### A21.3 Spatial data and location precision
 
@@ -98,9 +93,7 @@ The report workflow still uses NEW, UNDER_REVIEW, NEEDS_INFO, VERIFIED, REJECTED
 
 ### A21.10 Environmental data as context only
 
-Use an `EnvironmentalDataProvider` interface so weather, satellite and future providers can be swapped without changing consumers. The first implementation is Open-Meteo. Cache observations in `env_observations` with locality text, observation time, source, metric, value, unit, quality and location precision. Under D-42, locality remains plain text: do not add `locality_id`, geometry or coordinate columns. The Open-Meteo location coordinates are explicit server configuration, not inferred from locality. Normalise temperature to °C, precipitation to mm, humidity to %, and wind to m/s. Expose current conditions, forecast and cached history with a clear **Context** label. The current route returns 503 if the provider is unavailable or the observation is older than three hours; never serve stale observations.
-
-Weather is background information only. It never names a cause, chooses a product, changes a dose or produces spray advice. Do not claim that weather caused a disease or residue finding. Satellite/NDVI processing is future work, not part of the first provider.
+Open-Meteo remains the only active farmer-facing environmental context: current conditions, a short forecast and cached weather history. The former NASA GPM IMERG rainfall endpoint, provider, frontend visualizations and Earthdata token configuration were removed under D-45 because they were consumed only by My Fields. The shared `env_observations` table remains for Open-Meteo weather history.
 
 ### A21.11 Security, roles and production behaviour
 
@@ -120,7 +113,7 @@ The farmer-screen contract is owned by #72: show “Possible issue” for candid
 
 The farmer PWA has four tabs: **Home**, **Report**, **My Reports** and **Help**. The Report tab reuses the existing A3 flow; the other tabs add sourced context, report follow-up and help without adding a chemical workflow. The farmer remains the person who confirms a possible problem. Product selection, legal filtering, dose per tank and waiting times stay in the existing database-backed FAREI result. **Issue #65 implements** the report submission endpoint, private photo storage interface and officer review workflow; #72 still owns the submission screens, #73 the APEX pages and #78 farmer report list/detail/reply.
 
-The prototype uses no farmer account, phone number or OTP. Under #77, the phone creates a 128-bit random key on first open and keeps it in IndexedDB. The backend exchanges the key for a signed FARMER token, stores only its hash for report ownership and filters farmer routes by that owner. A new phone or cleared browser data creates a new key; prior reports cannot be recovered in this prototype. Do not log the key or token. The session route, its token check and key storage on the phone are built (#77 parts 1 and 3); the rest are target behaviours.
+The prototype uses no farmer account, phone number or OTP. Under #77, the phone creates a 128-bit random key on first open and keeps it in IndexedDB. The backend exchanges the key for a signed FARMER token, stores only its hash for report ownership and filters farmer routes by that owner. A new phone or cleared browser data creates a new key; prior reports cannot be recovered in this prototype. Do not log the key or token. Built: the session route, token check and key storage on the phone (#77), the owner hash on report submission (#65), and the owner-filtered list, detail and reply (#78).
 
 A farmer may submit a farmer-confirmed report (#72). My Reports lists only the authenticated farmer's reports, shows each status timeline and officer reply, and allows a reply only while the report is NEEDS_INFO (#78, #80). Use only #65's six status values; farmer-facing wording is specified in [A9](screens.md#a9-farmer-screens). The word “Sent” is reserved for a report confirmed by the server; a locally saved draft is not sent (#81).
 

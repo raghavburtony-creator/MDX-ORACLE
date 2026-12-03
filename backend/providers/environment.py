@@ -16,7 +16,6 @@ class EnvironmentalObservation:
     unit: str
     quality: str
     location_precision: str
-    location_scope: str
 
 
 @dataclass(frozen=True)
@@ -33,6 +32,6 @@ class WeatherSnapshot:
 
 
 class EnvironmentalDataProvider(Protocol):
-    """A provider can supply weather now and other environmental sources later."""
+    """A provider can supply weather now and other environmental data."""
 
     def weather(self) -> WeatherSnapshot: ...

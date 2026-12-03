@@ -69,12 +69,12 @@ function formatUpdatedAt(value: string): string {
 }
 
 function unavailable(card: HTMLElement): void {
-  const heading = card.querySelector("h3");
+  const header = card.querySelector(".weather-card__header") ?? card.querySelector("h3");
   const message = document.createElement("p");
   message.className = "weather-card__state";
   message.setAttribute("role", "status");
   message.textContent = t("weather.unavailable");
-  card.replaceChildren(...(heading ? [heading, message] : [message]));
+  card.replaceChildren(...(header ? [header, message] : [message]));
 }
 
 export function renderWeatherCard(fetcher: Fetcher = fetch): HTMLElement {
@@ -84,10 +84,13 @@ export function renderWeatherCard(fetcher: Fetcher = fetch): HTMLElement {
   const heading = document.createElement("h3");
   heading.id = "home-weather-title";
   heading.textContent = t("home.weather");
+  const header = document.createElement("div");
+  header.className = "weather-card__header";
   const context = document.createElement("span");
   context.className = "weather-card__context";
   context.textContent = t("weather.context");
-  card.append(heading, context);
+  header.append(heading, context);
+  card.append(header);
   const loading = document.createElement("p");
   loading.className = "weather-card__state";
   loading.setAttribute("role", "status");
@@ -116,24 +119,36 @@ export async function refreshWeatherCard(card: HTMLElement, fetcher: Fetcher = f
 
     const content = document.createElement("div");
     content.className = "weather-card__content";
+    const current = document.createElement("div");
+    current.className = "weather-card__current";
+    const currentCopy = document.createElement("div");
     const location = document.createElement("p");
     location.className = "weather-card__location";
     location.textContent = payload.location_label;
-    content.append(location);
+    currentCopy.append(location);
 
     if (payload.current.condition) {
       const condition = document.createElement("p");
       condition.className = "weather-card__condition";
       condition.textContent = payload.current.condition;
-      content.append(condition);
+      currentCopy.append(condition);
     }
+
+    const temperature = document.createElement("p");
+    temperature.className = "weather-card__temperature";
+    const temperatureLabel = document.createElement("span");
+    temperatureLabel.textContent = t("weather.temperature");
+    const temperatureValue = document.createElement("strong");
+    temperatureValue.textContent = metric(payload.current.temperature_c, " °C");
+    temperature.append(temperatureLabel, temperatureValue);
+    current.append(currentCopy, temperature);
+    content.append(current);
 
     const metrics = document.createElement("dl");
     metrics.className = "weather-card__metrics";
     const rows: Array<[string, string]> = [
-      [t("weather.temperature"), metric(payload.current.temperature_c, " °C")],
-      [t("weather.rain"), metric(payload.current.precipitation_mm, " mm")],
       [t("weather.humidity"), metric(payload.current.humidity_pct, " %")],
+      [t("weather.rain"), metric(payload.current.precipitation_mm, " mm")],
       [t("weather.wind"), metric(payload.current.wind_m_s, " m/s")],
     ];
     for (const [label, value] of rows) {
@@ -186,8 +201,8 @@ export async function refreshWeatherCard(card: HTMLElement, fetcher: Fetcher = f
     disclaimer.textContent = t("weather.disclaimer");
     content.append(disclaimer);
 
-    const heading = card.querySelector("h3");
-    card.replaceChildren(...(heading ? [heading, content] : [content]));
+    const header = card.querySelector(".weather-card__header") ?? card.querySelector("h3");
+    card.replaceChildren(...(header ? [header, content] : [content]));
   } catch {
     unavailable(card);
   }

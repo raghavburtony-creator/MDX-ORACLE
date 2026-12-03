@@ -1,13 +1,13 @@
 # 04 Database tables (ER)
 
-> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The first three diagrams are the core, implemented farm/field (#61), and implemented report (#65) families; the remaining diagram shows still-planned work. The environmental cache (#70) is shown separately below.
+> **Illustrates:** [A6](../architecture/database.md#a6-database-design) and schema families in [A21](../architecture/expansion.md). The diagrams show the core schema, farmer reports, remaining planned work and the shared weather observation cache.
 
 **At a glance**
 
-- **What it is:** ER diagrams for the ten core tables, implemented farm/field and report families, and remaining planned A21 tables; the environmental cache is shown separately.
-- **In plain words:** The diagrams distinguish the original crop/treatment schema, the owner-scoped farm and field model, report records, and remaining planned expansion tables.
+- **What it is:** ER diagrams for the core tables, farmer reports and remaining planned A21 tables; the shared weather cache is shown separately.
+- **In plain words:** The diagrams distinguish the crop/treatment schema, report records and remaining planned expansion tables.
 - **Related files:** [database.md (A6)](../architecture/database.md) · [expansion.md (A21)](../architecture/expansion.md) · [advice-rules.md (A7)](../architecture/advice-rules.md)
-- **Diagram:** four diagrams below; the first three represent implemented schema, while the fourth is planned. The environmental cache is a separate implemented diagram below.
+- **Diagram:** three diagrams below; the first two represent implemented schema, while the third is planned. The environmental cache is a separate implemented diagram below.
 
 ## Core tables
 
@@ -19,6 +19,7 @@ erDiagram
   sources |o..o{ treatments : "source of"
   sources |o..o{ substance_status : "source of"
   sources |o..o{ residue_samples : "source of"
+  sources ||--o{ farmer_notices : "backs"
   crops ||--o{ problems : has
   problems ||--o{ symptoms : "described by"
   problems ||--o{ treatments : "treated by"
@@ -29,6 +30,16 @@ erDiagram
   problems |o--o{ scans : "chosen problem (nullable FK)"
   problems |o--o{ scans : "photo guess (nullable FK)"
 
+  farmer_notices {
+    int notice_id PK
+    text source_id FK
+    text title
+    text body
+    text crop_target
+    text locality_target
+    date expires_at
+    int superseded_by FK
+  }
   sources {
     text source_id PK
     text title
@@ -121,26 +132,6 @@ erDiagram
     char demo_flag
     text data_source
   }
-```
-
-## Implemented farm and field schema (#61)
-
-The following family is created by `db/07_farm.sql`; the farm API is owner-scoped through the signed farmer token.
-
-```mermaid
-erDiagram
-  farms ||--o{ fields : contains
-  fields ||--o{ crop_cycles : tracks
-  crop_cycles ||--o{ observations : has
-  fields ||--o{ activities : has
-  fields ||--o{ treatment_records : records
-  crop_cycles ||--o{ harvests : yields
-  crops ||--o{ crop_cycles : grows
-  crops ||--o{ crop_profiles : profile
-  farms |o--o{ crop_profiles : groups
-  crop_profiles ||--o{ crop_notes : notes
-  crop_profiles |o--o{ crop_cycles : links
-  treatments ||--o{ treatment_records : referenced
 ```
 
 ## Implemented farmer report schema (#65)

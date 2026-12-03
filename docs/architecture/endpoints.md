@@ -6,7 +6,7 @@
 
 - **What it is:** The core farmer requests, farmer session, health check and two root PWA files (A8).
 - **In plain words:** The screens call the diagnosis, symptom, recommendation, product-check and best-effort scan-save routes. The backend runs the photo model or calls `advice_pkg` through one connection pool and turns database rows into JSON. Development can use clearly labelled mock replies; production fails closed without the database and required photo model. A phone swaps its random key for a farmer token. Farmers can submit a confirmed report with a validated photo; officers can view the queue, retrieve a photo through an authenticated route and review status through `review_pkg` (#65). One more URL says whether the app and the database answer. The manifest and service worker are served from the site root.
-- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 13](../uml/README.md)
+- **Related files:** [screens.md (A9)](screens.md) · [advice-rules.md (A7)](advice-rules.md) · [security.md (A12)](security.md) · [UML 05 to 14](../uml/README.md)
 
 ```mermaid
 flowchart LR
@@ -15,6 +15,8 @@ flowchart LR
   S --> R["POST /api/recommend"]
   S --> C["GET /api/check-product"]
   S --> A["POST /api/scans"]
+  S --> N["GET /api/notices"]
+  N --> FN["farmer_notices + sources"]
   A --> SC["scans table"]
   D --> M["diagnose()"]
   Y --> P["advice_pkg"]
@@ -38,6 +40,7 @@ flowchart LR
 | `POST /api/recommend` | problem_id, tank litres, days to harvest, water within 16 m | allowed and hidden treatments with reasons, amount per tank, waiting times, FAREI page, advice |
 | `GET /api/check-product?q=` | product or ingredient name | status |
 | `POST /api/scans` | crop, confirmed problem (nullable), model name, top guess and confidence | whether the demo row was saved |
+| `GET /api/notices` | — | Current general farmer-service notices with optional crop/locality targeting and source provenance. Expired/superseded notices are excluded; an empty list is valid. Database outage returns 503; no mock content is generated. |
 | `POST /api/farmer-reports` | multipart photo, crop, farmer-confirmed problem (validated against that crop in `problems`), description, optional AI candidate/confidence and locality precision; optional `Idempotency-Key` header | `report_id`, `ref`, `NEW`, `Awaiting verification` (201). A repeated key from the same farmer returns the first report: 200, same `ref`, no new row (FARMER). `ai_candidate`, when present, must be a photo-model label; the confirmed problem may also come from the manual list |
 | `GET /api/farmer-reports/mine` | — | the caller's own reports, newest first: `ref`, crop, date, short description, status, last update (FARMER) |
 | `GET /api/farmer-reports/{ref}` | — | the report, its status `timeline`, the officer's last note and the open NEEDS_INFO request; another farmer's `ref` is 404 (FARMER) |
@@ -120,11 +123,10 @@ The #70 route must return **503** when its provider is unavailable or its observ
 
 ### Platform routes planned by A21
 
-The following routes extend the five farmer-facing core requests. They are **planned contracts**, not evidence that a route is already deployed; each child issue owns its final request/response schema.
+The following routes extend the five farmer-facing core requests. Routes marked planned are not evidence of a deployed implementation; each child issue owns its final request/response schema.
 
 | Route | Access | Purpose |
 |---|---|---|
-| `GET /api/farms`, `GET /api/fields` | FARMER (owner-scoped) | Read a farmer's own farms and fields; write operations follow the #61 contract |
 | `GET /api/data-quality` | OFFICER / DATA_REVIEWER / ADMIN | Read `dq_summary` and drill-down records |
 | `GET /api/knowledge/search` | OFFICER / DATA_REVIEWER / ADMIN | Search approved, page-aware knowledge chunks |
 | `POST /api/knowledge/ask` | OFFICER / DATA_REVIEWER / ADMIN | Ask the retrieval-grounded knowledge assistant |
@@ -159,31 +161,10 @@ Any other database error returns **500**. A request the screens validate (crop, 
 - check-product: `lindane` is `BANNED`, any other name `UNKNOWN`; under 3 characters, no rows
 
 
-## Farmer-owned farm and field API (Issue #61)
-
-These routes require `Authorization: Bearer <FARMER token>`. The owner id is taken only from the signed token; clients cannot submit or override it. A farm or field belonging to another farmer returns **404**, avoiding disclosure that the record exists. When the database pool is absent, these routes return **503** rather than demo or mock records.
-
-| Method and path | Request | Reply |
-|---|---|---|
-| `GET /api/farms` | — | `{"farms":[...]}`, current farmer's farms only |
-| `POST /api/farms` | `{"name","locality?","notes?"}` | **201**, created farm |
-| `GET /api/farms/{farm_id}` | — | owned farm or **404** |
-| `PATCH /api/farms/{farm_id}` | same farm fields | updated farm or **404** |
-| `DELETE /api/farms/{farm_id}` | — | **204** or **404**; FK constraints prevent deleting a farm with dependent records |
-| `GET /api/fields` | — | all fields in the current farmer's farms |
-| `POST /api/fields` | `{"farm_id","name","locality?","location_precision?","notes?"}` | **201**, only when the farmer owns the farm |
-| `GET /api/farms/{farm_id}/fields` | — | fields in an owned farm |
-| `POST /api/farms/{farm_id}/fields` | `{"name","locality?","location_precision?","notes?"}` | **201**, created field |
-| `GET /api/fields/{field_id}` | — | owned field or **404** |
-| `PATCH /api/fields/{field_id}` | same field fields | updated field or **404** |
-| `DELETE /api/fields/{field_id}` | — | **204** or **404** |
-| `GET /api/fields/{field_id}/history` | — | read-only crop cycles, observations, activities, treatment records and harvests |
-
-Field location precision is currently `LOCALITY` or `UNKNOWN`; no coordinates are accepted. Sourced locality geometry (#62) is not built (D-42). The history route first verifies field ownership, then returns records joined through that field. Crop profiles and dated notes are represented in the schema for #82; this issue does not expose a second crop-note workflow.
-
-
 ### Environmental context (#70)
 
 `GET /api/weather` fetches fresh Open-Meteo current conditions and a short forecast through the backend. It returns location label, ISO observation time, current temperature (°C), precipitation (mm), humidity (%) and wind (m/s), up to three forecast entries, and Open-Meteo attribution. Missing configuration, provider errors and observations older than three hours return 503; the frontend then displays “Weather unavailable” and never falls back to an old reading. `GET /api/weather/history?days=7` reads cached observations only (1–30 days). Both replies are labelled Context. Weather is not a cause, diagnosis or treatment input.
 
 Set `WEATHER_LOCALITY`, `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` on the server. Coordinates are explicit deployment configuration, not inferred from locality text. The server needs outbound HTTPS access to `api.open-meteo.com`. The Open-Meteo API is free for non-commercial use and attribution is required; see [NOTICE.md](../../NOTICE.md).
+
+

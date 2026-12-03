@@ -112,6 +112,7 @@ export interface ReportsClient {
   reply(ref: string, body: string): Promise<ReportDetail>;
 }
 
+
 export interface SaveScanReply {
   saved: boolean;
   mock: boolean;
@@ -214,3 +215,4 @@ export interface ApiClient {
   checkProduct(query: string): Promise<CheckProductReply>;
   saveScan(request: SaveScanRequest): Promise<SaveScanReply>;
 }
+

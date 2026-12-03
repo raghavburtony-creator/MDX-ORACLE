@@ -52,7 +52,9 @@ export function indexedDbKeyStore(): FarmerKeyStore {
           // Only a committed key is handed out: one that was not saved would own reports
           // that nobody can open again.
           transaction.oncomplete = () => resolve(key);
-          transaction.onabort = () => reject(transaction.error);
+          // `error` is null when the abort has no cause of its own.
+          transaction.onabort = () =>
+            reject(transaction.error ?? new Error("The farmer key could not be saved."));
         });
       } finally {
         database.close();

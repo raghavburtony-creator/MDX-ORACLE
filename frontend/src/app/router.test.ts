@@ -17,6 +17,15 @@ describe("app tab routes", () => {
     expect(routeFromHash(hash)).toBe(route);
   });
 
+  it("redirects removed feature deep links to Home", () => {
+    for (const hash of ["#/my-crops", "#/my-fields", "#/my-fields/8"]) {
+      window.history.replaceState({}, "", `/${hash}`);
+      const router = createRouter(vi.fn());
+      expect(window.location.hash).toBe("#/home");
+      router.destroy();
+    }
+  });
+
   it("delivers the current tab and removes its listener on destroy", () => {
     const onRoute = vi.fn();
     const router = createRouter(onRoute);
@@ -37,3 +46,4 @@ describe("sub path of a tab (#80)", () => {
     expect(subPathFromHash("#/my-reports/%E0%A4%A")).toBeNull();
   });
 });
+

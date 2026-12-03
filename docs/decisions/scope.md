@@ -1,10 +1,10 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-42, D-46 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-46 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
-- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36, D-40 to D-42 and D-46: the prototype and expanded platform boundary.
+- **What it is:** Scope decisions D-01 to D-06, D-27 to D-29, D-36 and D-40 to D-42: the prototype and expanded platform boundary.
 - **In plain words:** The 4 December prototype stays bounded and supports tomato only, while the wider platform adds sourced geography, farm/field context and governed monitoring.
 - **Related files:** [overview.md (A1)](../architecture/overview.md) · [user-flow.md (A3)](../architecture/user-flow.md) · [index](README.md)
 
@@ -38,7 +38,7 @@ flowchart LR
 
 ### D-06 Not in the prototype
 
-**Status:** Accepted, 28 Nov 2026. Amended by D-29 and D-36. Spray diary, whole-field amounts, bee reminders, the "don't repeat the same chemical family" check and Kreol remain outside the prototype. D-36 permits a French interface shell only; unreviewed agricultural guidance and safety instructions remain in English. Farm/field history and environmental observations are contextual platform capabilities, not a general farm-management app or treatment engine. Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
+**Status:** Accepted, 28 Nov 2026. Amended by D-29, D-36 and D-43. Spray diary, whole-field amounts, bee reminders and the "don't repeat the same chemical family" check remain outside the prototype. Kreol Morisien is now in the prototype (D-43). D-36 permits a French interface shell only; unreviewed agricultural guidance and safety instructions remain in English. Farm/field history and satellite rainfall are not part of the active farmer app (D-45). Detail: [A1](../architecture/overview.md#a1-what-we-are-building), [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only), [A13.2](../architecture/calculation.md#a132-whole-field-next-step-not-in-the-prototype).
 
 ### D-27 The project scope expands to the A21 platform
 
@@ -50,12 +50,12 @@ flowchart LR
 
 ### D-29 Farm/field and environmental data are context
 
-**Status:** Decided, 30 Nov 2026 (repo owner). Amends D-06. Add the optional farmOS-inspired farm/field history and environmental observations, but use them as context only. They do not create a general farm-management app, determine cause or change pesticide advice. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
+**Status:** Decided, 30 Nov 2026 (repo owner); amended by D-45. The former optional farm/field history and environmental observations were contextual capabilities only. D-45 retires the farmer-facing farm/field and NASA rainfall features from the active product. Open-Meteo weather remains. Detail: [A21.2](../architecture/expansion.md#a212-farm-and-field-model), [A21.10](../architecture/expansion.md#a2110-environmental-data-as-context-only).
 
 
 ### D-36 English and French app-shell wording
 
-**Status:** Decided, 30 Nov 2026 (repo owner); amended 1 Dec 2026 for the 4 December demo. The shared app shell supports English and French navigation, headings, buttons and neutral interface labels, with the choice saved on the device. **For the 4 December demo only, expose English and hide the language control** because the result and Check my product screens are not fully translated; reset any saved French preference to English once at app startup. Keep first-pass French strings in the source for later review. Kreol remains outside the prototype. First-pass French strings are explicitly marked TO REVIEW and are not approved agricultural guidance. FAREI instructions, pesticide advice, water-distance wording, emergency guidance and other safety-critical text stay in English until a fluent reviewer checks the terminology against the source. Entries set to `null` in the French dictionary fall back to English; non-null French interface strings are draft wording, marked TO REVIEW in the source file, and must not be described as approved until a fluent reviewer confirms them. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
+**Status:** Decided, 30 Nov 2026 (repo owner); amended 1 Dec 2026 for the 4 December demo. The shared app shell supports English and French navigation, headings, buttons and neutral interface labels, with the choice saved on the device. **For the 4 December demo only, expose English and hide the language control** because the result and Check my product screens are not fully translated; reset any saved French preference to English once at app startup. Keep first-pass French strings in the source for later review. Amended by D-43 (1 Dec 2026): the control is shown again with English and Kreol Morisien; French stays hidden and a saved French choice still resets to English. First-pass French strings are explicitly marked TO REVIEW and are not approved agricultural guidance. FAREI instructions, pesticide advice, water-distance wording, emergency guidance and other safety-critical text stay in English until a fluent reviewer checks the terminology against the source. Entries set to `null` in the French dictionary fall back to English; non-null French interface strings are draft wording, marked TO REVIEW in the source file, and must not be described as approved until a fluent reviewer confirms them. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
 
 ### D-40 The prototype supports tomato only
 
@@ -67,7 +67,21 @@ flowchart LR
 
 ### D-42 The 4 December build is the whole project
 
-**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built". Detail: [A21](../architecture/expansion.md#a21-platform-expansion).
+**Status:** Decided, 1 Dec 2026 (team). Narrows D-27; amends D-28 and D-30. There is no roadmap after the pitch. Work that has no place in the 4 December build is closed as not planned and is not built: Spatial map and aggregation (A21.3, #62), the knowledge corpus (A21.4, #64), the officer assistant (A21.5, #68), Select AI analytics (A21.6, #69), staged ingestion (A21.7, #63), data-quality drill-down (A21.8, #66) and the leaf-photo check (#104, #106). Symptom search with Vector Search (A5) is not affected. The A21 sections stay as a record and are marked "not built", except the bounded #171 regional rainfall-context addition described by D-44. Detail: [A21](../architecture/expansion.md#a21-platform-expansion). Amended by D-44, 2 Dec 2026.
+
+### D-43 Kreol Morisien in the farmer app
+
+**Status:** Decided, 1 Dec 2026 (repo owner). Amends D-06 and D-36. The farmer app offers **English and Kreol Morisien** (`mfe`) from a language control in the header; the choice is saved on the device. French stays hidden until it is complete (D-36). Kreol covers the whole farmer experience, including safety, dose and FAREI-derived lines. Every Kreol string is **first-pass wording, marked TO REVIEW** in `frontend/src/i18n/mfe.ts`; no fluent reviewer has checked it. Until one does, every safety, dose, waiting-time, water, legal-status and source line is rendered with the **English original beneath the Kreol text** (`tSafe()`), and the English is authoritative. Numbers, units, product names, FAREI page numbers and text returned by the API are never translated in the frontend, so no rule is duplicated. Detail: [A9](../architecture/screens.md#a9-farmer-screens).
+
+
+### D-44 NASA GPM rainfall is a narrowly approved D-42 exception
+
+**Status:** Superseded by D-45. The temporary authorization for Issue #171 is withdrawn; NASA GPM rainfall is no longer part of the farmer application.
+
+
+### D-45 Retire My Crops, My Fields and the NASA rainfall integration
+
+**Status:** Decided, 2 Dec 2026 (repository owner, requested by the project owner). Amends D-29 and supersedes D-44. Remove the My Crops profiles/notes feature, My Fields farm/field/history screens and APIs, and the NASA GPM rainfall context from the active farmer application. Remove their dedicated frontend/backend code, tests, translations and documentation. Retire the feature-only farm/field/profile/history database objects through the forward-only #180 cleanup migration; delete NASA GPM cache rows and NASA-only metadata while preserving the shared `env_observations` cache for Open-Meteo weather. Keep the crop catalogue and Report crop-selection flow unchanged. Detail: [A9](../architecture/screens.md), [A8](../architecture/endpoints.md), [A6](../architecture/database.md), [Issue #180](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/180).
 
 ### D-46 The public residue page runs on the spare copy
 

@@ -4,8 +4,8 @@
 
 **At a glance**
 
-- **What it is:** The ten core tables, including the `sources` registry, and the schema families planned for A21 (A6).
-- **In plain words:** Treatment data stays FAREI-derived; authoritative records gain source and verification metadata, while reports, farms, geography, knowledge, ingestion and quality views extend the same Oracle database.
+- **What it is:** The ten core tables, the `sources` registry, farmer reports and shared weather cache (A6).
+- **In plain words:** Treatment data stays FAREI-derived; authoritative records gain source and verification metadata, while farmer reports, weather history, knowledge, ingestion and quality views extend the same Oracle database.
 - **Related files:** [uml/04 ER](../uml/04-er-database.md) · [advice-rules.md (A7)](advice-rules.md) · [recommendations.md (P5)](../research/recommendations.md) · [labels.json](../../ml/models/labels.json) · [decisions: rules (D-11)](../decisions/rules.md)
 
 ```mermaid
@@ -21,6 +21,7 @@ flowchart LR
   SO -.-> TR
   SO -.-> SS
   SO -.-> RS
+  SO ||--o{ FN : "backs notice"
 ```
 
 ## A6 Database design
@@ -31,6 +32,7 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 |---|---|---|
 | `crops` | crop_id, name_en, name_fr, farei_page | FAREI PDF |
 | `sources` | source_id (text), title, publisher, document_type, source_document (link), version, publication_date, effective_from, effective_to, superseded_date, verification_status, verified_by, verified_at, notes | One row per document in `data/sources.csv`: FAREI PDF, the two legal lists, one per PRO monthly report |
+| `farmer_notices` | notice_id, source_id (FK), title, body, crop_target, locality_target, expires_at, superseded_by (self-FK) | General farmer-service notices; source metadata and verification come from `sources` (#168) |
 | `problems` | problem_id, crop_id, name_en, name_fr, kind (insect, mite, mollusc, fungus, bacteria, virus, physiological, healthy), sprayable (Y/N), non_chem_advice, risk_start_week, risk_end_week, source_id, verification_status, verified_by, verified_at | FAREI crop chapters |
 | `symptoms` | symptom_id, problem_id, description_en, description_fr, embedding VECTOR | Written in our own words from university, government and Pacific fact sheets (link per row in `data/symptoms.csv`; FAREI p.451-473 has only photo captions; [Q-18](../decisions/rules.md#q-18-where-the-symptom-sentences-come-from)); embedded after every load |
 | `treatments` | treatment_id, problem_id, product_name, active_ingredient, active_ingredient_2, formulation, product_type (biological, chemical), organic_certified, dose_value, dose_unit (g/L or mL/L), application_method (SPRAY, DRENCH, BAIT), partner_name, partner_dose_value, partner_dose_unit, partner_active_ingredient, instruction_text, interval_min_days, interval_max_days, reentry_hours, phi_days, chemical_family, notes (e.g. "not above 28 °C"), source_page, source_id, verification_status, verified_by, verified_at | FAREI tables (tomato: 91 rows) |
@@ -55,24 +57,6 @@ Page numbers are stored only where the column list shows them: `crops.farei_page
 
 **Source and verification** ([D-32](../decisions/rules.md#d-32-every-authoritative-record-has-provenance-and-verification)): `source_id` on `problems`, `treatments`, `substance_status` and `residue_samples` points at `sources`. `verification_status` is `VERIFIED`, `UNDER_REVIEW`, `SUPERSEDED`, `UNVERIFIED` (the default) or `UNKNOWN`; the database refuses `VERIFIED` without `verified_by` and `verified_at`. Who may mark a row, and which rows are verified: [data/README.md](../../data/README.md#source-and-verification-columns). `data_source` defaults to `OFFICIAL_REPORT` on residue samples and `APP` on scans. `locality_id` and sourced geometry are not built yet (#62); fields and reports currently carry locality text with `LOCALITY` or `UNKNOWN` precision. A new database gets all this from `db/01_tables.sql`; an older one from `db/07_provenance.sql`.
 
-### Farm and field model (Issue #61, A21.2)
-
-The additive migration `db/07_farm.sql` creates the farm-history family. `farms.owner_id` stores the SHA-256 farmer owner id from the signed FARMER token; every field belongs to a farm, and every history row is linked by a foreign key to its field, crop cycle, crop profile or treatment. The API filters farms by `owner_id` and reaches fields/history only through an owned farm. Crop profiles and dated notes are included for the farmer's later My crops screen (#82). No GPS coordinates are accepted; fields store a locality label and `LOCALITY` or `UNKNOWN` precision until the sourced spatial work in #62.
-
-| Table | Key columns | Ownership / relationship |
-|---|---|---|
-| `farms` | farm_id, owner_id, name, locality | Owner-scoped root |
-| `fields` | field_id, farm_id, name, locality, location_precision | FK to farms |
-| `crop_profiles` | profile_id, owner_id, farm_id, crop_id, nickname, locality, date_added | Owner-scoped; optional farm and crop FK |
-| `crop_notes` | note_id, profile_id, note_text, noted_at | FK to crop_profiles |
-| `crop_cycles` | cycle_id, field_id, crop_id, profile_id, started_on, ended_on, status | FKs to fields, crops and optional profile |
-| `observations` | observation_id, cycle_id, observed_at, observation_type, description | FK to crop_cycles |
-| `activities` | activity_id, field_id, cycle_id, activity_type, activity_date | FKs to fields and optional cycle |
-| `treatment_records` | treatment_record_id, field_id, cycle_id, treatment_id, recorded_at | FKs to fields, optional cycle and treatments |
-| `harvests` | harvest_id, cycle_id, harvested_at, quantity, unit | FK to crop_cycles |
-
-Run `db/07_farm.sql` as `CROPAPP` (safe to run again) after the core tables exist. It is additive and does not rerun `01_tables.sql` or drop existing data. The migration is separate from #62: it stores locality text and precision only, not geometry or invented coordinates.
-
 ### Farmer reports and review (Issue #65)
 
 The additive `db/08_reports.sql` migration creates `farmer_reports` and `report_reviews`, plus the `review_pkg` transition guard. A report stores the SHA-256 farmer owner hash, crop, farmer-confirmed problem, optional AI candidate/confidence, description, opaque private photo object name/content type, locality and precision, submission timestamp, status, data source and demo flag. It does not store photo bytes, the device key, or exact coordinates. The report photo is stored by the backend's `PhotoStorage` interface: local disk in development and private OCI Object Storage in production.
@@ -93,7 +77,6 @@ The ten core tables remain the base. The expansion adds the following governed f
 
 | Family | Tables / views | Purpose |
 |---|---|---|
-| Farm and field | `farms`, `fields`, `crop_cycles`, `observations`, `activities`, `treatment_records`, `harvests` | Optional owner-scoped farm history |
 | Reports | `farmer_reports`, `report_reviews` | Farmer-submitted evidence and controlled officer review |
 | Spatial | `districts`, `localities`, `v_reports_by_locality` | Cited boundaries, precision and privacy-safe aggregation |
 | Ingestion | `stg_residue_samples`, `stg_residue_detections`, `stg_substance_status`, `ingest_batches`, `ingest_issues` | Validate and promote external records |
@@ -113,3 +96,5 @@ The problem names are in `ml/README.md`; the photo model returns only the tomato
 ### Environmental observation cache (#70)
 
 The additive `db/15_env.sql` migration creates `env_observations` with locality text, observation timestamp, provider source, metric, numeric value, unit, quality and location precision. Locality remains plain text under D-42; no spatial ID, geometry or coordinate is added. The first adapter is Open-Meteo. Temperature is °C, precipitation mm, humidity %, and wind m/s. Satellite/NDVI is not implemented.
+
+

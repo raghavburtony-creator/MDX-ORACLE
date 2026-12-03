@@ -70,6 +70,16 @@ describe("local report drafts", () => {
     expect(saved?.state).toBe("Draft");
   });
 
+  it("keeps a confirmed problem ID when a draft is updated", async () => {
+    const store = memoryStore();
+    await saveDraft({ ...draft, problem_id: "tomato_early_blight" }, store);
+    await saveDraft({ ...draft, description: "Updated", problem_id: "tomato_early_blight" }, store);
+    expect(await loadDraft(draft.submission_id, store)).toMatchObject({
+      problem_id: "tomato_early_blight",
+      description: "Updated",
+    });
+  });
+
   it("updates a known state without inventing a missing draft", async () => {
     const store = memoryStore();
     await saveDraft(draft, store);

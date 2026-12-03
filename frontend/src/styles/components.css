@@ -240,3 +240,4 @@ button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { scroll-mar
   min-block-size: 2rem;
   padding: var(--space-2) var(--space-3);
 }
+

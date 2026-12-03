@@ -134,4 +134,7 @@ describe("reports client (#80)", () => {
     await expect(createReportsClient(send).reply("R-2026-000100", "x")).rejects.toMatchObject({ status: 409 });
     await expect(createReportsClient(send).list()).rejects.toBeInstanceOf(ApiError);
   });
+
+
 });
+

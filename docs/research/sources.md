@@ -17,7 +17,7 @@ flowchart LR
 
 ## P8 Sources
 
-Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents; "Found" means it appeared in searches but we haven't checked it in detail.
+Checked on 2 Dec 2026. "Read" means we opened the document and saw its contents; "Found" means it appeared in searches but we haven't checked it in detail.
 
 **Event (files in this folder)**
 - info.txt, the event poster (oracle x middlesex hackathon.jpg), the Project submission guidelines slide (shared in chat, kept out of GitHub)
@@ -45,6 +45,9 @@ Checked on 26 Nov 2026. "Read" means we opened the document and saw its contents
 **Symptom descriptions and text model**
 - Tomato symptom sentences (29 Nov; read by the team's AI assistant, for some pages only as quotes from a page-reading tool; not yet checked by a person): university, government and Pacific island fact sheets (Wisconsin, Cornell, UC IPM, UConn, Florida IFAS, Pacific Pests, Pathogens & Weeds, EPPO), one link per sentence in [data/symptoms.csv](../../data/symptoms.csv)
 - Oracle's page linking the `all_MiniLM_L12_v2` model for the database (Read through a page-reading tool; it links a `.zip`. Our script downloads a `.onnx` file from another Oracle storage link, which appears in Oracle's public GitHub code, e.g. `apps/oracle-rag/seed.py` in https://github.com/oracle-devrel/oracle-ai-developer-hub): https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/import-pretrained-models-onnx-format-vector-generation-database.html
+
+**Satellite rainfall context (Issue #171)**
+- The service is queried at the already configured deployment reference coordinate. One point is one regional grid estimate, not a locality average or field measurement. Coastal and local microclimate limitations remain; no causal or crop-treatment conclusion is drawn. SMAP is not integrated.
 
 **Image datasets**
 - PlantDoc (Found): https://github.com/pratikkayal/PlantDoc-Dataset and Roboflow copy https://universe.roboflow.com/hasintha-hewage/plantdoc-cbl3c

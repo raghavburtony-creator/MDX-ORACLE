@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { needsLowConfidenceWarning, nextAfterNone, renderConfirmScreen } from "./confirm";
+import { needsLowConfidenceWarning, nextAfterNone, renderConfirmScreen, renderProblemCheckScreen } from "./confirm";
+import { setLanguage } from "../i18n";
 import type { Suggestion } from "../types";
 
 const lowScore: Suggestion[] = [
@@ -81,5 +82,62 @@ describe("confirmation flow", () => {
   it("routes none-of-these according to the origin", () => {
     expect(nextAfterNone("photo")).toBe("typing");
     expect(nextAfterNone("typing")).toBe("tap_list");
+  });
+});
+
+describe("Step 4: is this the problem on your plant? (brief section 6)", () => {
+  const handlers = () => ({ onYes: vi.fn(), onBack: vi.fn(), onNotSure: vi.fn() });
+
+  it("shows the chosen problem with its match score and no 'This one' button", () => {
+    const element = renderProblemCheckScreen(lowScore[0]!, handlers());
+    expect(element.textContent).toContain("Step 4 of 4");
+    expect(element.textContent).toContain("Is this the problem on your plant?");
+    expect(element.textContent).toContain("Early blight");
+    expect(element.textContent).toContain("Photo match 60%");
+    expect(element.textContent).not.toContain("This one");
+  });
+
+  it("only Yes moves on; Not sure explains it never leads to a pesticide", () => {
+    const h = handlers();
+    const element = renderProblemCheckScreen(lowScore[0]!, h);
+    element.querySelector<HTMLButtonElement>("[data-other]")?.click();
+    element.querySelector<HTMLButtonElement>("[data-not-sure]")?.click();
+    expect(h.onYes).not.toHaveBeenCalled();
+    expect(h.onBack).toHaveBeenCalledOnce();
+    expect(h.onNotSure).toHaveBeenCalledOnce();
+    expect(element.textContent).toContain("never a pesticide");
+    element.querySelector<HTMLButtonElement>("[data-yes]")?.click();
+    expect(h.onYes).toHaveBeenCalledOnce();
+  });
+
+  it("asks in Kreol", () => {
+    setLanguage("mfe");
+    try {
+      const element = renderProblemCheckScreen(lowScore[0]!, handlers());
+      expect(element.textContent).toContain("Eski se sa problem ki ena lor to plant?");
+      expect(element.textContent).toContain("Wi, se sa problem la");
+    } finally {
+      setLanguage("en");
+    }
+  });
+
+  it("shows an example photo with credit when one exists, and a compact note when not", () => {
+    const make = (problemId: string): Suggestion[] => [
+      { problemId, name: "Name", description: "Text.", kind: "fungus", confidence: 0.5 },
+    ];
+    const handlers = { onChoose: vi.fn(), onNone: vi.fn(), onNotSure: vi.fn(), onRetryPhoto: vi.fn(), onType: vi.fn() };
+
+    const withPhoto = renderConfirmScreen(make("tomato_septoria_leaf_spot"), "photo", handlers);
+    expect(withPhoto.querySelector("img")).not.toBeNull();
+    expect(withPhoto.textContent).toContain("Wolan268, CC0");
+
+    const plantDoc = renderConfirmScreen(make("tomato_bacterial_spot"), "photo", handlers);
+    expect(plantDoc.querySelector("img")).not.toBeNull();
+    expect(plantDoc.textContent).not.toContain("PlantDoc");
+
+    const withoutPhoto = renderConfirmScreen(make("tomato_not_a_real_problem"), "photo", handlers);
+    expect(withoutPhoto.querySelector("img")).toBeNull();
+    expect(withoutPhoto.querySelector(".suggestion-card__media--empty")).not.toBeNull();
+    expect(withoutPhoto.textContent).toContain("No example photo is available");
   });
 });

@@ -45,7 +45,8 @@ Files depend on each other. **When you change a file, check and update its relat
 - The official **Pesticides Code of Practice** (Pesticides Regulatory Office) gives **no buffer distance in metres**. Never invent one. The app's 16 m warning trigger is our cautious choice from the widest river reserve (3, 8, 16 m, Forestry Service); never call it a legal spraying distance.
 - **D-04 superseded by D-28, amended by D-42:** no Spatial aggregation or map is built. The farmer's 16 m question remains; it is not a legal buffer, and GPS is not collected by default.
 - **Q-01 superseded by D-30, amended by D-42:** report photos use a private Object Storage bucket; Select AI is not built.
-- **D-42:** the 4 December build is the whole project; there is no roadmap after the pitch. Don't plan or build closed A21 work.
+- **D-42 / D-45:** the 4 December build remains the whole project with no post-pitch roadmap. D-45 retires My Crops, My Fields and the NASA GPM rainfall integration. Open-Meteo weather and the existing Report crop-selection flow remain active.
+- **D-43:** the farmer app offers English and Kreol Morisien (`frontend/src/i18n/mfe.ts`, first-pass, TO REVIEW). Safety, dose and FAREI lines in Kreol always show the English original beneath them (`tSafe()`); never translate numbers, product names or API text in the frontend.
 - **D-32:** every authoritative record carries provenance and a verification state; UNKNOWN and UNVERIFIED never mean safe, approved or recommended.
 - **D-33:** production fails closed without DB settings or the required photo model; mock answers are development-only and visibly marked as demo data.
 - Officer data and the officer-only API routes are authenticated by role (OFFICER, DATA_REVIEWER, ADMIN); FARMER access is separate and cannot reach officer routes. **D-41:** there is one dashboard, the public one-page residue page (D-39); the seven-page officer app is dropped.

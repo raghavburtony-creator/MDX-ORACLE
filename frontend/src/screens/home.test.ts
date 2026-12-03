@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHomeScreen } from "./home";
+import type { ReportDraft } from "../storage/drafts";
 
 describe("Home screen", () => {
   it("shows the report action, honest empty state and context placeholders", () => {
     const screen = renderHomeScreen(vi.fn());
     expect(screen.textContent).toContain("Report a crop problem");
+    expect(screen.textContent).toContain("Your farm at a glance");
     expect(screen.textContent).toContain("No reports yet");
     expect(screen.textContent).toContain("Weather");
-    expect(screen.querySelector(".weather-card")).not.toBeNull();
+    expect(screen.querySelector(".home-hero .weather-card")).toBeNull();
+    expect(screen.querySelector(".home-weather-card")).not.toBeNull();
     expect(screen.textContent).toContain("Notices");
     expect(screen.textContent).not.toMatch(/#\d{3,}|REF[- ]\d+/i);
   });
@@ -22,5 +25,60 @@ describe("Home screen", () => {
   it("renders the online/offline state as text", () => {
     const screen = renderHomeScreen(vi.fn());
     expect(screen.querySelector('[role="status"]')?.textContent).toBe("You are online");
+  });
+});
+
+describe("Home latest report and unsent copies", () => {
+  const row = (ref: string, last: string) => ({
+    ref, crop: "tomato", status: "NEEDS_INFO", description: `Report ${ref}`,
+    created_at: "2026-11-30T08:00:00Z", last_update: last,
+  });
+
+  it("shows the newest report from the existing route", async () => {
+    const onOpen = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), {
+      loadReports: async () => ({ reports: [row("A1", "2026-11-30T09:00:00Z"), row("B2", "2026-12-01T09:00:00Z")] } as never),
+      onOpenReport: onOpen,
+      onAllReports: vi.fn(),
+    });
+    await vi.waitFor(() => expect(screen.querySelector(".report-row")).not.toBeNull());
+    expect(screen.textContent).toContain("Report B2");
+    expect(screen.textContent).not.toContain("Report A1");
+    screen.querySelector<HTMLButtonElement>(".report-row")?.click();
+    expect(onOpen).toHaveBeenCalledWith("B2");
+  });
+
+  it("falls back to the empty state when the load fails", async () => {
+    const screen = renderHomeScreen(vi.fn(), { loadReports: async () => Promise.reject(new Error("x")), onOpenReport: vi.fn() });
+    await vi.waitFor(() => expect(screen.textContent).toContain("No reports yet"));
+  });
+
+  it("says unsent reports are only on this phone", async () => {
+    const screen = renderHomeScreen(vi.fn(), { countUnsent: async () => 2 });
+    await vi.waitFor(() => expect(screen.querySelector("[data-unsent]")).not.toBeNull());
+    expect(screen.textContent).toContain("only on this phone, not with an officer");
+  });
+
+  it("lists saved drafts and resumes the selected draft", async () => {
+    const draft: ReportDraft = {
+      submission_id: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      crop: "tomato",
+      problem_id: "tomato_early_blight",
+      description: "Brown marks under the leaves",
+      locality_choice: "Moka",
+      step_reached: "report",
+      created_at: "2026-12-02T08:00:00.000Z",
+      state: "Ready",
+    };
+    const resume = vi.fn();
+    const screen = renderHomeScreen(vi.fn(), {
+      loadDrafts: async () => [draft],
+      onResumeDraft: resume,
+    });
+    await vi.waitFor(() => expect(screen.querySelector("[data-draft-resume]")).not.toBeNull());
+    expect(screen.textContent).toContain("Brown marks under the leaves");
+    expect(screen.textContent).toContain("Saved — reattach the photo before sending");
+    screen.querySelector<HTMLButtonElement>("[data-draft-resume]")?.click();
+    expect(resume).toHaveBeenCalledWith(draft);
   });
 });
