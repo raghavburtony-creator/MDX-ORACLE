@@ -21,6 +21,8 @@ flowchart LR
 
 There is one dashboard: the public one-page residue page of #21 ([D-39](../decisions/rules.md#d-39-the-one-page-residue-dashboard-is-public), [D-41](../decisions/scope.md#d-41-one-dashboard-the-public-residue-page)). The heading keeps its old name so existing links still work.
 
+The farmer app's home screen shows a small "Pesticide residue results" card (`frontend/src/components/dashboard-card.ts`) that opens the public dashboard in a new tab: <https://gda7e0d2c9925f8-cropdbscratch.adb.uk-london-1.oraclecloudapps.com/ords/r/analytics_ro/pesticide-residue-results111/home> (issue #189). It is a plain link with no session parameter; offline it shows "Needs a connection". The service worker ignores cross-origin requests, so the page is never cached.
+
 The seven-page APEX officer app (National Overview, Monitoring Explorer, Geographic Monitor, Farmer Reports and review, Knowledge Centre, Data Quality, Source Registry) is dropped by D-41; [issue #73](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/73) is closed as not planned. Don't build or present it as a second dashboard.
 
 **Data and interaction rules**

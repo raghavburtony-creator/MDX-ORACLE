@@ -85,7 +85,7 @@ export function renderCropScreen(
       <span class="crop-card__icon" aria-hidden="true">${CROP_ICONS[crop.id] ?? ICONS.plant}</span>
       <span>
         <span class="choice-card__label">${escapeHtml(crop.name)}</span>
-        <span class="choice-card__detail">${escapeHtml(available ? crop.detail : t("common.notInDemo"))}</span>
+        <span class="choice-card__detail">${escapeHtml(crop.detail)}</span>
       </span>
     `;
     if (available) button.addEventListener("click", () => onChoose(crop.id));

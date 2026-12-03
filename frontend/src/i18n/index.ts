@@ -9,8 +9,8 @@ export type MessageValues = Record<string, string | number>;
 
 const STORAGE_KEY = "crop-helper-language";
 const LANGUAGES: readonly Language[] = ["en", "fr", "mfe"];
-/** Languages the farmer can pick. French stays hidden until it is complete (D-36). */
-export const SELECTABLE_LANGUAGES: readonly Language[] = ["en", "mfe"];
+/** Languages the farmer can pick. French is selectable from #189; unreviewed keys still fall back to English (D-36). */
+export const SELECTABLE_LANGUAGES: readonly Language[] = ["en", "fr", "mfe"];
 
 let currentLanguage: Language = readSavedLanguage();
 
@@ -39,7 +39,7 @@ export function setLanguage(next: Language): void {
   window.dispatchEvent(new Event("language-change"));
 }
 
-/** D-36 and D-43 at startup: a saved French choice resets to English; English and Kreol stay. */
+/** At startup a saved choice that is no longer selectable resets to English. */
 export function startupLanguage(): void {
   if (!SELECTABLE_LANGUAGES.includes(currentLanguage)) setLanguage("en");
   document.documentElement.lang = currentLanguage;

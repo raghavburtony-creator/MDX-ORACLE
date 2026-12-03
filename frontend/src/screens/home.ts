@@ -1,6 +1,7 @@
 import { renderEmptyState } from "../components/empty-state";
 import { renderNetworkStatus } from "../components/network-status";
 import { renderWeatherCard } from "../components/weather-card";
+import { renderDashboardCard } from "../components/dashboard-card";
 import { renderNoticeFeed } from "../components/notice-card";
 import { t } from "../i18n";
 import { renderDemoNotice, renderReportRow, renderReportSkeleton } from "./report-list";
@@ -176,7 +177,10 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
   hero.append(intro);
   const weather = renderWeatherCard();
   weather.classList.add("home-weather-card");
-  section.append(hero, weather);
+  // Order: welcome, residue dashboard, weather, notices, latest report, unsent drafts.
+  const dashboard = renderDashboardCard();
+  dashboard.classList.add("home-dashboard-card");
+  section.append(hero, dashboard, weather, renderNoticeFeed());
 
   const latest = document.createElement("section");
   latest.className = "home-section stack";
@@ -212,6 +216,5 @@ export function renderHomeScreen(onReport: () => void, options: HomeOptions = {}
     );
   }
 
-  section.append(renderNoticeFeed());
   return section;
 }

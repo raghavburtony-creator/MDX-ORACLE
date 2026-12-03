@@ -8,11 +8,12 @@ beforeEach(() => {
 });
 
 describe("language selector (D-43)", () => {
-  it("offers English and Kreol Morisien, not the incomplete French", () => {
+  it("offers English, French and Kreol Morisien", () => {
     const header = renderPageHeader();
     const options = Array.from(header.querySelectorAll<HTMLOptionElement>("[data-language] option"));
-    expect(options.map((option) => option.value)).toEqual(["en", "mfe"]);
-    expect(options[1]?.textContent).toBe("Kreol Morisien");
+    expect(options.map((option) => option.value)).toEqual(["en", "fr", "mfe"]);
+    expect(options[1]?.textContent).toBe("Français");
+    expect(options[2]?.textContent).toBe("Kreol Morisien");
   });
 
   it("switches to Kreol and saves the choice", () => {

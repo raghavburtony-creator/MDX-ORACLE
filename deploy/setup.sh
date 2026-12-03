@@ -26,7 +26,7 @@ if [[ $src == "$app" ]]; then
   echo "Run this from a copy of the repo, not from $app." >&2
   exit 1
 fi
-for file in backend/app.py backend/requirements.txt ml/diagnose.py ml/models/crop_model.onnx \
+for file in backend/app.py backend/requirements.txt ml/diagnose.py ml/leaf_gate.py ml/models/crop_model.onnx \
     ml/models/labels.json env.example deploy/cropapp.service deploy/Caddyfile deploy/verify-db.sh; do
   [[ -f $src/$file ]] || { echo "Missing in the copy: $file" >&2; exit 1; }
 done
@@ -60,7 +60,7 @@ id cropapp &>/dev/null || useradd --system --home-dir "$app" --shell /usr/sbin/n
 rm -rf "$app/backend" "$app/ml"
 install -d "$app" "$app/ml" "$app/frontend"
 cp -r "$src/backend" "$app/"
-cp -r "$src/ml/diagnose.py" "$src/ml/models" "$app/ml/"
+cp -r "$src/ml/diagnose.py" "$src/ml/leaf_gate.py" "$src/ml/models" "$app/ml/"
 
 # The built screens, or a test page until there are some.
 if [[ -d $src/frontend/dist ]]; then

@@ -6,7 +6,7 @@ A crop and pesticide decision-support app for the Island Innovation Challenge 20
 
 ## How it works
 
-1. **Choose a crop:** tomato. Chilli and cabbage are shown as "Not in this demo — tomato only" and can't be chosen yet.
+1. **Choose a crop:** tomato. Chilli and cabbage are shown greyed out, with their own description line, and can't be chosen yet.
 2. **Show the problem:** photograph a diseased leaf, or type what you see (insects, holes).
 3. **Confirm:** pick one of up to 3 possible suggestions. The API returns SUPPORTED, LOW_CONFIDENCE, AMBIGUOUS or UNSUPPORTED; #72 owns the farmer-facing wording.
 4. **Three taps:** tank size, days to harvest, water within 16 m.
@@ -94,7 +94,7 @@ Needs an Ubuntu 24.04 VM with a public IP and ports 80 and 443 open ([A11](docs/
 
 ```sh
 # Sends committed files only, so .env never leaves your laptop.
-git archive HEAD backend ml/diagnose.py ml/models deploy env.example |
+git archive HEAD backend ml/diagnose.py ml/leaf_gate.py ml/models deploy env.example |
   ssh ubuntu@<vm-ip> 'rm -rf cropapp-src && mkdir cropapp-src && tar -x -C cropapp-src'
 ssh -t ubuntu@<vm-ip> 'sudo bash cropapp-src/deploy/setup.sh <vm-ip>'
 curl -I https://<vm-ip>.sslip.io   # expect 200; https://<vm-ip>.nip.io works too

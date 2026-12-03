@@ -4,7 +4,7 @@ import type { CropId, ProblemRecord, Suggestion, SymptomMatch } from "./types";
 export const CROPS: ReadonlyArray<{ id: CropId; name: string; detail: string }> = [
   { id: "tomato", name: "Tomato", detail: "Leaves, fruit and common tomato pests" },
   { id: "chilli", name: "Chilli", detail: "Chilli crop problems" },
-  { id: "cabbage", name: "Cabbage", detail: "Cabbage crop problems" },
+  { id: "cabbage", name: "Cabbage", detail: "Leaves, pests and common cabbage diseases" },
 ];
 
 export const PROBLEMS = problemData as ProblemRecord[];
