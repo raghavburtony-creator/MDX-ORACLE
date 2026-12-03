@@ -112,6 +112,7 @@ describe("My Reports detail", () => {
     await flush();
     expect(onOpened).toHaveBeenCalledWith("R-2026-000100", "2026-11-30T08:00:00+00:00");
     expect(screen.textContent).toContain("Demo data, not a real report.");
+    expect(screen.querySelector("[data-demo]")).not.toBeNull();
     expect(screen.querySelector("b")).toBeNull();
   });
 
@@ -121,11 +122,49 @@ describe("My Reports detail", () => {
     expect(screen.textContent).not.toContain("Demo data, not a real report.");
   });
 
-  it("NEEDS_INFO already answered (open_request null) has no form and shows the officer's reply", async () => {
-    const { screen } = screenFor({ ...needsInfo, open_request: null });
+  it("a closed request (NEEDS_INFO, open_request null) shows the composer disabled with the reason (#187 case 3)", async () => {
+    const send = vi.fn();
+    const { screen } = screenFor({ ...needsInfo, open_request: null }, send);
     await flush();
-    expect(screen.querySelector("form")).toBeNull();
+    const form = screen.querySelector<HTMLFormElement>("form.report-reply--closed");
+    expect(form).not.toBeNull();
+    const text = form!.querySelector<HTMLTextAreaElement>("#report-reply")!;
+    const submit = form!.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    expect(text.disabled).toBe(true);
+    expect(submit.disabled).toBe(true);
+    const reason = form!.querySelector("[data-reply-closed]");
+    expect(reason?.textContent).toContain("not waiting for an answer");
+    expect(text.getAttribute("aria-describedby")).toContain(reason!.id);
+    // No request banner and nothing can be sent.
+    expect(form!.textContent).not.toContain("The officer asks");
+    form!.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(send).not.toHaveBeenCalled();
     expect(screen.textContent).toContain("Send the underside of the leaf.");
+  });
+
+  it("loads behind an aria-busy skeleton with words, then clears the busy state", async () => {
+    let resolve: (value: ReturnType<typeof detailOf>) => void = () => undefined;
+    const screen = renderReportDetailScreen({
+      load: () => new Promise((done) => { resolve = done; }),
+      send: vi.fn(),
+      onBack: vi.fn(),
+    });
+    const body = screen.querySelector("[aria-busy]");
+    expect(body?.getAttribute("aria-busy")).toBe("true");
+    expect(body?.querySelector('[role="status"]')?.textContent).toBe("Loading the report…");
+    resolve(detailOf("NEW"));
+    await flush();
+    expect(body?.getAttribute("aria-busy")).toBe("false");
+    expect(screen.querySelector("[data-skeleton]")).toBeNull();
+  });
+
+  it("the live count follows the typing in the open composer", async () => {
+    const { screen } = screenFor(needsInfo);
+    await flush();
+    const text = screen.querySelector<HTMLTextAreaElement>("#report-reply")!;
+    text.value = "abc";
+    text.dispatchEvent(new Event("input"));
+    expect(screen.querySelector("#report-reply-count")?.textContent).toBe("3 of 1000 characters");
   });
 
   it("while the request is open the officer's note is shown in the banner and timeline, not in a third card", async () => {

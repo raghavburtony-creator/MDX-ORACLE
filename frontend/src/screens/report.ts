@@ -49,10 +49,11 @@ export function renderReportScreen(
   restored?: RestoredReportCopy,
 ): HTMLElement {
   const section = document.createElement("section");
-  section.className = "screen stack";
+  section.className = "screen stack report-screen";
   section.setAttribute("aria-labelledby", "report-form-title");
 
   const heading = document.createElement("div");
+  heading.className = "report-form__heading";
   const title = document.createElement("h2");
   title.id = "report-form-title";
   title.className = "section-title";
@@ -61,16 +62,16 @@ export function renderReportScreen(
   intro.className = "section-intro";
   intro.textContent = t("report.formIntro");
   const confirmed = document.createElement("p");
-  confirmed.className = "supporting-text";
+  confirmed.className = "report-form__problem";
   confirmed.textContent = problemName;
   heading.append(title, intro, confirmed);
 
   const form = document.createElement("form");
-  form.className = "stack";
+  form.className = "stack report-form";
   form.noValidate = true;
 
   const photoField = document.createElement("div");
-  photoField.className = "stack";
+  photoField.className = "stack report-field report-field--photo";
   const photoLabel = document.createElement("label");
   photoLabel.htmlFor = "report-photo";
   photoLabel.textContent = t("report.photoLabel");
@@ -88,7 +89,7 @@ export function renderReportScreen(
   photoField.append(photoLabel, photoInput, photoHelp);
 
   const descriptionField = document.createElement("div");
-  descriptionField.className = "stack";
+  descriptionField.className = "stack report-field";
   const descriptionLabel = document.createElement("label");
   descriptionLabel.htmlFor = "report-description";
   descriptionLabel.textContent = t("report.descriptionLabel");
@@ -107,7 +108,7 @@ export function renderReportScreen(
   descriptionField.append(descriptionLabel, description, descriptionHelp);
 
   const localityField = document.createElement("div");
-  localityField.className = "stack";
+  localityField.className = "stack report-field";
   const localityLabel = document.createElement("label");
   localityLabel.htmlFor = "report-locality";
   localityLabel.textContent = t("report.localityLabel");
@@ -136,6 +137,10 @@ export function renderReportScreen(
   saved.setAttribute("role", "status");
   saved.setAttribute("data-saved-local", "");
   saved.hidden = true;
+  const savedIcon = document.createElement("span");
+  savedIcon.className = "safety-banner__icon";
+  savedIcon.setAttribute("aria-hidden", "true");
+  savedIcon.textContent = "!";
   const savedContent = document.createElement("div");
   savedContent.className = "safety-banner__content";
   const savedTitle = document.createElement("p");
@@ -143,7 +148,7 @@ export function renderReportScreen(
   savedTitle.append(savedStrong);
   const savedBody = document.createElement("p");
   savedContent.append(savedTitle, savedBody);
-  saved.append(savedContent);
+  saved.append(savedIcon, savedContent);
 
   function showNotSent(offline: boolean): void {
     savedStrong.textContent = offline ? t("report.offlineNotSent") : t("report.submitError");
@@ -231,7 +236,7 @@ export function renderReportScreen(
   window.addEventListener("offline", onOffline);
 
   const actions = document.createElement("div");
-  actions.className = "stack";
+  actions.className = "stack report-actions";
   const submitButton = document.createElement("button");
   submitButton.type = "submit";
   submitButton.className = "button button--primary";
@@ -317,9 +322,13 @@ export function renderReportScreen(
       }
       removeNetworkListeners();
       const success = document.createElement("div");
-      success.className = "safety-banner safety-banner--info";
+      success.className = "safety-banner safety-banner--info report-success";
       success.setAttribute("role", "status");
       success.setAttribute("data-report-sent", "");
+      const successIcon = document.createElement("span");
+      successIcon.className = "safety-banner__icon";
+      successIcon.setAttribute("aria-hidden", "true");
+      successIcon.textContent = "✓";
       const content = document.createElement("div");
       content.className = "safety-banner__content";
       const successTitle = document.createElement("h3");
@@ -328,9 +337,10 @@ export function renderReportScreen(
       const successBody = document.createElement("p");
       successBody.textContent = t("report.submitSuccessBody");
       const reference = document.createElement("p");
+      reference.className = "report-success__reference";
       reference.textContent = t("report.reference", { ref: reply.ref });
       content.append(successTitle, successBody, reference);
-      success.append(content);
+      success.append(successIcon, content);
 
       const viewButton = document.createElement("button");
       viewButton.type = "button";

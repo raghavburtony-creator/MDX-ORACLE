@@ -49,5 +49,7 @@ export function renderReportTimeline(events: readonly TimelineEvent[]): HTMLElem
     }
     list.append(item);
   }
+  // The newest event gets the filled marker (#187); its words already say what it is.
+  list.lastElementChild?.classList.add("report-timeline__item--latest");
   return list;
 }

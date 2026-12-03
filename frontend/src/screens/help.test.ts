@@ -26,4 +26,14 @@ describe("Help screen", () => {
     const safety = renderHelpScreen(vi.fn()).querySelector("[data-help=safety]");
     expect(safety?.querySelector(".safety-original")?.textContent).toBe(en["result.safetyRaincoat"]);
   });
+
+  it("topics are <details> accordions; the emergency banner and calls are always expanded (#187)", () => {
+    const screen = renderHelpScreen(vi.fn());
+    const topics = [...screen.querySelectorAll(".help-topic")];
+    expect(topics.every((item) => item.tagName === "DETAILS")).toBe(true);
+    const emergency = screen.querySelector("[data-emergency]");
+    expect(emergency?.closest("details")).toBeNull();
+    expect(emergency?.querySelector('a[href="tel:999"]')).not.toBeNull();
+    expect(screen.querySelector("[data-report]")?.closest("details")).toBeNull();
+  });
 });

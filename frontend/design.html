@@ -40,12 +40,68 @@
 
       <section class="component-section stack" aria-labelledby="buttons-title">
         <h2 class="section-title" id="buttons-title">Buttons</h2>
-        <p class="section-intro">Use one primary action per screen.</p>
+        <p class="section-intro">Use one primary action per screen. Buttons are pill-shaped; a press shrinks the button slightly instead of a ripple. Hover, pressed and focus rows below are fixed previews of those states.</p>
         <div class="cluster">
           <button class="button button--primary" type="button">This one</button>
           <button class="button button--secondary" type="button">None of these</button>
           <button class="button button--secondary" type="button">Not sure</button>
           <button class="button" type="button" disabled>Loading</button>
+        </div>
+        <h3 class="card-title">Every variant in every state</h3>
+        <div class="stack" aria-label="Button states">
+          <div class="cluster"><button class="button button--primary" type="button">Primary</button><button class="button button--primary" type="button" data-state="hover">Primary hover</button><button class="button button--primary" type="button" data-state="pressed">Primary pressed</button><button class="button button--primary" type="button" data-state="focus">Primary focus</button><button class="button button--primary" type="button" disabled>Primary disabled</button></div>
+          <div class="cluster"><button class="button button--secondary" type="button">Secondary</button><button class="button button--secondary" type="button" data-state="hover">Secondary hover</button><button class="button button--secondary" type="button" data-state="pressed">Secondary pressed</button><button class="button button--secondary" type="button" data-state="focus">Secondary focus</button><button class="button button--secondary" type="button" disabled>Secondary disabled</button></div>
+          <div class="cluster"><button class="button button--tonal" type="button">Tonal</button><button class="button button--tonal" type="button" data-state="hover">Tonal hover</button><button class="button button--tonal" type="button" data-state="pressed">Tonal pressed</button><button class="button button--tonal" type="button" data-state="focus">Tonal focus</button><button class="button button--tonal" type="button" disabled>Tonal disabled</button></div>
+          <div class="cluster"><button class="button button--danger" type="button">Danger</button><button class="button button--danger" type="button" data-state="hover">Danger hover</button><button class="button button--danger" type="button" data-state="pressed">Danger pressed</button><button class="button button--danger" type="button" data-state="focus">Danger focus</button><button class="button button--danger" type="button" disabled>Danger disabled</button></div>
+          <div class="cluster"><button class="button button--primary" type="button"><span class="button__icon" aria-hidden="true">📷</span>With icon</button><a class="button button--secondary" href="#buttons-title">Link styled as a button</a></div>
+          <div class="cluster"><button class="back-button" type="button">← Back</button><button class="back-button" type="button" data-state="hover">← Back hover</button><button class="back-button" type="button" data-state="pressed">← Back pressed</button><button class="back-button" type="button" data-state="focus">← Back focus</button></div>
+          <div class="cluster"><button class="text-action" type="button">Type instead</button><button class="text-action" type="button" data-state="hover">Text action hover</button><button class="text-action" type="button" data-state="pressed">Text action pressed</button><button class="text-action" type="button" data-state="focus">Text action focus</button></div>
+        </div>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="choice-title">
+        <h2 class="section-title" id="choice-title">Choice cards</h2>
+        <p class="section-intro">Selection shows a check mark and <code>aria-pressed</code>, not only colour.</p>
+        <div class="choice-grid" aria-label="Choice card states">
+          <button class="choice-card" type="button" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">Default</span><span class="choice-card__detail">Not selected</span></span></button>
+          <button class="choice-card" type="button" aria-pressed="true"><span class="choice-card__mark" aria-hidden="true">✓</span><span><span class="choice-card__label">Selected</span><span class="choice-card__detail">Check mark and state</span></span></button>
+          <button class="choice-card" type="button" aria-pressed="false" data-state="hover"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">Hover</span><span class="choice-card__detail">State layer</span></span></button>
+          <button class="choice-card" type="button" aria-pressed="false" data-state="pressed"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">Pressed</span><span class="choice-card__detail">Shrinks slightly</span></span></button>
+          <button class="choice-card" type="button" aria-pressed="false" data-state="focus"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">Focus</span><span class="choice-card__detail">Blue focus ring</span></span></button>
+          <button class="choice-card" type="button" disabled><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">Disabled</span><span class="choice-card__detail">Not in this demo</span></span></button>
+        </div>
+        <fieldset class="question-group">
+          <legend>Error state: tank size</legend>
+          <div class="choice-grid choice-grid--compact">
+            <button class="choice-card" type="button" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">16 L</span></span></button>
+            <button class="choice-card" type="button" aria-pressed="false"><span class="choice-card__mark" aria-hidden="true"></span><span><span class="choice-card__label">20 L</span></span></button>
+          </div>
+          <p class="field-error">Enter a whole number from 1 to 50.</p>
+        </fieldset>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="fields-title">
+        <h2 class="section-title" id="fields-title">Fields</h2>
+        <p class="section-intro">Every field has a visible label. Errors are written in words, not only a red border.</p>
+        <div class="stack">
+          <label class="field-label" for="field-default">Default</label>
+          <input id="field-default" type="text" placeholder="Product name" />
+          <label class="field-label" for="field-hover">Hover</label>
+          <input id="field-hover" type="text" data-state="hover" value="Hover preview" />
+          <label class="field-label" for="field-focus">Focus</label>
+          <input id="field-focus" type="text" data-state="focus" value="Focus preview" />
+          <label class="field-label" for="field-error">Error</label>
+          <input id="field-error" type="text" aria-invalid="true" aria-describedby="field-error-message" value="" />
+          <p class="field-error" id="field-error-message">Type a product or chemical name.</p>
+          <label class="field-label" for="field-disabled">Disabled</label>
+          <input id="field-disabled" type="text" disabled value="Not available" />
+          <label class="field-label" for="field-number">Number</label>
+          <input id="field-number" type="number" inputmode="decimal" min="1" />
+          <label class="field-label" for="field-textarea">What do you see?</label>
+          <textarea id="field-textarea" aria-describedby="field-count"></textarea>
+          <p class="report-reply__count" id="field-count">0 / 500</p>
+          <label class="field-label" for="field-select">Select</label>
+          <select id="field-select"><option>English</option><option>Kreol Morisien</option></select>
         </div>
       </section>
 
@@ -76,9 +132,29 @@
             <li>Store pesticides locked outside the home. Put up a warning sign and warn neighbours.</li>
             <li>Emergency: SAMU 114 or 999. Confirm these numbers before the demo.</li>
           </ul>
+          <dl class="wait-list">
+            <div><dt>Re-entry wait</dt><dd>Not given by FAREI</dd></div>
+            <div><dt>Pre-harvest wait</dt><dd>Not given by FAREI</dd></div>
+          </dl>
           <p class="supporting-text">Source: FAREI Guide Agricole 2019. Check with FAREI before use. The product label overrides the app. The source page comes from the treatment record.</p>
-          <button class="button button--secondary" type="button">More options</button>
+          <details class="more-options">
+            <summary class="button button--secondary">More options</summary>
+            <div class="stack"><p class="supporting-text">Other FAREI treatments appear here, each in its own result card.</p></div>
+          </details>
         </article>
+      </section>
+
+      <section class="component-section stack" aria-labelledby="disclosure-title">
+        <h2 class="section-title" id="disclosure-title">Disclosures</h2>
+        <p class="section-intro">The content fades in when opened; the arrow turns. Nothing moves with reduced motion.</p>
+        <details class="help-topic">
+          <summary class="help-topic__summary">Closed help topic</summary>
+          <ul class="plain-list help-topic__body"><li>Open it to read the steps.</li></ul>
+        </details>
+        <details class="help-topic" open>
+          <summary class="help-topic__summary">Open help topic</summary>
+          <ul class="plain-list help-topic__body"><li>Each line stays in full.</li><li>Large tap target on the summary.</li></ul>
+        </details>
       </section>
 
       <section class="component-section stack" aria-labelledby="banners-title">
@@ -107,6 +183,10 @@
           <span class="safety-banner__icon" aria-hidden="true">×</span>
           <div class="safety-banner__content"><h3 class="banner-title" id="danger-title">Do not recommend</h3><p>The product is hidden and the reason is written beside it.</p></div>
         </aside>
+        <aside class="safety-banner safety-banner--danger" aria-labelledby="call-title">
+          <span class="safety-banner__icon" aria-hidden="true">!</span>
+          <div class="safety-banner__content"><h3 class="banner-title" id="call-title">Emergency call row</h3><p>Emergency: SAMU 114 or 999. Confirm these numbers before the demo.</p><p class="call-row"><a class="button button--danger" href="tel:114">114</a><a class="button button--danger" href="tel:999">999</a></p></div>
+        </aside>
         <aside class="safety-banner safety-banner--info" aria-labelledby="info-title">
           <span class="safety-banner__icon" aria-hidden="true">i</span>
           <div class="safety-banner__content"><h3 class="banner-title" id="info-title">Advice only</h3><p>No pesticide is shown for a virus, healthy plant, or “Not sure”.</p></div>
@@ -115,14 +195,53 @@
 
       <section class="component-section stack" aria-labelledby="chips-title">
         <h2 class="section-title" id="chips-title">Status chips</h2>
-        <p class="section-intro">The word and dot carry the meaning as well as the colour.</p>
+        <p class="section-intro">The word and its icon carry the meaning as well as the colour: ✕ banned (filled, strongest), ↓ being phased out, ! restricted, ✓ recommended, ? unknown (dashed grey, never green). Chips are not buttons, so they have no hover, pressed or disabled state.</p>
         <div class="cluster" aria-label="Product status examples">
-          <span class="status-chip status-chip--banned">Banned</span>
-          <span class="status-chip status-chip--phase-out">Being phased out</span>
-          <span class="status-chip status-chip--restricted">Restricted</span>
-          <span class="status-chip status-chip--recommended">Recommended</span>
-          <span class="status-chip status-chip--unknown">Unknown</span>
+          <span class="status-chip status-chip--banned" data-status-label>Banned</span>
+          <span class="status-chip status-chip--phase-out" data-status-label>Being phased out</span>
+          <span class="status-chip status-chip--restricted" data-status-label>Restricted</span>
+          <span class="status-chip status-chip--recommended" data-status-label>Recommended</span>
+          <span class="status-chip status-chip--unknown" data-status-label>Unknown</span>
         </div>
+        <h3 class="card-title">Report status pills</h3>
+        <div class="cluster" aria-label="Report status examples">
+          <span class="status-pill">Sent</span>
+          <span class="status-pill status-pill--needs-info">The officer needs more details</span>
+          <span class="status-pill status-pill--verified">Checked by an officer</span>
+          <span class="status-pill status-pill--rejected">The officer could not confirm it</span>
+        </div>
+      </section>
+
+
+      <section class="component-section stack" aria-labelledby="shell-title">
+        <h2 class="section-title" id="shell-title">App shell (#185)</h2>
+        <p class="supporting-text">Compact top app bar with the native language select, the M3 navigation bar (shown in place here; in the app it is fixed above the safe area), network line, install banner and step progress.</p>
+        <div class="app-header" role="presentation">
+          <div class="app-header__inner">
+            <div class="page-header__copy">
+              <p class="eyebrow">Crop problem helper</p>
+              <p class="app-title">Crop Helper</p>
+              <p class="page-header__subtitle">What is happening to your crop?</p>
+            </div>
+            <label class="language-control"><span>Language</span><select><option>English</option><option lang="mfe">Kreol Morisien</option></select></label>
+          </div>
+        </div>
+        <nav class="bottom-nav bottom-nav--preview" aria-label="Example navigation">
+          <a class="bottom-nav__item is-active" href="#shell-title" aria-current="page"><span class="bottom-nav__indicator" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 14 16 5l11 9M8 12v14h6v-7h4v7h6V12"/></svg></span><span class="bottom-nav__label">Home</span></a>
+          <a class="bottom-nav__item" href="#shell-title" data-state="hover"><span class="bottom-nav__indicator" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M16 10v12M10 16h12"/></svg></span><span class="bottom-nav__label">Report</span></a>
+          <a class="bottom-nav__item" href="#shell-title" data-state="focus"><span class="bottom-nav__indicator" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="4" width="18" height="24" rx="2"/><path d="M11 11h10M11 16h10M11 21h6"/></svg><span class="bottom-nav__dot"></span></span><span class="bottom-nav__label">My Reports</span><span class="visually-hidden">New update</span></a>
+          <a class="bottom-nav__item" href="#shell-title" data-state="pressed"><span class="bottom-nav__indicator" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M12.5 12.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M16 22.5v.5"/></svg></span><span class="bottom-nav__label">Help</span></a>
+        </nav>
+        <div class="cluster">
+          <p class="network-status network-status--online" role="status">You are online</p>
+          <p class="network-status network-status--offline" role="status">You are offline</p>
+        </div>
+        <aside class="install-hint" aria-labelledby="install-example-title">
+          <span class="install-hint__icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M16 9v10M12 15l4 4 4-4M14 25h4"/></svg></span>
+          <div class="install-hint__copy"><h3 id="install-example-title" class="state-title">Install the app</h3><p>Keep Crop Helper on your home screen. On iPhone, use Share → Add to Home Screen.</p></div>
+          <div class="install-hint__actions"><button type="button" class="text-action">Not now</button><button type="button" class="button button--tonal">Install</button></div>
+        </aside>
+        <div class="step-progress" data-step="2"><p class="step-label">Step 2 of 4</p><span class="step-progress__bar" aria-hidden="true"><span class="step-progress__segment step-progress__segment--done"></span><span class="step-progress__segment step-progress__segment--done step-progress__segment--current"></span><span class="step-progress__segment"></span><span class="step-progress__segment"></span></span></div>
       </section>
 
       <section class="component-section stack" aria-labelledby="states-title">
@@ -131,6 +250,7 @@
         <div class="state-card" role="status"><h3 class="state-title">No safe option</h3><p>No safe option in our data. Contact FAREI.</p></div>
         <div class="state-card state-card--error" role="alert"><h3 class="state-title">Something went wrong</h3><p>We could not check this now. Try again or contact FAREI.</p></div>
         <div class="state-card state-card--offline" role="status"><h3 class="state-title">You are offline</h3><p>Reconnect before requesting treatment information.</p></div>
+        <div class="state-card motion-enter"><h3 class="state-title">Enter motion</h3><p>New cards fade and rise in once (<code>@starting-style</code>); off with reduced motion.</p></div>
       </section>
     </main>
   </body>

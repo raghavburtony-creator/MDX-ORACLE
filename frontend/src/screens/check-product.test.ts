@@ -220,3 +220,23 @@ describe("mock client", () => {
     expect(cards.map((c) => c.textContent).join(" ")).not.toMatch(/not yet checked/i);
   });
 });
+
+describe("check my product layout (#186)", () => {
+  it("shows a banned product with the banned chip and a danger banner", async () => {
+    const screen = await search(async () => ({ matches: [row({ matched_name: "Lindane", status: "BANNED" })], mock: false }), "Lindane");
+    const card = screen.querySelector("[data-match]");
+    expect(card?.querySelector(".status-chip--banned[data-status-label]")?.textContent).toBe("Banned");
+    const banner = card?.querySelector(".safety-banner--danger[data-status-banner]");
+    expect(banner?.querySelector("[data-explanation]")?.textContent).toContain("On the banned list. Do not buy or use it.");
+    screen.remove();
+  });
+
+  it("keeps Unknown as plain text with no banner and no green", async () => {
+    const screen = await search(async () => ({ matches: [row({ matched_name: "Mystery", status: "UNKNOWN" })], mock: false }), "Mystery");
+    const card = screen.querySelector("[data-match]");
+    expect(card?.querySelector("[data-status-banner]")).toBeNull();
+    expect(card?.classList.contains("match-card--unknown")).toBe(true);
+    expect(card?.querySelector(".status-chip--recommended")).toBeNull();
+    screen.remove();
+  });
+});

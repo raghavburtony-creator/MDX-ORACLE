@@ -127,6 +127,7 @@ export const fr: Record<MessageKey, string | null> = {
   "install.title": "Installer l’application",
   "install.body": "Ajoutez Aide aux cultures à votre écran d’accueil. Sur iPhone, utilisez Partager → Sur l’écran d’accueil.",
   "install.button": "Installer",
+  "install.dismiss": "Plus tard",
   "crop.title": "Choisissez votre culture",
   "crop.intro": "Choisissez la plante que vous souhaitez examiner.",
   "problem.title": "Que voyez-vous ?",
@@ -413,4 +414,9 @@ export const fr: Record<MessageKey, string | null> = {
   "regional.anomalyColumn": null,
   "regional.unavailableValue": null,
   "regional.dateUnavailable": null,
+  "confirm.matchHigh": null,
+  "confirm.matchMedium": null,
+  "confirm.matchLow": null,
+  // #187: reason under the disabled reply composer on a closed officer request.
+  "report.replyClosedReason": null,
 };

@@ -1,5 +1,7 @@
 import "./styles/components.css";
 import "./styles/app.css";
+import "./styles/flow.css";
+import "./styles/screens.css";
 import {
   createApiClient,
   createReportsClient,
@@ -10,7 +12,6 @@ import { officerUrlFrom } from "./config";
 import { renderBottomNav } from "./components/bottom-nav";
 import { renderPageHeader } from "./components/page-header";
 import { CROPS, photoSuggestions, problemById, problemsForCrop, typedSuggestions } from "./data";
-import { escapeHtml } from "./html";
 import { language, startupLanguage, t } from "./i18n";
 import { canPromptInstall, initializePwa, isInstalled, promptInstall } from "./pwa";
 import { renderAdviceScreen, needsAdviceLookup } from "./screens/advice";
@@ -26,12 +27,14 @@ import { renderHelpScreen } from "./screens/help";
 import { renderHomeScreen } from "./screens/home";
 import { renderCheckProductScreen } from "./screens/check-product";
 import { renderOfflineScreen } from "./screens/offline";
+import { renderContactScreen, renderErrorScreen, renderLoadingScreen, type LoadingKey } from "./screens/shell-states";
 import { renderResultScreen } from "./screens/result";
 import { renderTapsScreen, requestWithoutTaps, shouldSkipTaps } from "./screens/taps";
 import { captureTyped, focusLanguageSelect, restoreTyped } from "./app/rerender";
 import { createRequestGuard } from "./app/request-guard";
 import { isDemoReply } from "./app/demo";
 import { canReachSameOriginApi } from "./app/network";
+import { swapScreen } from "./app/view-transition";
 import {
   createRouter,
   subPathFromHash,
@@ -84,6 +87,10 @@ let pendingScan: (Omit<SaveScanRequest, "crop" | "chosen_problem_id" | "water_ne
 let reportAiCandidate: string | null = null;
 let reportAiConfidence: number | null = null;
 let draftAwaitingProblemConfirmation: ReportDraft | null = null;
+// ASSUMPTION: "Not now" on the install banner hides it until the page is reloaded; nothing is stored.
+let installDismissed = false;
+// Counts screen changes so a delayed (animated) swap never overwrites a newer screen.
+let screenCount = 0;
 
 function savePendingScan(chosenProblemId: string | null): void {
   if (!crop || !pendingScan || pendingScan.saved) return;
@@ -104,10 +111,20 @@ function savePendingScan(chosenProblemId: string | null): void {
 function show(renderer: () => HTMLElement, options: { keepPosition?: boolean } = {}): void {
   currentRenderer = renderer;
   offlineRetry = null;
-  app.replaceChildren(renderer());
-  if (options.keepPosition) return;
-  app.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: "instant" });
+  const screen = renderer();
+  const mine = ++screenCount;
+  if (options.keepPosition) {
+    // Language re-render: an instant swap that keeps focus and scroll where they are.
+    app.replaceChildren(screen);
+    return;
+  }
+  // #185: a short cross-fade where supported and motion is allowed; otherwise an instant swap.
+  swapScreen(() => {
+    if (mine !== screenCount) return;
+    app.replaceChildren(screen);
+    app.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
 }
 
 function rerenderForLanguage(): void {
@@ -267,11 +284,14 @@ function showCrop(): void {
     });
   }
   crop = null;
-  const install = isInstalled()
+  const install = isInstalled() || installDismissed
     ? undefined
     : {
         canPrompt: canPromptInstall(),
         onInstall: () => void promptInstall(),
+        onDismiss: () => {
+          installDismissed = true;
+        },
       };
   show(() =>
     renderCropScreen((chosen) => {
@@ -538,32 +558,11 @@ function showAdviceOnly(problem: ProblemRecord, databaseAdvice: string | null = 
 
 function showContact(): void {
   draftAwaitingProblemConfirmation = null;
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.innerHTML = `
-      <div class="safety-banner safety-banner--info" role="status">
-        <span class="safety-banner__icon" aria-hidden="true">i</span>
-        <div class="safety-banner__content">
-          <h2 class="banner-title">${t("contact.title")}</h2>
-          <p>${t("contact.body")}</p>
-        </div>
-      </div>
-      <button type="button" class="button button--secondary">${t("common.startAgain")}</button>
-    `;
-    section.querySelector("button")?.addEventListener("click", showCrop);
-    return section;
-  });
+  show(() => renderContactScreen(showCrop));
 }
 
-function showLoading(messageKey: "loading.photo" | "loading.symptoms" | "loading.treatments" | "loading.advice"): void {
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen";
-    section.setAttribute("aria-live", "polite");
-    section.innerHTML = `<div class="state-card loading-row"><span class="spinner" aria-hidden="true"></span><div><h2 class="state-title">${t("loading.title")}</h2><p>${t(messageKey)}…</p></div></div>`;
-    return section;
-  });
+function showLoading(messageKey: LoadingKey): void {
+  show(() => renderLoadingScreen(messageKey));
 }
 
 function showError(error: unknown, retry: () => void): void {
@@ -572,16 +571,7 @@ function showError(error: unknown, retry: () => void): void {
     return;
   }
   const message = error instanceof Error ? error.message : t("error.generic");
-  show(() => {
-    const section = document.createElement("section");
-    section.className = "screen stack";
-    section.innerHTML = `
-      <div class="state-card state-card--error" role="alert"><h2 class="state-title">${t("error.title")}</h2><p>${escapeHtml(message)}</p></div>
-      <button type="button" class="button button--primary">${t("common.tryAgain")}</button>
-    `;
-    section.querySelector("button")?.addEventListener("click", retry);
-    return section;
-  });
+  show(() => renderErrorScreen(message, retry));
 }
 
 function showOffline(retry: () => void): void {

@@ -1,71 +1,186 @@
 /*
- * MDX-ORACLE farmer app design tokens.
+ * MDX-ORACLE farmer app design tokens (A20, D-46).
  *
- * Approved foreground/background pairs (WCAG contrast, rounded to 2 decimals):
- * - text / background:          #1F2937 on #FFFFFF = 14.68:1
- * - muted / surface:            #4B5563 on #F3F4F6 = 6.87:1
- * - disabled text / disabled:   #4B5563 on #E5E7EB = 6.10:1
- * - brand text / background:    #14532D on #FFFFFF = 9.11:1
- * - brand text / brand soft:    #14532D on #F0FDF4 = 8.70:1
- * - button text / brand:        #FFFFFF on #166534 = 7.13:1
- * - warning text / warning:     #663C00 on #FFF4CC = 8.62:1
- * - danger text / danger:       #8A1C13 on #FDECEA = 8.14:1
- * - info text / info:           #164E8A on #EAF2FF = 7.48:1
- * - banned text / banned:       #FFFFFF on #9F1D16 = 7.89:1
- * - phase-out text / phase-out: #4A2A00 on #FFE39A = 10.30:1
- * - recommended text / rec.:    #14532D on #DCFCE7 = 8.30:1
- * - unknown text / unknown:     #1F2937 on #E5E7EB = 11.86:1
- * - border / background:        #6B7280 on #FFFFFF = 4.83:1
- * - focus / background:         #005FCC on #FFFFFF = 5.98:1
- * - warning border / warning:   #9A5B00 on #FFF4CC = 4.93:1
- * - danger border / danger:     #B42318 on #FDECEA = 5.75:1
- * - info border / info:         #1D5FA7 on #EAF2FF = 5.74:1
+ * Material 3 Expressive look, hand-derived in plain CSS: no framework, no
+ * @material/web, system font. The `--md-sys-*` tokens are the M3 roles; the
+ * older semantic names (`--color-*`, `--radius-*`, `--font-size-*`,
+ * `--motion-fast`, `--shadow-card`) are aliases of them so every screen keeps
+ * working. Light theme only (outdoor readability).
  *
- * These are the supported semantic pairings. Do not mix colour tokens into a
- * new pair without checking and documenting its contrast first.
+ * Approved TEXT pairs (WCAG contrast >= 4.5:1, rounded to 2 decimals):
+ * - on-surface / surface-container-lowest:      #1A1C19 on #FFFFFF = 17.16:1
+ * - on-surface / surface:                       #1A1C19 on #F7FAF5 = 16.30:1
+ * - on-surface / surface-container-low:         #1A1C19 on #EFF3EC = 15.28:1
+ * - on-surface / surface-container:             #1A1C19 on #E9EEE6 = 14.57:1
+ * - on-surface / surface-container-high:        #1A1C19 on #E3E8E0 = 13.79:1
+ * - on-surface / surface-container-highest:     #1A1C19 on #DDE3DA = 13.13:1
+ * - on-surface-variant / lowest:                #424940 on #FFFFFF =  9.30:1
+ * - on-surface-variant / surface-container-low: #424940 on #EFF3EC =  8.28:1
+ * - on-surface-variant / surface-container-high:#424940 on #E3E8E0 =  7.48:1
+ * - on-surface-variant / highest (disabled):    #424940 on #DDE3DA =  7.12:1
+ * - brand text / lowest:                        #14532D on #FFFFFF =  9.11:1
+ * - brand text / surface-container-low:         #14532D on #EFF3EC =  8.11:1
+ * - brand text (on-secondary-container) / secondary-container:
+ *                                               #14532D on #DCF3E3 =  7.80:1
+ * - on-primary / primary (filled button):       #FFFFFF on #166534 =  7.13:1
+ * - on-primary-container / primary-container:   #0B3D20 on #C8ECD3 =  9.63:1
+ * - on-secondary / secondary:                   #FFFFFF on #4C6352 =  6.53:1
+ * - on-tertiary / tertiary:                     #FFFFFF on #1D5FA7 =  6.47:1
+ * - on-error / error (danger button, call row): #FFFFFF on #B42318 =  6.57:1
+ * - warning text / warning:                     #663C00 on #FFF4CC =  8.62:1
+ * - on-error-container / error-container:       #8A1C13 on #FDECEA =  8.14:1
+ * - on-tertiary-container / tertiary-container: #164E8A on #EAF2FF =  7.48:1
+ * - banned text / banned:                       #FFFFFF on #9F1D16 =  7.89:1
+ * - phase-out text / phase-out:                 #4A2A00 on #FFE39A = 10.30:1
+ * - restricted text / restricted:               #663C00 on #FFF4CC =  8.62:1
+ * - recommended text / recommended:             #14532D on #DCFCE7 =  8.30:1
+ * - unknown text / unknown (neutral grey):      #1F2937 on #E5E7EB = 11.86:1
+ * - #186 hidden reason (on-error-container) / lowest: #8A1C13 on #FFFFFF = 9.31:1
+ * - #187 Home hero text over the field photo, darkest-safe (screens.css): the scrim
+ *   is on-primary-container #0B3D20 at >= 80% over the whole hero, so the worst
+ *   pixel is #FFFFFF under 80% scrim = #3C644D:
+ *   on-primary #FFFFFF on #3C644D = 6.73:1 (scrim alone #0B3D20 = 12.33:1);
+ *   secondary-container #DCF3E3 (eyebrow) on #3C644D = 5.76:1 (alone = 10.56:1)
+ * - #187 closed reply reason: on-surface / surface-container-high = 13.79:1
+ *
+ * State layers (M3 hover 8%, pressed 12% of the content colour over the
+ * container; worst case is pressed):
+ * - filled primary pressed:   #FFFFFF on primary + 12% white   >= 5.41:1
+ * - danger pressed:           #FFFFFF on error + 12% white     >= 5.41:1
+ * - outlined pressed:         #14532D on white + 12% #14532D   >= 7.45:1
+ * - tonal pressed:            #0B3D20 on #C8ECD3 + 12% #0B3D20 >= 7.83:1
+ * - selected choice pressed:  #14532D on #DCF3E3 + 12% #14532D >= 6.46:1
+ *
+ * Approved NON-TEXT pairs (borders, icons, indicators, focus >= 3:1):
+ * - outline / surface-container-lowest:         #6F786D on #FFFFFF = 4.58:1
+ * - outline / surface:                          #6F786D on #F7FAF5 = 4.35:1
+ * - outline / surface-container-low:            #6F786D on #EFF3EC = 4.08:1
+ * - outline / surface-container-high:           #6F786D on #E3E8E0 = 3.68:1
+ * - outline / surface-container-highest:        #6F786D on #DDE3DA = 3.51:1
+ * - primary indicator / highest (spinner track):#166534 on #DDE3DA = 5.46:1
+ * - focus / surface-container-lowest:           #005FCC on #FFFFFF = 5.98:1
+ * - focus / surface-container-low:              #005FCC on #EFF3EC = 5.33:1
+ * - focus / secondary-container:                #005FCC on #DCF3E3 = 5.12:1
+ * - focus / surface-container-highest:          #005FCC on #DDE3DA = 4.58:1
+ * - warning border / warning:                   #9A5B00 on #FFF4CC = 4.93:1
+ * - error (danger border) / error-container:    #B42318 on #FDECEA = 5.75:1
+ * - tertiary (info border) / tertiary-container:#1D5FA7 on #EAF2FF = 5.74:1
+ * - phase-out border / phase-out:               #8A5A00 on #FFE39A = 4.72:1
+ * - unknown border / unknown:                   #6B7280 on #E5E7EB = 3.90:1
+ * - banned chip / surface-container-lowest:     #9F1D16 on #FFFFFF = 7.89:1
+ * - nav active pill / surface-container-low:   #166534 on #EFF3EC = 6.35:1
+ * - nav update dot / surface-container-low:    #9A5B00 on #EFF3EC = 4.83:1
+ * - #186 primary card edge / lowest:           #166534 on #FFFFFF = 7.13:1
+ * - #186 "Avoid" guide edge (error) / lowest:   #B42318 on #FFFFFF = 6.57:1
+ * - #186 safety section edge / surface-low:     #9A5B00 on #EFF3EC = 4.83:1
+ * - #186 check card edges / lowest: phase-out #8A5A00 = 5.93:1, restricted
+ *   #9A5B00 = 5.43:1, recommended #166534 = 7.13:1, unknown #6B7280 = 4.83:1
+ * - #187 timeline marker (primary) / lowest:    #166534 on #FFFFFF = 7.13:1
+ * `outline-variant` (#C2C9BD) is decorative only (dividers next to text that
+ * already carries the meaning); never use it as the only boundary of a control.
+ *
+ * These are the supported semantic pairings; `npm run test:design` checks each
+ * one. Do not mix colour tokens into a new pair without checking and
+ * documenting its contrast first.
  */
 
 :root {
   color-scheme: light;
-  --color-background: #ffffff;
-  --color-surface: #f3f4f6;
-  --color-surface-disabled: #e5e7eb;
-  --color-text: #1f2937;
-  --color-text-muted: #4b5563;
-  --color-border: #6b7280;
-  --color-brand: #166534;
-  --color-brand-text: #14532d;
-  --color-brand-soft: #f0fdf4;
-  --color-on-brand: #ffffff;
+
+  /* M3 colour roles (light). */
+  --md-sys-color-primary: #166534;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #c8ecd3;
+  --md-sys-color-on-primary-container: #0b3d20;
+  --md-sys-color-secondary: #4c6352;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #dcf3e3;
+  --md-sys-color-on-secondary-container: #14532d;
+  --md-sys-color-tertiary: #1d5fa7;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #eaf2ff;
+  --md-sys-color-on-tertiary-container: #164e8a;
+  --md-sys-color-error: #b42318;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #fdecea;
+  --md-sys-color-on-error-container: #8a1c13;
+  --md-sys-color-surface: #f7faf5;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eff3ec;
+  --md-sys-color-surface-container: #e9eee6;
+  --md-sys-color-surface-container-high: #e3e8e0;
+  --md-sys-color-surface-container-highest: #dde3da;
+  --md-sys-color-on-surface: #1a1c19;
+  --md-sys-color-on-surface-variant: #424940;
+  --md-sys-color-outline: #6f786d;
+  --md-sys-color-outline-variant: #c2c9bd;
+
+  /* Project roles M3 does not define: warning, focus and legal status. */
   --color-warning-background: #fff4cc;
   --color-warning-text: #663c00;
   --color-warning-border: #9a5b00;
-  --color-danger-background: #fdecea;
-  --color-danger-text: #8a1c13;
-  --color-danger-border: #b42318;
-  --color-info-background: #eaf2ff;
-  --color-info-text: #164e8a;
-  --color-info-border: #1d5fa7;
   --color-status-banned-background: #9f1d16;
   --color-status-banned-text: #ffffff;
   --color-status-phase-out-background: #ffe39a;
   --color-status-phase-out-text: #4a2a00;
+  --color-status-phase-out-border: #8a5a00;
   --color-status-restricted-background: #fff4cc;
   --color-status-restricted-text: #663c00;
+  --color-status-restricted-border: #9a5b00;
   --color-status-recommended-background: #dcfce7;
   --color-status-recommended-text: #14532d;
+  --color-status-recommended-border: #166534;
+  /* UNKNOWN is a cool neutral grey on purpose: never green or "approved" (D-32). */
   --color-status-unknown-background: #e5e7eb;
   --color-status-unknown-text: #1f2937;
+  --color-status-unknown-border: #6b7280;
   --color-focus: #005fcc;
+
+  /* Semantic aliases used by components and screens. */
+  --color-background: var(--md-sys-color-surface-container-lowest);
+  --color-surface: var(--md-sys-color-surface-container-low);
+  --color-surface-high: var(--md-sys-color-surface-container-high);
+  --color-surface-disabled: var(--md-sys-color-surface-container-highest);
+  --color-text: var(--md-sys-color-on-surface);
+  --color-text-muted: var(--md-sys-color-on-surface-variant);
+  --color-border: var(--md-sys-color-outline);
+  --color-divider: var(--md-sys-color-outline-variant);
+  --color-brand: var(--md-sys-color-primary);
+  --color-brand-text: var(--md-sys-color-on-secondary-container);
+  --color-brand-soft: var(--md-sys-color-secondary-container);
+  --color-on-brand: var(--md-sys-color-on-primary);
+  --color-danger-background: var(--md-sys-color-error-container);
+  --color-danger-text: var(--md-sys-color-on-error-container);
+  --color-danger-border: var(--md-sys-color-error);
+  --color-on-danger: var(--md-sys-color-on-error);
+  --color-info-background: var(--md-sys-color-tertiary-container);
+  --color-info-text: var(--md-sys-color-on-tertiary-container);
+  --color-info-border: var(--md-sys-color-tertiary);
+
+  /* State layers (M3): opacity of the content colour over the container. */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-pressed-opacity: 0.12;
+
+  /* Type scale. M3 roles, with the body floor raised to 16 px (A20). */
   --font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  --font-size-body: 1rem;
-  --font-size-small: 0.875rem;
-  --font-size-title: clamp(1.75rem, 7vw, 2.25rem);
-  --font-size-heading: clamp(1.25rem, 5vw, 1.5rem);
-  --font-size-metric: 1.5rem;
+  --md-sys-typescale-display-small: clamp(1.75rem, 7vw, 2.25rem);
+  --md-sys-typescale-headline-small: clamp(1.25rem, 5vw, 1.5rem);
+  --md-sys-typescale-title-medium: 1.125rem;
+  --md-sys-typescale-body-large: 1rem;
+  /* ASSUMPTION: label-large is 16 px (M3 says 14 px) so buttons meet the body floor. */
+  --md-sys-typescale-label-large: 1rem;
+  --md-sys-typescale-label-medium: 0.875rem;
+  --md-sys-typescale-metric: 1.5rem;
+  --font-size-body: var(--md-sys-typescale-body-large);
+  --font-size-small: var(--md-sys-typescale-label-medium);
+  --font-size-title: var(--md-sys-typescale-display-small);
+  --font-size-heading: var(--md-sys-typescale-headline-small);
+  --font-size-metric: var(--md-sys-typescale-metric);
   --line-height-body: 1.5;
   --line-height-tight: 1.2;
+
+  /* Spacing and touch targets (A20: 48 px targets, 8 px gaps). */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -73,21 +188,52 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
-  --radius-small: 0.5rem;
-  --radius-medium: 0.75rem;
-  --radius-large: 1rem;
-  --border-width: 0.125rem;
   --touch-target-min: 3rem;
   --touch-target-gap: 0.5rem;
   --content-max: 48rem;
-  --shadow-card: 0 0.25rem 1rem rgb(31 41 55 / 12%);
+  --border-width: 0.125rem;
+
+  /* Shape scale (M3 Expressive: larger corners, pill buttons). */
+  --md-sys-shape-corner-extra-small: 0.25rem;
+  --md-sys-shape-corner-small: 0.75rem;
+  --md-sys-shape-corner-medium: 1rem;
+  --md-sys-shape-corner-large: 1.5rem;
+  --md-sys-shape-corner-extra-large: 1.75rem;
+  --md-sys-shape-corner-full: 999px;
+  --radius-small: var(--md-sys-shape-corner-small);
+  --radius-medium: var(--md-sys-shape-corner-medium);
+  --radius-large: var(--md-sys-shape-corner-large);
+  --radius-full: var(--md-sys-shape-corner-full);
+
+  /* Elevation (M3 levels 0-3; shadows are decoration, never the only boundary). */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 0.0625rem 0.125rem rgb(26 28 25 / 18%),
+    0 0.0625rem 0.1875rem 0.0625rem rgb(26 28 25 / 10%);
+  --md-sys-elevation-level2: 0 0.0625rem 0.125rem rgb(26 28 25 / 18%),
+    0 0.125rem 0.375rem 0.125rem rgb(26 28 25 / 10%);
+  --md-sys-elevation-level3: 0 0.0625rem 0.1875rem rgb(26 28 25 / 18%),
+    0 0.25rem 0.5rem 0.1875rem rgb(26 28 25 / 10%);
+  --shadow-card: var(--md-sys-elevation-level1);
+
   --focus-ring: 0 0 0 0.1875rem var(--color-background),
     0 0 0 0.375rem var(--color-focus);
-  --motion-fast: 160ms;
+
+  /* Motion: transform and opacity only, every duration <= 250 ms (D-46). */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* ASSUMPTION: the Expressive "fast spatial" spring approximated as a cubic with a small overshoot. */
+  --md-sys-motion-easing-spring-fast: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --md-sys-motion-duration-short: 100ms;
+  --md-sys-motion-duration-medium: 150ms;
+  --md-sys-motion-duration-long: 250ms;
+  --motion-fast: var(--md-sys-motion-duration-medium);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-fast: 0ms;
+    --md-sys-motion-duration-short: 0ms;
+    --md-sys-motion-duration-medium: 0ms;
+    --md-sys-motion-duration-long: 0ms;
   }
 }

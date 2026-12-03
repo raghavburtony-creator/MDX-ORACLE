@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { needsLowConfidenceWarning, nextAfterNone, renderConfirmScreen, renderProblemCheckScreen } from "./confirm";
+import { confidenceLevel, needsLowConfidenceWarning, nextAfterNone, renderConfirmScreen, renderProblemCheckScreen } from "./confirm";
 import { setLanguage } from "../i18n";
 import type { Suggestion } from "../types";
 
@@ -139,5 +139,43 @@ describe("Step 4: is this the problem on your plant? (brief section 6)", () => {
     expect(withoutPhoto.querySelector("img")).toBeNull();
     expect(withoutPhoto.querySelector(".suggestion-card__media--empty")).not.toBeNull();
     expect(withoutPhoto.textContent).toContain("No example photo is available");
+  });
+});
+
+describe("confidence in words (#186)", () => {
+  it("maps the photo score to words at the 75% and 50% lines", () => {
+    expect(confidenceLevel(0.91)).toBe("high");
+    expect(confidenceLevel(0.75)).toBe("high");
+    expect(confidenceLevel(0.6)).toBe("medium");
+    expect(confidenceLevel(0.5)).toBe("medium");
+    expect(confidenceLevel(0.2)).toBe("low");
+  });
+
+  it("shows the words beside the percentage on each suggestion card", () => {
+    setLanguage("en");
+    const element = renderConfirmScreen(lowScore, "photo", {
+      onChoose: vi.fn(),
+      onNone: vi.fn(),
+      onNotSure: vi.fn(),
+      onRetryPhoto: vi.fn(),
+      onType: vi.fn(),
+    });
+    const confidence = element.querySelector("[data-confidence]");
+    expect(confidence?.getAttribute("data-confidence")).toBe("medium");
+    expect(confidence?.querySelector(".confidence__words")?.textContent).toBe("Possible match");
+    expect(confidence?.textContent).toContain("60%");
+  });
+
+  it("shows no confidence for a typed suggestion without a score", () => {
+    const { confidence: _score, ...withoutScore } = lowScore[0]!;
+    const typed: Suggestion[] = [withoutScore];
+    const element = renderConfirmScreen(typed, "typing", {
+      onChoose: vi.fn(),
+      onNone: vi.fn(),
+      onNotSure: vi.fn(),
+      onRetryPhoto: vi.fn(),
+      onType: vi.fn(),
+    });
+    expect(element.querySelector("[data-confidence]")).toBeNull();
   });
 });

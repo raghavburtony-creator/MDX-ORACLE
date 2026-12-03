@@ -255,3 +255,49 @@ describe("result screen", () => {
     }
   });
 });
+
+describe("result layout (#186)", () => {
+  it("styles an empty pre-harvest wait as a warning with the not-in-data line, never 0", () => {
+    const element = render([row({ phi_days: null })]);
+    const harvest = element.querySelector('[data-wait="harvest"]');
+    expect(harvest?.hasAttribute("data-missing")).toBe(true);
+    expect(harvest?.classList.contains("wait-list__item--missing")).toBe(true);
+    expect(harvest?.querySelector("dd")?.textContent).toBe("Not in our data. Ask FAREI before spraying");
+    expect(harvest?.textContent).not.toMatch(/\b0\b/);
+    const reentry = element.querySelector('[data-wait="reentry"]');
+    expect(reentry?.hasAttribute("data-missing")).toBe(false);
+    expect(reentry?.querySelector("dd")?.textContent).toBe("24 hours");
+  });
+
+  it("makes the primary card's amount per tank and waits the prominent tiles", () => {
+    const element = render([row({}), row({ sort_order: 2, treatment_id: 2 })]);
+    const primary = element.querySelector("[data-primary]");
+    expect(primary?.classList.contains("product-card--primary")).toBe(true);
+    expect(primary?.querySelector(".metric--amount .metric-value")?.textContent).toBe("16 mL");
+    expect(primary?.querySelectorAll(".product-card__waits [data-wait]")).toHaveLength(2);
+    expect(element.querySelectorAll(".product-card--primary")).toHaveLength(1);
+  });
+
+  it("gives the product type a neutral label, not a legal-status chip", () => {
+    const element = render([row({ product_type: "biological" }), row({ sort_order: 2, treatment_id: 2, product_type: "chemical" })]);
+    const labels = Array.from(element.querySelectorAll(".product-type-label"));
+    expect(labels.map((label) => label.textContent)).toEqual(["Biological", "Chemical"]);
+    for (const label of labels) {
+      expect(label.className).not.toMatch(/status-chip/);
+    }
+    expect(element.querySelector(".status-chip--recommended, .status-chip--unknown")).toBeNull();
+  });
+
+  it("keeps the safety lines and hidden products outside any disclosure", () => {
+    const element = render([
+      row({}),
+      row({ sort_order: 2, treatment_id: 2 }),
+      row({ sort_order: 3, treatment_id: 3, legal_status: "BANNED", amount_per_tank: null, amount_unit: null }),
+    ], {}, { ...answers, water_nearby: "yes" });
+    expect(element.querySelector("details [data-safety], details [data-hidden-products], details [data-water]")).toBeNull();
+    const hidden = element.querySelector("[data-hidden-products]");
+    expect(hidden?.textContent).toContain("Hidden products: do not use");
+    expect(hidden?.textContent).toContain("Hidden: on the banned list");
+    expect(element.querySelector("[data-safety]")?.textContent).toContain("Wear a raincoat");
+  });
+});

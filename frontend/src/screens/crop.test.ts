@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderCropScreen, renderPhotoPreviewScreen, renderPhotoScreen } from "./crop";
+import { renderCropScreen, renderPhotoPreviewScreen, renderPhotoScreen, renderProblemTypeScreen } from "./crop";
 
 describe("PWA entry controls", () => {
   it("shows the install hint only when install controls are supplied", () => {
@@ -10,6 +10,24 @@ describe("PWA entry controls", () => {
     expect(install).toHaveBeenCalledOnce();
     expect(screen.querySelector("[data-install]")?.textContent).not.toContain("${");
     expect(renderCropScreen(vi.fn()).querySelector("[data-install-hint]")).toBeNull();
+  });
+
+  it("shows the install hint as a dismissible banner, not a dialog (#185)", () => {
+    const dismiss = vi.fn();
+    const screen = renderCropScreen(vi.fn(), { canPrompt: false, onInstall: vi.fn(), onDismiss: dismiss });
+    document.body.append(screen);
+    const banner = screen.querySelector("[data-install-hint]");
+    expect(banner?.tagName).toBe("ASIDE");
+    expect(screen.querySelector("dialog, [role=dialog], [aria-modal]")).toBeNull();
+    // Without the browser prompt the iPhone instructions stay, with no Install button.
+    expect(screen.querySelector("[data-install]")).toBeNull();
+    screen.querySelector<HTMLButtonElement>("[data-install-dismiss]")?.click();
+    expect(dismiss).toHaveBeenCalledOnce();
+    expect(screen.querySelector("[data-install-hint]")).toBeNull();
+    expect(document.activeElement?.id).toBe("crop-title");
+    // The crop choices are still there and usable.
+    expect(screen.querySelectorAll("[data-crop-list] .choice-card").length).toBeGreaterThan(0);
+    screen.remove();
   });
 
   it("keeps separate back-camera and plain-upload inputs", () => {
@@ -89,5 +107,33 @@ describe("Visual report journey (brief section 6)", () => {
     expect(order[2]).toContain("Describe it instead");
     expect(screen.querySelectorAll("[data-photo-guide] li")).toHaveLength(3);
     expect(screen.textContent).toContain("Step 2 of 4");
+  });
+});
+
+describe("diagnose flow layout (#186)", () => {
+  it("shows the photo guide as one yes card and two no cards, each with a word", () => {
+    const screen = renderPhotoScreen(vi.fn(), vi.fn(), vi.fn());
+    const yes = screen.querySelectorAll(".photo-guide__item--yes");
+    const no = screen.querySelectorAll(".photo-guide__item--no");
+    expect(yes).toHaveLength(1);
+    expect(no).toHaveLength(2);
+    expect(yes[0]?.textContent).toContain("Good");
+    for (const item of no) expect(item.textContent).toContain("Avoid");
+  });
+
+  it("makes the camera the first, FAB-style action", () => {
+    const screen = renderPhotoScreen(vi.fn(), vi.fn(), vi.fn());
+    const first = screen.querySelector(".photo-actions .photo-file-control");
+    expect(first?.classList.contains("photo-file-control--camera")).toBe(true);
+    expect(first?.querySelector("label.camera-action")?.getAttribute("for")).toBe("camera-photo");
+  });
+
+  it("gives the problem-type choices pictures and the check-product card its own icon", () => {
+    const type = renderProblemTypeScreen("Tomato", vi.fn(), vi.fn(), vi.fn());
+    expect(type.querySelectorAll(".problem-type-card__icon svg")).toHaveLength(2);
+    expect(type.textContent).not.toContain("●");
+    const crop = renderCropScreen(vi.fn(), undefined, vi.fn());
+    expect(crop.querySelector(".check-product-card .check-product-card__icon svg")).not.toBeNull();
+    expect(crop.querySelectorAll("[data-crop-list] .crop-card").length).toBeGreaterThan(0);
   });
 });

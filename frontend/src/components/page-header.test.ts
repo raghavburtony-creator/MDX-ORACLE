@@ -33,3 +33,23 @@ describe("language selector (D-43)", () => {
     expect(select.value).toBe("mfe");
   });
 });
+
+describe("compact top app bar (#185)", () => {
+  it("shows the eyebrow, one h1 title and the subtitle beside a native language select", () => {
+    const header = renderPageHeader();
+    expect(header.tagName).toBe("HEADER");
+    expect(header.querySelector(".eyebrow")?.textContent).toBe("Crop problem helper");
+    expect(header.querySelectorAll("h1")).toHaveLength(1);
+    expect(header.querySelector("h1")?.textContent).toBe("Crop Helper");
+    expect(header.querySelector(".page-header__subtitle")?.textContent).toBe("What is happening to your crop?");
+    const select = header.querySelector("select[data-language]");
+    expect(select?.closest("label")?.textContent).toContain("Language");
+  });
+
+  it("re-renders its words in Kreol without changing the product name", () => {
+    setLanguage("mfe");
+    const header = renderPageHeader();
+    expect(header.querySelector(".eyebrow")?.textContent).toBe("Led pou problem dan plantasion");
+    expect(header.querySelector("h1")?.textContent).toBe("Crop Helper");
+  });
+});

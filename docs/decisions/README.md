@@ -21,7 +21,7 @@ Load this index first (it is short), then only the topic files your task touches
 
 | File | Holds |
 |---|---|
-| [scope.md](scope.md) | prototype scope, farmer-app language boundary (D-36, D-43) and the wider A21 platform; crops, Spatial, farm/field and environmental context |
+| [scope.md](scope.md) | prototype scope, farmer-app language boundary (D-36, D-43), the UI overhaul exception (D-46) and the wider A21 platform; crops, Spatial, farm/field and environmental context |
 | [stack.md](stack.md) | web app, APEX, database, photo model, Object Storage, controlled Select AI and production mode |
 | [rules.md](rules.md) | FAREI and legal rules, the farmer flow, provenance and verification, authenticated officer roles and the Q- answers |
 | [accounts.md](accounts.md) | Always Free, the main and backup accounts, the backend's database user, access list and laptop connection answer (Q-21) |
@@ -30,7 +30,7 @@ Load this index first (it is short), then only the topic files your task touches
 ## Rules for entries
 
 - **IDs never change and are never reused.** A new decision takes the next free `D-` number, a new question the next free `Q-` number. Check `origin/dev` and the open PRs first: they pick numbers too.
-- **Next free:** D-45 and Q-22 (2 Dec 2026).
+- **Next free:** D-47 and Q-22 (3 Dec 2026).
 - **One entry, one file.** Put a new entry in its topic file and add its row below in the same commit. An entry that changes another says "amends D-xx", and the amended entry gets an "Amended by" line.
 - **Status words:** **Open**; **Proposed** (an owner must confirm); **Decided** (who and when); **Accepted** (agreed by the team); **Superseded by** (the newer entry rules).
 - **Spec text belongs in the specs.** An entry states the rule and cites the section that holds the detail. When a decision changes a rule, update that section in the same PR (see the [related files map](../README.md#related-files)).
@@ -50,10 +50,11 @@ Load this index first (it is short), then only the topic files your task touches
 | D-29 | Farm/field and environmental data are context | Decided, 30 Nov 2026 (repo owner) | [scope](scope.md#d-29-farmfield-and-environmental-data-are-context) |
 | D-40 | The prototype supports tomato only | Decided, 30 Nov 2026 (team); supersedes D-02, amends D-03; label amended 1 Dec 2026 | [scope](scope.md#d-40-the-prototype-supports-tomato-only) |
 | D-41 | One dashboard: the public residue page | Decided, 1 Dec 2026 (team); amends D-31 and D-39 | [scope](scope.md#d-41-one-dashboard-the-public-residue-page) |
-| D-42 | The 4 December build is the whole project | Decided, 1 Dec 2026 (team); narrows D-27, amends D-28 and D-30 | [scope](scope.md#d-42-the-4-december-build-is-the-whole-project) |
+| D-42 | The 4 December build is the whole project | Decided, 1 Dec 2026 (team); narrows D-27, amends D-28 and D-30; amended by D-46 | [scope](scope.md#d-42-the-4-december-build-is-the-whole-project) |
 | D-43 | Kreol Morisien in the farmer app; English original under safety lines until reviewed | Decided, 1 Dec 2026 (repo owner); amends D-06 and D-36 | [scope](scope.md#d-43-kreol-morisien-in-the-farmer-app) |
 | D-44 | NASA GPM rainfall is a narrowly approved D-42 exception | Superseded by D-45 | [scope](scope.md#d-44-nasa-gpm-rainfall-is-a-narrowly-approved-d-42-exception) |
 | D-45 | Retire My Crops, My Fields and the NASA rainfall integration | Decided, 2 Dec 2026 (repository owner) | [scope](scope.md#d-45-retire-my-crops-my-fields-and-the-nasa-rainfall-integration) |
+| D-46 | Farmer app UI overhaul (Material 3 Expressive look, no framework) is an approved D-42 exception | Decided, 3 Dec 2026 (repository owner); amends D-42 | [scope](scope.md#d-46-farmer-app-ui-overhaul-is-an-approved-d-42-exception) |
 | D-07 | A custom web app on an OCI VM, plus an APEX dashboard | Accepted | [stack](stack.md#d-07-a-custom-web-app-on-an-oci-vm-plus-an-apex-dashboard) |
 | D-08 | The database holds all data and logic | Accepted | [stack](stack.md#d-08-the-database-holds-all-data-and-logic) |
 | D-09 | Photo AI is core: our own model | Accepted, 28 Nov 2026 | [stack](stack.md#d-09-photo-ai-is-core-our-own-model) |

@@ -129,3 +129,26 @@ describe("no-treatment routing", () => {
     expect(shouldSkipTaps(problem)).toBe(false);
   });
 });
+
+describe("tap groups layout (#186)", () => {
+  it("uses segmented groups for tank and water and chips for days, keeping aria-pressed", () => {
+    const element = renderTapsScreen("Early blight", vi.fn(), vi.fn());
+    expect(element.querySelector("[data-tank-choices]")?.classList.contains("choice-segmented")).toBe(true);
+    expect(element.querySelector("[data-water-choices]")?.classList.contains("choice-segmented")).toBe(true);
+    expect(element.querySelector("[data-days-choices]")?.classList.contains("choice-chips")).toBe(true);
+    const chips = element.querySelectorAll(".choice-chip");
+    expect(chips).toHaveLength(3 + 5 + 3);
+    for (const chip of chips) expect(chip.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("reveals the other-tank field (with the reveal motion class) only after Other is chosen", () => {
+    const element = renderTapsScreen("Early blight", vi.fn(), vi.fn());
+    const field = element.querySelector<HTMLElement>("[data-other-field]");
+    expect(field?.classList.contains("motion-reveal")).toBe(true);
+    expect(field?.hidden).toBe(true);
+    click(element.querySelector('[data-tank="other"]'));
+    expect(field?.hidden).toBe(false);
+    click(element.querySelector('[data-tank="16"]'));
+    expect(field?.hidden).toBe(true);
+  });
+});

@@ -7,11 +7,16 @@ import { ICONS } from "../components/icons";
 
 /** A picture for each crop card (brief section 6). Decoration only: the name is the label. */
 const CROP_ICONS: Readonly<Record<string, string>> = { tomato: ICONS.tomato, chilli: ICONS.chilli, cabbage: ICONS.cabbage };
+// ASSUMPTION: a small local insect icon for the "insects" card (#186); icons.ts has none and belongs to the shell.
+const INSECT_ICON =
+  '<svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="16" cy="19" rx="6" ry="8" fill="currentColor" fill-opacity="0.15"/><circle cx="16" cy="9" r="3"/><path d="M16 11v16M10 15l-5-3M10 20H4M10 24l-5 3M22 15l5-3M22 20h6M22 24l5 3M14 6l-2-3M18 6l2-3"/></svg>';
 import type { CropId } from "../types";
 
 export interface InstallControls {
   canPrompt: boolean;
   onInstall: () => void;
+  /** "Not now": the banner closes and the caller remembers the choice (#185). */
+  onDismiss?: () => void;
 }
 
 export function renderCropScreen(
@@ -30,19 +35,23 @@ export function renderCropScreen(
     </div>
     ${
       install
-        ? `<aside class="install-hint" aria-labelledby="install-title" data-install-hint>
-      <div>
+        ? `<aside class="install-hint motion-enter" aria-labelledby="install-title" data-install-hint>
+      <span class="install-hint__icon" aria-hidden="true">${ICONS.install}</span>
+      <div class="install-hint__copy">
         <h3 id="install-title" class="state-title">${t("install.title")}</h3>
         <p>${t("install.body")}</p>
       </div>
-      ${install.canPrompt ? `<button type="button" class="button button--secondary" data-install>${t("install.button")}</button>` : ""}
+      <div class="install-hint__actions">
+        <button type="button" class="text-action" data-install-dismiss>${t("install.dismiss")}</button>
+        ${install.canPrompt ? `<button type="button" class="button button--tonal" data-install>${t("install.button")}</button>` : ""}
+      </div>
     </aside>`
         : ""
     }
-    <div class="choice-grid" data-crop-list></div>
+    <div class="choice-grid crop-list" data-crop-list></div>
     ${
       onCheckProduct
-        ? `<aside class="state-card" aria-labelledby="check-product-title"><h3 id="check-product-title" class="state-title">${t("crop.checkTitle")}</h3><p>${t("crop.checkBody")}</p><button type="button" class="button button--secondary" data-check-product>${t("crop.checkButton")}</button></aside>`
+        ? `<aside class="state-card check-product-card" aria-labelledby="check-product-title"><span class="check-product-card__icon" aria-hidden="true">${ICONS.alert}</span><div class="check-product-card__copy"><h3 id="check-product-title" class="state-title">${t("crop.checkTitle")}</h3><p>${t("crop.checkBody")}</p></div><button type="button" class="button button--secondary" data-check-product>${t("crop.checkButton")}</button></aside>`
         : ""
     }
   `;
@@ -53,6 +62,14 @@ export function renderCropScreen(
   section.querySelector<HTMLButtonElement>("[data-install]")?.addEventListener("click", () =>
     install?.onInstall(),
   );
+  // A banner, not a modal (#185): closing it never blocks the flow; focus moves to the screen title.
+  section.querySelector<HTMLButtonElement>("[data-install-dismiss]")?.addEventListener("click", () => {
+    section.querySelector("[data-install-hint]")?.remove();
+    install?.onDismiss?.();
+    const title = section.querySelector<HTMLElement>("#crop-title");
+    title?.setAttribute("tabindex", "-1");
+    title?.focus({ preventScroll: true });
+  });
 
   section
     .querySelector<HTMLButtonElement>("[data-check-product]")
@@ -62,7 +79,7 @@ export function renderCropScreen(
     const available = cropHasCheckedData(crop.id);
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "choice-card";
+    button.className = "choice-card crop-card";
     button.disabled = !available;
     button.innerHTML = `
       <span class="crop-card__icon" aria-hidden="true">${CROP_ICONS[crop.id] ?? ICONS.plant}</span>
@@ -94,13 +111,13 @@ export function renderProblemTypeScreen(
       <h2 id="problem-type-title" class="section-title">${t("problem.title")}</h2>
       <p class="section-intro">${t("problem.intro")}</p>
     </div>
-    <div class="choice-grid">
-      <button type="button" class="choice-card" data-spots>
-        <span class="choice-card__mark" aria-hidden="true">●</span>
+    <div class="choice-grid problem-type-grid">
+      <button type="button" class="choice-card problem-type-card" data-spots>
+        <span class="problem-type-card__icon" aria-hidden="true">${ICONS.leaf}</span>
         <span><span class="choice-card__label">${t("problem.spots")}</span><span class="choice-card__detail">${t("problem.spotsHelp")}</span></span>
       </button>
-      <button type="button" class="choice-card" data-insects>
-        <span class="choice-card__mark" aria-hidden="true">●</span>
+      <button type="button" class="choice-card problem-type-card" data-insects>
+        <span class="problem-type-card__icon" aria-hidden="true">${INSECT_ICON}</span>
         <span><span class="choice-card__label">${t("problem.insects")}</span><span class="choice-card__detail">${t("problem.insectsHelp")}</span></span>
       </button>
     </div>
@@ -126,8 +143,8 @@ export function renderPhotoScreen(
       <h2 id="photo-title" class="section-title">${t("photo.title")}</h2>
       <p class="section-intro">${t("photo.intro")}</p>
     </div>
-    <div class="stack">
-      <div class="photo-file-control">
+    <div class="stack photo-actions">
+      <div class="photo-file-control photo-file-control--camera">
         <label class="button button--primary camera-action" for="camera-photo">
           <span class="camera-action__icon" aria-hidden="true">${ICONS.camera}</span>
           <span>${t("photo.take")}</span>
@@ -141,12 +158,12 @@ export function renderPhotoScreen(
       </div>
       <button type="button" class="text-action" data-type>${t("photo.describe")}</button>
     </div>
-    <section aria-labelledby="photo-guide-title" class="stack" data-photo-guide>
+    <section aria-labelledby="photo-guide-title" class="stack photo-guide-section" data-photo-guide>
       <h3 id="photo-guide-title" class="banner-title">${t("photo.guideTitle")}</h3>
       <ul class="photo-guide">
-        <li><span class="photo-guide__frame" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--yes">✓ ${t("photo.guideYes")}</span><span>${t("photo.guideGood")}</span></li>
-        <li><span class="photo-guide__frame photo-guide__frame--far" aria-hidden="true">${ICONS.leaves}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideFar")}</span></li>
-        <li><span class="photo-guide__frame photo-guide__frame--dark" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideDark")}</span></li>
+        <li class="photo-guide__item photo-guide__item--yes"><span class="photo-guide__frame" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--yes">✓ ${t("photo.guideYes")}</span><span>${t("photo.guideGood")}</span></li>
+        <li class="photo-guide__item photo-guide__item--no"><span class="photo-guide__frame photo-guide__frame--far" aria-hidden="true">${ICONS.leaves}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideFar")}</span></li>
+        <li class="photo-guide__item photo-guide__item--no"><span class="photo-guide__frame photo-guide__frame--dark" aria-hidden="true">${ICONS.leaf}</span><span class="photo-guide__verdict photo-guide__verdict--no">✗ ${t("photo.guideNo")}</span><span>${t("photo.guideDark")}</span></li>
       </ul>
       <p class="supporting-text">${t("photo.tipBody")}</p>
     </section>
@@ -177,11 +194,11 @@ export function renderTypingScreen(
       <h2 id="typing-title" class="section-title">${t("typing.title")}</h2>
       <p class="section-intro">${t("typing.intro")}</p>
     </div>
-    <form class="stack" data-form>
+    <form class="stack typing-form" data-form>
       <label class="field-label" for="symptoms">${t("typing.field")}</label>
       <textarea id="symptoms" name="symptoms" rows="5" minlength="1" maxlength="500" required aria-describedby="typing-example"></textarea>
       <p id="typing-example" class="supporting-text">${t("typing.example")}</p>
-      <button class="button button--primary" type="submit">${t("typing.submit")}</button>
+      <div class="primary-action-area"><button class="button button--primary" type="submit">${t("typing.submit")}</button></div>
     </form>
   `;
   section.querySelector<HTMLFormElement>("[data-form]")?.addEventListener("submit", (event) => {
@@ -212,11 +229,11 @@ export function renderPhotoPreviewScreen(
       <h2 id="preview-title" class="section-title">${t("photo.previewTitle")}</h2>
       <p class="section-intro">${t("photo.previewIntro")}</p>
     </div>
-    <figure class="photo-preview">
+    <figure class="photo-preview" data-photo-frame>
       <img data-preview alt="${escapeHtml(t("photo.previewAlt"))}" />
       <figcaption class="supporting-text">${t("photo.previewTip")}</figcaption>
     </figure>
-    <div class="stack">
+    <div class="stack photo-preview__actions">
       <button type="button" class="button button--primary" data-use>${t("photo.use")}</button>
       <button type="button" class="button button--secondary" data-retake>${t("photo.retake")}</button>
     </div>
