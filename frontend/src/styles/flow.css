@@ -60,7 +60,7 @@
 .suggestion-card__media img { aspect-ratio: 16 / 9; block-size: auto; display: block; inline-size: 100%; object-fit: cover; }
 .suggestion-card__media img[hidden] { display: none; }
 .suggestion-card__credit { color: var(--color-text-muted); display: block; font-size: var(--font-size-small); padding: var(--space-2) var(--space-3); }
-.suggestion-card__media a { align-items: center; color: var(--color-brand-text); display: inline-flex; font-weight: 700; min-block-size: 1.5rem; text-underline-offset: 0.2em; }
+.suggestion-card__media a { align-items: center; color: var(--color-brand-text); display: inline-flex; font-weight: 700; min-block-size: var(--touch-target-min); text-underline-offset: 0.2em; }
 .suggestion-card__content { padding: 0 var(--space-4) var(--space-4); }
 .suggestion-card__content p { margin: 0; }
 .suggestion-card__content .card-title { font-size: var(--md-sys-typescale-title-medium); }

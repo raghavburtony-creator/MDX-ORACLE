@@ -6,6 +6,21 @@ interface ViewTransitionDocument {
   startViewTransition?: (update: () => void) => unknown;
 }
 
+interface TransitionHandle {
+  ready?: Promise<unknown>;
+  finished?: Promise<unknown>;
+  updateCallbackDone?: Promise<unknown>;
+}
+
+/** A transition skipped by a newer one rejects its promises; that is expected, so swallow it. */
+function quietTransition(transition: unknown): void {
+  if (!transition || typeof transition !== "object") return;
+  const handle = transition as TransitionHandle;
+  for (const promise of [handle.ready, handle.finished, handle.updateCallbackDone]) {
+    if (promise && typeof promise.catch === "function") promise.catch(() => undefined);
+  }
+}
+
 type MatchMedia = (query: string) => { matches: boolean };
 
 function browserMatchMedia(): MatchMedia | null {
@@ -33,7 +48,7 @@ export function swapScreen(
     return;
   }
   try {
-    doc.startViewTransition.call(doc, update);
+    quietTransition(doc.startViewTransition.call(doc, update));
   } catch {
     // A browser that throws (for example a document that is hidden) still gets the screen.
     update();

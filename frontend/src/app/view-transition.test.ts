@@ -38,3 +38,27 @@ describe("screen transitions (#185)", () => {
     expect(update).toHaveBeenCalledOnce();
   });
 });
+
+describe("swapScreen skipped transitions", () => {
+  it("swallows the rejected promises of a transition skipped by a newer one", async () => {
+    const rejected = () => {
+      const p = Promise.reject(new Error("Transition was skipped"));
+      return p;
+    };
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    let ran = false;
+    const doc = {
+      startViewTransition: (update: () => void) => {
+        update();
+        return { ready: rejected(), finished: rejected(), updateCallbackDone: rejected() };
+      },
+    };
+    swapScreen(() => { ran = true; }, doc, () => ({ matches: false }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off("unhandledRejection", onUnhandled);
+    expect(ran).toBe(true);
+    expect(unhandled).toEqual([]);
+  });
+});
