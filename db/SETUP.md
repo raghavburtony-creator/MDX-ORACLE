@@ -59,7 +59,7 @@ The phone never connects to the database directly. The server comes later.
 4. Add the safety checks and the amount-per-tank calculation. **Done 29 November.**
 5. Add search for typed symptoms (Vector Search). **Done 29 November.**
 6. Create the server and connect the app.
-7. Build the residue dashboard (APEX), public with no sign-in (D-39).
+7. Build the residue dashboard (APEX), public with no sign-in (D-39), on the spare copy `cropdbscratch` (D-46).
 
 ## Sources
 - [Always Free Autonomous AI Database](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/autonomous-always-free.html)

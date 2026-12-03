@@ -1,6 +1,6 @@
 # Decisions: scope
 
-> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-45 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
+> **Part of:** [Decision log](README.md) · **Entries:** D-01 to D-06, D-27 to D-29, D-36, D-40 to D-46 · **Details in:** [overview.md](../architecture/overview.md) (A1), [expansion.md](../architecture/expansion.md) (A21), [user-flow.md](../architecture/user-flow.md) (A3)
 
 **At a glance**
 
@@ -82,3 +82,7 @@ flowchart LR
 ### D-45 Retire My Crops, My Fields and the NASA rainfall integration
 
 **Status:** Decided, 2 Dec 2026 (repository owner, requested by the project owner). Amends D-29 and supersedes D-44. Remove the My Crops profiles/notes feature, My Fields farm/field/history screens and APIs, and the NASA GPM rainfall context from the active farmer application. Remove their dedicated frontend/backend code, tests, translations and documentation. Retire the feature-only farm/field/profile/history database objects through the forward-only #180 cleanup migration; delete NASA GPM cache rows and NASA-only metadata while preserving the shared `env_observations` cache for Open-Meteo weather. Keep the crop catalogue and Report crop-selection flow unchanged. Detail: [A9](../architecture/screens.md), [A8](../architecture/endpoints.md), [A6](../architecture/database.md), [Issue #180](https://github.com/raghavburtony-creator/MDX-ORACLE/issues/180).
+
+### D-46 The public residue page runs on the spare copy
+
+**Status:** Decided, 1 Dec 2026 (team). Amends D-39 and D-07. The public one-page residue dashboard of #21 (APEX app 100, D-41) runs on the spare database `cropdbscratch`, with APEX parsing schema `ANALYTICS_RO`. `cropdb` stays restricted and the dashboard does not depend on it. Say "spare copy" in docs and the pitch, never "the same database". Detail: [apex/README.md](../../apex/README.md).

@@ -68,6 +68,9 @@ def test_dashboard_region_sources_and_source_parity_check_are_committed():
         "queries/02_pesticides_by_crop_chart.sql",
         "queries/03_locality_summary.sql",
         "queries/04_demo_reports.sql",
+        "queries/05_kpi_summary.sql",
+        "queries/06_monthly_detail.sql",
+        "queries/07_period_lov.sql",
         "check_dashboard_views.sql",
         "README.md",
     ):
@@ -81,3 +84,45 @@ def test_dashboard_region_sources_and_source_parity_check_are_committed():
         "v_apex_demo_reports",
     ):
         assert view_name in parity
+    assert "residue_samples" in parity and "residue_detections" in parity
+    assert "KPI_MISMATCH" in parity
+
+def test_chart_queries_expose_apex_labels_and_explicit_pair_filter():
+    monthly = read_apex("queries/01_monthly_residue_chart.sql")
+    pesticide = read_apex("queries/02_pesticides_by_crop_chart.sql")
+
+    assert re.search(r"\bAS\s+month_with_count\b", monthly, re.I)
+    assert re.search(r"\bAS\s+crop_pesticide\b", pesticide, re.I)
+    assert re.search(r"\bFETCH\s+FIRST\s+12\s+ROWS\s+ONLY\b", pesticide, re.I)
+    assert "detection frequency, not a safety ranking" in pesticide.lower()
+    assert "or a risk threshold" in pesticide.lower()
+
+
+def test_kpi_and_detail_queries_use_period_filter_and_the_views():
+    kpi = read_apex("queries/05_kpi_summary.sql")
+    detail = read_apex("queries/06_monthly_detail.sql")
+    lov = read_apex("queries/07_period_lov.sql")
+
+    assert "v_apex_residue_monthly" in kpi
+    assert "v_apex_pesticides_by_crop" in kpi
+    assert "v_apex_residue_monthly" in detail
+    assert "v_apex_residue_monthly" in lov
+    for sql in (kpi, detail):
+        assert ":P1_PERIOD IS NULL" in sql
+        assert ":P1_PERIOD = 'ALL'" in sql
+    assert "'All reporting periods'" in lov and "'ALL'" in lov
+    assert "detection_records" in kpi and "detection_records" not in detail
+
+
+def test_new_region_sql_has_no_trailing_semicolon_and_never_sums_flags():
+    for relative in (
+        "queries/02_pesticides_by_crop_chart.sql",
+        "queries/05_kpi_summary.sql",
+        "queries/06_monthly_detail.sql",
+        "queries/07_period_lov.sql",
+    ):
+        sql = read_apex(relative)
+        assert not sql.rstrip().endswith(";"), relative
+        assert not re.search(r"above_limit\w*\s*\+|\+\s*\w*not_recommended", sql, re.I), relative
+        assert not re.search(r"SUM\([^)]*\)\s*\+\s*SUM\(", sql, re.I), relative
+
